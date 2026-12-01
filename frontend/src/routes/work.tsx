@@ -1,7 +1,7 @@
 ﻿// ============================================================
 // Work screen — /work
-// Prototype markup: Hachi Web App.dc.html lines 448–667
-// Logic:           Hachi Web App.dc.html lines 2233–2313
+// Prototype markup: Hellaco Web App.dc.html lines 448–667
+// Logic:           Hellaco Web App.dc.html lines 2233–2313
 // ============================================================
 import React, { useState, useEffect } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
@@ -26,10 +26,10 @@ import { fmtUSD } from '../lib/ui/format'
 
 function stepMeta(state: string): { icon: string; color: string } {
   const m: Record<string, { icon: string; color: string }> = {
-    done: { icon: 'circle-check', color: 'var(--hachi-success)' },
-    working: { icon: 'play', color: 'var(--hachi-working)' },
-    failed: { icon: 'x', color: 'var(--hachi-danger)' },
-    pending: { icon: 'minus', color: 'var(--hachi-muted)' },
+    done: { icon: 'circle-check', color: 'var(--hellaco-success)' },
+    working: { icon: 'play', color: 'var(--hellaco-working)' },
+    failed: { icon: 'x', color: 'var(--hellaco-danger)' },
+    pending: { icon: 'minus', color: 'var(--hellaco-muted)' },
   }
   return m[state] ?? m.pending
 }
@@ -140,7 +140,7 @@ function computeSpend(
     name: mm.name,
     color: mm.color,
     costStr: mm.cost ? fmtUSD(mm.cost) : 'free',
-    costColor: mm.cost ? 'var(--hachi-ink)' : 'var(--hachi-success)',
+    costColor: mm.cost ? 'var(--hellaco-ink)' : 'var(--hellaco-success)',
   }))
   const spendTotalCost = fmtUSD(spendModels.reduce((a, mm) => a + mm.cost, 0))
 
@@ -214,10 +214,10 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
 
   const packStatusMeta = (s: string) =>
     s === 'done'
-      ? { dot: 'var(--hachi-success)', text: 'done', fg: 'var(--hachi-success-fg)' }
+      ? { dot: 'var(--hellaco-success)', text: 'done', fg: 'var(--hellaco-success-fg)' }
       : s === 'working'
-      ? { dot: 'var(--hachi-working)', text: 'on it', fg: 'var(--hachi-working-fg)' }
-      : { dot: 'var(--hachi-muted)', text: 'queued', fg: 'var(--hachi-muted)' }
+      ? { dot: 'var(--hellaco-working)', text: 'on it', fg: 'var(--hellaco-working-fg)' }
+      : { dot: 'var(--hellaco-muted)', text: 'queued', fg: 'var(--hellaco-muted)' }
 
   return (
     <>
@@ -238,7 +238,7 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
         role="dialog"
         aria-modal="true"
         aria-label={item.title || undefined}
-        className="hachi-scroll"
+        className="hellaco-scroll"
         style={{
           position: 'absolute',
           top: 0,
@@ -246,8 +246,8 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
           bottom: 0,
           width: '440px',
           maxWidth: '92%',
-          background: 'var(--hachi-surface)',
-          borderLeft: '0.5px solid var(--hachi-line)',
+          background: 'var(--hellaco-surface)',
+          borderLeft: '0.5px solid var(--hellaco-line)',
           zIndex: 21,
           overflowY: 'auto',
           padding: '24px',
@@ -262,18 +262,18 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
               </h3>
               <Pill status={item.status} />
             </div>
-            <div style={{ fontSize: '13px', color: 'var(--hachi-muted)', marginTop: '5px' }}>
+            <div style={{ fontSize: '13px', color: 'var(--hellaco-muted)', marginTop: '5px' }}>
               {item.owner} · {item.when} · spent {fmtUSD(item.cost ?? 0)}
             </div>
           </div>
           <button
             type="button"
-            className="hachi-ghost-icon-btn-bg"
+            className="hellaco-ghost-icon-btn-bg"
             onClick={onClose}
             aria-label="Close detail panel"
             style={{
               border: 'none',
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               cursor: 'pointer',
               display: 'inline-flex',
               padding: '5px',
@@ -287,22 +287,22 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
         {/* failed: error block */}
         {isFailed && (
           <div style={{ marginBottom: '18px' }}>
-            <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginBottom: '7px' }}>What went wrong</div>
+            <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginBottom: '7px' }}>What went wrong</div>
             <div style={{
-              background: 'var(--hachi-danger-tint)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-danger-tint)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: '10px',
               padding: '13px',
               fontFamily: 'var(--font-mono)',
               fontSize: '12px',
               lineHeight: '20px',
-              color: 'var(--hachi-danger-fg)',
+              color: 'var(--hellaco-danger-fg)',
               whiteSpace: 'pre-wrap',
             }}>
               {item.error}
             </div>
             {item.waitingOn && (
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '13px', color: 'var(--hachi-muted)', marginTop: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '13px', color: 'var(--hellaco-muted)', marginTop: '10px' }}>
                 <Icon name="clock" size={14} />
                 <span>waiting on: {item.waitingOn}</span>
               </div>
@@ -313,8 +313,8 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
         {/* finished: result */}
         {item.result && (
           <div style={{
-            background: 'var(--hachi-cream)',
-            border: '0.5px solid var(--hachi-line)',
+            background: 'var(--hellaco-cream)',
+            border: '0.5px solid var(--hellaco-line)',
             borderRadius: '10px',
             padding: '13px',
             fontSize: '14px',
@@ -328,7 +328,7 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
         {/* steps — only render header+list when there are steps */}
         {(item.steps ?? []).length > 0 && (
           <>
-            <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginBottom: '6px' }}>Steps</div>
+            <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginBottom: '6px' }}>Steps</div>
             <div style={{ display: 'flex', flexDirection: 'column', marginBottom: '20px' }}>
               {(item.steps ?? []).map((stp, i) => {
                 const meta = stepMeta(stp.state)
@@ -340,7 +340,7 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
                       alignItems: 'center',
                       gap: '11px',
                       padding: '9px 0',
-                      borderBottom: '0.5px solid var(--hachi-line)',
+                      borderBottom: '0.5px solid var(--hellaco-line)',
                     }}
                   >
                     <span style={{ color: meta.color, display: 'inline-flex' }}>
@@ -358,10 +358,10 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
         {hasPack && packRoster.length > 0 && (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '8px' }}>
-              <span style={{ color: 'var(--hachi-trust)', display: 'inline-flex' }}>
+              <span style={{ color: 'var(--hellaco-trust)', display: 'inline-flex' }}>
                 <Icon name="paw" size={14} />
               </span>
-              <span style={{ fontSize: '12px', color: 'var(--hachi-muted)' }}>The pack — who helped</span>
+              <span style={{ fontSize: '12px', color: 'var(--hellaco-muted)' }}>The pack — who helped</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
               {packRoster.map((p, i) => {
@@ -373,8 +373,8 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
                       display: 'flex',
                       alignItems: 'flex-start',
                       gap: '10px',
-                      background: 'var(--hachi-canvas)',
-                      border: '0.5px solid var(--hachi-line)',
+                      background: 'var(--hellaco-canvas)',
+                      border: '0.5px solid var(--hellaco-line)',
                       borderRadius: '12px',
                       padding: '11px 13px',
                     }}
@@ -389,16 +389,16 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
                     }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--hachi-ink)' }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--hellaco-ink)' }}>
                           {p.role}
                         </span>
-                        <span style={{ fontSize: '11px', color: 'var(--hachi-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--hellaco-muted)', fontVariantNumeric: 'tabular-nums' }}>
                           {p.tokens.toLocaleString()} tok
                         </span>
                       </div>
-                      <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginTop: '2px' }}>{p.task}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginTop: '2px' }}>{p.task}</div>
                       {p.outcome && p.outcome !== '—' && (
-                        <div style={{ fontSize: '12px', color: 'var(--hachi-success-fg)', marginTop: '3px' }}>→ {p.outcome}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--hellaco-success-fg)', marginTop: '3px' }}>→ {p.outcome}</div>
                       )}
                     </div>
                     <span style={{ fontSize: '11px', fontWeight: 500, color: pm.fg, flexShrink: 0 }}>{pm.text}</span>
@@ -414,13 +414,13 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
           <>
             {(item.schedule || item.next) && (
               <>
-                <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginBottom: '7px' }}>Schedule</div>
+                <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginBottom: '7px' }}>Schedule</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', marginBottom: item.last ? '8px' : '18px' }}>
                   <Icon name="repeat" size={15} />
                   {item.schedule} · next {item.next}
                 </div>
                 {item.last && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--hachi-muted)', marginBottom: '18px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--hellaco-muted)', marginBottom: '18px' }}>
                     <Icon name="circle-check" size={13} />
                     last ran {item.last}
                   </div>
@@ -429,17 +429,17 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
             )}
             {(item.runHistory ?? []).length > 0 && (
               <>
-                <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginBottom: '8px' }}>Recent runs · cost per run</div>
+                <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginBottom: '8px' }}>Recent runs · cost per run</div>
                 <div style={{
-                  background: 'var(--hachi-canvas)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-canvas)',
+                  border: '0.5px solid var(--hellaco-line)',
                   borderRadius: '10px',
                   overflow: 'hidden',
                   marginBottom: '20px',
                 }}>
                   {(item.runHistory ?? []).map((h, i) => {
                     const ico = h.ok ? 'circle-check' : 'minus'
-                    const col = h.ok ? 'var(--hachi-success)' : 'var(--hachi-danger)'
+                    const col = h.ok ? 'var(--hellaco-success)' : 'var(--hellaco-danger)'
                     return (
                       <div
                         key={i}
@@ -448,14 +448,14 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
                           alignItems: 'center',
                           gap: '10px',
                           padding: '10px 13px',
-                          borderBottom: '0.5px solid var(--hachi-line)',
+                          borderBottom: '0.5px solid var(--hellaco-line)',
                         }}
                       >
                         <span style={{ color: col, display: 'inline-flex' }}>
                           <Icon name={ico} size={15} label={h.ok ? 'Succeeded' : 'Failed'} />
                         </span>
                         <span style={{ flex: 1, fontSize: '13px' }}>{h.when}</span>
-                        <span style={{ fontSize: '13px', color: 'var(--hachi-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                        <span style={{ fontSize: '13px', color: 'var(--hellaco-muted)', fontVariantNumeric: 'tabular-nums' }}>
                           {fmtUSD(h.cost)}
                         </span>
                       </div>
@@ -472,15 +472,15 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
           {isFailed && (
             <>
               <button
-                className="hachi-retry-btn"
+                className="hellaco-retry-btn"
                 onClick={() => onRetry(item.id)}
                 style={{
                   flex: 1,
                   height: '40px',
                   borderRadius: '10px',
                   border: '0.5px solid transparent',
-                  background: 'var(--hachi-brand)',
-                  color: 'var(--hachi-canvas)',
+                  background: 'var(--hellaco-brand)',
+                  color: 'var(--hellaco-canvas)',
                   font: '500 14px var(--font-body)',
                   cursor: 'pointer',
                   display: 'inline-flex',
@@ -494,15 +494,15 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
               </button>
               {canCancelRun && (
                 <button
-                  className="hachi-danger-outline-btn"
+                  className="hellaco-danger-outline-btn"
                   onClick={() => onCancelRun(item.id)}
                   style={{
                     height: '40px',
                     padding: '0 14px',
                     borderRadius: '10px',
-                    border: '0.5px solid var(--hachi-line)',
-                    background: 'var(--hachi-canvas)',
-                    color: 'var(--hachi-danger)',
+                    border: '0.5px solid var(--hellaco-line)',
+                    background: 'var(--hellaco-canvas)',
+                    color: 'var(--hellaco-danger)',
                     font: '500 14px var(--font-body)',
                     cursor: 'pointer',
                     display: 'inline-flex',
@@ -519,15 +519,15 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
           {isRoutine && (
             <>
               <button
-                className="hachi-cancel-btn"
+                className="hellaco-cancel-btn"
                 onClick={() => onRunNow(item.id)}
                 style={{
                   flex: 1,
                   height: '40px',
                   borderRadius: '10px',
-                  border: '1px solid var(--hachi-trust)',
+                  border: '1px solid var(--hellaco-trust)',
                   background: 'transparent',
-                  color: 'var(--hachi-trust)',
+                  color: 'var(--hellaco-trust)',
                   font: '500 14px var(--font-body)',
                   cursor: 'pointer',
                 }}
@@ -535,15 +535,15 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
                 Run now
               </button>
               <button
-                className="hachi-pause-resume-btn"
+                className="hellaco-pause-resume-btn"
                 onClick={() => onTogglePause(item.id)}
                 style={{
                   flex: 1,
                   height: '40px',
                   borderRadius: '10px',
-                  border: '0.5px solid var(--hachi-line)',
-                  background: 'var(--hachi-canvas)',
-                  color: 'var(--hachi-ink)',
+                  border: '0.5px solid var(--hellaco-line)',
+                  background: 'var(--hellaco-canvas)',
+                  color: 'var(--hellaco-ink)',
                   font: '500 14px var(--font-body)',
                   cursor: 'pointer',
                 }}
@@ -553,15 +553,15 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
               {/* Delete routine — two-step confirmation */}
               {!confirmDelete ? (
                 <button
-                  className="hachi-danger-outline-btn"
+                  className="hellaco-danger-outline-btn"
                   onClick={() => setConfirmDelete(true)}
                   style={{
                     height: '40px',
                     padding: '0 14px',
                     borderRadius: '10px',
-                    border: '0.5px solid var(--hachi-line)',
-                    background: 'var(--hachi-canvas)',
-                    color: 'var(--hachi-danger)',
+                    border: '0.5px solid var(--hellaco-line)',
+                    background: 'var(--hellaco-canvas)',
+                    color: 'var(--hellaco-danger)',
                     font: '500 14px var(--font-body)',
                     cursor: 'pointer',
                     display: 'inline-flex',
@@ -578,12 +578,12 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
                   alignItems: 'center',
                   gap: '8px',
                   padding: '8px 12px',
-                  background: 'var(--hachi-danger-tint)',
-                  border: '0.5px solid var(--hachi-danger)',
+                  background: 'var(--hellaco-danger-tint)',
+                  border: '0.5px solid var(--hellaco-danger)',
                   borderRadius: '10px',
                   flexShrink: 0,
                 }}>
-                  <span style={{ fontSize: '13px', color: 'var(--hachi-danger-fg)', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '13px', color: 'var(--hellaco-danger-fg)', whiteSpace: 'nowrap' }}>
                     Delete this routine?
                   </span>
                   <button
@@ -593,7 +593,7 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
                       padding: '0 11px',
                       borderRadius: '8px',
                       border: 'none',
-                      background: 'var(--hachi-danger)',
+                      background: 'var(--hellaco-danger)',
                       color: '#fff',
                       font: '500 13px var(--font-body)',
                       cursor: 'pointer',
@@ -607,9 +607,9 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
                       height: '44px',
                       padding: '0 11px',
                       borderRadius: '8px',
-                      border: '0.5px solid var(--hachi-line)',
-                      background: 'var(--hachi-canvas)',
-                      color: 'var(--hachi-ink)',
+                      border: '0.5px solid var(--hellaco-line)',
+                      background: 'var(--hellaco-canvas)',
+                      color: 'var(--hellaco-ink)',
                       font: '500 13px var(--font-body)',
                       cursor: 'pointer',
                     }}
@@ -622,15 +622,15 @@ function WorkDetail({ item, packRoster, onClose, onRetry, onCancelRun, onRunNow,
           )}
           {isTask && (
             <button
-              className="hachi-retry-btn"
+              className="hellaco-retry-btn"
               onClick={() => onWatchLive(item.id)}
               style={{
                 flex: 1,
                 height: '40px',
                 borderRadius: '10px',
                 border: '0.5px solid transparent',
-                background: 'var(--hachi-brand)',
-                color: 'var(--hachi-canvas)',
+                background: 'var(--hellaco-brand)',
+                color: 'var(--hellaco-canvas)',
                 font: '500 14px var(--font-body)',
                 cursor: 'pointer',
                 display: 'inline-flex',
@@ -660,17 +660,17 @@ function SpendLens() {
       <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '48px 0' }}>
         <div
           style={{
-            background: 'var(--hachi-surface)',
-            border: '0.5px solid var(--hachi-line)',
+            background: 'var(--hellaco-surface)',
+            border: '0.5px solid var(--hellaco-line)',
             borderRadius: '16px',
             padding: '40px',
             textAlign: 'center',
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             fontSize: '14px',
             lineHeight: '22px',
           }}
         >
-          No spend yet. Run a task and Hachi will show exactly what it cost — token burn,
+          No spend yet. Run a task and Hellaco will show exactly what it cost — token burn,
           tidy-ups, and where the money went — right here.
         </div>
       </div>
@@ -692,14 +692,14 @@ function SpendLens() {
 
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div style={{ fontSize: '14px', color: 'var(--hachi-muted)', lineHeight: '22px', maxWidth: '680px' }}>
-        Cost is a feature here, never hidden — what Hachi spent, what it reclaimed by tidying its own memory, and where the money went.
+      <div style={{ fontSize: '14px', color: 'var(--hellaco-muted)', lineHeight: '22px', maxWidth: '680px' }}>
+        Cost is a feature here, never hidden — what Hellaco spent, what it reclaimed by tidying its own memory, and where the money went.
       </div>
 
       {/* stat cards */}
-      <div className="hachi-spend-stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '12px' }}>
-        <div style={{ background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '14px', padding: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'var(--hachi-muted)', marginBottom: '9px' }}>
+      <div className="hellaco-spend-stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '12px' }}>
+        <div style={{ background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '14px', padding: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'var(--hellaco-muted)', marginBottom: '9px' }}>
             <Icon name="hash" size={14} />
             Tokens this session
           </div>
@@ -707,61 +707,61 @@ function SpendLens() {
             {stats.tokens}
           </div>
         </div>
-        <div style={{ background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '14px', padding: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'var(--hachi-muted)', marginBottom: '9px' }}>
+        <div style={{ background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '14px', padding: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'var(--hellaco-muted)', marginBottom: '9px' }}>
             <Icon name="dollar" size={14} />
             Cost this session
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '23px', color: 'var(--hachi-ink)', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '23px', color: 'var(--hellaco-ink)', fontVariantNumeric: 'tabular-nums' }}>
             {stats.cost}
           </div>
         </div>
-        <div style={{ background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '14px', padding: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'var(--hachi-muted)', marginBottom: '9px' }}>
+        <div style={{ background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '14px', padding: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'var(--hellaco-muted)', marginBottom: '9px' }}>
             <Icon name="refresh" size={14} />
             Reclaimed by tidying
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '23px', color: 'var(--hachi-success)', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '23px', color: 'var(--hellaco-success)', fontVariantNumeric: 'tabular-nums' }}>
             {stats.reclaimed}
           </div>
         </div>
-        <div style={{ background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '14px', padding: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'var(--hachi-muted)', marginBottom: '9px' }}>
+        <div style={{ background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '14px', padding: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'var(--hellaco-muted)', marginBottom: '9px' }}>
             <Icon name="cpu" size={14} />
             Effective memory
           </div>
           <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '23px', fontVariantNumeric: 'tabular-nums' }}>
-            {stats.effective}<span style={{ fontSize: '13px', color: 'var(--hachi-muted)', fontWeight: 400 }}> of 200K</span>
+            {stats.effective}<span style={{ fontSize: '13px', color: 'var(--hellaco-muted)', fontWeight: 400 }}> of 200K</span>
           </div>
         </div>
       </div>
 
       {/* burn bars + cumulative line */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
-        <div style={{ flex: '1 1 400px', minWidth: 0, background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '16px', padding: '18px' }}>
+        <div style={{ flex: '1 1 400px', minWidth: 0, background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '16px', padding: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <span style={{ fontWeight: 500, fontSize: '14px' }}>Token burn by turn</span>
             {spendBars.length > 0 && (
-              <span style={{ display: 'flex', gap: '12px', fontSize: '11.5px', color: 'var(--hachi-muted)' }}>
+              <span style={{ display: 'flex', gap: '12px', fontSize: '11.5px', color: 'var(--hellaco-muted)' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <span style={{ width: '9px', height: '9px', borderRadius: '2px', background: 'var(--hachi-trust)' }} />
+                  <span style={{ width: '9px', height: '9px', borderRadius: '2px', background: 'var(--hellaco-trust)' }} />
                   in
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <span style={{ width: '9px', height: '9px', borderRadius: '2px', background: 'var(--hachi-trust)', opacity: 0.4 }} />
+                  <span style={{ width: '9px', height: '9px', borderRadius: '2px', background: 'var(--hellaco-trust)', opacity: 0.4 }} />
                   out
                 </span>
               </span>
             )}
           </div>
-          {/* HACHI-018: show placeholder when there are no turns yet */}
+          {/* HELLACO-018: show placeholder when there are no turns yet */}
           {spendBars.length === 0 ? (
             <div style={{
               height: '150px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               fontSize: '13px',
               fontStyle: 'italic',
             }}>
@@ -776,14 +776,14 @@ function SpendLens() {
               >
                 {spendBars.map(b => (
                   <div key={b.n} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: '2px', height: '100%' }}>
-                    <div style={{ height: b.outPct + '%', background: 'var(--hachi-trust)', opacity: 0.4, borderRadius: '3px 3px 0 0', minHeight: '2px' }} />
-                    <div style={{ height: b.inPct + '%', background: 'var(--hachi-trust)', borderRadius: '0 0 3px 3px', minHeight: '2px' }} />
+                    <div style={{ height: b.outPct + '%', background: 'var(--hellaco-trust)', opacity: 0.4, borderRadius: '3px 3px 0 0', minHeight: '2px' }} />
+                    <div style={{ height: b.inPct + '%', background: 'var(--hellaco-trust)', borderRadius: '0 0 3px 3px', minHeight: '2px' }} />
                   </div>
                 ))}
               </div>
               <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
                 {spendBars.map(b => (
-                  <span key={b.n} style={{ flex: 1, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--hachi-muted)' }}>
+                  <span key={b.n} style={{ flex: 1, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--hellaco-muted)' }}>
                     #{b.n}
                   </span>
                 ))}
@@ -792,10 +792,10 @@ function SpendLens() {
           )}
         </div>
 
-        <div style={{ flex: '1 1 320px', minWidth: 0, background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '16px', padding: '18px' }}>
+        <div style={{ flex: '1 1 320px', minWidth: 0, background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '16px', padding: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <span style={{ fontWeight: 500, fontSize: '14px' }}>Cost so far</span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--hachi-trust)' }}>{cumLast}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--hellaco-trust)' }}>{cumLast}</span>
           </div>
           <svg
             role="img"
@@ -804,10 +804,10 @@ function SpendLens() {
             preserveAspectRatio="none"
             style={{ width: '100%', height: '150px', display: 'block' }}
           >
-            <polygon points={areaPts} fill="var(--hachi-trust-tint)" />
-            <polyline points={linePts} fill="none" stroke="var(--hachi-trust)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+            <polygon points={areaPts} fill="var(--hellaco-trust-tint)" />
+            <polyline points={linePts} fill="none" stroke="var(--hellaco-trust)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
           </svg>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--hachi-muted)', marginTop: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--hellaco-muted)', marginTop: '8px' }}>
             <span>turn {spendBars.length > 0 ? spendBars[0].n : 1}</span>
             <span>turn {spendBars.length > 0 ? spendBars[spendBars.length - 1].n : 1}</span>
           </div>
@@ -816,43 +816,43 @@ function SpendLens() {
 
       {/* tidy-ups + donut */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
-        <div style={{ flex: '2 1 400px', minWidth: 0, background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '16px', padding: '18px' }}>
+        <div style={{ flex: '2 1 400px', minWidth: 0, background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '16px', padding: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '16px' }}>
-            <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}><Icon name="refresh" size={16} /></span>
-            <span style={{ fontWeight: 500, fontSize: '14px' }}>Tidy-ups — what Hachi reclaimed</span>
+            <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}><Icon name="refresh" size={16} /></span>
+            <span style={{ fontWeight: 500, fontSize: '14px' }}>Tidy-ups — what Hellaco reclaimed</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {tidiesRows.map((c, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--hachi-muted)', width: '42px', flexShrink: 0 }}>{c.ts}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--hellaco-muted)', width: '42px', flexShrink: 0 }}>{c.ts}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', height: '22px', borderRadius: '5px', overflow: 'hidden', background: 'var(--hachi-line)' }}>
-                    <div style={{ width: c.afterPct + '%', background: 'var(--hachi-trust)', minWidth: '3px' }} />
-                    <div style={{ flex: 1, background: 'var(--hachi-success-tint)', display: 'flex', alignItems: 'center', paddingLeft: '10px' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--hachi-success-fg)' }}>−{c.reclaimedK} reclaimed</span>
+                  <div style={{ display: 'flex', height: '22px', borderRadius: '5px', overflow: 'hidden', background: 'var(--hellaco-line)' }}>
+                    <div style={{ width: c.afterPct + '%', background: 'var(--hellaco-trust)', minWidth: '3px' }} />
+                    <div style={{ flex: 1, background: 'var(--hellaco-success-tint)', display: 'flex', alignItems: 'center', paddingLeft: '10px' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--hellaco-success-fg)' }}>−{c.reclaimedK} reclaimed</span>
                     </div>
                   </div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--hachi-muted)', marginTop: '5px' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--hellaco-muted)', marginTop: '5px' }}>
                     {c.beforeK} → {c.afterK} tokens
                   </div>
                 </div>
               </div>
             ))}
           </div>
-          <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '0.5px solid var(--hachi-line)', display: 'flex', alignItems: 'center', gap: '9px' }}>
-            <span style={{ color: 'var(--hachi-success)', display: 'inline-flex' }}><Icon name="sparkles" size={15} /></span>
-            <span style={{ fontSize: '13px', color: 'var(--hachi-muted)' }}>
+          <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '0.5px solid var(--hellaco-line)', display: 'flex', alignItems: 'center', gap: '9px' }}>
+            <span style={{ color: 'var(--hellaco-success)', display: 'inline-flex' }}><Icon name="sparkles" size={15} /></span>
+            <span style={{ fontSize: '13px', color: 'var(--hellaco-muted)' }}>
               Tidying reclaimed{' '}
-              <b style={{ color: 'var(--hachi-ink)', fontFamily: 'var(--font-mono)' }}>{reclaimedTotalK}</b>
-              {' '}tokens this session — Hachi spends, then cleans up after itself.
+              <b style={{ color: 'var(--hellaco-ink)', fontFamily: 'var(--font-mono)' }}>{reclaimedTotalK}</b>
+              {' '}tokens this session — Hellaco spends, then cleans up after itself.
             </span>
           </div>
         </div>
 
-        <div style={{ flex: '1 1 240px', minWidth: 0, background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '16px', padding: '18px' }}>
+        <div style={{ flex: '1 1 240px', minWidth: 0, background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '16px', padding: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', marginBottom: '14px' }}>
             <span style={{ fontWeight: 500, fontSize: '14px' }}>Where it went</span>
-            <span style={{ fontSize: '11px', color: 'var(--hachi-muted)' }}>this session</span>
+            <span style={{ fontSize: '11px', color: 'var(--hellaco-muted)' }}>this session</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', position: 'relative' }}>
             <svg
@@ -862,7 +862,7 @@ function SpendLens() {
               style={{ width: '140px', height: '140px', display: 'block' }}
             >
               <g transform="rotate(-90 64 64)">
-                <circle cx="64" cy="64" r="54" fill="none" stroke="var(--hachi-line)" strokeWidth="16" />
+                <circle cx="64" cy="64" r="54" fill="none" stroke="var(--hellaco-line)" strokeWidth="16" />
                 {donut.map((seg, i) => (
                   <circle
                     key={i}
@@ -875,10 +875,10 @@ function SpendLens() {
                   />
                 ))}
               </g>
-              <text x="64" y="60" textAnchor="middle" style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '17px', fill: 'var(--hachi-ink)' }}>
+              <text x="64" y="60" textAnchor="middle" style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '17px', fill: 'var(--hellaco-ink)' }}>
                 {spendTotalCost}
               </text>
-              <text x="64" y="76" textAnchor="middle" style={{ fontFamily: 'var(--font-body)', fontSize: '9px', fill: 'var(--hachi-muted)' }}>
+              <text x="64" y="76" textAnchor="middle" style={{ fontFamily: 'var(--font-body)', fontSize: '9px', fill: 'var(--hellaco-muted)' }}>
                 total
               </text>
             </svg>
@@ -887,7 +887,7 @@ function SpendLens() {
             {modelRows.map((mm, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '12.5px' }}>
                 <span style={{ width: '9px', height: '9px', borderRadius: '3px', background: mm.color, flexShrink: 0 }} />
-                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--hachi-muted)' }}>{mm.name}</span>
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--hellaco-muted)' }}>{mm.name}</span>
                 <span style={{ fontFamily: 'var(--font-mono)', color: mm.costColor }}>{mm.costStr}</span>
               </div>
             ))}
@@ -904,27 +904,27 @@ function ActivityLens() {
   const toolCalls = useStore(s => s.toolCalls)
 
   const evColor: Record<string, string> = {
-    ok: 'var(--hachi-success)',
-    info: 'var(--hachi-trust)',
-    warn: 'var(--hachi-working)',
-    error: 'var(--hachi-danger)',
-    muted: 'var(--hachi-muted)',
+    ok: 'var(--hellaco-success)',
+    info: 'var(--hellaco-trust)',
+    warn: 'var(--hellaco-working)',
+    error: 'var(--hellaco-danger)',
+    muted: 'var(--hellaco-muted)',
   }
 
   return (
     <div style={{ maxWidth: '920px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div style={{ fontSize: '14px', color: 'var(--hachi-muted)', lineHeight: '22px', maxWidth: '680px' }}>
-        Everything Hachi did, in order — the event stream and every tool call. Shown because you're in operator view.
+      <div style={{ fontSize: '14px', color: 'var(--hellaco-muted)', lineHeight: '22px', maxWidth: '680px' }}>
+        Everything Hellaco did, in order — the event stream and every tool call. Shown because you're in operator view.
       </div>
 
       {/* events */}
       <div
         role="table"
         aria-label="Recent events"
-        style={{ background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '16px', overflow: 'hidden' }}
+        style={{ background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '16px', overflow: 'hidden' }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '14px 16px', borderBottom: '0.5px solid var(--hachi-line)' }}>
-          <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}><Icon name="work" size={15} /></span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '14px 16px', borderBottom: '0.5px solid var(--hellaco-line)' }}>
+          <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}><Icon name="work" size={15} /></span>
           <span style={{ fontWeight: 500, fontSize: '14px' }}>Recent events</span>
         </div>
         <div role="rowgroup">
@@ -937,14 +937,14 @@ function ActivityLens() {
                 alignItems: 'center',
                 gap: '13px',
                 padding: '10px 16px',
-                borderBottom: '0.5px solid var(--hachi-line)',
+                borderBottom: '0.5px solid var(--hellaco-line)',
                 fontSize: '13px',
               }}
             >
-              <span role="cell" aria-label={`Time: ${e.t}`} style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--hachi-muted)', flexShrink: 0 }}>{e.t}</span>
-              <span aria-hidden="true" style={{ width: '7px', height: '7px', borderRadius: '2px', background: evColor[e.lvl] ?? 'var(--hachi-muted)', flexShrink: 0 }} />
-              <span role="cell" aria-label={`Event: ${e.type}, level ${e.lvl}`} style={{ color: 'var(--hachi-ink)', minWidth: '150px', flexShrink: 0 }}>{e.type}</span>
-              <span role="cell" aria-label={`Detail: ${e.d}`} style={{ color: 'var(--hachi-muted)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.d}</span>
+              <span role="cell" aria-label={`Time: ${e.t}`} style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--hellaco-muted)', flexShrink: 0 }}>{e.t}</span>
+              <span aria-hidden="true" style={{ width: '7px', height: '7px', borderRadius: '2px', background: evColor[e.lvl] ?? 'var(--hellaco-muted)', flexShrink: 0 }} />
+              <span role="cell" aria-label={`Event: ${e.type}, level ${e.lvl}`} style={{ color: 'var(--hellaco-ink)', minWidth: '150px', flexShrink: 0 }}>{e.type}</span>
+              <span role="cell" aria-label={`Detail: ${e.d}`} style={{ color: 'var(--hellaco-muted)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.d}</span>
             </div>
           ))}
         </div>
@@ -954,10 +954,10 @@ function ActivityLens() {
       <div
         role="table"
         aria-label="Tool calls"
-        style={{ background: 'var(--hachi-surface)', border: '0.5px solid var(--hachi-line)', borderRadius: '16px', overflow: 'hidden' }}
+        style={{ background: 'var(--hellaco-surface)', border: '0.5px solid var(--hellaco-line)', borderRadius: '16px', overflow: 'hidden' }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '14px 16px', borderBottom: '0.5px solid var(--hachi-line)' }}>
-          <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}><Icon name="terminal" size={15} /></span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '14px 16px', borderBottom: '0.5px solid var(--hellaco-line)' }}>
+          <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}><Icon name="terminal" size={15} /></span>
           <span style={{ fontWeight: 500, fontSize: '14px' }}>Tool calls</span>
         </div>
         <div role="rowgroup">
@@ -970,15 +970,15 @@ function ActivityLens() {
                 alignItems: 'center',
                 gap: '13px',
                 padding: '11px 16px',
-                borderBottom: '0.5px solid var(--hachi-line)',
+                borderBottom: '0.5px solid var(--hellaco-line)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '12.5px',
               }}
             >
-              <span role="cell" aria-label={`Tool: ${t.tool}`} style={{ color: 'var(--hachi-ink)', minWidth: '160px', flexShrink: 0 }}>{t.tool}</span>
-              <span role="cell" aria-label={`Input: ${t.inp}`} style={{ color: 'var(--hachi-muted)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.inp}</span>
-              <span role="cell" aria-label={`Output: ${t.out}`} style={{ color: 'var(--hachi-trust)', flexShrink: 0 }}>{t.out}</span>
-              <span role="cell" aria-label={`Duration: ${t.dur}`} style={{ color: 'var(--hachi-muted)', flexShrink: 0, width: '42px', textAlign: 'right' }}>{t.dur}</span>
+              <span role="cell" aria-label={`Tool: ${t.tool}`} style={{ color: 'var(--hellaco-ink)', minWidth: '160px', flexShrink: 0 }}>{t.tool}</span>
+              <span role="cell" aria-label={`Input: ${t.inp}`} style={{ color: 'var(--hellaco-muted)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.inp}</span>
+              <span role="cell" aria-label={`Output: ${t.out}`} style={{ color: 'var(--hellaco-trust)', flexShrink: 0 }}>{t.out}</span>
+              <span role="cell" aria-label={`Duration: ${t.dur}`} style={{ color: 'var(--hellaco-muted)', flexShrink: 0, width: '42px', textAlign: 'right' }}>{t.dur}</span>
             </div>
           ))}
         </div>
@@ -1012,7 +1012,7 @@ function Work() {
   const showToast = useStore(s => s.showToast)
 
   // load live data on mount, then poll at 6 s intervals.
-  // HACHI-021: pause polling when the tab is hidden to avoid wasting bandwidth.
+  // HELLACO-021: pause polling when the tab is hidden to avoid wasting bandwidth.
   useEffect(() => {
     void loadWork()
     void loadSpend()
@@ -1246,14 +1246,14 @@ function Work() {
         padding: '0 32px',
         height: '68px',
         flexShrink: 0,
-        borderBottom: '0.5px solid var(--hachi-line)',
+        borderBottom: '0.5px solid var(--hellaco-line)',
       }}>
         <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '22px', lineHeight: '26px' }}>
           Work
         </h1>
         <div style={{ flex: 1 }} />
         <button
-          className="hachi-retry-btn"
+          className="hellaco-retry-btn"
           onClick={goChat}
           style={{
             display: 'inline-flex',
@@ -1263,8 +1263,8 @@ function Work() {
             padding: '0 14px',
             borderRadius: '10px',
             border: '0.5px solid transparent',
-            background: 'var(--hachi-brand)',
-            color: 'var(--hachi-canvas)',
+            background: 'var(--hellaco-brand)',
+            color: 'var(--hellaco-canvas)',
             font: '500 13px var(--font-body)',
             cursor: 'pointer',
           }}
@@ -1274,7 +1274,7 @@ function Work() {
         </button>
       </div>
 
-      {/* tabs — HACHI-008: overflow-x scroll so all tabs are reachable at 375px */}
+      {/* tabs — HELLACO-008: overflow-x scroll so all tabs are reachable at 375px */}
       <div
         role="tablist"
         aria-label="Work filters"
@@ -1282,7 +1282,7 @@ function Work() {
           display: 'flex',
           gap: '4px',
           padding: '14px 32px 0',
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
           overflowX: 'auto',
           flexWrap: 'nowrap',
           WebkitOverflowScrolling: 'touch',
@@ -1321,8 +1321,8 @@ function Work() {
                 padding: '9px 14px',
                 border: 'none',
                 background: 'transparent',
-                borderBottom: active ? '2px solid var(--hachi-brand)' : '2px solid transparent',
-                color: active ? 'var(--hachi-ink)' : 'var(--hachi-muted)',
+                borderBottom: active ? '2px solid var(--hellaco-brand)' : '2px solid transparent',
+                color: active ? 'var(--hellaco-ink)' : 'var(--hellaco-muted)',
                 font: '500 14px var(--font-body)',
                 cursor: 'pointer',
                 marginBottom: '-0.5px',
@@ -1332,7 +1332,7 @@ function Work() {
             >
               {t.label}
               {count !== null && count > 0 && (
-                <span style={{ fontSize: '12px', color: 'var(--hachi-muted)' }}>{count}</span>
+                <span style={{ fontSize: '12px', color: 'var(--hellaco-muted)' }}>{count}</span>
               )}
             </button>
           )
@@ -1341,7 +1341,7 @@ function Work() {
 
       {/* scrollable body */}
       <div
-        className="hachi-scroll"
+        className="hellaco-scroll"
         role="tabpanel"
         id="work-tabpanel"
         aria-labelledby={`work-tab-${workFilter}`}
@@ -1356,14 +1356,14 @@ function Work() {
               return (
                 <div
                   key={w.id}
-                  className="hachi-runcard-home"
+                  className="hellaco-runcard-home"
                   role="button"
                   tabIndex={0}
                   onClick={() => handleOpenWork(w)}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpenWork(w); } }}
                   style={{
-                    background: 'var(--hachi-surface)',
-                    border: '0.5px solid var(--hachi-line)',
+                    background: 'var(--hellaco-surface)',
+                    border: '0.5px solid var(--hellaco-line)',
                     borderRadius: '14px',
                     padding: '16px 18px',
                     display: 'flex',
@@ -1372,12 +1372,12 @@ function Work() {
                     cursor: 'pointer',
                   }}
                 >
-                  <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+                  <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
                     <Icon name={w.icon} size={18} />
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 500, fontSize: '15px' }}>{w.title}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginTop: '2px' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginTop: '2px' }}>
                       {w.owner} · {w.when}
                     </div>
                   </div>
@@ -1397,14 +1397,14 @@ function Work() {
                   </span>
                   <span style={{
                     fontSize: '13px',
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                     fontVariantNumeric: 'tabular-nums',
                     minWidth: '54px',
                     textAlign: 'right',
                   }}>
                     {fmtUSD(w.cost)}
                   </span>
-                  <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+                  <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
                     <Icon name="chevron-right" size={16} />
                   </span>
                 </div>
@@ -1417,7 +1417,7 @@ function Work() {
               <div style={{
                 textAlign: 'center',
                 padding: '48px 0',
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 fontSize: '14px',
                 lineHeight: '22px',
               }}>
@@ -1427,7 +1427,7 @@ function Work() {
                   style={{
                     border: 'none',
                     background: 'transparent',
-                    color: 'var(--hachi-trust)',
+                    color: 'var(--hellaco-trust)',
                     font: '500 14px var(--font-body)',
                     cursor: 'pointer',
                     padding: 0,

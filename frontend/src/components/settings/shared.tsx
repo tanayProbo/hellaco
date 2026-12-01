@@ -5,8 +5,8 @@
 import React from 'react';
 
 export const cardStyle: React.CSSProperties = {
-  background: 'var(--hachi-surface)',
-  border: '0.5px solid var(--hachi-line)',
+  background: 'var(--hellaco-surface)',
+  border: '0.5px solid var(--hellaco-line)',
   borderRadius: 16,
   padding: 22,
 };
@@ -24,10 +24,10 @@ export const inputStyle: React.CSSProperties = {
   height: 40,
   padding: '0 12px',
   borderRadius: 10,
-  border: '0.5px solid var(--hachi-line)',
-  background: 'var(--hachi-canvas)',
+  border: '0.5px solid var(--hellaco-line)',
+  background: 'var(--hellaco-canvas)',
   font: '14px var(--font-mono)',
-  color: 'var(--hachi-ink)',
+  color: 'var(--hellaco-ink)',
   outline: 'none',
   boxSizing: 'border-box',
 };
@@ -40,7 +40,7 @@ export const selectStyle: React.CSSProperties = {
 
 export const labelStyle: React.CSSProperties = {
   fontSize: 12,
-  color: 'var(--hachi-muted)',
+  color: 'var(--hellaco-muted)',
   marginBottom: 6,
   display: 'block',
 };
@@ -73,7 +73,7 @@ export function PanelHeader({
           {title}
         </h2>
         {subtitle && (
-          <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginTop: 4 }}>{subtitle}</div>
+          <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 4 }}>{subtitle}</div>
         )}
       </div>
       {right && <div style={{ flexShrink: 0 }}>{right}</div>}
@@ -88,8 +88,8 @@ export function Banner({ message, type }: { message: string; type: 'success' | '
       style={{
         padding: '10px 14px',
         borderRadius: 10,
-        background: type === 'success' ? 'var(--hachi-trust-tint)' : 'var(--hachi-danger-tint)',
-        color: type === 'success' ? 'var(--hachi-trust)' : 'var(--hachi-danger)',
+        background: type === 'success' ? 'var(--hellaco-trust-tint)' : 'var(--hellaco-danger-tint)',
+        color: type === 'success' ? 'var(--hellaco-trust)' : 'var(--hellaco-danger)',
         fontSize: 13,
         marginTop: 12,
       }}

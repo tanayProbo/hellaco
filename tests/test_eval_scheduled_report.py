@@ -1,4 +1,4 @@
-"""Tests for src/hachi/core/eval/scheduled_report.py (E5).
+"""Tests for src/hellaco/core/eval/scheduled_report.py (E5).
 
 All tests are real (no mocking of core logic):
 - EvalReport is built from real SessionStore rows.
@@ -17,8 +17,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
-from hachi.core.eval.report import EvalReport, PerModelStats, RecentFailure
-from hachi.core.eval.scheduled_report import (
+from hellaco.core.eval.report import EvalReport, PerModelStats, RecentFailure
+from hellaco.core.eval.scheduled_report import (
     due_for_report,
     generate_failure_report_artifact,
     maybe_generate_report,
@@ -26,7 +26,7 @@ from hachi.core.eval.scheduled_report import (
     render_report_markdown,
     write_last_report_at,
 )
-from hachi.core.session_store import SessionStore
+from hellaco.core.session_store import SessionStore
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -173,7 +173,7 @@ class TestRenderReportMarkdown:
 
     def test_markdown_starts_with_h1(self) -> None:
         md = render_report_markdown(EvalReport())
-        assert md.startswith("# Hachi Weekly Failure Report")
+        assert md.startswith("# Hellaco Weekly Failure Report")
 
 
 # ---------------------------------------------------------------------------
@@ -466,7 +466,7 @@ class TestMaybeGenerateReport:
 
 
 # ---------------------------------------------------------------------------
-# CLI — hachi eval snapshot
+# CLI — hellaco eval snapshot
 # ---------------------------------------------------------------------------
 
 
@@ -474,13 +474,13 @@ class TestEvalSnapshotCLI:
     def test_exit_zero_and_prints_path(self, tmp_path: Path) -> None:
         from typer.testing import CliRunner
 
-        from hachi.cli.commands.eval import eval_app
+        from hellaco.cli.commands.eval import eval_app
 
         db_path = tmp_path / "test.db"
         test_store = SessionStore(db_path=str(db_path))
 
         runner = CliRunner()
-        with patch("hachi.cli.commands.eval._open_store", return_value=test_store):
+        with patch("hellaco.cli.commands.eval._open_store", return_value=test_store):
             result = runner.invoke(
                 eval_app,
                 ["snapshot", "--out", str(tmp_path / "snap_out")],
@@ -492,14 +492,14 @@ class TestEvalSnapshotCLI:
     def test_writes_md_file(self, tmp_path: Path) -> None:
         from typer.testing import CliRunner
 
-        from hachi.cli.commands.eval import eval_app
+        from hellaco.cli.commands.eval import eval_app
 
         db_path = tmp_path / "test.db"
         test_store = SessionStore(db_path=str(db_path))
         out_dir = tmp_path / "snap_out"
 
         runner = CliRunner()
-        with patch("hachi.cli.commands.eval._open_store", return_value=test_store):
+        with patch("hellaco.cli.commands.eval._open_store", return_value=test_store):
             runner.invoke(eval_app, ["snapshot", "--out", str(out_dir)])
 
         md_files = list(out_dir.glob("eval-report-*.md"))
@@ -508,14 +508,14 @@ class TestEvalSnapshotCLI:
     def test_writes_json_file(self, tmp_path: Path) -> None:
         from typer.testing import CliRunner
 
-        from hachi.cli.commands.eval import eval_app
+        from hellaco.cli.commands.eval import eval_app
 
         db_path = tmp_path / "test.db"
         test_store = SessionStore(db_path=str(db_path))
         out_dir = tmp_path / "snap_out"
 
         runner = CliRunner()
-        with patch("hachi.cli.commands.eval._open_store", return_value=test_store):
+        with patch("hellaco.cli.commands.eval._open_store", return_value=test_store):
             runner.invoke(eval_app, ["snapshot", "--out", str(out_dir)])
 
         json_files = list(out_dir.glob("eval-report-*.json"))
@@ -527,14 +527,14 @@ class TestEvalSnapshotCLI:
     def test_marker_file_written(self, tmp_path: Path) -> None:
         from typer.testing import CliRunner
 
-        from hachi.cli.commands.eval import eval_app
+        from hellaco.cli.commands.eval import eval_app
 
         db_path = tmp_path / "test.db"
         test_store = SessionStore(db_path=str(db_path))
         out_dir = tmp_path / "snap_out"
 
         runner = CliRunner()
-        with patch("hachi.cli.commands.eval._open_store", return_value=test_store):
+        with patch("hellaco.cli.commands.eval._open_store", return_value=test_store):
             runner.invoke(eval_app, ["snapshot", "--out", str(out_dir)])
 
         marker = out_dir / ".last_report.json"
@@ -545,13 +545,13 @@ class TestEvalSnapshotCLI:
     def test_output_mentions_turns_and_failure_rate(self, tmp_path: Path) -> None:
         from typer.testing import CliRunner
 
-        from hachi.cli.commands.eval import eval_app
+        from hellaco.cli.commands.eval import eval_app
 
         db_path = tmp_path / "test.db"
         test_store = SessionStore(db_path=str(db_path))
 
         runner = CliRunner()
-        with patch("hachi.cli.commands.eval._open_store", return_value=test_store):
+        with patch("hellaco.cli.commands.eval._open_store", return_value=test_store):
             result = runner.invoke(
                 eval_app, ["snapshot", "--out", str(tmp_path / "out")]
             )

@@ -9,13 +9,13 @@
 | **Blocks** | nothing |
 | **Effort** | ~2 days |
 | **Difficulty** | Low (mechanical) |
-| **Files you will touch** | `src/hachi/core/runtime/resume.py`, `src/hachi/core/runtime/protocols.py` (new, or an existing `core` protocol module), `src/hachi/cli/main.py`, `pyproject.toml`, `tests/test_cold_start_resume.py` |
+| **Files you will touch** | `src/hellaco/core/runtime/resume.py`, `src/hellaco/core/runtime/protocols.py` (new, or an existing `core` protocol module), `src/hellaco/cli/main.py`, `pyproject.toml`, `tests/test_cold_start_resume.py` |
 
 ---
 
 ## 1. Brief
 
-`core/runtime/resume.py` imports `hachi.cli.main`, reads the module global `_ACTIVE_RUNTIME`,
+`core/runtime/resume.py` imports `hellaco.cli.main`, reads the module global `_ACTIVE_RUNTIME`,
 and touches the private `_agents` / `_agents_lock` attributes on it — the only `core → cli`
 import in the repo, kept legal by a standing `import-linter` exemption. Replace it with a
 small `SessionRuntime` protocol defined in `core`, injected from the edge, and **delete the
@@ -29,11 +29,11 @@ the seam exists. Do not attempt it first; you would write the protocol twice.
 
 This is the one *genuine* layering inversion in the codebase, and it is worth being precise
 about that. CF-2 leans on `boot_agent` / `AgentSession` living outside `core` as evidence of
-inverted layering — but they live in `src/hachi/gateway/orchestrator.py`, which is
-**correct service-layer placement**, not an inversion. There is no `src/hachi/core/orchestrator.py`.
+inverted layering — but they live in `src/hellaco/gateway/orchestrator.py`, which is
+**correct service-layer placement**, not an inversion. There is no `src/hellaco/core/orchestrator.py`.
 Strip that away and one real violation remains: the **engine reaching up into the CLI**.
 
-While it stands, `hachi.core` cannot be imported without the Typer app being importable, the
+While it stands, `hellaco.core` cannot be imported without the Typer app being importable, the
 `forbidden` contract that is supposed to protect the engine has a hole in it, and any future
 `core → cli` import can be waved through with "there's already an exemption". Closing it
 makes the rail mean what it says.
@@ -46,7 +46,7 @@ makes the rail mean what it says.
 
 ### 3.1 The four touch points, all inside `_do_resume`
 
-`src/hachi/core/runtime/resume.py:108` — `def _do_resume(session_id: str, context: dict[str, Any], cursor: int) -> str:`
+`src/hellaco/core/runtime/resume.py:108` — `def _do_resume(session_id: str, context: dict[str, Any], cursor: int) -> str:`
 
 **`:121-126`** — the import and the global read:
 
@@ -54,7 +54,7 @@ makes the rail mean what it says.
     # Resolve the active in-process runtime (set by _start_gateway_server / gateway command).
     # Read via the module object so monkeypatching and late writes are visible at call time.
     try:
-        import hachi.cli.main as _main_mod
+        import hellaco.cli.main as _main_mod
 
         runtime = getattr(_main_mod, "_ACTIVE_RUNTIME", None)
     except ImportError as exc:
@@ -77,8 +77,8 @@ makes the rail mean what it says.
 Confirm the whole surface in one command:
 
 ```bash
-grep -n "_agents_lock\|_agents\.get\|rehydrate_session\|import hachi.cli.main\|_ACTIVE_RUNTIME" \
-  src/hachi/core/runtime/resume.py
+grep -n "_agents_lock\|_agents\.get\|rehydrate_session\|import hellaco.cli.main\|_ACTIVE_RUNTIME" \
+  src/hellaco/core/runtime/resume.py
 # 113 (docstring), 124, 126, 135 (message), 145, 146, 158
 ```
 
@@ -94,18 +94,18 @@ The contract it punches a hole in is declared at `pyproject.toml:195-211`, named
 name = "the engine must not import the UI/entry edges (cli, tui)"
 type = "forbidden"
 source_modules = [
-    "hachi.core",
-    "hachi.og_engine",
-    "hachi.tools",
-    "hachi.jobs",
-    "hachi.integrations",
+    "hellaco.core",
+    "hellaco.og_engine",
+    "hellaco.tools",
+    "hellaco.jobs",
+    "hellaco.integrations",
 ]
-forbidden_modules = ["hachi.cli", "hachi.tui"]
+forbidden_modules = ["hellaco.cli", "hellaco.tui"]
 ignore_imports = [
     # SEAM: cold-start resume needs the CLI's Typer app to rebuild a session's
     # command context. Lazy import inside resume(); should move behind a control-plane
     # protocol so core no longer names the CLI. Tracked as an honest seam in memory.
-    "hachi.core.runtime.resume -> hachi.cli.main",
+    "hellaco.core.runtime.resume -> hellaco.cli.main",
 ]
 ```
 
@@ -120,7 +120,7 @@ holding an `_InProcessGatewayRuntime` instance (`cli/main.py:2710`):
 ```python
 #: Module-level slot for the most-recently-created in-process gateway runtime.
 #: Set by :func:`_start_gateway_server` and the ``gateway`` command so that
-#: :func:`~hachi.core.runtime.resume._do_resume` can call
+#: :func:`~hellaco.core.runtime.resume._do_resume` can call
 #: :meth:`_InProcessGatewayRuntime.rehydrate_session` on cold-start resume
 #: without importing the CLI or threading a runtime reference through every layer.
 _ACTIVE_RUNTIME: "_InProcessGatewayRuntime | None" = None
@@ -133,8 +133,8 @@ direction.)
 **This matters operationally, not just cosmetically: the stated justification would survive
 [T-41](T-41-extract-in-process-runtime.md) while the real dependency would not.** A reader
 who trusts the comment concludes the seam is load-bearing forever. It is not — after T-41
-the runtime class lives in `hachi.gateway.in_process_runtime`, and `core` importing
-`hachi.gateway` is governed by a *different* contract (`pyproject.toml:213+`, "the engine
+the runtime class lives in `hellaco.gateway.in_process_runtime`, and `core` importing
+`hellaco.gateway` is governed by a *different* contract (`pyproject.toml:213+`, "the engine
 must not import the gateway service"). So T-41 does not fix this seam by itself; it just
 removes the last excuse for it.
 
@@ -159,7 +159,7 @@ and `.venv/Lib/site-packages/importlinter/application/contract_utils.py:88-91`:
 ```
 
 So an exemption that no longer matches a real import **raises** `No matches for ignored
-import hachi.core.runtime.resume -> hachi.cli.main.` This gives you a free, unambiguous
+import hellaco.core.runtime.resume -> hellaco.cli.main.` This gives you a free, unambiguous
 completion check: **remove the import and leave the exemption in place — the linter will
 fail. Then delete the exemption and it passes.** If you delete the exemption and the linter
 fails with a *contract violation* instead, you have missed an import.
@@ -171,7 +171,7 @@ invent a repro. Here is how to see the problem:
 
 ```bash
 # 1. The engine names the CLI — the only such import in the repo.
-grep -rn "hachi\.cli" src/hachi/core/ src/hachi/og_engine/ src/hachi/tools/ src/hachi/jobs/ src/hachi/integrations/
+grep -rn "hellaco\.cli" src/hellaco/core/ src/hellaco/og_engine/ src/hellaco/tools/ src/hellaco/jobs/ src/hellaco/integrations/
 
 # 2. The rail that forbids it has a hole cut for exactly that line.
 sed -n '195,211p' pyproject.toml
@@ -181,9 +181,9 @@ sed -n '195,211p' pyproject.toml
 uv run lint-imports
 ```
 
-**You will see now:** step 1 prints `src/hachi/core/runtime/resume.py:113`, `:124`; step 3
+**You will see now:** step 1 prints `src/hellaco/core/runtime/resume.py:113`, `:124`; step 3
 (with the exemption commented out) reports the forbidden contract BROKEN with
-`hachi.core.runtime.resume -> hachi.cli.main`.
+`hellaco.core.runtime.resume -> hellaco.cli.main`.
 **You should see after the fix:** step 1 prints nothing; step 3 is green *with no exemption
 present*; `grep -c "ignore_imports" pyproject.toml` has dropped by one occurrence in that
 contract.
@@ -192,7 +192,7 @@ contract.
 
 A protocol in `core`, an injected instance, and no exemption.
 
-**New (or added to an existing `core` protocol module):** `src/hachi/core/runtime/protocols.py`
+**New (or added to an existing `core` protocol module):** `src/hellaco/core/runtime/protocols.py`
 
 ```python
 """Structural contracts the engine depends on, implemented at the service edge."""
@@ -206,7 +206,7 @@ from typing import Any, Protocol, runtime_checkable
 class SessionRuntime(Protocol):
     """The minimum surface cold-start resume needs from a live gateway runtime.
 
-    Implemented by ``hachi.gateway.in_process_runtime._InProcessGatewayRuntime``.
+    Implemented by ``hellaco.gateway.in_process_runtime._InProcessGatewayRuntime``.
     ``core`` must never name that class.
     """
 
@@ -224,7 +224,7 @@ class SessionRuntime(Protocol):
 downward instead of `core` importing upward:
 
 ```python
-# src/hachi/core/runtime/protocols.py (continued)
+# src/hellaco/core/runtime/protocols.py (continued)
 
 _ACTIVE_SESSION_RUNTIME: SessionRuntime | None = None
 
@@ -240,10 +240,10 @@ def get_active_session_runtime() -> SessionRuntime | None:
     return _ACTIVE_SESSION_RUNTIME
 ```
 
-**`resume.py` after** — no import of `hachi.cli`, no private attribute access:
+**`resume.py` after** — no import of `hellaco.cli`, no private attribute access:
 
 ```python
-    from hachi.core.runtime.protocols import get_active_session_runtime
+    from hellaco.core.runtime.protocols import get_active_session_runtime
 
     runtime = get_active_session_runtime()
     if runtime is None:
@@ -293,10 +293,10 @@ def get_active_session_runtime() -> SessionRuntime | None:
 
 ### Commit 2 — introduce the protocol and switch the call site
 
-3. Create `src/hachi/core/runtime/protocols.py` with `SessionRuntime`,
+3. Create `src/hellaco/core/runtime/protocols.py` with `SessionRuntime`,
    `set_active_session_runtime`, `get_active_session_runtime`.
 4. Add `get_live_session` and `rehydrate` to `_InProcessGatewayRuntime` (in
-   `src/hachi/gateway/in_process_runtime.py` after T-41). Both are 2–3 lines wrapping code
+   `src/hellaco/gateway/in_process_runtime.py` after T-41). Both are 2–3 lines wrapping code
    that already exists. **Do not delete `rehydrate_session`.**
 5. Rewrite `resume.py:121-126` to call `get_active_session_runtime()`; delete the
    `try/except ImportError` block — with no import there is nothing to catch. Keep the
@@ -304,17 +304,17 @@ def get_active_session_runtime() -> SessionRuntime | None:
 6. Rewrite `resume.py:145-146` to `agent_session = runtime.get_live_session(session_id)`.
 7. Rewrite `resume.py:158` to `rehydrated = runtime.rehydrate(session_id)`.
 8. Fix the stale docstring at `resume.py:113` (it names
-   `hachi.cli.main._InProcessGatewayRuntime.rehydrate_session`).
+   `hellaco.cli.main._InProcessGatewayRuntime.rehydrate_session`).
 9. In `cli/main.py`: replace both `_ACTIVE_RUNTIME` assignments with
    `set_active_session_runtime(runtime)`; delete the `_ACTIVE_RUNTIME` slot at `:2710` and
    its comment block.
 10. Update `tests/test_cold_start_resume.py` — it patches
-    `"hachi.cli.main._ACTIVE_RUNTIME"` (3 patch strings in that file). Point them at
+    `"hellaco.cli.main._ACTIVE_RUNTIME"` (3 patch strings in that file). Point them at
     `set_active_session_runtime`, or at
-    `"hachi.core.runtime.protocols._ACTIVE_SESSION_RUNTIME"`. Prefer the **setter** — it is
+    `"hellaco.core.runtime.protocols._ACTIVE_SESSION_RUNTIME"`. Prefer the **setter** — it is
     the supported entry point and survives a future rename of the slot.
 11. **Leave `pyproject.toml` untouched.** Run `uv run lint-imports`. It must now FAIL with
-    `No matches for ignored import hachi.core.runtime.resume -> hachi.cli.main.` That
+    `No matches for ignored import hellaco.core.runtime.resume -> hellaco.cli.main.` That
     failure is your proof the import is gone (§3.4).
 
 ### Commit 3 — delete the exemption
@@ -335,7 +335,7 @@ refactor.** There is no bug, so the instrument is a **characterization test** pl
 - **They must assert:** the real import graph of the shipped package, and real resume
   behaviour through the protocol — not a mock's return value.
 - **`test_core_does_not_import_the_cli` MUST FAIL before the fix** with
-  `AssertionError: core still names the CLI: ['src/hachi/core/runtime/resume.py']`.
+  `AssertionError: core still names the CLI: ['src/hellaco/core/runtime/resume.py']`.
 
 ```python
 # sketch — adapt to the repo's existing fixtures
@@ -345,19 +345,19 @@ ENGINE_PACKAGES = ("core", "og_engine", "tools", "jobs", "integrations")
 
 
 def test_core_does_not_import_the_cli() -> None:
-    """The engine must not name hachi.cli. FAILS before T-42 (resume.py:124).
+    """The engine must not name hellaco.cli. FAILS before T-42 (resume.py:124).
 
     Source-text assertion, not an import-graph one: it is the same check the
     import-linter contract makes, expressed so a developer sees it in `pytest`
     output rather than only in the gate.
     """
-    root = Path(__file__).resolve().parents[1] / "src" / "hachi"
+    root = Path(__file__).resolve().parents[1] / "src" / "hellaco"
     offenders = [
         str(p.relative_to(root.parents[1]))
         for pkg in ENGINE_PACKAGES
         for p in (root / pkg).rglob("*.py")
-        if "import hachi.cli" in p.read_text(encoding="utf-8")
-        or "from hachi.cli" in p.read_text(encoding="utf-8")
+        if "import hellaco.cli" in p.read_text(encoding="utf-8")
+        or "from hellaco.cli" in p.read_text(encoding="utf-8")
     ]
     assert offenders == [], f"core still names the CLI: {offenders}"
 
@@ -368,7 +368,7 @@ def test_resume_uses_the_injected_runtime() -> None:
     Characterization: asserts the SAME observable outcome as today (hot path
     returns the live session's reply), through the new injection point.
     """
-    from hachi.core.runtime.protocols import set_active_session_runtime
+    from hellaco.core.runtime.protocols import set_active_session_runtime
 
     class _FakeRuntime:
         def __init__(self) -> None:
@@ -388,7 +388,7 @@ def test_resume_uses_the_injected_runtime() -> None:
     fake = _FakeRuntime()
     set_active_session_runtime(fake)
     try:
-        from hachi.core.runtime.resume import _do_resume
+        from hellaco.core.runtime.resume import _do_resume
 
         out = _do_resume("live-1", {"wait_result": {"ok": True}}, 0)
         assert out.startswith("replied:[RESUME]")
@@ -411,7 +411,7 @@ regress into a silent `None`.
 ## 8. Acceptance criteria
 
 - [ ] `test_core_does_not_import_the_cli` exists and **failed before the fix**.
-- [ ] `grep -rn "hachi\.cli" src/hachi/core/ src/hachi/og_engine/ src/hachi/tools/ src/hachi/jobs/ src/hachi/integrations/` returns **nothing** — including docstrings.
+- [ ] `grep -rn "hellaco\.cli" src/hellaco/core/ src/hellaco/og_engine/ src/hellaco/tools/ src/hellaco/jobs/ src/hellaco/integrations/` returns **nothing** — including docstrings.
 - [ ] `resume.py` contains no `_agents`, `_agents_lock`, or `_ACTIVE_RUNTIME` reference.
 - [ ] `pyproject.toml` has **no** `ignore_imports` entry in the contract named
       *"the engine must not import the UI/entry edges (cli, tui)"*, and the three incorrect
@@ -461,7 +461,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N`):
 ```markdown
 ### BB-N — an import-linter exemption whose comment documents a dependency that never existed
 
-- **Symptom:** `pyproject.toml` exempted `hachi.core.runtime.resume -> hachi.cli.main`,
+- **Symptom:** `pyproject.toml` exempted `hellaco.core.runtime.resume -> hellaco.cli.main`,
   justified as "cold-start resume needs the CLI's Typer app to rebuild a session's command
   context". No Typer app was involved; the real dependency was the `_ACTIVE_RUNTIME` module
   global. The wrong justification made the seam look permanent.
@@ -479,9 +479,9 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N`):
 ## 12. Known traps
 
 - **Doing this before [T-41](T-41-extract-in-process-runtime.md).** You would write the
-  protocol against `hachi.cli.main._InProcessGatewayRuntime`, then rewrite it a week later.
+  protocol against `hellaco.cli.main._InProcessGatewayRuntime`, then rewrite it a week later.
   Wait.
-- **T-41 does not fix this by itself.** After T-41 the class is in `hachi.gateway`, and
+- **T-41 does not fix this by itself.** After T-41 the class is in `hellaco.gateway`, and
   `core → gateway` is forbidden by a *different* contract (`pyproject.toml:213+`). The
   protocol is still required.
 - **Snapshot binding.** `get_active_session_runtime()` must read the module-level variable

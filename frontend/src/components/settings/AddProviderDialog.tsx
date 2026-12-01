@@ -47,7 +47,7 @@ function kindOf(value: string): ProviderKind {
 export function providerVisual(kind: string): { monogram: string; bg: string; fg: string } {
   const pk = PROVIDER_KINDS.find((k) => k.value === kind);
   if (pk) return { monogram: pk.monogram, bg: pk.brand, fg: '#fff' };
-  return { monogram: kind.slice(0, 2).toUpperCase(), bg: 'var(--hachi-cream)', fg: 'var(--hachi-muted)' };
+  return { monogram: kind.slice(0, 2).toUpperCase(), bg: 'var(--hellaco-cream)', fg: 'var(--hellaco-muted)' };
 }
 
 interface HeaderRow {
@@ -180,7 +180,7 @@ export function AddProviderDialog({
     alignSelf: 'flex-start',
     background: 'transparent',
     border: 'none',
-    color: 'var(--hachi-trust)',
+    color: 'var(--hellaco-trust)',
     cursor: 'pointer',
     font: '500 12px var(--font-body)',
     padding: 0,
@@ -196,7 +196,7 @@ export function AddProviderDialog({
             alignItems: 'center',
             gap: 10,
             padding: '20px 22px 16px',
-            borderBottom: '0.5px solid var(--hachi-line)',
+            borderBottom: '0.5px solid var(--hellaco-line)',
             flexShrink: 0,
           }}
         >
@@ -208,8 +208,8 @@ export function AddProviderDialog({
               {isEditing ? `Edit ${name}` : 'Add a provider'}
             </h2>
             {!isEditing && (
-              <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginTop: 2 }}>
-                Pick a service — Hachi only asks for what it needs.
+              <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginTop: 2 }}>
+                Pick a service — Hellaco only asks for what it needs.
               </div>
             )}
           </div>
@@ -221,7 +221,7 @@ export function AddProviderDialog({
             style={{
               border: 'none',
               background: 'transparent',
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               cursor: 'pointer',
               display: 'inline-flex',
               padding: 6,
@@ -251,8 +251,8 @@ export function AddProviderDialog({
                         gap: 6,
                         padding: '10px 4px',
                         borderRadius: 10,
-                        border: `1px solid ${sel ? 'var(--hachi-brand)' : 'var(--hachi-line)'}`,
-                        background: sel ? 'var(--hachi-brand-tint)' : 'var(--hachi-canvas)',
+                        border: `1px solid ${sel ? 'var(--hellaco-brand)' : 'var(--hellaco-line)'}`,
+                        background: sel ? 'var(--hellaco-brand-tint)' : 'var(--hellaco-canvas)',
                         cursor: 'pointer',
                       }}
                     >
@@ -275,7 +275,7 @@ export function AddProviderDialog({
                       <span
                         style={{
                           fontSize: 11,
-                          color: sel ? 'var(--hachi-brand)' : 'var(--hachi-ink)',
+                          color: sel ? 'var(--hellaco-brand)' : 'var(--hellaco-ink)',
                           textAlign: 'center',
                           lineHeight: 1.2,
                         }}
@@ -345,14 +345,14 @@ export function AddProviderDialog({
                     aria-label={showApiKey ? 'Hide API key' : 'Show API key'}
                     style={{
                       position: 'absolute', right: 8, border: 'none',
-                      background: 'transparent', color: 'var(--hachi-muted)',
+                      background: 'transparent', color: 'var(--hellaco-muted)',
                       cursor: 'pointer', padding: '2px 4px', borderRadius: 4, lineHeight: 1,
                     }}
                   >
                     <Icon name={showApiKey ? 'eye-off' : 'eye'} size={14} />
                   </button>
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--hachi-muted)', marginTop: 4 }}>
+                <div style={{ fontSize: 11, color: 'var(--hellaco-muted)', marginTop: 4 }}>
                   Stored securely, never shown again.
                 </div>
               </div>
@@ -371,9 +371,9 @@ export function AddProviderDialog({
                   height: 36,
                   padding: '0 14px',
                   borderRadius: 10,
-                  border: '1px solid var(--hachi-trust)',
+                  border: '1px solid var(--hellaco-trust)',
                   background: 'transparent',
-                  color: 'var(--hachi-trust)',
+                  color: 'var(--hellaco-trust)',
                   font: '500 13px var(--font-body)',
                   cursor: probing ? 'default' : 'pointer',
                   opacity: probing ? 0.6 : 1,
@@ -389,7 +389,7 @@ export function AddProviderDialog({
                     alignItems: 'center',
                     gap: 6,
                     fontSize: 12.5,
-                    color: probeResult.ok ? 'var(--hachi-success)' : 'var(--hachi-danger)',
+                    color: probeResult.ok ? 'var(--hellaco-success)' : 'var(--hellaco-danger)',
                   }}
                 >
                   <Icon name={probeResult.ok ? 'circle-check' : 'circle-alert'} size={14} />
@@ -436,7 +436,7 @@ export function AddProviderDialog({
                       Pick from {models.length} available models
                     </button>
                   ) : (
-                    <div style={{ fontSize: 11, color: 'var(--hachi-muted)', marginTop: 4 }}>
+                    <div style={{ fontSize: 11, color: 'var(--hellaco-muted)', marginTop: 4 }}>
                       Leave blank to use the provider's default, or Test connection to pick from a list.
                     </div>
                   )}
@@ -455,7 +455,7 @@ export function AddProviderDialog({
                 alignSelf: 'flex-start',
                 background: 'transparent',
                 border: 'none',
-                color: 'var(--hachi-trust)',
+                color: 'var(--hellaco-trust)',
                 cursor: 'pointer',
                 font: '500 12px var(--font-body)',
                 padding: 0,
@@ -506,9 +506,9 @@ export function AddProviderDialog({
                               height: 40,
                               width: 40,
                               borderRadius: 10,
-                              border: '0.5px solid var(--hachi-line)',
+                              border: '0.5px solid var(--hellaco-line)',
                               background: 'transparent',
-                              color: 'var(--hachi-muted)',
+                              color: 'var(--hellaco-muted)',
                               cursor: 'pointer',
                               fontSize: 16,
                               flexShrink: 0,
@@ -526,9 +526,9 @@ export function AddProviderDialog({
                           height: 32,
                           padding: '0 12px',
                           borderRadius: 8,
-                          border: '0.5px solid var(--hachi-line)',
+                          border: '0.5px solid var(--hellaco-line)',
                           background: 'transparent',
-                          color: 'var(--hachi-muted)',
+                          color: 'var(--hellaco-muted)',
                           fontSize: 13,
                           cursor: 'pointer',
                         }}
@@ -546,8 +546,8 @@ export function AddProviderDialog({
                 style={{
                   padding: '10px 14px',
                   borderRadius: 10,
-                  background: 'var(--hachi-danger-tint)',
-                  color: 'var(--hachi-danger)',
+                  background: 'var(--hellaco-danger-tint)',
+                  color: 'var(--hellaco-danger)',
                   fontSize: 13,
                 }}
               >
@@ -563,7 +563,7 @@ export function AddProviderDialog({
             display: 'flex',
             gap: 10,
             padding: '14px 22px',
-            borderTop: '0.5px solid var(--hachi-line)',
+            borderTop: '0.5px solid var(--hellaco-line)',
             flexShrink: 0,
           }}
         >

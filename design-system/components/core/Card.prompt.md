@@ -3,7 +3,7 @@ Base surface container for grouped content — flat, hairline-bordered, radius 1
 ```jsx
 <Card>
   <h3>Refactor auth module</h3>
-  <p>Hachi is on watch</p>
+  <p>Hellaco is on watch</p>
 </Card>
 ```
 

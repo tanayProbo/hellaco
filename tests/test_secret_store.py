@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hachi.core.secret_store import (
+from hellaco.core.secret_store import (
     _CHUNK_KEY_INFIX,
     _MAX_KEYRING_BLOB_BYTES,
     CompositeSecretStore,
@@ -44,7 +44,7 @@ def test_composite_get_falls_back_when_keyring_get_is_unavailable(
     tmp_path: Path, monkeypatch
 ) -> None:
     metadata = _MetadataStore(tmp_path / "secrets_metadata.json")
-    keyring_store = KeyringSecretStore(service_name="hachi-test", metadata_store=metadata)
+    keyring_store = KeyringSecretStore(service_name="hellaco-test", metadata_store=metadata)
     fallback_store = EncryptedFileSecretStore(
         file_path=tmp_path / "secrets.enc",
         passphrase="test-passphrase",
@@ -54,7 +54,7 @@ def test_composite_get_falls_back_when_keyring_get_is_unavailable(
 
     fallback_store.set("provider.api_key", "fallback-secret")
     monkeypatch.setattr(
-        "hachi.core.secret_store.keyring.get_password",
+        "hellaco.core.secret_store.keyring.get_password",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("keyring unavailable")),
     )
 
@@ -65,28 +65,28 @@ def test_missing_passphrase_blocks_fallback_set_when_keyring_unavailable(
     tmp_path: Path, monkeypatch
 ) -> None:
     metadata = _MetadataStore(tmp_path / "secrets_metadata.json")
-    keyring_store = KeyringSecretStore(service_name="hachi-test", metadata_store=metadata)
+    keyring_store = KeyringSecretStore(service_name="hellaco-test", metadata_store=metadata)
     fallback_store = EncryptedFileSecretStore(
         file_path=tmp_path / "secrets.enc",
-        passphrase=os.environ.get("HACHI_SECRET_PASSPHRASE"),
+        passphrase=os.environ.get("HELLACO_SECRET_PASSPHRASE"),
         metadata_store=metadata,
     )
     composite = CompositeSecretStore(primary=keyring_store, fallback=fallback_store)
 
     monkeypatch.setattr(
-        "hachi.core.secret_store.keyring.set_password",
+        "hellaco.core.secret_store.keyring.set_password",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("keyring unavailable")),
     )
     monkeypatch.setattr(
-        "hachi.core.secret_store.keyring.get_password",
+        "hellaco.core.secret_store.keyring.get_password",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("keyring unavailable")),
     )
     monkeypatch.setattr(
-        "hachi.core.secret_store.keyring.delete_password",
+        "hellaco.core.secret_store.keyring.delete_password",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("keyring unavailable")),
     )
 
-    with pytest.raises(RuntimeError, match="HACHI_SECRET_PASSPHRASE"):
+    with pytest.raises(RuntimeError, match="HELLACO_SECRET_PASSPHRASE"):
         composite.set("openai.api_key", "secret")
 
 
@@ -105,11 +105,11 @@ def test_corrupted_metadata_file_is_tolerated_and_recovers(tmp_path: Path) -> No
 
 def test_keyring_delete_metadata_desync_is_self_healed(tmp_path: Path, monkeypatch) -> None:
     metadata = _MetadataStore(tmp_path / "secrets_metadata.json")
-    store = KeyringSecretStore(service_name="hachi-test", metadata_store=metadata)
+    store = KeyringSecretStore(service_name="hellaco-test", metadata_store=metadata)
 
     metadata.upsert("slack.bot_token", {"name": "slack.bot_token", "backend": "keyring"})
     monkeypatch.setattr(
-        "hachi.core.secret_store.keyring.delete_password",
+        "hellaco.core.secret_store.keyring.delete_password",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("missing in keyring")),
     )
 
@@ -157,10 +157,10 @@ def _make_store_with_simulated_windows(
 ) -> KeyringSecretStore:
     """Patch the keyring module with the simulated Windows backend and return a store."""
     _set, _get, _del = _make_simulated_windows_keyring(backing)
-    monkeypatch.setattr("hachi.core.secret_store.keyring.set_password", _set)
-    monkeypatch.setattr("hachi.core.secret_store.keyring.get_password", _get)
-    monkeypatch.setattr("hachi.core.secret_store.keyring.delete_password", _del)
-    return KeyringSecretStore(service_name="hachi-test")
+    monkeypatch.setattr("hellaco.core.secret_store.keyring.set_password", _set)
+    monkeypatch.setattr("hellaco.core.secret_store.keyring.get_password", _get)
+    monkeypatch.setattr("hellaco.core.secret_store.keyring.delete_password", _del)
+    return KeyringSecretStore(service_name="hellaco-test")
 
 
 # ---------------------------------------------------------------------------
@@ -251,11 +251,11 @@ class TestKeyringChunking:
         store.set("api.key", "short-secret")
 
         # Only the main entry should exist — no chunk entries.
-        chunk0_key = f"hachi-test/{_chunk_key('api.key', 0)}"
+        chunk0_key = f"hellaco-test/{_chunk_key('api.key', 0)}"
         assert chunk0_key not in backing
         # The main entry must hold the value directly (not a manifest).
-        assert backing.get("hachi-test/api.key") == "short-secret"
-        assert _parse_manifest(backing["hachi-test/api.key"]) is None
+        assert backing.get("hellaco-test/api.key") == "short-secret"
+        assert _parse_manifest(backing["hellaco-test/api.key"]) is None
 
     # ------------------------------------------------------------------
     # Test 3: delete removes manifest + all chunks
@@ -282,7 +282,7 @@ class TestKeyringChunking:
         """A pre-existing un-chunked entry (written before this fix) reads correctly."""
         backing: dict[str, str] = {}
         # Directly inject a value that looks like a legacy secret (no manifest).
-        backing["hachi-test/legacy.token"] = "pre-existing-value"
+        backing["hellaco-test/legacy.token"] = "pre-existing-value"
         store = _make_store_with_simulated_windows(monkeypatch, backing)
 
         assert store.get("legacy.token") == "pre-existing-value"
@@ -305,7 +305,7 @@ class TestKeyringChunking:
         # Overwrite with small value.
         store.set("token", "tiny")
         # Only the main entry should remain.
-        assert backing.get("hachi-test/token") == "tiny"
+        assert backing.get("hellaco-test/token") == "tiny"
         # No chunk entries should survive.
         for key in list(backing):
             assert _CHUNK_KEY_INFIX not in key
@@ -381,7 +381,7 @@ class TestCompositeWriteFallback:
         )
         composite = CompositeSecretStore(primary=primary, fallback=fallback)
 
-        with pytest.raises(RuntimeError, match="HACHI_SECRET_PASSPHRASE"):
+        with pytest.raises(RuntimeError, match="HELLACO_SECRET_PASSPHRASE"):
             composite.set("oauth.token", "value")
 
 
@@ -437,10 +437,10 @@ class TestKeyringChunkingNulFreeKeys:
         collapse onto the base key and this would fail."""
         backing: dict[str, str] = {}
         _set, _get, _del = _make_truncating_windows_keyring(backing)
-        monkeypatch.setattr("hachi.core.secret_store.keyring.set_password", _set)
-        monkeypatch.setattr("hachi.core.secret_store.keyring.get_password", _get)
-        monkeypatch.setattr("hachi.core.secret_store.keyring.delete_password", _del)
-        store = KeyringSecretStore(service_name="hachi-test")
+        monkeypatch.setattr("hellaco.core.secret_store.keyring.set_password", _set)
+        monkeypatch.setattr("hellaco.core.secret_store.keyring.get_password", _get)
+        monkeypatch.setattr("hellaco.core.secret_store.keyring.delete_password", _del)
+        store = KeyringSecretStore(service_name="hellaco-test")
 
         big = "T" * 4000  # ~8000 bytes UTF-16-LE → multiple chunks
         store.set("oauth2:google", big)
@@ -452,10 +452,10 @@ class TestKeyringChunkingNulFreeKeys:
     def test_chunked_delete_clean_under_truncation(self, monkeypatch: pytest.MonkeyPatch) -> None:
         backing: dict[str, str] = {}
         _set, _get, _del = _make_truncating_windows_keyring(backing)
-        monkeypatch.setattr("hachi.core.secret_store.keyring.set_password", _set)
-        monkeypatch.setattr("hachi.core.secret_store.keyring.get_password", _get)
-        monkeypatch.setattr("hachi.core.secret_store.keyring.delete_password", _del)
-        store = KeyringSecretStore(service_name="hachi-test")
+        monkeypatch.setattr("hellaco.core.secret_store.keyring.set_password", _set)
+        monkeypatch.setattr("hellaco.core.secret_store.keyring.get_password", _get)
+        monkeypatch.setattr("hellaco.core.secret_store.keyring.delete_password", _del)
+        store = KeyringSecretStore(service_name="hellaco-test")
 
         store.set("oauth2:google", "T" * 4000)
         store.delete("oauth2:google")
@@ -478,7 +478,7 @@ def _make_file_store(tmp_path: Path) -> EncryptedFileSecretStore:
 
 
 def _patch_store(monkeypatch, store):
-    monkeypatch.setattr("hachi.core.secret_store.create_default_secret_store", lambda: store)
+    monkeypatch.setattr("hellaco.core.secret_store.create_default_secret_store", lambda: store)
 
 
 class TestSecretStoreGatewayAPI:
@@ -487,7 +487,7 @@ class TestSecretStoreGatewayAPI:
     def test_secret_store_api_roundtrip(self, tmp_path: Path, monkeypatch) -> None:
         store = _make_file_store(tmp_path)
         _patch_store(monkeypatch, store)
-        from hachi.cli.main import _InProcessGatewayRuntime
+        from hellaco.cli.main import _InProcessGatewayRuntime
 
         rt = _InProcessGatewayRuntime()
         result = rt.store_secret("ctx7key", "some-api-value")
@@ -509,7 +509,7 @@ class TestSecretStoreGatewayAPI:
         store.set("ANTHROPIC_API_KEY", "sk-sys")
         store.set("cred:mytoken", "user-value")
         _patch_store(monkeypatch, store)
-        from hachi.cli.main import _InProcessGatewayRuntime
+        from hellaco.cli.main import _InProcessGatewayRuntime
 
         rt = _InProcessGatewayRuntime()
         names = rt.list_secret_names()
@@ -522,7 +522,7 @@ class TestSecretStoreGatewayAPI:
         store = _make_file_store(tmp_path)
         store.set("ANTHROPIC_API_KEY", "sk-sys")
         _patch_store(monkeypatch, store)
-        from hachi.cli.main import _InProcessGatewayRuntime
+        from hellaco.cli.main import _InProcessGatewayRuntime
 
         rt = _InProcessGatewayRuntime()
         rt.delete_secret("ANTHROPIC_API_KEY")  # targets cred:ANTHROPIC_API_KEY — no-op

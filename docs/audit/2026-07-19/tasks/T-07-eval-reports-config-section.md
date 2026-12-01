@@ -9,7 +9,7 @@
 | **Blocks** | [T-13](T-13-feature-liveness-smoke.md) |
 | **Effort** | ~1 hour |
 | **Difficulty** | Low (mechanical) — one field, one test |
-| **Files you will touch** | `src/hachi/core/settings.py`, `settings.example.toml`, `tests/test_eval_report_config.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/settings.py`, `settings.example.toml`, `tests/test_eval_report_config.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -19,7 +19,7 @@
 `config.get("eval_reports", {})` — but `ResolvedConfig` has **no `eval_reports` field**,
 and its `model_config = ConfigDict(extra="ignore")` silently drops the whole section
 during validation. Worse, the loader then **warns the user that their own documented key
-is unknown**, and under `HACHI_CONFIG_STRICT=1` it *raises* — so a user who follows the
+is unknown**, and under `HELLACO_CONFIG_STRICT=1` it *raises* — so a user who follows the
 documented configuration and turns on strict mode gets a hard boot failure.
 
 When you are done, one field on `ResolvedConfig` makes `[eval_reports] enabled = true`
@@ -46,7 +46,7 @@ failure mode CF-1 is about, inverted.
 
 ### 3.1 The settings model exists
 
-`src/hachi/core/settings.py:246-268` — `EvalReportSettings`:
+`src/hellaco/core/settings.py:246-268` — `EvalReportSettings`:
 
 ```python
 class EvalReportSettings(BaseModel):
@@ -54,7 +54,7 @@ class EvalReportSettings(BaseModel):
 
     When ``enabled=True`` the gateway boots a resident daemon thread that wakes
     every ``interval_seconds`` (default: one week), reads the interaction_log via
-    the live :class:`~hachi.core.session_store.SessionStore`, builds a failure
+    the live :class:`~hellaco.core.session_store.SessionStore`, builds a failure
     report, and writes both ``eval-report-<stamp>.md`` and
     ``eval-report-<stamp>.json`` to ``state_dir/eval-reports/``.
     ...
@@ -69,7 +69,7 @@ class EvalReportSettings(BaseModel):
 
 ### 3.2 `ResolvedConfig` has no field for it
 
-`src/hachi/core/settings.py:428-462`. The full field list is `meta`, `provider`,
+`src/hellaco/core/settings.py:428-462`. The full field list is `meta`, `provider`,
 `providers`, `agent`, `permissions`, `limits`, `memory`, `capabilities`, `channels`,
 `routing`, `voice`, `events`, `jobs`, `observability`, `search`, `files`, `retention`,
 `mcp_servers`. **No `eval_reports`.**
@@ -99,7 +99,7 @@ without generalising the check.
 
 ### 3.3 Where the section is dropped
 
-`src/hachi/core/config_loader.py:295-299`:
+`src/hellaco/core/config_loader.py:295-299`:
 
 ```python
     merged = defaults
@@ -114,7 +114,7 @@ The user's `[eval_reports]` table survives every merge layer and dies at
 
 ### 3.4 The loader then blames the user
 
-`src/hachi/core/config_loader.py:27-29`:
+`src/hellaco/core/config_loader.py:27-29`:
 
 ```python
 def _known_config_keys() -> frozenset[str]:
@@ -122,7 +122,7 @@ def _known_config_keys() -> frozenset[str]:
     return frozenset(ResolvedConfig.model_fields.keys())
 ```
 
-`src/hachi/core/config_loader.py:81-92`, inside `_warn_unknown_keys`:
+`src/hellaco/core/config_loader.py:81-92`, inside `_warn_unknown_keys`:
 
 ```python
     known = _known_config_keys()
@@ -142,15 +142,15 @@ def _known_config_keys() -> frozenset[str]:
 Called from `_read_toml` at `:146`. **`strict` is set from the environment** at `:124`:
 
 ```python
-    strict = strict or bool(os.environ.get("HACHI_CONFIG_STRICT"))
+    strict = strict or bool(os.environ.get("HELLACO_CONFIG_STRICT"))
 ```
 
-So `HACHI_CONFIG_STRICT=1` + a documented `[eval_reports]` section = `ValueError` at
+So `HELLACO_CONFIG_STRICT=1` + a documented `[eval_reports]` section = `ValueError` at
 config load. That is the sharp edge.
 
 ### 3.5 Boot therefore always sees `{}`
 
-`src/hachi/gateway/orchestrator.py:3671-3680`:
+`src/hellaco/gateway/orchestrator.py:3671-3680`:
 
 ```python
     # ------------------------------------------------------------------
@@ -161,18 +161,18 @@ config load. That is the sharp edge.
     _eval_cfg = EvalReportSettings.model_validate(config.get("eval_reports", {}))
     if _eval_cfg.enabled:
         _start_eval_report_scheduler(
-            session_store, get_hachi_paths(), _eval_cfg, emit_runtime_event
+            session_store, get_hellaco_paths(), _eval_cfg, emit_runtime_event
         )
 ```
 
 The `config` dict here is the post-`ResolvedConfig` dump — `boot_agent` gets it from
 `load_config()` at `orchestrator.py:2666`, which is
-`src/hachi/gateway/workspace.py:145-151`:
+`src/hellaco/gateway/workspace.py:145-151`:
 
 ```python
 def load_config() -> dict:
     """
-    Loads the effective Hachi configuration.
+    Loads the effective Hellaco configuration.
     Falls back to defaults if not found.
     """
     ensure_workspace()
@@ -204,7 +204,7 @@ Both halves are directly reproducible.
 
 ```bash
 uv run python -c "
-from hachi.core.settings import ResolvedConfig
+from hellaco.core.settings import ResolvedConfig
 c = ResolvedConfig.model_validate({'eval_reports': {'enabled': True, 'interval_seconds': 60}})
 print('eval_reports survived?', 'eval_reports' in c.model_dump())
 "
@@ -221,7 +221,7 @@ printf '[eval_reports]\nenabled = true\n' > "$TMPDIR/settings.toml"    # adapt p
 uv run python -c "
 import logging, pathlib
 logging.basicConfig(level=logging.WARNING)
-from hachi.core.config_loader import _read_toml
+from hellaco.core.config_loader import _read_toml
 _read_toml(pathlib.Path(r'<path to that file>'), primary=True)
 "
 ```
@@ -229,12 +229,12 @@ _read_toml(pathlib.Path(r'<path to that file>'), primary=True)
 **You will see now:**
 
 ```
-WARNING:hachi.core.config_loader:settings file ...settings.toml contains unknown top-level key(s): eval_reports. These keys are ignored. Check for typos or consult settings.example.toml.
+WARNING:hellaco.core.config_loader:settings file ...settings.toml contains unknown top-level key(s): eval_reports. These keys are ignored. Check for typos or consult settings.example.toml.
 ```
 
 **You should see after the fix:** no warning.
 
-Add `strict=True` (or `HACHI_CONFIG_STRICT=1`) to the same call to see it become a
+Add `strict=True` (or `HELLACO_CONFIG_STRICT=1`) to the same call to see it become a
 `ValueError` — that is the boot-failure path.
 
 ## 5. What "fixed" looks like
@@ -285,7 +285,7 @@ the config never arrived".
 ## 6. Steps
 
 1. Write the regression test from §7 first. Run it. Watch it fail.
-2. Add the `eval_reports` field to `ResolvedConfig` (`src/hachi/core/settings.py`,
+2. Add the `eval_reports` field to `ResolvedConfig` (`src/hellaco/core/settings.py`,
    in the `:428-462` block).
 3. Add the commented `[eval_reports]` block to `settings.example.toml`.
 4. Add the `logger.info` at `orchestrator.py:3677`.
@@ -315,8 +315,8 @@ from pathlib import Path
 
 import pytest
 
-from hachi.core.config_loader import _warn_unknown_keys
-from hachi.core.settings import ResolvedConfig
+from hellaco.core.config_loader import _warn_unknown_keys
+from hellaco.core.settings import ResolvedConfig
 
 
 def test_eval_reports_section_survives_resolved_config() -> None:
@@ -334,7 +334,7 @@ def test_eval_reports_section_survives_resolved_config() -> None:
 
 
 def test_eval_reports_is_not_an_unknown_key(tmp_path: Path) -> None:
-    # strict=True turns the warning into a raise — this is the HACHI_CONFIG_STRICT path.
+    # strict=True turns the warning into a raise — this is the HELLACO_CONFIG_STRICT path.
     _warn_unknown_keys({"eval_reports": {"enabled": True}}, tmp_path / "settings.toml", strict=True)
 ```
 
@@ -348,7 +348,7 @@ symptom (documented key rejected) and it fails loudly today.
 - [ ] The regression tests from §7 exist, and failed before the fix.
 - [ ] `"eval_reports" in ResolvedConfig.model_fields` is `True`.
 - [ ] A `settings.toml` containing only `[eval_reports]\nenabled = true` loads with **no**
-      unknown-key warning, and does not raise under `HACHI_CONFIG_STRICT=1`.
+      unknown-key warning, and does not raise under `HELLACO_CONFIG_STRICT=1`.
 - [ ] `settings.example.toml` documents the section, and still parses
       (`tomllib.loads`) — see the cross-link below.
 - [ ] `boot_agent` logs a line when the daemon starts.
@@ -404,7 +404,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
 
 - **Symptom:** adding the documented `[eval_reports] enabled = true` to `settings.toml`
   did nothing — the weekly failure-report daemon never started — AND the loader logged
-  "contains unknown top-level key(s): eval_reports". With `HACHI_CONFIG_STRICT=1` the
+  "contains unknown top-level key(s): eval_reports". With `HELLACO_CONFIG_STRICT=1` the
   same documented config raised `ValueError` and failed the boot outright.
 - **Root cause:** `EvalReportSettings` existed and `boot_agent` read
   `config.get("eval_reports", {})`, but `ResolvedConfig` declared no `eval_reports`
@@ -429,7 +429,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
 
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
-- `HACHI_CONFIG_STRICT` is read from the environment inside `_read_toml`
+- `HELLACO_CONFIG_STRICT` is read from the environment inside `_read_toml`
   (`config_loader.py:124`) **and** inside `load_effective_config` (`:274`). If your shell
   has it set, unrelated config tests will behave differently. `tests/conftest.py:93-114`
   snapshots and restores `os.environ` per test, so set it with `monkeypatch`, never
@@ -437,5 +437,5 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
 - `load_config()` returns `model_dump(mode="python", exclude_none=True)`. With
   `exclude_none=True`, a `None`-valued field vanishes from the dict — another reason to
   use `default_factory` rather than an `| None` field.
-- **BB-5:** `paths.workspace_dir` does not exist — use `get_hachi_paths().state_dir` (the
+- **BB-5:** `paths.workspace_dir` does not exist — use `get_hellaco_paths().state_dir` (the
   daemon writes to `state_dir/eval-reports/`).

@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week |
 | **Difficulty** | High (needs design judgement — read §9) |
-| **Files you will touch** | `src/hachi/gateway/control_plane.py`, `src/hachi/gateway/in_process_runtime.py`, `src/hachi/cli/main.py`, `tests/test_gateway_control_plane.py`, `tests/test_gateway_new_endpoints.py` |
+| **Files you will touch** | `src/hellaco/gateway/control_plane.py`, `src/hellaco/gateway/in_process_runtime.py`, `src/hellaco/cli/main.py`, `tests/test_gateway_control_plane.py`, `tests/test_gateway_new_endpoints.py` |
 
 ---
 
@@ -46,7 +46,7 @@ this task is worth a week.
 
 ### 3.1 The class and its constructor
 
-- `src/hachi/gateway/control_plane.py:85` — `class GatewayControlPlane:`; body runs to `:1422`
+- `src/hellaco/gateway/control_plane.py:85` — `class GatewayControlPlane:`; body runs to `:1422`
   (**1,338 lines**) in a **1,533-line** file.
 - `:88-246` — `def __init__(self, *, …)`, **159 lines**, **72 parameters**.
 - All 70 handler params are `Callable[…] | None = None`. The only two non-optional-shaped
@@ -59,7 +59,7 @@ this task is worth a week.
 
 ### 3.2 The single wiring call site
 
-`src/hachi/cli/main.py:2950` — `def _build_gateway_control_plane(runtime, support) -> GatewayControlPlane:`
+`src/hellaco/cli/main.py:2950` — `def _build_gateway_control_plane(runtime, support) -> GatewayControlPlane:`
 The one construction is at `:2963`, running to `:3043` with **exactly 72 kwargs**:
 
 ```python
@@ -123,7 +123,7 @@ session limits, prompt limits, protocol versioning, and connection accounting ar
 Regenerate the size table:
 
 ```bash
-awk 'NR>=85 && NR<=1422' src/hachi/gateway/control_plane.py \
+awk 'NR>=85 && NR<=1422' src/hellaco/gateway/control_plane.py \
   | grep -nE "^    (async )?def " | awk -F'[:(]' '{print $1+84, $2}' \
   | sed 's/    def //;s/    async def //' \
   | awk 'NR>1{print prev_name": "prev_line" ("$1-prev_line-1"L)"} {prev_line=$1; prev_name=$2}' \
@@ -180,7 +180,7 @@ implement/consume the same names.
 ### 3.6 Tests that bind to the current shape
 
 - `tests/test_gateway_control_plane.py` — **18 tests**, the primary contract.
-- `tests/test_gateway_new_endpoints.py` — 6 `hachi.cli.main.*` patch strings.
+- `tests/test_gateway_new_endpoints.py` — 6 `hellaco.cli.main.*` patch strings.
 - Any test constructing `GatewayControlPlane(...)` with a subset of kwargs relies on the
   `= None` defaults; those constructions must move to protocol stubs.
 
@@ -191,16 +191,16 @@ a repro. Here is how to see the problem:
 
 ```bash
 # 1. Count the constructor parameters.
-awk 'NR>=88 && NR<=246' src/hachi/gateway/control_plane.py | grep -cE "^        [a-z_]+:"   # 72
+awk 'NR>=88 && NR<=246' src/hellaco/gateway/control_plane.py | grep -cE "^        [a-z_]+:"   # 72
 
 # 2. Count the kwargs at the single wiring site.
-awk 'NR>=2963 && NR<=3043' src/hachi/cli/main.py | grep -cE "^        [a-z_]+="             # 72
+awk 'NR>=2963 && NR<=3043' src/hellaco/cli/main.py | grep -cE "^        [a-z_]+="             # 72
 
 # 3. Count the guard that exists only because every param defaults to None.
-grep -c "_require_handler" src/hachi/gateway/control_plane.py                                # 41
+grep -c "_require_handler" src/hellaco/gateway/control_plane.py                                # 41
 
 # 4. See the four-place cost of one endpoint: pick any handler and follow it.
-grep -rn "get_spend_daily" src/hachi/ | grep -v test
+grep -rn "get_spend_daily" src/hellaco/ | grep -v test
 ```
 
 **You will see now:** step 4 prints four sites for one endpoint — the runtime method, the
@@ -213,7 +213,7 @@ and step 1 reports a single-digit constructor arity.
 Protocols in `gateway/`, one per domain, consumed positionally by name.
 
 ```python
-# src/hachi/gateway/ports.py (new)
+# src/hellaco/gateway/ports.py (new)
 """Domain ports the gateway control plane consumes.
 
 One protocol per domain, mirroring the runtime's method groups
@@ -315,7 +315,7 @@ green. Do NOT do this in one diff.**
 
 ### Commit 2 — introduce the ports, change nothing
 
-3. Create `src/hachi/gateway/ports.py` with all 14 `Protocol` classes and their 70 members,
+3. Create `src/hellaco/gateway/ports.py` with all 14 `Protocol` classes and their 70 members,
    transcribed from §3.4 with signatures copied from the `Callable[…]` annotations at
    `control_plane.py:88-246`. Nothing imports it yet.
 4. Add a test asserting `_InProcessGatewayRuntime` satisfies every port
@@ -353,10 +353,10 @@ do not leave it in** — (d) removes it in the same commit.
 
 ### After the last wave
 
-7. Confirm `awk 'NR>=88 && NR<=110' src/hachi/gateway/control_plane.py | grep -cE "^        [a-z_]+:"` reports 16.
+7. Confirm `awk 'NR>=88 && NR<=110' src/hellaco/gateway/control_plane.py | grep -cE "^        [a-z_]+:"` reports 16.
 8. Confirm the ~42 stateful methods are byte-identical apart from handler-access lines:
    ```bash
-   git diff main -- src/hachi/gateway/control_plane.py | grep "^[-+]" | grep -v "_require_handler\|self\._" | head -50
+   git diff main -- src/hellaco/gateway/control_plane.py | grep "^[-+]" | grep -v "_require_handler\|self\._" | head -50
    ```
    Anything else in that output is scope creep.
 
@@ -375,7 +375,7 @@ provably behaviour-neutral.
   slot accounting, the protocol-version rejection — not a mock's return value.
 - **The first three PASS before the refactor** (that is what characterization means) **and
   must still pass after.** `test_runtime_satisfies_every_port` **MUST FAIL before** with
-  `ModuleNotFoundError: No module named 'hachi.gateway.ports'`.
+  `ModuleNotFoundError: No module named 'hellaco.gateway.ports'`.
 
 ```python
 # sketch — adapt to the repo's existing fixtures
@@ -388,7 +388,7 @@ def test_session_limit_is_enforced_at_the_control_plane() -> None:
     Characterization: this behaviour lives ONLY here. If the port collapse
     drops it, no other layer catches it.
     """
-    from hachi.gateway.control_plane import GatewayControlPlane, GatewayProtocolError
+    from hellaco.gateway.control_plane import GatewayControlPlane, GatewayProtocolError
 
     plane = GatewayControlPlane(max_active_sessions=2, on_connect=lambda sid, req: None)
     plane.create_session(_connect_request("a"))
@@ -402,7 +402,7 @@ def test_failed_connect_releases_the_session_slot() -> None:
 
     Guards the subtlest behaviour in the class — trivially lost in a rewrite.
     """
-    from hachi.gateway.control_plane import GatewayControlPlane
+    from hellaco.gateway.control_plane import GatewayControlPlane
 
     calls = {"n": 0}
 
@@ -425,10 +425,10 @@ def test_prompt_length_limit_is_enforced() -> None:
 def test_runtime_satisfies_every_port() -> None:
     """_InProcessGatewayRuntime must structurally satisfy all 14 ports.
 
-    FAILS before T-43 with ModuleNotFoundError (hachi.gateway.ports).
+    FAILS before T-43 with ModuleNotFoundError (hellaco.gateway.ports).
     """
-    from hachi.gateway import ports
-    from hachi.gateway.in_process_runtime import _InProcessGatewayRuntime
+    from hellaco.gateway import ports
+    from hellaco.gateway.in_process_runtime import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
     missing: dict[str, list[str]] = {}
@@ -448,7 +448,7 @@ def test_runtime_satisfies_every_port() -> None:
 - [ ] The characterization tests from §7 exist; `test_runtime_satisfies_every_port` failed
       before the fix with `ModuleNotFoundError`.
 - [ ] `GatewayControlPlane.__init__` has **16** parameters (14 ports + 2 tunables).
-- [ ] `src/hachi/gateway/ports.py` defines 14 protocols covering all **70** former handler
+- [ ] `src/hellaco/gateway/ports.py` defines 14 protocols covering all **70** former handler
       params — none dropped. Cross-check against the §3.4 table, name by name.
 - [ ] The `_build_gateway_control_plane` call at `cli/main.py:2963` passes 16 kwargs, and
       the `runtime` vs `support` assignment matches the pre-refactor mapping you recorded in

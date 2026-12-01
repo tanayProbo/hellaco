@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — speech helpers
+// Hellaco Web App — speech helpers
 //
 // Two engines power the composer's voice features:
 //   1. Browser Web Speech API  — live dictation streamed into the

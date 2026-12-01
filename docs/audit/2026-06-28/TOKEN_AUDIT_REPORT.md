@@ -1,4 +1,4 @@
-# Token Cost & Governance Audit — Hachi
+# Token Cost & Governance Audit — Hellaco
 
 **Date:** 2026-06-28 · **Branch:** `fix/web-gui-testing-batch` · **Method:** live measurement against the real `.env` keys + cross-check of the actual `sessions.db` ledger. Every number below is measured, not estimated.
 
@@ -6,11 +6,11 @@
 
 ## Executive summary — why "What is my name?" cost ~$0.06
 
-It is **not** the naive context bloat the audit brief assumed — Hachi already implements prompt caching, selective memory recall, sliding-window history compaction, lazy tool groups, and cache-aware cost math. The real cause is **four compounding factors dominated by a routing misconfiguration the user could not see**:
+It is **not** the naive context bloat the audit brief assumed — Hellaco already implements prompt caching, selective memory recall, sliding-window history compaction, lazy tool groups, and cache-aware cost math. The real cause is **four compounding factors dominated by a routing misconfiguration the user could not see**:
 
 1. **Wrong model via routing (the dominant lever).** The user's `settings.toml` had `routing.capabilities.reasoning = ["gpt-4o"]`, so **every chat turn was silently routed to `gpt-4o`** ($2.50/$10 per MTok) even though the configured provider model was `gpt-4.1-mini` and the routing default was `gpt-4o-mini`. The model answering the user was the *most expensive one in their config* — ~6× `gpt-4.1-mini`, ~16× `gpt-4o-mini`.
 2. **~6,400 tokens of fixed context per turn.** Even a one-word reply shipped brain.og (2,527 tok) + 23 always-on tool schemas (3,856 tok) = **638× the 10-token user message**.
-3. **Zero prompt caching on this path.** The user is on the OpenAI-compatible client, where Hachi's `cache_control` (Anthropic-only) does nothing and OpenAI's `cached_tokens` was never read — so the entire ~6.4K prefix was re-billed at full price every call.
+3. **Zero prompt caching on this path.** The user is on the OpenAI-compatible client, where Hellaco's `cache_control` (Anthropic-only) does nothing and OpenAI's `cached_tokens` was never read — so the entire ~6.4K prefix was re-billed at full price every call.
 4. **Multi-call fan-out per user turn.** One user message = a main reasoning call + a first-turn title call (+ background fact-extraction in production). Turns that touch memory/skills add ReAct iterations, each re-sending the full prefix.
 
 **Validated against the real ledger:** the reported session (`bd4a3740…`, *"User Name Inquiry and Profile Update Offer"*) recorded **24,216 tokens / $0.0651** across 4 messages — exactly the ~$0.06. Daily spend was running **$1.13–$1.39/day** on mostly trivial testing.
@@ -23,7 +23,7 @@ It is **not** the naive context bloat the audit brief assumed — Hachi already 
 
 | Phase | Result |
 |---|---|
-| **0 — Baseline** | Trivial turn: **gpt-4o, 5,958 input tok, $0.014965**. Bare message itself = **10 tok**. Hachi overhead = **638×**. |
+| **0 — Baseline** | Trivial turn: **gpt-4o, 5,958 input tok, $0.014965**. Bare message itself = **10 tok**. Hellaco overhead = **638×**. |
 | **1A/1B — Context autopsy** | Fixed system = **6,383 tok**: brain.og **2,527** (40%) + **23 tool schemas 3,856** (60%). Biggest tools: `delegate_task` 527, `save_skill` 520. |
 | **1C — O(T²) growth** | History is windowed/compacted at ~30 messages — growth is bounded (already handled). |
 | **2 — Object graph** | On a plain chat turn, only brain.og is injected (~2.5K). Skills are NOT injected by default (3-pass lazy). The `.og` is *not* the bloat. |
@@ -38,7 +38,7 @@ It is **not** the naive context bloat the audit brief assumed — Hachi already 
 ## Findings
 
 ### Confirmed root cause (per-turn cost)
-- **F1 — Routing pinned chat to gpt-4o.** `routing.capabilities.reasoning/coding/... = ["gpt-4o"]` (imported-from-legacy config). Fixed in the user's config + guarded Hachi-side. **~16× input price.**
+- **F1 — Routing pinned chat to gpt-4o.** `routing.capabilities.reasoning/coding/... = ["gpt-4o"]` (imported-from-legacy config). Fixed in the user's config + guarded Hellaco-side. **~16× input price.**
 - **F2 — ~6.4K fixed context per turn.** brain.og + 23 tool schemas. Trimmed 4 rarely-used tools to lazy groups (−921 tok measured).
 - **F3 — No caching on the OpenAI path.** `cached_tokens` unparsed + the volatile time header sat inside the (otherwise-stable) system message, truncating OpenAI's auto-cache prefix. Both fixed.
 - **F4 — Multi-call fan-out.** Main call + title call (+ background extraction). Title routes to a cheap tier already; background extraction spend was untracked (Finding B3).

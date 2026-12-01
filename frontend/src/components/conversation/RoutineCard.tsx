@@ -1,5 +1,5 @@
 // RoutineCard — the "create a recurring routine" proposal card rendered
-// under a Hachi message.
+// under a Hellaco message.
 
 import React from 'react'
 import { useStore } from '../../lib/store/store'
@@ -24,9 +24,9 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
   return (
     <div
       style={{
-        border: '0.5px solid var(--hachi-line)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 14,
-        background: 'var(--hachi-surface)',
+        background: 'var(--hellaco-surface)',
         padding: 18,
         display: 'flex',
         flexDirection: 'column',
@@ -35,7 +35,7 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
     >
       {/* title row */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ color: 'var(--hachi-trust)', display: 'inline-flex' }}>
+        <span style={{ color: 'var(--hellaco-trust)', display: 'inline-flex' }}>
           <Icon name="repeat" size={18} />
         </span>
         <span
@@ -57,7 +57,7 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
             alignItems: 'center',
             gap: 8,
             fontSize: 13,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
           }}
         >
           <Icon name="calendar" size={14} />
@@ -68,7 +68,7 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
       {/* steps */}
       {steps.length > 0 && (
         <div>
-          <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 7 }}>
+          <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 7 }}>
             Steps
           </div>
           {steps.map((step, i) => (
@@ -87,7 +87,7 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
                   width: 5,
                   height: 5,
                   borderRadius: '50%',
-                  background: 'var(--hachi-trust)',
+                  background: 'var(--hellaco-trust)',
                   flexShrink: 0,
                 }}
               />
@@ -103,7 +103,7 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderTop: '0.5px solid var(--hachi-line)',
+          borderTop: '0.5px solid var(--hellaco-line)',
           paddingTop: 12,
         }}
       >
@@ -117,9 +117,9 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
                 gap: 5,
                 padding: '4px 9px',
                 borderRadius: 999,
-                background: 'var(--hachi-cream)',
+                background: 'var(--hellaco-cream)',
                 fontSize: 12,
-                color: 'var(--hachi-ink)',
+                color: 'var(--hellaco-ink)',
               }}
             >
               <Icon name="leash" size={12} />
@@ -131,7 +131,7 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
           <span
             style={{
               fontSize: 13,
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -145,15 +145,15 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
         <div style={{ display: 'flex', gap: 9 }}>
           <button
             type="button"
-            className="hachi-cancel-btn"
+            className="hellaco-cancel-btn"
             onClick={() => dryRunRoutine(msgId)}
             style={{
               flex: 1,
               height: 38,
               borderRadius: 10,
-              border: '1px solid var(--hachi-trust)',
+              border: '1px solid var(--hellaco-trust)',
               background: 'transparent',
-              color: 'var(--hachi-trust)',
+              color: 'var(--hellaco-trust)',
               font: '500 13px var(--font-body)',
               cursor: 'pointer',
               display: 'inline-flex',
@@ -167,15 +167,15 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
           </button>
           <button
             type="button"
-            className="hachi-mcp-submit-btn"
+            className="hellaco-mcp-submit-btn"
             onClick={() => createRoutine(msgId)}
             style={{
               flex: 1,
               height: 38,
               borderRadius: 10,
               border: '0.5px solid transparent',
-              background: 'var(--hachi-brand-hover)',
-              color: 'var(--hachi-canvas)',
+              background: 'var(--hellaco-brand-hover)',
+              color: 'var(--hellaco-canvas)',
               font: '500 13px var(--font-body)',
               cursor: 'pointer',
             }}
@@ -193,8 +193,8 @@ export const RoutineCard = React.memo(function RoutineCard({ routine, msgId }: R
             alignItems: 'center',
             gap: 8,
             fontSize: 13,
-            color: 'var(--hachi-success-fg)',
-            background: 'var(--hachi-success-tint)',
+            color: 'var(--hellaco-success-fg)',
+            background: 'var(--hellaco-success-tint)',
             padding: '9px 12px',
             borderRadius: 10,
           }}

@@ -1,7 +1,7 @@
-# Hachi Architecture Investigation — Phase 1 (Gate A)
+# Hellaco Architecture Investigation — Phase 1 (Gate A)
 
 > **Status:** Gates A & B passed; **Phase 3 (REVIEW) complete — Gate C ready** (2026-06-21). Phase 4 (implementation) pending go-ahead.
-> **Scope:** Forward-looking architecture of Hachi against the nine platform initiatives
+> **Scope:** Forward-looking architecture of Hellaco against the nine platform initiatives
 > (Search, Model Routing, Events, Long-running Agents, Files, Voice, Vision, Observability,
 > Multi-provider).
 > **Baseline:** `main` @ `3d4fbe2`. All claims carry `file:line` evidence.
@@ -86,7 +86,7 @@ starting with slice 2.1).
 **The spine is genuinely well-factored.** The execution loop is provider-agnostic, the
 `anthropic` SDK is confined to one file (`core/llm.py`), tools register through a
 declarative manifest, memory and secrets sit behind real interfaces, and the module
-graph has exactly one layering violation. Hachi is *not* a greenfield — several
+graph has exactly one layering violation. Hellaco is *not* a greenfield — several
 initiatives (Voice, Vision, Search-infra, Events-taxonomy, Memory-provider) already
 have partial seams.
 
@@ -101,6 +101,6 @@ these require a rewrite — each has a clean, identified insertion seam.
 
 **Scope note (carried into Gate B):** the brief asks for nine platforms; building all the
 speculative machinery at once (replay, dead-letter queues, multi-region, eight providers,
-real-time voice) would be over-reach for Hachi's current single-node, single-user posture.
+real-time voice) would be over-reach for Hellaco's current single-node, single-user posture.
 The recommended posture is *contract + one implementation + a documented seam* per
 initiative, phased — argued in report 05 and to be made concrete at Gate B.

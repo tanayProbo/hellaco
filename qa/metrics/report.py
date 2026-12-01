@@ -1,4 +1,4 @@
-"""Standalone HTML reports for persisted Hachi QA runs."""
+"""Standalone HTML reports for persisted Hellaco QA runs."""
 
 from __future__ import annotations
 
@@ -339,7 +339,7 @@ def _render(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hachi {report_heading} Test Report</title>
+<title>Hellaco {report_heading} Test Report</title>
 <style>
 :root {{
  --text:#172033;--muted:#64748b;--border:#dbe3ec;--bg:#f4f7fb;
@@ -513,7 +513,7 @@ footer{{text-align:center;color:var(--muted);font-size:11px;padding:18px}}
 <body>
 <main class="container">
 <header class="header">
-<div class="eyebrow">Hachi · Quality Engineering</div>
+<div class="eyebrow">Hellaco · Quality Engineering</div>
 <h1>{report_heading} Test Report</h1>
 <p class="subtitle"><span class="pill {status_class}">{status}</span>
 &nbsp; Generated {_e(generated_label)} · Source {_e(run.get("source"))}</p>
@@ -639,7 +639,7 @@ the selected run; it does not query prior runs. No trend or baseline values are 
 </details>
 </section>
 <footer>
-Generated from Hachi QARunStore · Run ID {run_id}
+Generated from Hellaco QARunStore · Run ID {run_id}
 · Result reconciliation: {_e(recon)}
 </footer>
 </main>
@@ -715,7 +715,7 @@ def generate_qa_report(
     if timestamp.tzinfo is None:
         raise ValueError("generated_at must be timezone-aware")
     filename_time = timestamp.astimezone().strftime("%d%m%Y_%H%M%S")
-    filename = f"Hachi_{report_type}_Test_Report_{filename_time}.html"
+    filename = f"Hellaco_{report_type}_Test_Report_{filename_time}.html"
     directory = (
         Path(output_dir)
         if output_dir is not None

@@ -1,6 +1,6 @@
 # Web UI ↔ Gateway wiring contract
 
-This is the shared contract for wiring the Hachi web app to the real gateway.
+This is the shared contract for wiring the Hellaco web app to the real gateway.
 The **foundation** (this file's siblings) is built and frozen. Each domain agent
 wires ONE domain by adding files under `domains/` and editing its assigned
 route — never touching another domain's files.
@@ -86,7 +86,7 @@ loaders are idempotent.)
 ## Gateway endpoints + real response shapes
 
 All paths below are passed to `apiGet`/`apiSend` verbatim (they resolve under `/api`).
-Shapes are derived from `src/hachi/` — verify against source if unsure.
+Shapes are derived from `src/hellaco/` — verify against source if unsure.
 
 ### Approvals — `routes/approvals.tsx`
 - `GET /approvals` → `{ pending: PendingApproval[] }`
@@ -128,7 +128,7 @@ Shapes are derived from `src/hachi/` — verify against source if unsure.
   `usage.updated` (payload `{ total_tokens, estimated_cost_usd }`).
 - Replace the simulated `stream()` timers in `store.ts` (`startTask`/`sendMessage`,
   `stopStreaming`, `icAllow`/`icDeny`) with: create-session-once → POST message in
-  background → open SSE → append `text.stream.delta` to the hachi message text;
+  background → open SSE → append `text.stream.delta` to the hellaco message text;
   turn tool events into action cards; `usage.updated` → taskSpent/spent;
   `permission.requested` → inContext leash. Keep the mock path when `USE_MOCKS`.
 - `GET /sessions?limit=10` → recent sessions (verify shape via `core/session_store.py`
@@ -141,7 +141,7 @@ Shapes are derived from `src/hachi/` — verify against source if unsure.
   include `provider { kind, model, base_url?, api_key_ref?, api_key_env? }`,
   `permissions { tier: "sandbox"|"guided"|"unrestricted", ... }`,
   `memory { enable_session_history, enable_semantic_memory }`, `capabilities { ... }`.
-  Verify exact shape via `hachi.core.config` model / `load_effective_config()`.
+  Verify exact shape via `hellaco.core.config` model / `load_effective_config()`.
 - `GET /models` → `Model[]` where `Model = { id; label; provider; recommended: boolean }`.
 - `PUT /config/provider` body `{ provider: { kind?, model?, base_url?, api_key?, api_key_ref?, api_key_env? } }` → updated config.
   Send a NEW raw key as `api_key` (a secret): the gateway writes it to the OS secret store + process
@@ -156,7 +156,7 @@ Shapes are derived from `src/hachi/` — verify against source if unsure.
 
 ### Setup wizard — `components/overlays/SetupWizard.tsx`
 - `GET /setup` → `{ state: OnboardingState, needs_setup: boolean, environment: object }`.
-  Inspect `OnboardingState` via `hachi.core.onboarding` (`resume_state`).
+  Inspect `OnboardingState` via `hellaco.core.onboarding` (`resume_state`).
 - `POST /setup/apply` body `{ plan: {...} }` → `{ ok, plan, state }`.
 - Map gateway setup state → the wizard's `setup` store slice; on finish call
   `/setup/apply`. Keep the mock flow when `USE_MOCKS`.

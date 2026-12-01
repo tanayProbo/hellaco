@@ -1,4 +1,4 @@
-// ContinuousVoice — hands-free, back-and-forth voice overlay for Hachi.
+// ContinuousVoice — hands-free, back-and-forth voice overlay for Hellaco.
 //
 // Renders the design's full-screen "Continuous voice" overlay (pulsing orb,
 // status + caption, mute / end controls) and drives a real conversational loop:
@@ -18,7 +18,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Icon } from '../icons/Icon'
-import { HachiMark } from '../brand/HachiMark'
+import { HellacoMark } from '../brand/HellacoMark'
 import { speakText } from '../../lib/data/domains/voice'
 import {
   startRecognition,
@@ -201,7 +201,7 @@ export default function ContinuousVoice({
       baselineReplyRef.current = latestReplyRef.current
       awaitingReplyRef.current = true
       setPhase('thinking')
-      setStatusText('Hachi is thinking…')
+      setStatusText('Hellaco is thinking…')
       setCaptionText(text)
       onTranscript(text)
     },
@@ -396,7 +396,7 @@ export default function ContinuousVoice({
     async (text: string) => {
       if (!openRef.current) return
       setPhase('speaking')
-      setStatusText('Hachi is speaking')
+      setStatusText('Hellaco is speaking')
       setCaptionText(text)
       try {
         if (engine === 'gateway') {
@@ -437,7 +437,7 @@ export default function ContinuousVoice({
     if (!open || !awaitingReplyRef.current) return
     if (streaming) {
       setPhase('thinking')
-      setStatusText('Hachi is thinking…')
+      setStatusText('Hellaco is thinking…')
       return
     }
     if (assistantText && assistantText !== baselineReplyRef.current) {
@@ -524,7 +524,7 @@ export default function ContinuousVoice({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 38,
-        animation: 'hachiPop .2s ease',
+        animation: 'hellacoPop .2s ease',
       }}
     >
       {/* top label */}
@@ -557,7 +557,7 @@ export default function ContinuousVoice({
                 height: 200,
                 borderRadius: '50%',
                 border: '1.5px solid rgba(243,233,210,.45)',
-                animation: 'hachiRing 2.6s ease-out infinite',
+                animation: 'hellacoRing 2.6s ease-out infinite',
               }}
             />
             <div
@@ -567,7 +567,7 @@ export default function ContinuousVoice({
                 height: 200,
                 borderRadius: '50%',
                 border: '1.5px solid rgba(243,233,210,.35)',
-                animation: 'hachiRing 2.6s ease-out infinite 1.3s',
+                animation: 'hellacoRing 2.6s ease-out infinite 1.3s',
               }}
             />
           </>
@@ -577,11 +577,11 @@ export default function ContinuousVoice({
             width: 130,
             height: 130,
             borderRadius: '50%',
-            background: 'var(--hachi-canvas)',
+            background: 'var(--hellaco-canvas)',
             boxShadow: '0 20px 64px rgba(0,0,0,.4)',
             display: 'grid',
             placeItems: 'center',
-            animation: 'hachiOrb 3s ease-in-out infinite',
+            animation: 'hellacoOrb 3s ease-in-out infinite',
           }}
         >
           {showThinkingDots ? (
@@ -591,7 +591,7 @@ export default function ContinuousVoice({
               <span style={dotStyle(0.4)} />
             </div>
           ) : (
-            <HachiMark size={62} />
+            <HellacoMark size={62} />
           )}
         </div>
       </div>
@@ -639,7 +639,7 @@ export default function ContinuousVoice({
             height: 58,
             borderRadius: '50%',
             border: 'none',
-            background: 'var(--hachi-danger)',
+            background: 'var(--hellaco-danger)',
             color: '#fff',
             display: 'grid',
             placeItems: 'center',
@@ -652,9 +652,9 @@ export default function ContinuousVoice({
 
       {/* scoped keyframes */}
       <style>{`
-        @keyframes hachiRing { 0% { transform: scale(0.9); opacity: .55; } 70% { opacity: 0; } 100% { transform: scale(1.9); opacity: 0; } }
-        @keyframes hachiOrb { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-        @keyframes hachiThink { 0%,80%,100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+        @keyframes hellacoRing { 0% { transform: scale(0.9); opacity: .55; } 70% { opacity: 0; } 100% { transform: scale(1.9); opacity: 0; } }
+        @keyframes hellacoOrb { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes hellacoThink { 0%,80%,100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
       `}</style>
     </div>
   )
@@ -665,7 +665,7 @@ function dotStyle(delay: number): React.CSSProperties {
     width: 9,
     height: 9,
     borderRadius: '50%',
-    background: 'var(--hachi-brand)',
-    animation: `hachiThink 1.1s ease-in-out infinite ${delay}s`,
+    background: 'var(--hellaco-brand)',
+    animation: `hellacoThink 1.1s ease-in-out infinite ${delay}s`,
   }
 }

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_dockerfile_runs_the_gateway() -> None:
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert "hachi" in dockerfile
+    assert "hellaco" in dockerfile
     assert "gateway" in dockerfile
     assert "8787" in dockerfile
 
@@ -39,30 +39,30 @@ def test_compose_exposes_gateway_port() -> None:
 
 def test_backend_volumes_target_non_root_home_not_root() -> None:
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-    # The container runs as non-root `hachi` (uid 10001); volumes must target its home
+    # The container runs as non-root `hellaco` (uid 10001); volumes must target its home
     # (platformdirs paths), not /root — which it cannot write. This was the P0-4 bug.
-    assert "/home/hachi/.config/hachi" in compose
-    assert "/home/hachi/.local/share/hachi" in compose
-    assert "/home/hachi/.local/state/hachi" in compose
-    assert "/home/hachi/.cache/hachi" in compose
-    assert "/root/.config/hachi" not in compose
+    assert "/home/hellaco/.config/hellaco" in compose
+    assert "/home/hellaco/.local/share/hellaco" in compose
+    assert "/home/hellaco/.local/state/hellaco" in compose
+    assert "/home/hellaco/.cache/hellaco" in compose
+    assert "/root/.config/hellaco" not in compose
     assert "/root/.local" not in compose
 
 
 def test_backend_uses_named_volumes() -> None:
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-    # Named volumes inherit the image dir's `hachi` ownership; a host bind mount would be
+    # Named volumes inherit the image dir's `hellaco` ownership; a host bind mount would be
     # root-owned and break writes for the non-root user.
-    for vol in ("hachi-config", "hachi-data", "hachi-state", "hachi-cache"):
+    for vol in ("hellaco-config", "hellaco-data", "hellaco-state", "hellaco-cache"):
         assert vol in compose
 
 
 def test_dockerfile_precreates_xdg_dirs_for_non_root_user() -> None:
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert "useradd" in dockerfile and "hachi" in dockerfile
-    # XDG dirs must be pre-created + chowned so the named volumes inherit hachi ownership.
-    assert "/home/hachi/.local/share/hachi" in dockerfile
-    assert "chown -R hachi:hachi /home/hachi" in dockerfile
+    assert "useradd" in dockerfile and "hellaco" in dockerfile
+    # XDG dirs must be pre-created + chowned so the named volumes inherit hellaco ownership.
+    assert "/home/hellaco/.local/share/hellaco" in dockerfile
+    assert "chown -R hellaco:hellaco /home/hellaco" in dockerfile
 
 
 def test_frontend_dockerfile_exists_and_builds_then_serves() -> None:
@@ -85,7 +85,7 @@ def test_frontend_nginx_proxies_api_to_gateway_with_token() -> None:
 
 def test_frontend_entrypoint_reads_token_secret_then_delegates() -> None:
     sh = (ROOT / "frontend" / "docker-entrypoint.sh").read_text(encoding="utf-8")
-    assert "HACHI_GATEWAY_AUTH_HEADER_FILE" in sh or "gateway_api_token" in sh
+    assert "HELLACO_GATEWAY_AUTH_HEADER_FILE" in sh or "gateway_api_token" in sh
     assert "exec /docker-entrypoint.sh" in sh  # hands off to the stock nginx entrypoint
 
 

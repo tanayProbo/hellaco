@@ -9,7 +9,7 @@
 | **Blocks** | [T-15](T-15-approvals-through-control-plane.md), [T-16](T-16-approval-real-deadline.md), [T-17](T-17-fe-resolve-approvals-by-request-id.md), [T-20](T-20-govern-channel-schedule-sessions.md) |
 | **Effort** | ~1 day |
 | **Difficulty** | High (needs a design decision — read §5 first) |
-| **Files you will touch** | `src/hachi/gateway/orchestrator.py`, `src/hachi/cli/main.py`, `tests/test_action_approval.py` (or a new `tests/test_approver_selection.py`), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/gateway/orchestrator.py`, `src/hellaco/cli/main.py`, `tests/test_action_approval.py` (or a new `tests/test_approver_selection.py`), `docs/bug-bank.md` |
 
 ---
 
@@ -117,9 +117,9 @@ boot paths omit it:
 |---|---|---|
 | Gateway / web (**the important one**) | `cli/main.py:276` in `_InProcessGatewayRuntime._boot_session_agent` | `agent = boot_agent(resume_session_id=resume_session_id)` |
 | Legacy Rich REPL | `cli/main.py:3602` in `_run_repl` | `agent: AgentSession = boot_agent(on_event=_render_event)` |
-| `hachi run --once` | `cli/main.py:3776` in `_run_once` | `agent: AgentSession = boot_agent()` |
-| `hachi schedule run-due` | `cli/commands/schedule.py:169` in `schedule_run_due` | `agent = boot_agent()` |
-| `hachi schedule run-now` | `cli/commands/schedule.py:205` in `schedule_run_now` | `agent = boot_agent()` |
+| `hellaco run --once` | `cli/main.py:3776` in `_run_once` | `agent: AgentSession = boot_agent()` |
+| `hellaco schedule run-due` | `cli/commands/schedule.py:169` in `schedule_run_due` | `agent = boot_agent()` |
+| `hellaco schedule run-now` | `cli/commands/schedule.py:205` in `schedule_run_now` | `agent = boot_agent()` |
 | Channels (Telegram/WhatsApp) | `channels/runner.py:20` in `GatewaySessionRunner.__init__`, called at `:29` | `def __init__(self, boot: Callable[[], AgentSession] = boot_agent)` … `agent = self._boot()` |
 
 The Textual cockpit TUI does **not** call `boot_agent` at all — it is REST-only over
@@ -135,7 +135,7 @@ The Textual cockpit TUI does **not** call `boot_agent` at all — it is REST-onl
         return (
             False,
             "This action needs human approval. Connect the TUI or web companion to approve, "
-            "or set tier=unrestricted in ~/.hachi/device-permissions.og.",
+            "or set tier=unrestricted in ~/.hellaco/device-permissions.og.",
         )
 ```
 
@@ -225,7 +225,7 @@ passing an explicit gateway marker, and grep (4) returns your new test.
 `GOOGLE_CLIENT_ID` configured — do not set it up just for this):
 
 ```bash
-curl -s -H "Authorization: Bearer $HACHI_GATEWAY_TOKEN" http://127.0.0.1:8787/approvals
+curl -s -H "Authorization: Bearer $HELLACO_GATEWAY_TOKEN" http://127.0.0.1:8787/approvals
 ```
 
 Ask the agent to send an email, then re-run. Today: `{"pending":[]}` both times, and
@@ -257,7 +257,7 @@ second call lists a real `request_id` and the turn blocks until you POST a decis
 > **(c) Make `RegistryApprover` the default whenever no handler is supplied** (delete
 > `PolicyApprover` from the default path).
 > *For:* smallest diff. *Against:* **it changes CLI behaviour for the worse.**
-> `hachi run --once` and `hachi schedule run-due` have no human attached; under (c) a
+> `hellaco run --once` and `hellaco schedule run-due` have no human attached; under (c) a
 > gated action would block for the full 180 s timeout (`core/approvals.py:396`) and then
 > deny, instead of failing fast. Do not choose this.
 >
@@ -360,7 +360,7 @@ def test_gateway_boot_path_requests_registry_approver(monkeypatch: pytest.Monkey
     Regression: the RegistryApprover branch in boot_agent was unreachable AND no
     caller ever selected it, so every gateway session silently got PolicyApprover.
     """
-    from hachi.cli import main as cli_main
+    from hellaco.cli import main as cli_main
 
     captured: dict[str, object] = {}
 
@@ -384,7 +384,7 @@ def test_select_action_approver_maps_gateway_surface_to_registry_approver(
     surface: str | None, expected: str
 ) -> None:
     """Selection is total and explicit: gateway -> registry, anything else -> policy."""
-    from hachi.gateway.orchestrator import select_action_approver
+    from hellaco.gateway.orchestrator import select_action_approver
 
     approver = select_action_approver(
         on_permission_request=None,
@@ -397,8 +397,8 @@ def test_select_action_approver_maps_gateway_surface_to_registry_approver(
 
 def test_handler_still_wins_over_surface() -> None:
     """A supplied handler keeps priority — the CLI/TUI contract is unchanged."""
-    from hachi.core.permissions import PermissionDecision
-    from hachi.gateway.orchestrator import select_action_approver
+    from hellaco.core.permissions import PermissionDecision
+    from hellaco.gateway.orchestrator import select_action_approver
 
     approver = select_action_approver(
         on_permission_request=lambda _req: PermissionDecision(action="deny"),
@@ -417,7 +417,7 @@ def test_handler_still_wins_over_surface() -> None:
 - [ ] `rg -n "isinstance\(runtime_gate, InteractivePermissionGate\)" src/` returns **nothing** — both dead branches are gone.
 - [ ] The selection logic exists in exactly **one** place; `:2646` and `:2685` both call it.
 - [ ] `rg -n "boot_agent\(" src/` shows `cli/main.py:276` passing `approval_surface="gateway"` and the other four call sites unchanged.
-- [ ] `hachi run --once` and `hachi schedule run-due` still get `PolicyApprover` (no behaviour change on unattended paths).
+- [ ] `hellaco run --once` and `hellaco schedule run-due` still get `PolicyApprover` (no behaviour change on unattended paths).
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
 
@@ -480,9 +480,9 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   through it in the new helper. `select_action_approver` must depend on nothing but its
   arguments.
 - **Import layering:** `pyproject.toml` `[tool.importlinter]` forbids
-  `hachi.core` / `hachi.og_engine` / `hachi.tools` / `hachi.jobs` / `hachi.integrations`
-  from importing `hachi.gateway`. The new helper lives in `hachi.gateway.orchestrator`,
-  which may import `hachi.core.approvals` — that direction is fine. Do **not** invert it.
+  `hellaco.core` / `hellaco.og_engine` / `hellaco.tools` / `hellaco.jobs` / `hellaco.integrations`
+  from importing `hellaco.gateway`. The new helper lives in `hellaco.gateway.orchestrator`,
+  which may import `hellaco.core.approvals` — that direction is fine. Do **not** invert it.
 - **`get_approval_registry()` is a process-global singleton** (`core/approvals.py:244-255`).
   Tests that assert on registry contents must not leak between test functions; the
   existing suite works around this by constructing `PendingApprovalRegistry()` directly

@@ -9,7 +9,7 @@
 | **Blocks** | **`T-44-boot-agent-staged-builders.md` — this must land before any `boot_agent` decomposition** |
 | **Effort** | ~half a day |
 | **Difficulty** | Medium — the diff is small; getting the honesty of the claim right is the work |
-| **Files you will touch** | `src/hachi/gateway/orchestrator.py`, `tests/test_emit_runtime_event_single_definition.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/gateway/orchestrator.py`, `tests/test_emit_runtime_event_single_definition.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -80,12 +80,12 @@ from the exact code T-01 and T-44 are about to edit.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 >
-> **The file is `src/hachi/gateway/orchestrator.py` (3,694 lines). There is no
-> `src/hachi/core/orchestrator.py`.**
+> **The file is `src/hellaco/gateway/orchestrator.py` (3,694 lines). There is no
+> `src/hellaco/core/orchestrator.py`.**
 
 ### 3.1 The block's own claim
 
-`src/hachi/gateway/orchestrator.py:2588-2599`:
+`src/hellaco/gateway/orchestrator.py:2588-2599`:
 
 ```python
     # ------------------------------------------------------------------
@@ -102,7 +102,7 @@ from the exact code T-01 and T-44 are about to edit.
     _event_bus: Any = None  # EventBus | None; exposed on ProcessSharedServices below
 ```
 
-The same claim appears in `src/hachi/core/settings.py:183-185`:
+The same claim appears in `src/hellaco/core/settings.py:183-185`:
 
 ```python
     Back-compat: the two primary sync subscribers (read-models append + SSE
@@ -115,7 +115,7 @@ captures at §3.5. Note also that the comment says the flag defaults OFF — it 
 
 ### 3.2 Definition v1 — always defined
 
-`src/hachi/gateway/orchestrator.py:2601-2615`:
+`src/hellaco/gateway/orchestrator.py:2601-2615`:
 
 ```python
     def emit_runtime_event(name: str, payload: dict[str, Any] | None = None) -> None:
@@ -137,7 +137,7 @@ captures at §3.5. Note also that the comment says the flag defaults OFF — it 
 
 ### 3.3 The flag defaults to ON
 
-`src/hachi/core/settings.py:193`:
+`src/hellaco/core/settings.py:193`:
 
 ```python
     bus_funnel: bool = True
@@ -147,11 +147,11 @@ So v2 is the live path on a default install.
 
 ### 3.4 Definition v2 — the rebind, and the third subscriber
 
-`src/hachi/gateway/orchestrator.py:2727-2751`, guarded at `:2727`:
+`src/hellaco/gateway/orchestrator.py:2727-2751`, guarded at `:2727`:
 
 ```python
     if _events_cfg.bus_funnel:
-        from hachi.core.event_bus import EventBus
+        from hellaco.core.event_bus import EventBus
 
         _event_bus = EventBus(job_queue=job_queue)
 
@@ -165,7 +165,7 @@ So v2 is the live path on a default install.
         _event_bus.subscribe("*", _read_models_sink, mode="sync", name="read-models")
         _event_bus.subscribe("*", _surface_sink, mode="sync", name="surface")
 
-        from hachi.core.obs.sink import ObservabilitySink
+        from hellaco.core.obs.sink import ObservabilitySink
 
         _event_bus.subscribe("*", ObservabilitySink().handle, mode="sync", name="observability")
 
@@ -207,13 +207,13 @@ by-value pass in the file (`:2842`, `:3152`, `:3301`, `:3433`, `:3459`, `:3534`,
 
 The receivers really do store it by value:
 
-- `src/hachi/core/permissions.py:808-810`:
+- `src/hellaco/core/permissions.py:808-810`:
   ```python
           self._base = base_gate
           self._approval_handler = approval_handler
           self._emit = event_emitter or (lambda *_a, **_kw: None)
   ```
-- `src/hachi/core/approvals.py:314-315` (`HandlerApprover`) and `:404-405` (`RegistryApprover`):
+- `src/hellaco/core/approvals.py:314-315` (`HandlerApprover`) and `:404-405` (`RegistryApprover`):
   ```python
           self._handler = handler
           self._emit = emit
@@ -224,7 +224,7 @@ And they are exactly the three classes that emit `permission.requested` —
 
 ### 3.6 The clearest single illustration
 
-`src/hachi/gateway/orchestrator.py:3451-3462` — one call expression, two event paths:
+`src/hellaco/gateway/orchestrator.py:3451-3462` — one call expression, two event paths:
 
 ```python
     session = AgentSession(
@@ -259,7 +259,7 @@ all define `_fake_boot_agent`. This constrains §7; see the note there.
 
 ## 4. Reproduce the failure
 
-**This failure is not reproducible from a shell against a running Hachi, and you should not
+**This failure is not reproducible from a shell against a running Hellaco, and you should not
 pretend otherwise.** Two independent reasons, both from §2.1: the six capture sites are in branches
 no production caller reaches today, and `ObservabilitySink` filters `permission.*` out anyway. So
 there is no user-visible symptom to trigger. The proof is a code read plus a language-semantics
@@ -302,7 +302,7 @@ definition that reads `_event_bus` at call time gives every holder — including
 lines earlier — the correct behaviour. Contrast with today's shape, where a second `def` creates a
 new object and leaves earlier captures pointing at the old one.
 
-**You should see after the fix:** `grep -c "def emit_runtime_event" src/hachi/gateway/orchestrator.py`
+**You should see after the fix:** `grep -c "def emit_runtime_event" src/hellaco/gateway/orchestrator.py`
 returns `1` (it returns `2` now), and the same for `relay_event`.
 
 ## 5. What "fixed" looks like
@@ -402,9 +402,9 @@ from __future__ import annotations
 import ast
 import inspect
 
-import hachi.gateway.orchestrator as orch
-from hachi.core.event_bus import EventBus
-from hachi.core.runtime_events import RuntimeEvent
+import hellaco.gateway.orchestrator as orch
+from hellaco.core.event_bus import EventBus
+from hellaco.core.runtime_events import RuntimeEvent
 
 
 def _defs_named(func_name: str, target: str) -> list[int]:
@@ -470,7 +470,7 @@ in §10 covers the rest. **Say all of this in your report; do not imply the stro
 
 - [ ] Both regression tests from §7 exist, and test 1 failed before the fix with
       `defines 'emit_runtime_event' 2 times (lines [2601, 2747])`.
-- [ ] `grep -c "def emit_runtime_event" src/hachi/gateway/orchestrator.py` returns `1`; same for
+- [ ] `grep -c "def emit_runtime_event" src/hellaco/gateway/orchestrator.py` returns `1`; same for
       `relay_event`.
 - [ ] No `# noqa: F811` or `# type: ignore[misc]` remains on either closure, and `ruff` is clean.
 - [ ] The `EventBus` construction and all three `subscribe` calls at `:2730-2744` are unchanged.
@@ -524,7 +524,7 @@ not boot:
 
 ```bash
 uv run python -c "
-from hachi.gateway.orchestrator import boot_agent
+from hellaco.gateway.orchestrator import boot_agent
 seen = []
 s = boot_agent(on_event=lambda n, p: seen.append(n))
 print('events observed during boot:', len(seen))

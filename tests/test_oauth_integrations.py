@@ -23,10 +23,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import create_gateway_app
-from hachi.integrations.connector_registry import get_connector, list_connectors
-from hachi.integrations.oauth_flow import (
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import create_gateway_app
+from hellaco.integrations.connector_registry import get_connector, list_connectors
+from hellaco.integrations.oauth_flow import (
     OAuthStateStore,
     OAuthTokenStore,
     _callback_html_error,
@@ -77,7 +77,7 @@ class TestConnectorRegistry:
         assert "whatsapp" in ids
         # GitHub OAuth registration removed: there is no github tool backend yet.
         # Adding it back as a dead UI affordance (connect with nothing to use) was
-        # confusing. Re-add to CONNECTORS once src/hachi/integrations/github/ exists.
+        # confusing. Re-add to CONNECTORS once src/hellaco/integrations/github/ exists.
         assert "github" not in ids
 
     def test_get_connector_known(self) -> None:
@@ -96,7 +96,7 @@ class TestConnectorRegistry:
         assert c.auth_type == "apikey"
 
     def test_oauth2_connectors_have_urls(self) -> None:
-        from hachi.integrations.connector_registry import oauth2_connectors
+        from hellaco.integrations.connector_registry import oauth2_connectors
 
         for conn in oauth2_connectors():
             assert conn.authorize_url, f"{conn.id} missing authorize_url"
@@ -106,14 +106,14 @@ class TestConnectorRegistry:
     def test_is_configured_false_without_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
         # Ensure the env var is absent — including the legacy bare-name alias
         # (GOOGLE_CLIENT_ID) that is_configured() now also honours (Issue 6a).
-        monkeypatch.delenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", raising=False)
+        monkeypatch.delenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", raising=False)
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
         c = get_connector("google")
         assert c is not None
         assert not c.is_configured()
 
     def test_is_configured_true_with_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "fake-client-id")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "fake-client-id")
         c = get_connector("google")
         assert c is not None
         assert c.is_configured()
@@ -153,7 +153,7 @@ class TestOAuthStateStore:
 
         store = OAuthStateStore()
         # Create with 0 TTL → already expired.
-        from hachi.integrations.oauth_flow import _StateEntry
+        from hellaco.integrations.oauth_flow import _StateEntry
 
         with store._lock:
             store._states["expiredstate"] = _StateEntry("google", ttl=0)
@@ -226,7 +226,7 @@ class TestOAuthStart:
             oauth_start("whatsapp")
 
     def test_raises_lookup_error_when_not_configured(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.delenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", raising=False)
+        monkeypatch.delenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", raising=False)
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
         with pytest.raises(LookupError, match="not configured"):
             oauth_start("google")
@@ -234,7 +234,7 @@ class TestOAuthStart:
     def test_returns_authorization_url_when_configured(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "test-cid")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "test-cid")
         result = oauth_start("google")
         assert "authorization_url" in result
         assert "accounts.google.com" in result["authorization_url"]
@@ -242,7 +242,7 @@ class TestOAuthStart:
         assert "state=" in result["authorization_url"]
 
     def test_state_includes_connector_in_store(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("HACHI_OAUTH_SLACK_CLIENT_ID", "slack-cid")
+        monkeypatch.setenv("HELLACO_OAUTH_SLACK_CLIENT_ID", "slack-cid")
         result = oauth_start("slack")
         url = result["authorization_url"]
         from urllib.parse import parse_qs, urlparse
@@ -250,7 +250,7 @@ class TestOAuthStart:
         params = parse_qs(urlparse(url).query)
         state_val = params["state"][0]
         # Confirm the state was actually stored and maps back to slack.
-        from hachi.integrations.oauth_flow import _state_store
+        from hellaco.integrations.oauth_flow import _state_store
 
         entry = _state_store._states.get(state_val)
         assert entry is not None
@@ -264,7 +264,7 @@ class TestOAuthStart:
 
 class TestOAuthCallback:
     def _setup_state(self, connector_id: str = "google") -> str:
-        from hachi.integrations.oauth_flow import _state_store
+        from hellaco.integrations.oauth_flow import _state_store
 
         return _state_store.create(connector_id)
 
@@ -277,8 +277,8 @@ class TestOAuthCallback:
         self,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "cid")
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_SECRET", "csecret")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "cid")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_SECRET", "csecret")
 
         state = self._setup_state("google")
 
@@ -287,7 +287,7 @@ class TestOAuthCallback:
         fake_resp.json.return_value = _fake_token_response()
 
         with (
-            patch("hachi.integrations.oauth_flow.httpx.post", return_value=fake_resp),
+            patch("hellaco.integrations.oauth_flow.httpx.post", return_value=fake_resp),
             patch.object(OAuthTokenStore, "save"),
         ):
             connector_id, ok, msg = oauth_callback("authcode123", state)
@@ -300,7 +300,7 @@ class TestOAuthCallback:
         self,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "cid")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "cid")
         state = self._setup_state("google")
 
         fake_resp = MagicMock()
@@ -312,7 +312,7 @@ class TestOAuthCallback:
         }
         fake_resp.text = "invalid_grant"
 
-        with patch("hachi.integrations.oauth_flow.httpx.post", return_value=fake_resp):
+        with patch("hellaco.integrations.oauth_flow.httpx.post", return_value=fake_resp):
             connector_id, ok, msg = oauth_callback("badcode", state)
 
         assert not ok
@@ -320,7 +320,7 @@ class TestOAuthCallback:
         assert "invalid_grant" in msg or "Token exchange failed" in msg
 
     def test_state_is_single_use(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "cid")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "cid")
         state = self._setup_state("google")
 
         fake_resp = MagicMock()
@@ -328,7 +328,7 @@ class TestOAuthCallback:
         fake_resp.json.return_value = _fake_token_response()
 
         with (
-            patch("hachi.integrations.oauth_flow.httpx.post", return_value=fake_resp),
+            patch("hellaco.integrations.oauth_flow.httpx.post", return_value=fake_resp),
             patch.object(OAuthTokenStore, "save"),
         ):
             _, ok1, _ = oauth_callback("code1", state)
@@ -372,7 +372,7 @@ class TestOAuthDisconnect:
         with (
             patch.object(OAuthTokenStore, "load", return_value=token_data),
             patch.object(OAuthTokenStore, "delete"),
-            patch("hachi.integrations.oauth_flow.httpx.post", side_effect=fake_revoke),
+            patch("hellaco.integrations.oauth_flow.httpx.post", side_effect=fake_revoke),
         ):
             oauth_disconnect("google")
 
@@ -404,7 +404,7 @@ class TestConnectorStatus:
         assert status["status"] == "connected"
 
     def test_all_statuses_returns_all_connectors(self) -> None:
-        from hachi.integrations.connector_registry import list_connectors
+        from hellaco.integrations.connector_registry import list_connectors
 
         with patch.object(OAuthTokenStore, "is_connected", return_value=False):
             statuses = all_connector_statuses()
@@ -422,7 +422,7 @@ class TestConnectorStatus:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         # Test with notion (same pattern as github used to exercise — oauth2, no token).
-        monkeypatch.setenv("HACHI_OAUTH_NOTION_CLIENT_ID", "some-id")
+        monkeypatch.setenv("HELLACO_OAUTH_NOTION_CLIENT_ID", "some-id")
         with patch.object(OAuthTokenStore, "is_connected", return_value=False):
             status = connector_status("notion")
         assert status["status"] == "configured"
@@ -464,7 +464,7 @@ class TestIntegrationsRoutes:
     def test_post_oauth_start_409_when_not_configured(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.delenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", raising=False)
+        monkeypatch.delenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", raising=False)
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
         resp = self._client().post("/integrations/google/oauth/start")
         assert resp.status_code == 409
@@ -475,7 +475,7 @@ class TestIntegrationsRoutes:
         assert resp.status_code == 404
 
     def test_post_oauth_start_200_when_configured(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "test-id")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "test-id")
         resp = self._client().post("/integrations/google/oauth/start")
         assert resp.status_code == 200
         data = resp.json()
@@ -486,7 +486,7 @@ class TestIntegrationsRoutes:
         resp = self._client().get("/integrations/oauth/callback?code=abc&state=badstate")
         assert resp.status_code == 400
         assert "text/html" in resp.headers["content-type"]
-        assert "hachi_oauth_done" in resp.text
+        assert "hellaco_oauth_done" in resp.text
         # JS uses unquoted key: `ok: false`
         assert "ok: false" in resp.text
 
@@ -495,7 +495,7 @@ class TestIntegrationsRoutes:
         assert resp.status_code == 400
 
     def test_oauth_callback_success_html(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "cid")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "cid")
         # Get a real state token.
         start_resp = self._client().post("/integrations/google/oauth/start")
         assert start_resp.status_code == 200
@@ -509,7 +509,7 @@ class TestIntegrationsRoutes:
         fake_resp.json.return_value = _fake_token_response()
 
         with (
-            patch("hachi.integrations.oauth_flow.httpx.post", return_value=fake_resp),
+            patch("hellaco.integrations.oauth_flow.httpx.post", return_value=fake_resp),
             patch.object(OAuthTokenStore, "save"),
         ):
             cb_resp = self._client().get(
@@ -518,7 +518,7 @@ class TestIntegrationsRoutes:
 
         assert cb_resp.status_code == 200
         assert "text/html" in cb_resp.headers["content-type"]
-        assert "hachi_oauth_done" in cb_resp.text
+        assert "hellaco_oauth_done" in cb_resp.text
         # JS uses unquoted key: `ok: true`
         assert "ok: true" in cb_resp.text
 
@@ -562,7 +562,7 @@ class TestCallbackHtml:
         # (it may appear in our own <script> block but not injected into the <p>)
         body_section = html.split("<script>")[0]  # everything before our first <script> tag
         assert "<script>" not in body_section
-        assert "hachi_oauth_done" in html
+        assert "hellaco_oauth_done" in html
 
     def test_error_html_does_not_reflect_connector_id_unsanitized(self) -> None:
         """connector_id in HTML is safe-slug; test that quotes are stripped."""
@@ -592,7 +592,7 @@ class TestOAuthAutoEnablesCapability:
         Under the bug, it did not — the capability flag stayed False even
         after the user authenticated via the web UI.
         """
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "cid")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "cid")
         cp = GatewayControlPlane()
 
         with patch.object(cp, "set_capability_enabled") as mock_enable:
@@ -609,7 +609,7 @@ class TestOAuthAutoEnablesCapability:
             fake_resp.json.return_value = _fake_token_response()
 
             with (
-                patch("hachi.integrations.oauth_flow.httpx.post", return_value=fake_resp),
+                patch("hellaco.integrations.oauth_flow.httpx.post", return_value=fake_resp),
                 patch.object(OAuthTokenStore, "save"),
             ):
                 cb_resp = client.get(f"/integrations/oauth/callback?code=authcode&state={state}")
@@ -621,7 +621,7 @@ class TestOAuthAutoEnablesCapability:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """A failed OAuth callback must NOT enable the capability."""
-        monkeypatch.setenv("HACHI_OAUTH_GOOGLE_CLIENT_ID", "cid")
+        monkeypatch.setenv("HELLACO_OAUTH_GOOGLE_CLIENT_ID", "cid")
         cp = GatewayControlPlane()
 
         with patch.object(cp, "set_capability_enabled") as mock_enable:
@@ -637,7 +637,7 @@ class TestOAuthAutoEnablesCapability:
             fake_resp.json.return_value = {"error": "access_denied"}
             fake_resp.text = "access_denied"
 
-            with patch("hachi.integrations.oauth_flow.httpx.post", return_value=fake_resp):
+            with patch("hellaco.integrations.oauth_flow.httpx.post", return_value=fake_resp):
                 cb_resp = client.get(f"/integrations/oauth/callback?code=badcode&state={state}")
 
         assert cb_resp.status_code == 400

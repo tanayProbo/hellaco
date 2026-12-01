@@ -10,8 +10,8 @@ import pytest
 
 pytest.importorskip("opentelemetry")
 
-from hachi.core.obs.envelope import TelemetryEnvelope, from_runtime_event  # noqa: E402
-from hachi.core.obs.spans import (  # noqa: E402
+from hellaco.core.obs.envelope import TelemetryEnvelope, from_runtime_event  # noqa: E402
+from hellaco.core.obs.spans import (  # noqa: E402
     ALLOWED_SPAN_ATTRS,
     DENY_METADATA_KEYS,
     SPAN_AGENT_TURN,
@@ -20,7 +20,7 @@ from hachi.core.obs.spans import (  # noqa: E402
     SPAN_MEMORY_RECALL,
     SPAN_TOOL_CALL,
 )
-from hachi.core.runtime_events import RuntimeEvent, now_iso  # noqa: E402
+from hellaco.core.runtime_events import RuntimeEvent, now_iso  # noqa: E402
 
 
 def _event(name: str, payload: dict | None = None) -> RuntimeEvent:
@@ -52,7 +52,7 @@ def test_deny_metadata_keys_is_frozenset():
 
 
 def test_allowed_contains_correlation_ids():
-    for key in ("hachi.turn_id", "hachi.session_id", "hachi.trace_id"):
+    for key in ("hellaco.turn_id", "hellaco.session_id", "hellaco.trace_id"):
         assert key in ALLOWED_SPAN_ATTRS, f"{key!r} not in ALLOWED_SPAN_ATTRS"
 
 

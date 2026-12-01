@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 hour |
 | **Difficulty** | Low (mechanical) |
-| **Files you will touch** | `src/hachi/gateway/orchestrator.py`, one test file |
+| **Files you will touch** | `src/hellaco/gateway/orchestrator.py`, one test file |
 | **Batch with** | [T-05-routing-cost-warnings-arity.md](T-05-routing-cost-warnings-arity.md) and [T-27-forward-max-tokens-resilient-client.md](T-27-forward-max-tokens-resilient-client.md) — three ~1-hour fixes, one commit each, one preflight run |
 
 ---
@@ -19,7 +19,7 @@
 If anything goes wrong while building the model-routing layer at boot, the failure is
 swallowed by a bare `except Exception` that logs at `logger.debug` and sets
 `_model_router = None`. Routing is then silently off for the whole session — the user
-configured `[routing]`, Hachi ignored it, and nothing said so at any visible log level. When
+configured `[routing]`, Hellaco ignored it, and nothing said so at any visible log level. When
 you are done the failure logs at `WARNING`, emits a runtime event, and the `try` is narrow
 enough that an `ImportError` or a typo cannot hide inside it.
 
@@ -41,7 +41,7 @@ failure path.** A working boot logs at `INFO`; a broken one logs at `DEBUG`.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-**The file is `src/hachi/gateway/orchestrator.py`.** The review says `core/orchestrator.py` —
+**The file is `src/hellaco/gateway/orchestrator.py`.** The review says `core/orchestrator.py` —
 **there is no such file.** Do not go looking for it.
 
 `gateway/orchestrator.py:2896-2902` — the block opens:
@@ -60,12 +60,12 @@ failure path.** A working boot logs at `INFO`; a broken one logs at `DEBUG`.
 construction/lookup calls, any of which can raise for reasons unrelated to routing config:
 
 ```python
-        from hachi.core.providers.registry import ProviderRegistry     # :2903
-        from hachi.core.resilience import RetryPolicy                  # :2904
-        from hachi.core.routing.policy import RoutingPolicy            # :2905
-        from hachi.core.routing.registry import ModelRegistry          # :2906
-        from hachi.core.routing.router import ModelRouter              # :2907
-        from hachi.core.settings import ResolvedConfig                 # :2908
+        from hellaco.core.providers.registry import ProviderRegistry     # :2903
+        from hellaco.core.resilience import RetryPolicy                  # :2904
+        from hellaco.core.routing.policy import RoutingPolicy            # :2905
+        from hellaco.core.routing.registry import ModelRegistry          # :2906
+        from hellaco.core.routing.router import ModelRouter              # :2907
+        from hellaco.core.settings import ResolvedConfig                 # :2908
 
         _resolved_cfg = ResolvedConfig.model_validate(config)          # :2910
         _provider_registry = ProviderRegistry.from_config(_resolved_cfg, secret_store)
@@ -125,7 +125,7 @@ Reproducible by code reading, and by a one-command grep that shows the asymmetry
 
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
-sed -n '2943,2960p' src/hachi/gateway/orchestrator.py
+sed -n '2943,2960p' src/hellaco/gateway/orchestrator.py
 ```
 
 **You will see now:** `logger.info(` on the success path at `:2943` and `logger.debug(` on
@@ -240,14 +240,14 @@ def test_routing_boot_failure_logs_at_warning(caplog: pytest.LogCaptureFixture, 
     a working boot was louder than a broken one, and a user whose [routing] config
     failed to build got a silently different (more expensive) product with no signal.
     """
-    from hachi.core.routing.registry import ModelRegistry
+    from hellaco.core.routing.registry import ModelRegistry
 
     def _boom(*args, **kwargs):
         raise RuntimeError("simulated routing registry failure")
 
     monkeypatch.setattr(ModelRegistry, "build", _boom)
 
-    with caplog.at_level(logging.WARNING, logger="hachi.gateway.orchestrator"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.gateway.orchestrator"):
         ...  # boot a session with a [routing] section
 
     warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
@@ -266,7 +266,7 @@ def test_routing_boot_failure_logs_at_warning(caplog: pytest.LogCaptureFixture, 
 ## 8. Acceptance criteria
 
 - [ ] The regression test from §7 exists and failed before the fix.
-- [ ] `grep -n "logger.debug" src/hachi/gateway/orchestrator.py` no longer matches inside the
+- [ ] `grep -n "logger.debug" src/hellaco/gateway/orchestrator.py` no longer matches inside the
       routing-boot `except` arm.
 - [ ] The WARNING message contains the exception **type name**.
 - [ ] A `routing.boot_failed` runtime event is emitted beside the log.
@@ -320,7 +320,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` — highest
 ```markdown
 ### BB-N — A routing-layer boot failure silently disabled routing (logged at DEBUG, success logged at INFO)
 
-- **Symptom:** a user configured `[routing]`, and Hachi ran every turn on the single default
+- **Symptom:** a user configured `[routing]`, and Hellaco ran every turn on the single default
   model as if the section were absent. No error, no warning — at default log level, nothing
   at all.
 - **Root cause:** `gateway/orchestrator.py:2955-2960` caught every exception from the ~53-line
@@ -343,7 +343,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` — highest
 ## 12. Known traps
 
 - **The review's path is wrong.** It says `core/orchestrator.py:2955-2960`. The file is
-  `src/hachi/gateway/orchestrator.py`. There is no `core/orchestrator.py`.
+  `src/hellaco/gateway/orchestrator.py`. There is no `core/orchestrator.py`.
 
 - **`emit_runtime_event` is defined TWICE in this function**, at
   `gateway/orchestrator.py:2601` and again at `:2747` (the second carries
@@ -355,7 +355,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` — highest
 
 - **`caplog` may be pre-configured.** If a shared fixture in `tests/conftest.py` sets the
   root level to DEBUG, your "fails before the fix" test will pass before the fix. Check, and
-  scope `caplog.at_level(...)` to the `hachi.gateway.orchestrator` logger explicitly.
+  scope `caplog.at_level(...)` to the `hellaco.gateway.orchestrator` logger explicitly.
 
 - **Booting an agent in a test is expensive.** Look for an existing lightweight boot harness
   before writing one. If none exists, §7 gives you a weaker but honest fallback assertion —

@@ -2,9 +2,9 @@ import React from "react";
 
 /**
  * LoyalLoop — the loading spinner. A figure-8 / infinity in Torii red.
- * 8 = ∞ = always on; "hachi" means eight.
+ * 8 = ∞ = always on; "hellaco" means eight.
  */
-export function LoyalLoop({ size = 48, color = "var(--hachi-brand)", speed = 1.4, style = {} }) {
+export function LoyalLoop({ size = 48, color = "var(--hellaco-brand)", speed = 1.4, style = {} }) {
   const w = size;
   const h = size * 0.6;
   return (
@@ -16,7 +16,7 @@ export function LoyalLoop({ size = 48, color = "var(--hachi-brand)", speed = 1.4
         strokeWidth="9"
         strokeLinecap="round"
         strokeDasharray="60 180"
-        style={{ animation: `hachi-loop-dash ${speed}s linear infinite` }}
+        style={{ animation: `hellaco-loop-dash ${speed}s linear infinite` }}
       />
     </svg>
   );

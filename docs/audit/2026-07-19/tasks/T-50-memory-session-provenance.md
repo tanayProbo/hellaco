@@ -9,7 +9,7 @@
 | **Blocks** | [T-48](T-48-memory-package-boundary.md) — land this before the package move so the diff stays reviewable |
 | **Effort** | ~1 day |
 | **Difficulty** | Low (the fix is three lines; the test is the work) |
-| **Files you will touch** | `src/hachi/core/memory.py`, `src/hachi/gateway/orchestrator.py`, `tests/test_memory_session_provenance.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/memory.py`, `src/hellaco/gateway/orchestrator.py`, `tests/test_memory_session_provenance.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -74,7 +74,7 @@ The `Job` payload spans `:610-621`; `"session_id": session_id_val` is `:615`.
 ### 3.2 There is exactly ONE occurrence of `_session_id` in the whole file, and it is that read
 
 ```bash
-rg -n "_session_id" src/hachi/core/memory.py
+rg -n "_session_id" src/hellaco/core/memory.py
 # 609:            session_id_val: str = getattr(self, "_session_id", "") or ""
 ```
 
@@ -204,14 +204,14 @@ short script. Both are given.
 ```bash
 # 1. One occurrence of _session_id in the whole 1,561-line file — and it is a READ.
 #    Expect: exactly one line, the getattr at :609.
-rg -n "_session_id" src/hachi/core/memory.py
+rg -n "_session_id" src/hellaco/core/memory.py
 
 # 2. Nothing ever assigns it on a MemoryManager. Expect: NO output.
 #    (orchestrator.py:652 assigns AgentSession._session_id — a different class.)
 rg -n "memory\._session_id|memory_manager\._session_id" src/ tests/
 
 # 3. There is no setter. Expect: set_vault and set_memory_writer only.
-rg -n "def set_" src/hachi/core/memory.py
+rg -n "def set_" src/hellaco/core/memory.py
 ```
 
 **You will see now:** (1) a single `getattr` read; (2) silence; (3) no
@@ -222,7 +222,7 @@ Confirm the attribute genuinely does not exist — this is safe to run, `MemoryM
 does no I/O:
 
 ```bash
-python -c "from hachi.core.memory import MemoryManager; m = MemoryManager(); print('has _session_id:', hasattr(m, '_session_id'))"
+python -c "from hellaco.core.memory import MemoryManager; m = MemoryManager(); print('has _session_id:', hasattr(m, '_session_id'))"
 ```
 
 **You will see now:** `has _session_id: False`
@@ -234,7 +234,7 @@ And the on-disk consequence — this writes only into a temp directory:
 ```bash
 python - <<'PY'
 import tempfile, pathlib
-from hachi.core.memory_writer import MemoryNode, MemoryWriter
+from hellaco.core.memory_writer import MemoryNode, MemoryWriter
 
 d = pathlib.Path(tempfile.mkdtemp())
 w = MemoryWriter(memory_dir=d)
@@ -348,8 +348,8 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 from pathlib import Path
 from typing import Any
 
-from hachi.core.memory import MemoryManager
-from hachi.core.memory_writer import MemoryNode, MemoryWriter
+from hellaco.core.memory import MemoryManager
+from hellaco.core.memory_writer import MemoryNode, MemoryWriter
 
 
 class _CapturingQueue:

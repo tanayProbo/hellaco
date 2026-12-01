@@ -32,7 +32,7 @@ all of which were permanently dead:
 | Site | What the `getattr` hid |
 |---|---|
 | `gateway/fastapi_app.py:431`, `core/cost.py:106` | `ProcessSharedServices.session_store` — a field declared **nowhere**. Three readers, zero writers; every "prefer the shared store" branch dead, plus a SQLite handle leaked per message. → [T-10](T-10-shared-session-store.md) |
-| `gateway/orchestrator.py:753` | `MemoryManager.memory_dir` — `grep -c "memory_dir" src/hachi/core/memory.py` is **0**. The gardener reader returned `[]` before touching the file. → [T-08](T-08-memory-gardener.md) |
+| `gateway/orchestrator.py:753` | `MemoryManager.memory_dir` — `grep -c "memory_dir" src/hellaco/core/memory.py` is **0**. The gardener reader returned `[]` before touching the file. → [T-08](T-08-memory-gardener.md) |
 | `core/loop.py:755` | `ResilientClient.max_tokens` — not exposed, so `next_call_ceiling_tokens` silently became `0` and the pre-flight token safety ceiling went inert under routing. → [T-27](T-27-forward-max-tokens-resilient-client.md) |
 | `cli/main.py:1313`, `:1389` | `AgentSession.reindex_skills` — **does not exist anywhere in `src/`**. `if callable(reindex)` is permanently `False`, so authoring saves never re-index and `reindexed_ms` is always ~0. |
 
@@ -53,7 +53,7 @@ change, a missing attribute is a bug, and the code should raise, not default.**
 
 Ruff has no built-in rule for defaulted `getattr`. `scripts/preflight.py:75-140` runs
 `ruff check`, `mypy` (scoped strict gate), `lint_skills.py`, `lint-imports`,
-`security-audit`, `deptry`, `vulture`, a complexity report, `check_adrs.py`, `hachi eval
+`security-audit`, `deptry`, `vulture`, a complexity report, `check_adrs.py`, `hellaco eval
 run`, the frontend steps, and pytest. **Nothing looks at `getattr`.**
 
 ### 3.2 The scale — pick the narrow form
@@ -68,9 +68,9 @@ Per-file for the **narrow** form:
 
 | File | Hits |
 |---|---|
-| `src/hachi/gateway/orchestrator.py` | 15 |
-| `src/hachi/core/loop.py` | 9 |
-| `src/hachi/core/memory_vault.py`, `core/oauth.py`, `core/resilience.py`, `core/sub_agent.py`, `jobs/queue.py` | 1 each |
+| `src/hellaco/gateway/orchestrator.py` | 15 |
+| `src/hellaco/core/loop.py` | 9 |
+| `src/hellaco/core/memory_vault.py`, `core/oauth.py`, `core/resilience.py`, `core/sub_agent.py`, `jobs/queue.py` | 1 each |
 
 **29 is a tractable first scope. 217 is not.** See §5 for why the narrow form is also the
 *right* scope, not merely the convenient one.
@@ -78,11 +78,11 @@ Per-file for the **narrow** form:
 Representative real hits:
 
 ```python
-src/hachi/gateway/orchestrator.py:753:  memory_dir = getattr(self.memory, "memory_dir", None)          # DEAD (T-08)
-src/hachi/core/loop.py:755:             next_call_ceiling_tokens = getattr(worst_case_next_call, "max_tokens", 0) or 0   # DEAD under routing (T-27)
-src/hachi/core/loop.py:557:             _get_header = getattr(self.memory, "get_context_header", None)  # exists — MemoryManager.get_context_header (memory.py:871)
-src/hachi/gateway/orchestrator.py:692:  tracker = getattr(self.loop, "cost_tracker", None)             # exists on ExecutionLoop
-src/hachi/gateway/orchestrator.py:1319: client = getattr(self, "_sub_agent_client", None) or getattr(self.loop, "llm_client", None)
+src/hellaco/gateway/orchestrator.py:753:  memory_dir = getattr(self.memory, "memory_dir", None)          # DEAD (T-08)
+src/hellaco/core/loop.py:755:             next_call_ceiling_tokens = getattr(worst_case_next_call, "max_tokens", 0) or 0   # DEAD under routing (T-27)
+src/hellaco/core/loop.py:557:             _get_header = getattr(self.memory, "get_context_header", None)  # exists — MemoryManager.get_context_header (memory.py:871)
+src/hellaco/gateway/orchestrator.py:692:  tracker = getattr(self.loop, "cost_tracker", None)             # exists on ExecutionLoop
+src/hellaco/gateway/orchestrator.py:1319: client = getattr(self, "_sub_agent_client", None) or getattr(self.loop, "llm_client", None)
 ```
 
 That last one is the CF-6 "constructor contract fiction": `boot_agent` stashes
@@ -143,7 +143,7 @@ And the class of bug the check would have caught is demonstrable right now:
 ```bash
 # An attribute three call sites read, declared nowhere:
 grep -rn "getattr(.*session_store" src/
-grep -rn "session_store" src/hachi/gateway/shared_services.py    # -> no field declaration
+grep -rn "session_store" src/hellaco/gateway/shared_services.py    # -> no field declaration
 
 # A method two call sites guard on, defined nowhere:
 grep -rn "reindex_skills" src/    # -> only the two getattr lookups; no def
@@ -174,7 +174,7 @@ AgentSession.reindex_skills -- none of which existed).
 
 Scope: three-argument `getattr()` with a LITERAL string attribute name, where the object
 expression is `self.<attr>` or `self`. That is the form that reaches into a
-Hachi-owned object; foreign/duck-typed objects reached via locals are out of scope for
+Hellaco-owned object; foreign/duck-typed objects reached via locals are out of scope for
 now (see ALLOWLIST notes and the module docstring in scripts/check_adrs.py for the
 advisory-then-ratchet convention).
 
@@ -216,7 +216,7 @@ ALLOWLIST: frozenset[str] = frozenset({
     # CF-6: boot_agent stashes these onto the session AFTER construction
     # (orchestrator.py:3467-3496), so the attribute genuinely may be absent.
     # Burn down by making them constructor args.
-    "src/hachi/gateway/orchestrator.py:_sub_agent_client",
+    "src/hellaco/gateway/orchestrator.py:_sub_agent_client",
     ...
 })
 ```
@@ -423,7 +423,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
   pre-flight token safety ceiling silently computed 0 under routing), and
   `AgentSession.reindex_skills` (defined nowhere — authoring saves never re-indexed and
   reported `reindexed_ms: 0`).
-- **Root cause:** a three-argument `getattr` against a Hachi-owned collaborator converts
+- **Root cause:** a three-argument `getattr` against a Hellaco-owned collaborator converts
   "this attribute was never implemented" into a silently-taken default. `mypy` cannot
   flag it (the call is well-typed), `ruff` has no rule for it, and it reads as
   future-proofing — so it survives review indefinitely.
@@ -445,13 +445,13 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
 - `scripts/check_adrs.py` deliberately does **not** import the product; `lint_skills.py`
-  does. Follow `check_adrs.py` — a lint rail that imports `hachi` will fail on any branch
+  does. Follow `check_adrs.py` — a lint rail that imports `hellaco` will fail on any branch
   where the package does not import cleanly, which is exactly when you most want the rail
   to run.
 - Use `ast.parse(path.read_text(encoding="utf-8"))`. On Windows a missing explicit
   encoding falls back to the ANSI codepage and will raise on any non-ASCII source file.
 - Skip `__pycache__`, `.venv`, and `frontend/` when walking. `Path.rglob("*.py")` under
-  `src/hachi` is sufficient — do **not** walk the repo root (`.claude/worktrees/` contains
+  `src/hellaco` is sufficient — do **not** walk the repo root (`.claude/worktrees/` contains
   full repo copies and would triple your hit count with phantom findings).
 - `vulture` (advisory) may start flagging things once you convert `getattr` reads to
   direct attribute access. Read its output; do not suppress it reflexively.

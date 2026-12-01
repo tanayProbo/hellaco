@@ -1,4 +1,4 @@
-// VoiceOption — a row in the "Talk to Hachi" menu.
+// VoiceOption — a row in the "Talk to Hellaco" menu.
 
 import { Icon } from '../icons/Icon'
 
@@ -14,7 +14,7 @@ export function VoiceOption({ icon, name, desc, onPick }: VoiceOptionProps) {
     <button
       type="button"
       role="menuitem"
-      className="hachi-voice-option"
+      className="hellaco-voice-option"
       onClick={onPick}
       style={{
         width: '100%',
@@ -23,7 +23,7 @@ export function VoiceOption({ icon, name, desc, onPick }: VoiceOptionProps) {
         gap: 12,
         padding: '12px 14px',
         border: 'none',
-        borderBottom: '0.5px solid var(--hachi-line)',
+        borderBottom: '0.5px solid var(--hellaco-line)',
         background: 'transparent',
         cursor: 'pointer',
         textAlign: 'left',
@@ -36,23 +36,23 @@ export function VoiceOption({ icon, name, desc, onPick }: VoiceOptionProps) {
           width: 34,
           height: 34,
           borderRadius: 9,
-          background: 'var(--hachi-cream)',
+          background: 'var(--hellaco-cream)',
           display: 'grid',
           placeItems: 'center',
-          color: 'var(--hachi-brand)',
+          color: 'var(--hellaco-brand)',
         }}
       >
         <Icon name={icon} size={18} />
       </span>
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 14, fontWeight: 500, color: 'var(--hachi-ink)' }}>
+        <span style={{ display: 'block', fontSize: 14, fontWeight: 500, color: 'var(--hellaco-ink)' }}>
           {name}
         </span>
         <span
           style={{
             display: 'block',
             fontSize: 12.5,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             lineHeight: '17px',
             marginTop: 1,
           }}

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from hachi.core.routing.capability import Capability
-from hachi.core.routing.descriptor import ModelDescriptor
-from hachi.core.routing.policy import RoutingPolicy
-from hachi.core.routing.registry import ModelRegistry
-from hachi.core.routing.validate import RoutingValidationResult, validate_routing
+from hellaco.core.routing.capability import Capability
+from hellaco.core.routing.descriptor import ModelDescriptor
+from hellaco.core.routing.policy import RoutingPolicy
+from hellaco.core.routing.registry import ModelRegistry
+from hellaco.core.routing.validate import RoutingValidationResult, validate_routing
 
 
 def _reg(*model_ids: str) -> ModelRegistry:

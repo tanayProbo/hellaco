@@ -13,7 +13,7 @@ import pytest
 
 pytest.importorskip("opentelemetry")
 
-import hachi.core.tracing as _tracing  # noqa: E402
+import hellaco.core.tracing as _tracing  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -30,9 +30,9 @@ def _reset():
 
 def test_json_formatter_produces_valid_json(caplog):
     """setup_logging(log_format='json') makes records emit valid JSON."""
-    from hachi.core.obs.logging_setup import HachiJsonFormatter
+    from hellaco.core.obs.logging_setup import HellacoJsonFormatter
 
-    fmt = HachiJsonFormatter()
+    fmt = HellacoJsonFormatter()
     record = logging.LogRecord(
         name="test.logger",
         level=logging.INFO,
@@ -52,10 +52,10 @@ def test_json_formatter_produces_valid_json(caplog):
 
 def test_json_formatter_includes_turn_id_when_bound():
     """When a TraceContext is active, turn_id appears in the JSON record."""
-    from hachi.core.obs.logging_setup import HachiJsonFormatter
-    from hachi.core.obs.trace import TraceContext, bind
+    from hellaco.core.obs.logging_setup import HellacoJsonFormatter
+    from hellaco.core.obs.trace import TraceContext, bind
 
-    fmt = HachiJsonFormatter()
+    fmt = HellacoJsonFormatter()
     record = logging.LogRecord(
         name="test",
         level=logging.INFO,
@@ -77,9 +77,9 @@ def test_json_formatter_includes_turn_id_when_bound():
 
 def test_json_formatter_no_turn_id_outside_context():
     """Outside a TraceContext, turn_id is absent from the JSON record."""
-    from hachi.core.obs.logging_setup import HachiJsonFormatter
+    from hellaco.core.obs.logging_setup import HellacoJsonFormatter
 
-    fmt = HachiJsonFormatter()
+    fmt = HellacoJsonFormatter()
     record = logging.LogRecord(
         name="test",
         level=logging.WARNING,
@@ -98,12 +98,12 @@ def test_json_formatter_includes_otel_trace_id_when_span_active():
     """When an OTel span is active, otel_trace_id appears in the JSON record."""
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-    from hachi.core.obs.logging_setup import HachiJsonFormatter
+    from hellaco.core.obs.logging_setup import HellacoJsonFormatter
 
     exp = InMemorySpanExporter()
     _tracing.setup_tracing(exporter=exp, force=True)
 
-    fmt = HachiJsonFormatter()
+    fmt = HellacoJsonFormatter()
     record = logging.LogRecord(
         name="test",
         level=logging.INFO,
@@ -128,8 +128,8 @@ def test_json_formatter_includes_otel_trace_id_when_span_active():
 
 def test_trace_context_filter_injects_turn_id_into_vanilla_logger(caplog):
     """A vanilla getLogger() record gets turn_id injected via the filter."""
-    from hachi.core.obs.logging_setup import TraceContextFilter
-    from hachi.core.obs.trace import TraceContext, bind
+    from hellaco.core.obs.logging_setup import TraceContextFilter
+    from hellaco.core.obs.trace import TraceContext, bind
 
     filt = TraceContextFilter()
     record = logging.LogRecord(
@@ -152,7 +152,7 @@ def test_trace_context_filter_injects_turn_id_into_vanilla_logger(caplog):
 
 def test_trace_context_filter_omits_turn_id_without_context():
     """Outside a TraceContext, the filter leaves the record unmodified."""
-    from hachi.core.obs.logging_setup import TraceContextFilter
+    from hellaco.core.obs.logging_setup import TraceContextFilter
 
     filt = TraceContextFilter()
     record = logging.LogRecord(
@@ -175,7 +175,7 @@ def test_trace_context_filter_omits_turn_id_without_context():
 
 def test_setup_logging_text_mode_returns_logger():
     """setup_logging(log_format='text') returns a logger without error."""
-    from hachi.core.obs.logging_setup import setup_logging
+    from hellaco.core.obs.logging_setup import setup_logging
 
     log = setup_logging("test.module", log_format="text")
     assert isinstance(log, logging.Logger)
@@ -183,7 +183,7 @@ def test_setup_logging_text_mode_returns_logger():
 
 def test_setup_logging_json_mode_returns_logger():
     """setup_logging(log_format='json') returns a logger without error."""
-    from hachi.core.obs.logging_setup import setup_logging
+    from hellaco.core.obs.logging_setup import setup_logging
 
     log = setup_logging("test.module", log_format="json")
     assert isinstance(log, logging.Logger)
@@ -191,7 +191,7 @@ def test_setup_logging_json_mode_returns_logger():
 
 def test_setup_logging_default_is_text():
     """Default call (no log_format) behaves as 'text'."""
-    from hachi.core.obs.logging_setup import setup_logging
+    from hellaco.core.obs.logging_setup import setup_logging
 
     log = setup_logging("test.default")
     assert isinstance(log, logging.Logger)
@@ -199,7 +199,7 @@ def test_setup_logging_default_is_text():
 
 def test_existing_handlers_are_preserved():
     """setup_logging does not clobber a root logger that already has handlers."""
-    from hachi.core.obs.logging_setup import setup_logging
+    from hellaco.core.obs.logging_setup import setup_logging
 
     root = logging.getLogger()
     original_count = len(root.handlers)

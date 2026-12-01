@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hachi-banner-readme.svg" alt="CODE_OF_CONDUCT.md - Hachi the last agent" width="780">
+  <img src="docs/assets/hellaco-banner-readme.svg" alt="CODE_OF_CONDUCT.md - Hellaco the last agent" width="780">
 </p>
 
 <div align="center">
@@ -14,7 +14,7 @@
 
 ---
 
-## What is Hachi?
+## What is Hellaco?
 
 Every capability the agent has — or teaches itself — is a typed, versioned, lintable,
 permission-scoped `.og` file you can diff and audit. Every token has a budget the loop enforces
@@ -23,9 +23,9 @@ code, not in a system prompt.
 
 The architecture exists because two failure modes recur in 2026-era personal agents:
 **marketplace poisoning** of third-party extensions, and **learning loops that rewrite the
-agent's behaviour without supervision**. Hachi is built to make both structurally impossible.
+agent's behaviour without supervision**. Hellaco is built to make both structurally impossible.
 
-| Problem | How Hachi solves it |
+| Problem | How Hellaco solves it |
 |:--------|:--------------------|
 | **Runaway token spend** | Per-session _and_ per-turn cost/token caps enforced **between** LLM calls — the loop projects the next call's worst-case cost and refuses it before it starts. Lazy tool groups and prompt-cache-aware breakpoints keep the baseline low. The $47-echo-loop story is structurally impossible under a turn cap. |
 | **Ungoverned self-learning** | `save_skill` bumps semver and appends a changelog instead of overwriting. Lint plus dense-budget rejection bounds what the agent may write. `::assertions` make learned procedures machine-checkable **before** execution. Your manual edits are never silently overwritten. |
@@ -58,27 +58,27 @@ agent's behaviour without supervision**. Hachi is built to make both structurall
 
 ### One-line install (recommended)
 
-Installs `uv` + Python 3.11+ automatically, puts `hachi` on your `PATH`, and launches the
-interactive inline setup guide (`hachi quickstart`):
+Installs `uv` + Python 3.11+ automatically, puts `hellaco` on your `PATH`, and launches the
+interactive inline setup guide (`hellaco quickstart`):
 
 **macOS / Linux:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OpenGigantic/hachi/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/OpenGigantic/hellaco/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/OpenGigantic/hachi/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/OpenGigantic/hellaco/main/install.ps1 | iex
 ```
 
 **Or install directly with `uv` / `pipx` (once published to PyPI):**
 
 ```bash
-uv tool install hachi-og     # or: pipx install hachi-og
-hachi init                   # interactive inline guide: provider, live key check, safety tier
-hachi                        # start chatting
+uv tool install hellaco-og     # or: pipx install hellaco-og
+hellaco init                   # interactive inline guide: provider, live key check, safety tier
+hellaco                        # start chatting
 ```
 
 ### From source (contributors)
@@ -87,20 +87,20 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/). No API key is needed
 run the test suite. See [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup.
 
 ```bash
-git clone https://github.com/OpenGigantic/hachi && cd hachi
+git clone https://github.com/OpenGigantic/hellaco && cd hellaco
 uv sync
-uv run hachi quickstart      # interactive guide: provider, live key check, permissions & budget
-uv run hachi                 # start chatting
+uv run hellaco quickstart      # interactive guide: provider, live key check, permissions & budget
+uv run hellaco                 # start chatting
 ```
 
 The guided setup validates your provider connection **live before** your first message (including
 free-tier Gemini and local Ollama model discovery) and writes both `settings.toml` and
-`device-permissions.og`. Prefer a one-shot? `uv run hachi run --once "summarise today's changes"`.
+`device-permissions.og`. Prefer a one-shot? `uv run hellaco run --once "summarise today's changes"`.
 
 ```bash
-uv run hachi serve           # gateway + web UI on http://127.0.0.1:8787
-uv run hachi doctor          # diagnostics (add --live for API check, --fix to repair)
-uv run hachi skill benchmark # reproduce the .og token-savings number
+uv run hellaco serve           # gateway + web UI on http://127.0.0.1:8787
+uv run hellaco doctor          # diagnostics (add --live for API check, --fix to repair)
+uv run hellaco skill benchmark # reproduce the .og token-savings number
 ```
 
 ---
@@ -228,7 +228,7 @@ Full reference: [docs/guides/](docs/guides/) — configuration, memory, cookbook
 
 | Control | Behaviour |
 |:--|:--|
-| **Gateway auth** | Bearer token, `compare_digest`. `HACHI_GATEWAY_NO_AUTH=1` refuses to start on a non-loopback bind. Only `/`, `/health`, `/readiness` and the OAuth callback are unauthenticated. |
+| **Gateway auth** | Bearer token, `compare_digest`. `HELLACO_GATEWAY_NO_AUTH=1` refuses to start on a non-loopback bind. Only `/`, `/health`, `/readiness` and the OAuth callback are unauthenticated. |
 | **Fail-safe defaults** | A missing `device-permissions.og` drops to the `sandbox` tier. It never fails open. |
 | **Credentials** | OS keyring; resolved lazily at call time, never at boot. |
 | **Memory writes** | Untrusted content is quarantined and needs approval before entering long-term storage. |
@@ -251,7 +251,7 @@ Vulnerability disclosure: [SECURITY.md](SECURITY.md) · Conduct: [CODE_OF_CONDUC
 
 <a name="project-status"></a>
 
-**Pre-release.** Not yet on PyPI and not yet public, so `pipx install hachi-og` and the
+**Pre-release.** Not yet on PyPI and not yet public, so `pipx install hellaco-og` and the
 `curl | bash` one-liner **do not work today** — install from source as shown above. The first
 public beta will be `v0.1.0`, accompanied by a changelog and a signed release.
 
@@ -265,7 +265,7 @@ change between minor versions. Treat `0.x` minor bumps as potentially breaking.
 | | |
 |:--|:--|
 | **[Configuration](docs/guides/configuration.md)** | Every environment variable and `settings.toml` key |
-| **[Memory](docs/guides/memory.md)** | How Hachi remembers across turns and sessions |
+| **[Memory](docs/guides/memory.md)** | How Hellaco remembers across turns and sessions |
 | **[Cookbook](docs/guides/cookbook.md)** | Copy-paste recipes for common tasks |
 | **[Benchmark](docs/reference/benchmark.md)** | Methodology behind the token-savings number |
 | **[Decisions](docs/DECISIONS.md)** | Settled architectural choices and why |
@@ -292,10 +292,10 @@ on purpose. You don't need any of it to contribute; `preflight.py` is the gate t
 ## License
 
 **Apache-2.0** — see [LICENSE](LICENSE) and [NOTICE](NOTICE). This is a permissive licence: you
-may use, modify and redistribute Hachi, including commercially. The express patent grant (§3)
+may use, modify and redistribute Hellaco, including commercially. The express patent grant (§3)
 and the trademark carve-out (§6) are the reasons it was chosen over MIT.
 
 The **name and logo are not licensed** — see [TRADEMARK.md](TRADEMARK.md). A fork is welcome;
-calling it the official Hachi is not.
+calling it the official Hellaco is not.
 
 The `.og` specification and the arXiv paper are separate works (CC BY 4.0).

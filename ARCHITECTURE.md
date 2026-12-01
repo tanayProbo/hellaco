@@ -1,6 +1,6 @@
 # Architecture
 
-Hachi is a local-first autonomous agent engine. This document describes the
+Hellaco is a local-first autonomous agent engine. This document describes the
 major components and how they interact. For deep analysis and design rationale see
 `docs/strategy/00-recon.md` through `docs/strategy/09-execution-plan.md`.
 
@@ -14,26 +14,26 @@ User input
     ▼
 ┌─────────────────────────────────────────────────┐
 │  Entry points (CLI / TUI / Gateway / Channels)  │
-│  src/hachi/cli/main.py                          │
-│  src/hachi/tui/cockpit/app.py                   │
-│  src/hachi/gateway/fastapi_app.py               │
+│  src/hellaco/cli/main.py                          │
+│  src/hellaco/tui/cockpit/app.py                   │
+│  src/hellaco/gateway/fastapi_app.py               │
 └──────────────────────┬──────────────────────────┘
                        │ session.chat()
                        ▼
           ┌────────────────────────┐
-          │  Orchestrator          │  src/hachi/gateway/orchestrator.py
+          │  Orchestrator          │  src/hellaco/gateway/orchestrator.py
           │  (session boot, wiring)│
           └────────────┬───────────┘
                        │ run()
                        ▼
           ┌────────────────────────┐
-          │  ExecutionLoop (ReAct) │  src/hachi/core/loop.py
+          │  ExecutionLoop (ReAct) │  src/hellaco/core/loop.py
           │  tool calls ↔ LLM     │
           └────────────┬───────────┘
               ┌────────┴────────┐
               ▼                 ▼
     ┌──────────────┐   ┌─────────────────┐
-    │ ToolRegistry │   │ BaseLLMClient   │  src/hachi/core/llm.py
+    │ ToolRegistry │   │ BaseLLMClient   │  src/hellaco/core/llm.py
     │ (tools./)    │   │ (Anthropic API) │
     └──────────────┘   └─────────────────┘
 ```
@@ -44,19 +44,19 @@ User input
 
 | Path | Role |
 |------|------|
-| `src/hachi/cli/main.py` | Typer CLI + in-process gateway runtime |
-| `src/hachi/gateway/orchestrator.py` | Session boot: wires workspace, tools, LLM, memory |
-| `src/hachi/core/loop.py` | ReAct execution loop — drives tool calling |
-| `src/hachi/core/turn_context.py` | Frozen per-turn snapshot (no shared mutable state) |
-| `src/hachi/og_engine/` | ObjectGraph (`.og`) parser and skill indexer |
-| `src/hachi/tools/` | All LLM-callable tool implementations |
-| `src/hachi/tui/cockpit/app.py` | Textual UI ("Hachi Cockpit") |
-| `src/hachi/gateway/fastapi_app.py` | FastAPI control plane (REST + SSE) |
-| `src/hachi/core/runtime_events.py` | Typed event contract consumed by TUI and gateway |
+| `src/hellaco/cli/main.py` | Typer CLI + in-process gateway runtime |
+| `src/hellaco/gateway/orchestrator.py` | Session boot: wires workspace, tools, LLM, memory |
+| `src/hellaco/core/loop.py` | ReAct execution loop — drives tool calling |
+| `src/hellaco/core/turn_context.py` | Frozen per-turn snapshot (no shared mutable state) |
+| `src/hellaco/og_engine/` | ObjectGraph (`.og`) parser and skill indexer |
+| `src/hellaco/tools/` | All LLM-callable tool implementations |
+| `src/hellaco/tui/cockpit/app.py` | Textual UI ("Hellaco Cockpit") |
+| `src/hellaco/gateway/fastapi_app.py` | FastAPI control plane (REST + SSE) |
+| `src/hellaco/core/runtime_events.py` | Typed event contract consumed by TUI and gateway |
 
 ---
 
-## Core loop (`src/hachi/core/loop.py`)
+## Core loop (`src/hellaco/core/loop.py`)
 
 The loop implements the **ReAct** (reason + act) pattern:
 
@@ -73,7 +73,7 @@ a clean turn exit.
 
 ---
 
-## ObjectGraph (.og) skill system (`src/hachi/og_engine/`)
+## ObjectGraph (.og) skill system (`src/hellaco/og_engine/`)
 
 Skills are `.og` files, not markdown. Each file is a graph of typed nodes. The agent
 reads skills in three ranked passes, stopping as soon as it has what it needs:
@@ -88,18 +88,18 @@ Key components:
 
 - **`SkillEngine`** (`engine.py`) — indexes `.og` files; provides `search()` (BM25),
   `peek()` (Pass 2), `resolve_node()` (Pass 3), and persistent usage tracking
-  (`state_dir/skill_usage.json` via `get_hachi_paths()`).
+  (`state_dir/skill_usage.json` via `get_hellaco_paths()`).
 - **`parse_og_file()`** (`parser.py`) — pure-Python parser; `.og` is data, never code.
 - **`lint_og_file()`** (`engine.py`) — structural linter; `missing-index` and
   `dense-over-budget` are errors for skill-role nodes, blocking in CI.
 - **Qualified node IDs** — nodes are indexed as `<file-stem>:<node>` to prevent
   silent shadowing between user, community, and built-in skill files.
 
-Default skill library: `src/hachi/default_skills/**/*.og`
+Default skill library: `src/hellaco/default_skills/**/*.og`
 
 ---
 
-## Memory (`src/hachi/core/`)
+## Memory (`src/hellaco/core/`)
 
 Three-layer split:
 
@@ -109,13 +109,13 @@ Three-layer split:
 | **SessionStore** | `state_dir/sessions.db` (SQLite) | Per-session transcript; every turn appended |
 | **MemoryVault** | `state_dir/chroma_vault/` (ChromaDB) | Long-lived semantic facts, split into `core_memory`, `user_profile`, `agent_profile`, `delegation_log` |
 
-Memory writes go through the jobs queue (`src/hachi/jobs/queue.py`) — never
+Memory writes go through the jobs queue (`src/hellaco/jobs/queue.py`) — never
 inline during the turn. `MemoryGuard` quarantines writes from untrusted content.
 Failed writes surface in the `jobs/failed` read-model (visible in the TUI badge).
 
 ---
 
-## Permission gating (`src/hachi/core/permissions.py`)
+## Permission gating (`src/hellaco/core/permissions.py`)
 
 `device-permissions.og` (in the platformdirs config dir) declares:
 - Allowed filesystem roots (reads and writes)
@@ -128,7 +128,7 @@ time**, not as a prompt. Denials emit `tool.call.denied` runtime events.
 
 ---
 
-## Sub-agent delegation (`src/hachi/core/sub_agent.py`)
+## Sub-agent delegation (`src/hellaco/core/sub_agent.py`)
 
 `delegate_task(role="...", task="...")` creates a scoped `ToolRegistry`, loads the
 matching `brain-<role>.og` via `RoleResolver`, and runs a child `ExecutionLoop` in
@@ -136,12 +136,12 @@ isolation. Results return via `delegation_log` in `MemoryVault`.
 
 `RoleResolver` looks up role files in order:
 1. `<platformdirs data_dir>/skills/roles/<role>.og` (user-defined overrides)
-2. Legacy `~/.hachi/skills/roles/<role>.og` (read shim, for migration)
-3. `src/hachi/default_skills/roles/<role>.og` (built-in)
+2. Legacy `~/.hellaco/skills/roles/<role>.og` (read shim, for migration)
+3. `src/hellaco/default_skills/roles/<role>.og` (built-in)
 
 ---
 
-## Runtime events (`src/hachi/core/runtime_events.py`)
+## Runtime events (`src/hellaco/core/runtime_events.py`)
 
 All significant lifecycle moments emit typed events following `<domain>.<noun>.<verb>`
 (e.g. `tool.call.started`, `session.chat.completed`, `jobs.write.failed`).
@@ -150,7 +150,7 @@ between the loop and the display layer.
 
 ---
 
-## Gateway / REST API (`src/hachi/gateway/fastapi_app.py`)
+## Gateway / REST API (`src/hellaco/gateway/fastapi_app.py`)
 
 FastAPI control plane exposing:
 - `POST /sessions` — create a session (lazy-boots the agent)
@@ -160,18 +160,18 @@ FastAPI control plane exposing:
 - `GET  /health` — liveness probe
 - `POST /v1/chat/completions` — OpenAI-compat facade
 
-Start standalone: `uv run hachi gateway --host 127.0.0.1 --port 8787 --runtime`
+Start standalone: `uv run hellaco gateway --host 127.0.0.1 --port 8787 --runtime`
 
 ---
 
 ## Frontend contract
 
 The `frontend/` app generates TypeScript API types into
-`frontend/src/lib/data/schema.d.ts` from `openapi/hachi-openapi.json` via
+`frontend/src/lib/data/schema.d.ts` from `openapi/hellaco-openapi.json` via
 `openapi-typescript`. After **any** gateway route change, regenerate both:
 
 ```bash
-uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
 npm run --prefix frontend generate:api
 ```
 
@@ -184,7 +184,7 @@ in `src/lib/data/types.ts`; `schema.d.ts` is the generated transport contract
 
 ## Platform paths
 
-All user data goes through `get_hachi_paths()` (`src/hachi/core/paths.py`),
+All user data goes through `get_hellaco_paths()` (`src/hellaco/core/paths.py`),
 which returns platformdirs-based paths:
 
 | Directory | Contents |
@@ -212,11 +212,11 @@ template, and the index are in the [ADR README](docs/architecture/adr/README.md)
 | Job | What it checks |
 |-----|---------------|
 | `test` | `pytest -q` — full suite, on Linux + macOS + Windows |
-| `security` | `hachi security-audit --fail-on-high` (PRs add `--fail-on-medium`); pip-audit; bandit |
+| `security` | `hellaco security-audit --fail-on-high` (PRs add `--fail-on-medium`); pip-audit; bandit |
 | `lint` | `ruff check src tests` (blocking); full-tree `mypy` (advisory); `mypy-strict-gate.ini` (blocking on PRs); **the Rails** — `import-linter` layering (blocking) + `deptry`/`vulture`/complexity (advisory) |
 | `skill-lint` | `python scripts/lint_skills.py` — 0 errors across shipped `.og` files |
-| `benchmark` | `hachi skill benchmark --json --threshold 0.80` — token savings ≥ 80% |
-| `eval` | `hachi eval run` — replays the eval corpus through the real loop; blocks loop regressions |
+| `benchmark` | `hellaco skill benchmark --json --threshold 0.80` — token savings ≥ 80% |
+| `eval` | `hellaco eval run` — replays the eval corpus through the real loop; blocks loop regressions |
 | `frontend-contract` | re-export OpenAPI, `check:api` diff on `schema.d.ts`, frontend `typecheck` |
 | `docker-smoke` | `docker compose config` + build the backend & frontend images |
 

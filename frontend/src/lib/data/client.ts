@@ -1,21 +1,21 @@
 // ============================================================
-// Hachi Web App — HTTP client (foundation)
+// Hellaco Web App — HTTP client (foundation)
 // Single entry point for all gateway calls. Shaped to the gateway
-// OpenAPI (openapi/hachi-openapi.json).
+// OpenAPI (openapi/hellaco-openapi.json).
 //
 // Connectivity model
 // ------------------
 // In dev, requests go to `/api/...` and Vite proxies them to the gateway
 // (default http://127.0.0.1:8787), injecting `Authorization: Bearer <token>`
-// from the HACHI_GATEWAY_TOKEN env var. This sidesteps CORS and keeps the
+// from the HELLACO_GATEWAY_TOKEN env var. This sidesteps CORS and keeps the
 // token out of client JS. See vite.config.ts.
 //
-// In prod / direct mode, set VITE_HACHI_GATEWAY_URL to the gateway origin and
-// optionally VITE_HACHI_TOKEN to attach the bearer header from the browser.
+// In prod / direct mode, set VITE_HELLACO_GATEWAY_URL to the gateway origin and
+// optionally VITE_HELLACO_TOKEN to attach the bearer header from the browser.
 //
 // Mocks
 // -----
-// VITE_HACHI_USE_MOCKS=true forces every wired domain to keep its seeded
+// VITE_HELLACO_USE_MOCKS=true forces every wired domain to keep its seeded
 // fixtures instead of hitting the network (offline UI work). Gap domains
 // (Memory, OG, Authoring, Spend, .og skill list) have no endpoint yet and
 // always behave as mock regardless of this flag — see DATA_GAPS below.
@@ -24,13 +24,13 @@
 const env = import.meta.env as Record<string, string | undefined>;
 
 /** Base path/origin for every gateway call. Defaults to the proxied `/api`. */
-export const API_BASE: string = (env.VITE_HACHI_GATEWAY_URL || "/api").replace(/\/$/, "");
+export const API_BASE: string = (env.VITE_HELLACO_GATEWAY_URL || "/api").replace(/\/$/, "");
 
 /** When true, wired domains keep fixtures instead of calling the gateway. */
-export const USE_MOCKS: boolean = String(env.VITE_HACHI_USE_MOCKS).toLowerCase() === "true";
+export const USE_MOCKS: boolean = String(env.VITE_HELLACO_USE_MOCKS).toLowerCase() === "true";
 
 /** Optional bearer token for direct (non-proxied) mode. Dev proxy injects its own. */
-const DIRECT_TOKEN: string | undefined = env.VITE_HACHI_TOKEN || undefined;
+const DIRECT_TOKEN: string | undefined = env.VITE_HELLACO_TOKEN || undefined;
 
 /**
  * Domains the UI renders but the gateway does not yet expose. These screens

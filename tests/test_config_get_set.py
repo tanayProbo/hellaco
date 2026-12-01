@@ -1,4 +1,4 @@
-"""Tests for `hachi config-get` and `hachi config-set`.
+"""Tests for `hellaco config-get` and `hellaco config-set`.
 
 These tests exercise the **real** ``ResolvedConfig`` shape. The previous version
 of this file (WB-N07 in the 2026-06-18-v2 audit) mocked a flat ``SimpleNamespace``
@@ -18,17 +18,17 @@ from unittest.mock import patch
 
 from typer.testing import CliRunner
 
-from hachi.cli.main import app
-from hachi.core.paths import HachiPaths
-from hachi.core.settings import ResolvedConfig, default_config
+from hellaco.cli.main import app
+from hellaco.core.paths import HellacoPaths
+from hellaco.core.settings import ResolvedConfig, default_config
 
 runner = CliRunner()
 
 _ENV_VARS = (
-    "HACHI_MAX_SESSION_COST_USD",
-    "HACHI_PERMISSION_TIER",
-    "HACHI_MAX_TOKENS",
-    "HACHI_MODEL",
+    "HELLACO_MAX_SESSION_COST_USD",
+    "HELLACO_PERMISSION_TIER",
+    "HELLACO_MAX_TOKENS",
+    "HELLACO_MODEL",
     "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
     "OPENAI_BASE_URL",
@@ -47,19 +47,19 @@ def _real_cfg() -> ResolvedConfig:
 
 
 def _patch_cfg(cfg: ResolvedConfig | None = None):
-    return patch("hachi.cli.main.load_effective_config", return_value=cfg or _real_cfg())
+    return patch("hellaco.cli.main.load_effective_config", return_value=cfg or _real_cfg())
 
 
 def _patch_write():
-    return patch("hachi.cli.main.write_global_config")
+    return patch("hellaco.cli.main.write_global_config")
 
 
 def _patch_workspace():
-    return patch("hachi.cli.main.get_workspace_dir", return_value=Path("/home/user/.hachi"))
+    return patch("hellaco.cli.main.get_workspace_dir", return_value=Path("/home/user/.hellaco"))
 
 
-def _tmp_paths(tmp: Path) -> HachiPaths:
-    return HachiPaths(
+def _tmp_paths(tmp: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp / "config",
         data_dir=tmp / "data",
         cache_dir=tmp / "cache",
@@ -217,9 +217,9 @@ class TestConfigRoundTrip:
             monkeypatch.delenv(var, raising=False)
         paths = _tmp_paths(tmp_path)
         with (
-            patch("hachi.cli.main.get_hachi_paths", return_value=paths),
-            patch("hachi.core.config_loader.get_hachi_paths", return_value=paths),
-            patch("hachi.cli.main.get_workspace_dir", return_value=tmp_path),
+            patch("hellaco.cli.main.get_hellaco_paths", return_value=paths),
+            patch("hellaco.core.config_loader.get_hellaco_paths", return_value=paths),
+            patch("hellaco.cli.main.get_workspace_dir", return_value=tmp_path),
         ):
             set_res = runner.invoke(app, ["config-set", "session_cost_cap_usd", "2.5"])
             assert set_res.exit_code == 0, set_res.output
@@ -237,9 +237,9 @@ class TestConfigRoundTrip:
             monkeypatch.delenv(var, raising=False)
         paths = _tmp_paths(tmp_path)
         with (
-            patch("hachi.cli.main.get_hachi_paths", return_value=paths),
-            patch("hachi.core.config_loader.get_hachi_paths", return_value=paths),
-            patch("hachi.cli.main.get_workspace_dir", return_value=tmp_path),
+            patch("hellaco.cli.main.get_hellaco_paths", return_value=paths),
+            patch("hellaco.core.config_loader.get_hellaco_paths", return_value=paths),
+            patch("hellaco.cli.main.get_workspace_dir", return_value=tmp_path),
         ):
             set_res = runner.invoke(app, ["config-set", "safety_tier", "sandbox"])
             assert set_res.exit_code == 0, set_res.output
@@ -258,9 +258,9 @@ class TestConfigRoundTrip:
             monkeypatch.delenv(var, raising=False)
         paths = _tmp_paths(tmp_path)
         with (
-            patch("hachi.cli.main.get_hachi_paths", return_value=paths),
-            patch("hachi.core.config_loader.get_hachi_paths", return_value=paths),
-            patch("hachi.cli.main.get_workspace_dir", return_value=tmp_path),
+            patch("hellaco.cli.main.get_hellaco_paths", return_value=paths),
+            patch("hellaco.core.config_loader.get_hellaco_paths", return_value=paths),
+            patch("hellaco.cli.main.get_workspace_dir", return_value=tmp_path),
         ):
             set_res = runner.invoke(app, ["config-set", "provider.model", "claude-opus-4-8"])
             assert set_res.exit_code == 0, set_res.output

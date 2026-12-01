@@ -1,13 +1,13 @@
 # Configuration Reference
 
-Hachi reads configuration from four layers, **lowest to highest precedence**:
+Hellaco reads configuration from four layers, **lowest to highest precedence**:
 
 1. Built-in defaults
-2. `settings.toml` — global (`~/.config/hachi/settings.toml`), then project-local (`<project>/.hachi/settings.toml`)
+2. `settings.toml` — global (`~/.config/hellaco/settings.toml`), then project-local (`<project>/.hellaco/settings.toml`)
 3. Environment variables and a project `.env` file
 4. CLI flags
 
-Run `hachi doctor` to see the resolved paths. Use [`settings.example.toml`](../../settings.example.toml)
+Run `hellaco doctor` to see the resolved paths. Use [`settings.example.toml`](../../settings.example.toml)
 (repo root) as a fully-commented starting template — copy it; never commit the real file.
 
 - **[Part 1 — `settings.toml`](#part-1--settingstoml)** — every file key, the authority model, and the safety checks.
@@ -21,8 +21,8 @@ Run `hachi doctor` to see the resolved paths. Use [`settings.example.toml`](../.
 
 | Scope | Path |
 |-------|------|
-| Global (user) | `~/.config/hachi/settings.toml` (Linux/macOS) or `%APPDATA%\hachi\settings.toml` (Windows) |
-| Project-local | `<project>/.hachi/settings.toml` |
+| Global (user) | `~/.config/hellaco/settings.toml` (Linux/macOS) or `%APPDATA%\hellaco\settings.toml` (Windows) |
+| Project-local | `<project>/.hellaco/settings.toml` |
 
 Project-local settings override global settings, which override built-in defaults.
 Environment variables and `.env` files override both; CLI flags override everything.
@@ -38,7 +38,7 @@ as a template — copy and rename it; never commit the real file.
 
 - The agent reads config via `load_effective_config()` at session boot.
 - The agent may call `write_global_config()` indirectly (via the settings UI or
-  `hachi config-set`) but only for non-sensitive keys; it does not have direct
+  `hellaco config-set`) but only for non-sensitive keys; it does not have direct
   filesystem write access to the config directory through its tool registry.
 - `PermissionGate` enforces the tier, paths, and command rules declared here
   *before* any OS operation runs — the agent cannot override this at runtime.
@@ -51,12 +51,12 @@ On POSIX (Linux / macOS), the config loader calls `stat()` on `settings.toml` an
 warns if the file mode has the world-write bit set (`mode & 0o002`).
 
 ```
-SECURITY: settings file /home/user/.config/hachi/settings.toml is world-writable
+SECURITY: settings file /home/user/.config/hellaco/settings.toml is world-writable
 (mode 0o646). An unprivileged process could tamper with agent configuration.
-Fix with: chmod o-w "/home/user/.config/hachi/settings.toml"
+Fix with: chmod o-w "/home/user/.config/hellaco/settings.toml"
 ```
 
-Set `HACHI_CONFIG_STRICT=1` in the environment to make this a hard error (raises
+Set `HELLACO_CONFIG_STRICT=1` in the environment to make this a hard error (raises
 `PermissionError` and aborts config load).
 
 On Windows, ACL-based permissions are used and this check is skipped silently.
@@ -65,7 +65,7 @@ On Windows, ACL-based permissions are used and this check is skipped silently.
 
 ## Strict mode
 
-Setting the environment variable `HACHI_CONFIG_STRICT=1` (or passing `strict=True` to
+Setting the environment variable `HELLACO_CONFIG_STRICT=1` (or passing `strict=True` to
 `load_effective_config()`) switches from warning-mode to abort-mode for:
 
 - World-writable `settings.toml` (raises `PermissionError`).
@@ -82,11 +82,11 @@ The loader compares every top-level key in the parsed TOML against the fields de
 on `ResolvedConfig`.  Unknown keys are logged as a warning:
 
 ```
-settings file /home/user/.config/hachi/settings.toml contains unknown top-level
+settings file /home/user/.config/hellaco/settings.toml contains unknown top-level
 key(s): foo, bar. These keys are ignored. Check for typos or consult settings.example.toml.
 ```
 
-Under `HACHI_CONFIG_STRICT=1` this is a hard error.
+Under `HELLACO_CONFIG_STRICT=1` this is a hard error.
 
 ---
 
@@ -297,10 +297,10 @@ covering every section.
 
 ## Setting secrets on Windows
 
-On Windows, `.env` files are **not auto-loaded by the OS or PowerShell**.  Hachi's CLI
+On Windows, `.env` files are **not auto-loaded by the OS or PowerShell**.  Hellaco's CLI
 does parse a project-level `.env` in the current working directory (via
 `_load_dotenv_into_environ` in `cli/main.py`), but that only applies when you run
-`hachi` from inside the project folder.  For reliable credential access — especially
+`hellaco` from inside the project folder.  For reliable credential access — especially
 when running the gateway as a service — use one of the methods below.
 
 ### Option 1 — Session-only (current PowerShell window)
@@ -308,7 +308,7 @@ when running the gateway as a service — use one of the methods below.
 ```powershell
 # Set for this terminal session only (gone when the window closes)
 $env:ANTHROPIC_API_KEY = "sk-ant-..."
-$env:HACHI_GATEWAY_API_TOKEN = "your-token-here"
+$env:HELLACO_GATEWAY_API_TOKEN = "your-token-here"
 ```
 
 ### Option 2 — Persist for your user account (recommended)
@@ -316,7 +316,7 @@ $env:HACHI_GATEWAY_API_TOKEN = "your-token-here"
 ```powershell
 # Write to the user's persistent environment (survives reboots; takes effect in new terminals)
 [System.Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", "sk-ant-...", "User")
-[System.Environment]::SetEnvironmentVariable("HACHI_GATEWAY_API_TOKEN", "your-token-here", "User")
+[System.Environment]::SetEnvironmentVariable("HELLACO_GATEWAY_API_TOKEN", "your-token-here", "User")
 ```
 
 Or using the classic `setx` command (equivalent, but note `setx` does **not** update the
@@ -324,45 +324,45 @@ current session — open a new terminal after running it):
 
 ```powershell
 setx ANTHROPIC_API_KEY "sk-ant-..."
-setx HACHI_GATEWAY_API_TOKEN "your-token-here"
+setx HELLACO_GATEWAY_API_TOKEN "your-token-here"
 ```
 
 ### Option 3 — Keyring vault (most secure)
 
-Run the interactive setup once; Hachi stores the key in the Windows Credential Manager so
+Run the interactive setup once; Hellaco stores the key in the Windows Credential Manager so
 it never has to live in plaintext in environment variables or files:
 
 ```powershell
-hachi quickstart   # or: hachi setup --tier lightning
+hellaco quickstart   # or: hellaco setup --tier lightning
 ```
 
-During setup, paste your API key when prompted.  Hachi calls
-`keyring.set_password("hachi", "ANTHROPIC_API_KEY", <key>)` under the hood, which stores
+During setup, paste your API key when prompted.  Hellaco calls
+`keyring.set_password("hellaco", "ANTHROPIC_API_KEY", <key>)` under the hood, which stores
 it in Windows Credential Manager.  On subsequent runs the key is loaded from the vault
 automatically — no env var needed.
 
 To inspect or manage stored secrets:
 
 ```powershell
-hachi secrets --list    # show what is stored in the vault
-hachi secrets --check   # probe that the keyring backend is healthy
+hellaco secrets --list    # show what is stored in the vault
+hellaco secrets --check   # probe that the keyring backend is healthy
 ```
 
 ### Option 4 — Project `.env` file
 
-Place a `.env` file in the directory you run `hachi` from:
+Place a `.env` file in the directory you run `hellaco` from:
 
 ```
 ANTHROPIC_API_KEY=sk-ant-...
-HACHI_GATEWAY_API_TOKEN=your-token-here
+HELLACO_GATEWAY_API_TOKEN=your-token-here
 ```
 
-Hachi merges this into `os.environ` on startup (existing env vars are **not** overwritten,
+Hellaco merges this into `os.environ` on startup (existing env vars are **not** overwritten,
 so Option 1/2/3 take precedence).  This is the closest Windows equivalent of the
 `export VAR=...` pattern used in Unix shell profiles.
 
 > **Note:** If you run the gateway as a Windows Task Scheduler service
-> (`hachi daemon install`), neither the current session nor `.env` will apply — use
+> (`hellaco daemon install`), neither the current session nor `.env` will apply — use
 > Option 2 (persistent user env var) or the keyring vault so the service process
 > inherits the credentials.
 
@@ -379,8 +379,8 @@ so Option 1/2/3 take precedence).  This is the closest Windows equivalent of the
 | `GOOGLE_AI_API_KEY` | – | Alias for `GEMINI_API_KEY` (checked if the primary is unset). |
 | `CHATGPT_SESSION_TOKEN` | – | Browser session cookie for the `chatgpt-web` unofficial provider. |
 | `CHATGPT_ACCESS_TOKEN` | – | Pre-resolved JWT access token for `chatgpt-web` (alternative to session cookie). |
-| `HACHI_MODEL` | `claude-haiku-4-5` | Override the configured model id. |
-| `HACHI_MAX_TOKENS` | `8192` | Max output tokens per LLM call. |
+| `HELLACO_MODEL` | `claude-haiku-4-5` | Override the configured model id. |
+| `HELLACO_MAX_TOKENS` | `8192` | Max output tokens per LLM call. |
 
 Supported provider kinds: `anthropic`, `openai-compatible`, `openrouter`, `groq`, `together`, `deepseek`, `ollama`, `gemini`, `chatgpt-web`.
 
@@ -408,9 +408,9 @@ The `transcribe_audio` tool transcribes a local audio file via an OpenAI-compati
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `HACHI_STT_API_KEY` | `OPENAI_API_KEY` | API key for transcription (falls back to the OpenAI key). |
-| `HACHI_STT_BASE_URL` | `OPENAI_BASE_URL` or `https://api.openai.com/v1` | Whisper-compatible endpoint (e.g. Groq, a local server). |
-| `HACHI_STT_MODEL` | `whisper-1` | Transcription model id. |
+| `HELLACO_STT_API_KEY` | `OPENAI_API_KEY` | API key for transcription (falls back to the OpenAI key). |
+| `HELLACO_STT_BASE_URL` | `OPENAI_BASE_URL` or `https://api.openai.com/v1` | Whisper-compatible endpoint (e.g. Groq, a local server). |
+| `HELLACO_STT_MODEL` | `whisper-1` | Transcription model id. |
 
 ### Voice output (text-to-speech)
 
@@ -419,21 +419,21 @@ The `speak_text` tool synthesizes speech to a local audio file via an OpenAI-com
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `HACHI_TTS_API_KEY` | `OPENAI_API_KEY` | API key for synthesis (falls back to the OpenAI key). |
-| `HACHI_TTS_BASE_URL` | `OPENAI_BASE_URL` or `https://api.openai.com/v1` | Speech-compatible endpoint. |
-| `HACHI_TTS_MODEL` | `tts-1` | Synthesis model id. |
-| `HACHI_TTS_VOICE` | `alloy` | Default voice (provider-specific). |
+| `HELLACO_TTS_API_KEY` | `OPENAI_API_KEY` | API key for synthesis (falls back to the OpenAI key). |
+| `HELLACO_TTS_BASE_URL` | `OPENAI_BASE_URL` or `https://api.openai.com/v1` | Speech-compatible endpoint. |
+| `HELLACO_TTS_MODEL` | `tts-1` | Synthesis model id. |
+| `HELLACO_TTS_VOICE` | `alloy` | Default voice (provider-specific). |
 
 ## Safety, budgets & rate limits
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `HACHI_PERMISSION_TIER` | – | Override the permission tier (`sandbox`/`guided`/`unrestricted`). |
-| `HACHI_MAX_SESSION_COST_USD` | `0` (off) | Stop a session once estimated spend reaches this (USD). |
-| `HACHI_MAX_SESSION_TOKENS` | `0` (off) | Stop a session once total tokens reach this. |
-| `HACHI_CHANNEL_RATE_LIMIT` | `30` | Max channel-webhook messages per sender per minute. |
-| `HACHI_OPENAI_RATE_LIMIT` | `60` | Max `/v1/chat/completions` requests per minute. |
-| `HACHI_CHANNEL_ALLOWLIST` | – | Comma list of `sender` or `channel:sender` allowed to use the webhook. |
+| `HELLACO_PERMISSION_TIER` | – | Override the permission tier (`sandbox`/`guided`/`unrestricted`). |
+| `HELLACO_MAX_SESSION_COST_USD` | `0` (off) | Stop a session once estimated spend reaches this (USD). |
+| `HELLACO_MAX_SESSION_TOKENS` | `0` (off) | Stop a session once total tokens reach this. |
+| `HELLACO_CHANNEL_RATE_LIMIT` | `30` | Max channel-webhook messages per sender per minute. |
+| `HELLACO_OPENAI_RATE_LIMIT` | `60` | Max `/v1/chat/completions` requests per minute. |
+| `HELLACO_CHANNEL_ALLOWLIST` | – | Comma list of `sender` or `channel:sender` allowed to use the webhook. |
 
 Budget caps can also be set in `settings.toml`:
 
@@ -443,25 +443,25 @@ max_session_cost_usd = 1.50
 max_session_tokens = 500000
 ```
 
-## Gateway (`hachi gateway`)
+## Gateway (`hellaco gateway`)
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `HACHI_GATEWAY_API_TOKEN` | – | Bearer token required for protected gateway routes. |
-| `HACHI_GATEWAY_API_TOKEN_FILE` | – | Read the token from a file (Docker-secret friendly). |
-| `HACHI_GATEWAY_MAX_SESSIONS` | `100` | Max concurrent sessions. |
-| `HACHI_GATEWAY_MAX_PROMPT_CHARS` | `100000` | Max characters per prompt. |
-| `HACHI_CORS_ORIGINS` | `localhost:5173,4173` | Comma list of allowed CORS origins (`*` for any). |
+| `HELLACO_GATEWAY_API_TOKEN` | – | Bearer token required for protected gateway routes. |
+| `HELLACO_GATEWAY_API_TOKEN_FILE` | – | Read the token from a file (Docker-secret friendly). |
+| `HELLACO_GATEWAY_MAX_SESSIONS` | `100` | Max concurrent sessions. |
+| `HELLACO_GATEWAY_MAX_PROMPT_CHARS` | `100000` | Max characters per prompt. |
+| `HELLACO_CORS_ORIGINS` | `localhost:5173,4173` | Comma list of allowed CORS origins (`*` for any). |
 
 ## Channels & outbound calls
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `TELEGRAM_BOT_TOKEN` | – | Bot token for `hachi channel telegram` (inbound) **and** the `send_telegram_message` tool (outbound). |
+| `TELEGRAM_BOT_TOKEN` | – | Bot token for `hellaco channel telegram` (inbound) **and** the `send_telegram_message` tool (outbound). |
 | `TELEGRAM_CHAT_ID` | – | Default chat id for `send_telegram_message` (user, group, or channel). Required unless passed per-call. |
-| `META_WHATSAPP_TOKEN` | – | Meta WhatsApp Business bearer token (`hachi channel whatsapp` inbound + `send_whatsapp_message` outbound). |
+| `META_WHATSAPP_TOKEN` | – | Meta WhatsApp Business bearer token (`hellaco channel whatsapp` inbound + `send_whatsapp_message` outbound). |
 | `META_WHATSAPP_PHONE_ID` | – | Meta sender phone-number ID (from the Meta App Dashboard). |
-| `META_WHATSAPP_VERIFY_TOKEN` | – | Webhook verify token to match in the Meta App Dashboard. Used by `hachi channel whatsapp` for the GET verification handshake. |
+| `META_WHATSAPP_VERIFY_TOKEN` | – | Webhook verify token to match in the Meta App Dashboard. Used by `hellaco channel whatsapp` for the GET verification handshake. |
 | `TWILIO_ACCOUNT_SID` | – | Twilio Account SID (alternative to Meta Cloud API for WhatsApp). |
 | `TWILIO_AUTH_TOKEN` | – | Twilio Auth Token. |
 | `TWILIO_WHATSAPP_FROM` | – | Twilio WhatsApp sender (e.g. `whatsapp:+14155238886`). |
@@ -469,15 +469,15 @@ max_session_tokens = 500000
 | `SLACK_WEBHOOK_URL` | – | Slack incoming-webhook URL (single channel; alternative to a bot token). |
 | `DISCORD_WEBHOOK_URL` | – | Discord webhook URL for `send_discord_message` (single channel). |
 | `DISCORD_BOT_TOKEN` | – | Discord bot token (alternative to a webhook; pass a channel id). |
-| `HACHI_SMTP_HOST` | `smtp.gmail.com` | SMTP server for `send_email_digest` and notification digests. |
-| `HACHI_SMTP_PORT` | `587` | SMTP port (STARTTLS). |
-| `HACHI_SMTP_USER` | – | SMTP username / sender address. Required to enable email notifications. |
-| `HACHI_SMTP_PASSWORD` | – | SMTP password or app-specific password. |
-| `HACHI_SMTP_FROM` | `SMTP_USER` | Override the From: address (defaults to `SMTP_USER`). |
-| `HACHI_SMTP_TO` | – | Default recipient for `send_email_digest` and digest flushes. |
-| `HACHI_REST_ALLOWLIST` | – | Comma list of hosts the Universal REST Adapter may call. |
-| `HACHI_REST_ALLOW_PRIVATE` | `false` | Allow REST/webhook **and browser** calls to private/loopback hosts (use with care). |
-| `HACHI_ALLOW_OUTBOUND_SECRETS` | `false` | When `true`, disables automatic redaction of API keys/tokens/private keys in outbound Slack/Discord/WhatsApp/Telegram messages. Leave off so secrets can't be accidentally leaked. |
+| `HELLACO_SMTP_HOST` | `smtp.gmail.com` | SMTP server for `send_email_digest` and notification digests. |
+| `HELLACO_SMTP_PORT` | `587` | SMTP port (STARTTLS). |
+| `HELLACO_SMTP_USER` | – | SMTP username / sender address. Required to enable email notifications. |
+| `HELLACO_SMTP_PASSWORD` | – | SMTP password or app-specific password. |
+| `HELLACO_SMTP_FROM` | `SMTP_USER` | Override the From: address (defaults to `SMTP_USER`). |
+| `HELLACO_SMTP_TO` | – | Default recipient for `send_email_digest` and digest flushes. |
+| `HELLACO_REST_ALLOWLIST` | – | Comma list of hosts the Universal REST Adapter may call. |
+| `HELLACO_REST_ALLOW_PRIVATE` | `false` | Allow REST/webhook **and browser** calls to private/loopback hosts (use with care). |
+| `HELLACO_ALLOW_OUTBOUND_SECRETS` | `false` | When `true`, disables automatic redaction of API keys/tokens/private keys in outbound Slack/Discord/WhatsApp/Telegram messages. Leave off so secrets can't be accidentally leaked. |
 
 ## Optional features (extras)
 
@@ -485,8 +485,8 @@ Some capabilities ship as optional dependency groups so the base install stays l
 
 | Extra | Install | Enables |
 |-------|---------|---------|
-| `browser` | `pip install 'hachi-og[browser]'` then `playwright install chromium` | Headless browser tools (`browse_web`, `browser_act`, `browser_screenshot`). Disabled in the `sandbox` permission tier; URLs are validated like other outbound calls. |
-| `tracing` | `pip install 'hachi-og[tracing]'` | OpenTelemetry tracing. Enable at runtime with `HACHI_TRACING=true` (console exporter); emits spans for LLM and tool calls. No-op when the extra is absent or the flag is unset. |
+| `browser` | `pip install 'hellaco-og[browser]'` then `playwright install chromium` | Headless browser tools (`browse_web`, `browser_act`, `browser_screenshot`). Disabled in the `sandbox` permission tier; URLs are validated like other outbound calls. |
+| `tracing` | `pip install 'hellaco-og[tracing]'` | OpenTelemetry tracing. Enable at runtime with `HELLACO_TRACING=true` (console exporter); emits spans for LLM and tool calls. No-op when the extra is absent or the flag is unset. |
 
 Google/Notion/Slack integrations need no extra install — they authenticate over
 `httpx` (a base dependency) via OAuth (Google) or pasted API tokens (Notion, Slack).
@@ -496,51 +496,51 @@ Google/Notion/Slack integrations need no extra install — they authenticate ove
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | – | OAuth client for Google Workspace integration. |
-| `HACHI_SECRET_PASSPHRASE` | – | Passphrase for the encrypted secret-store fallback (when no OS keyring). |
+| `HELLACO_SECRET_PASSPHRASE` | – | Passphrase for the encrypted secret-store fallback (when no OS keyring). |
 
 ## Install script overrides
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `HACHI_REPO` | the public repo | Source repo for `install.sh` / `install.ps1`. |
-| `HACHI_HOME` | `~/.hachi-src` | Where the installer clones Hachi. |
+| `HELLACO_REPO` | the public repo | Source repo for `install.sh` / `install.ps1`. |
+| `HELLACO_HOME` | `~/.hellaco-src` | Where the installer clones Hellaco. |
 
 ## Always-on background daemon
 
-Hachi can run the gateway as a persistent background service that starts
+Hellaco can run the gateway as a persistent background service that starts
 automatically when you log in.  This powers proactive scheduling — the
-`schedule run-due` tick happens continuously without a manual `hachi schedule run-due` call.
+`schedule run-due` tick happens continuously without a manual `hellaco schedule run-due` call.
 
 ### Install / manage
 
 ```bash
 # Install the daemon (auto-starts the gateway on every login)
-hachi daemon install
+hellaco daemon install
 
 # Custom bind address / port
-hachi daemon install --host 0.0.0.0 --port 8888
+hellaco daemon install --host 0.0.0.0 --port 8888
 
 # Check if the daemon is running
-hachi daemon status
+hellaco daemon status
 
 # Start / stop without re-installing
-hachi daemon start
-hachi daemon stop
+hellaco daemon start
+hellaco daemon stop
 
 # Remove the daemon completely
-hachi daemon uninstall
+hellaco daemon uninstall
 ```
 
 ### Platform details
 
 | Platform | Mechanism | Service file |
 |----------|-----------|-------------|
-| macOS | launchd user agent (`launchctl load -w`) | `~/Library/LaunchAgents/ai.hachi.gateway.plist` |
-| Linux | systemd user service (`systemctl --user enable --now`) | `~/.config/systemd/user/hachi.service` |
-| Windows | Task Scheduler (`schtasks /sc ONLOGON`) | Task name: `Hachi Gateway` |
+| macOS | launchd user agent (`launchctl load -w`) | `~/Library/LaunchAgents/ai.hellaco.gateway.plist` |
+| Linux | systemd user service (`systemctl --user enable --now`) | `~/.config/systemd/user/hellaco.service` |
+| Windows | Task Scheduler (`schtasks /sc ONLOGON`) | Task name: `Hellaco Gateway` |
 
 The daemon writes stdout/stderr to `{state_dir}/gateway.log`
-(run `hachi doctor --json | jq .state_dir` to find the path).
+(run `hellaco doctor --json | jq .state_dir` to find the path).
 
 ### Schedule runner
 
@@ -548,7 +548,7 @@ Once the daemon is running, scheduled tasks fire automatically.
 You can still run due schedules manually:
 
 ```bash
-hachi schedule run-due
+hellaco schedule run-due
 ```
 
 For a lightweight cron-only setup (no full gateway), call `run-due` from the
@@ -556,5 +556,5 @@ system cron instead of installing the daemon:
 
 ```
 # crontab -e
-*/5 * * * * hachi schedule run-due >> ~/.hachi-schedule.log 2>&1
+*/5 * * * * hellaco schedule run-due >> ~/.hellaco-schedule.log 2>&1
 ```

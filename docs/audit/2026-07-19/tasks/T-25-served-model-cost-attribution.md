@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 day |
 | **Difficulty** | Medium — the *timing* of the stamp is the whole problem, see §5 and §12 |
-| **Files you will touch** | `src/hachi/core/llm.py`, `src/hachi/core/resilience.py`, `src/hachi/core/loop.py`, `tests/test_multi_provider.py` or a new test file |
+| **Files you will touch** | `src/hellaco/core/llm.py`, `src/hellaco/core/resilience.py`, `src/hellaco/core/loop.py`, `tests/test_multi_provider.py` or a new test file |
 
 ---
 
@@ -42,7 +42,7 @@ look expensive.
 
 ### 3.1 The stale attribute
 
-`src/hachi/core/resilience.py:335-347` — `ResilientClient.__init__`:
+`src/hellaco/core/resilience.py:335-347` — `ResilientClient.__init__`:
 
 ```python
     def __init__(
@@ -61,7 +61,7 @@ look expensive.
 ```
 
 Set once, from `inner` (the primary). Nothing reassigns it —
-`grep -n "self.model" src/hachi/core/resilience.py` returns only this line.
+`grep -n "self.model" src/hellaco/core/resilience.py` returns only this line.
 
 `resilience.py:349-390` — `_call_with_chain` walks past the primary without touching it:
 
@@ -84,7 +84,7 @@ Set once, from `inner` (the primary). Nothing reassigns it —
 Note `:375` — the code *knows* the fallback's model well enough to log it, and still does
 not record it.
 
-`src/hachi/core/loop.py:1088-1090` — the read side:
+`src/hellaco/core/loop.py:1088-1090` — the read side:
 
 ```python
                 if self.cost_tracker is not None:
@@ -102,7 +102,7 @@ The review's framing ("36 construction sites") makes adding a field look expensi
 not, because `LLMResponse` is a **pydantic model**, not a dataclass, so a field with a
 default is optional at every construction site.
 
-`src/hachi/core/llm.py:118-137`:
+`src/hellaco/core/llm.py:118-137`:
 
 ```python
 class LLMResponse(BaseModel):
@@ -131,16 +131,16 @@ Distribution of those 36:
 
 | File | Sites |
 |---|---|
-| `src/hachi/core/eval/corpus.py` | 26 — **golden fixtures, do not touch (§9)** |
-| `src/hachi/core/unofficial_providers.py` | 5 — opt-in provider, out of scope |
-| `src/hachi/core/llm.py` | 4 (`:369`, `:656`, `:664`, `:787`) |
-| `src/hachi/core/loop.py` | 1 (`:717`, an unreachable type-checker appeaser) |
+| `src/hellaco/core/eval/corpus.py` | 26 — **golden fixtures, do not touch (§9)** |
+| `src/hellaco/core/unofficial_providers.py` | 5 — opt-in provider, out of scope |
+| `src/hellaco/core/llm.py` | 4 (`:369`, `:656`, `:664`, `:787`) |
+| `src/hellaco/core/loop.py` | 1 (`:717`, an unreachable type-checker appeaser) |
 
 Only **three** of those should populate the new field.
 
 ### 3.3 The three sites that should populate it
 
-**(a) `src/hachi/core/llm.py:348-374` — `AnthropicClient._parse_message`**, a `@staticmethod`
+**(a) `src/hellaco/core/llm.py:348-374` — `AnthropicClient._parse_message`**, a `@staticmethod`
 that serves BOTH the non-streaming and streaming Anthropic paths (`generate` returns it at
 `:386`; `generate_stream` returns it at `:406` from `stream.get_final_message()`):
 
@@ -171,7 +171,7 @@ So `served_model=getattr(msg, "model", None)` inside `_parse_message` reports wh
 **provider says it ran** — strictly better than what the client was configured to ask for.
 One edit covers both Anthropic paths.
 
-**(b) `src/hachi/core/llm.py:639-669` — `OpenAICompatibleClient.generate`.** The parsed body
+**(b) `src/hellaco/core/llm.py:639-669` — `OpenAICompatibleClient.generate`.** The parsed body
 is in scope at `:652`:
 
 ```python
@@ -188,7 +188,7 @@ is in scope at `:652`:
 `data.get("model")` is the OpenAI chat-completions response field. Fall back to `self.model`
 when the endpoint omits it (local servers often do).
 
-**(c) `src/hachi/core/llm.py:671-792` — `OpenAICompatibleClient.generate_stream`**, returning
+**(c) `src/hellaco/core/llm.py:671-792` — `OpenAICompatibleClient.generate_stream`**, returning
 at `:787`. Here the safe default is `self.model`. If you want the provider-reported value,
 **verify first** that the SSE chunks this method parses actually carry `model` before
 relying on it — do not assume ([CLAUDE.md](../../../../CLAUDE.md) Rule 4).
@@ -209,8 +209,8 @@ of your regression test:
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
 python - <<'PY'
 import sys; sys.path.insert(0, "src")
-from hachi.core.llm import BaseLLMClient, LLMResponse, TokenUsage
-from hachi.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
+from hellaco.core.llm import BaseLLMClient, LLMResponse, TokenUsage
+from hellaco.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
 
 
 class _Boom(Exception):
@@ -263,7 +263,7 @@ loop must record against that.
 
 ## 5. What "fixed" looks like
 
-**Step 1 — add the field.** `src/hachi/core/llm.py`, in `LLMResponse` (after `stop_reason`):
+**Step 1 — add the field.** `src/hellaco/core/llm.py`, in `LLMResponse` (after `stop_reason`):
 
 ```python
     served_model: str | None = Field(
@@ -359,9 +359,9 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 # sketch — adapt to the repo's existing fixtures
 from __future__ import annotations
 
-from hachi.core.cost import CostTracker            # confirm the real import path
-from hachi.core.llm import LLMResponse, TokenUsage
-from hachi.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
+from hellaco.core.cost import CostTracker            # confirm the real import path
+from hellaco.core.llm import LLMResponse, TokenUsage
+from hellaco.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
 
 
 def test_cost_is_attributed_to_the_fallback_that_served_the_turn() -> None:
@@ -407,7 +407,7 @@ the one that pins `loop.py:1089` itself rather than re-implementing it in the te
 - [ ] The regression test from §7 exists, asserts on `CostTracker.per_model_snapshot()`, and
       failed before the fix.
 - [ ] `LLMResponse.served_model` exists with `default=None`; `git diff --stat` shows **no**
-      changes under `src/hachi/core/eval/`.
+      changes under `src/hellaco/core/eval/`.
 - [ ] The §4 reproduction script prints `resp.served_model: cheap-fallback`.
 - [ ] `loop.py:1089` prefers `response.served_model` and still falls back to the client
       attribute.
@@ -419,7 +419,7 @@ the one that pins `loop.py:1089` itself rather than re-implementing it in the te
 
 ## 9. Out of scope — do NOT
 
-- **Do not touch `src/hachi/core/eval/corpus.py`.** It holds 26 of the 36 `LLMResponse(...)`
+- **Do not touch `src/hellaco/core/eval/corpus.py`.** It holds 26 of the 36 `LLMResponse(...)`
   construction sites, and they are **golden eval fixtures**. Because the new field is
   defaulted, none of them needs editing — and editing them churns the eval baseline that
   `scripts/preflight.py` gates on (`Step("eval regression", …)`). This is the single most
@@ -431,7 +431,7 @@ the one that pins `loop.py:1089` itself rather than re-implementing it in the te
   [CLAUDE.md](../../../../CLAUDE.md)'s security guardrails already say *no mutation of shared
   loop state per turn*. Put the value on the **response**, which is per-call.
 - **Do not add `served_model` to the 5 sites in `core/unofficial_providers.py`.** That
-  provider is opt-in behind `HACHI_UNOFFICIAL=1`; the chain backfill (§5, step 3) covers it.
+  provider is opt-in behind `HELLACO_UNOFFICIAL=1`; the chain backfill (§5, step 3) covers it.
 - **Do not change pricing, `CostTracker`, or the `provider_map`.** Attribution is the bug;
   the price table is fine.
 - **Do not restructure the retry/fallback logic** — that is
@@ -453,7 +453,7 @@ Targeted (Windows: `python -m pytest` per BB-1):
 
 ```bash
 uv run pytest tests/test_multi_provider.py tests/test_resilience.py -q
-uv run hachi eval run       # the golden-corpus gate — must stay green
+uv run hellaco eval run       # the golden-corpus gate — must stay green
 ```
 
 Report the **actual** pass/fail counts. "Looks done" is not done.

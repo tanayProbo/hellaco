@@ -17,7 +17,7 @@ const OG_KIND_ICON: Record<string, string> = {
 }
 
 const OG_COLOR: Record<string, string> = {
-  root: 'var(--hachi-trust)',
+  root: 'var(--hellaco-trust)',
   skill: '#B5894E',
   leaf: '#8497B8',
 }
@@ -116,8 +116,8 @@ function StatCard({ icon, label, value, valueColor }: StatCardProps) {
   return (
     <div
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 14,
         padding: 15,
       }}
@@ -128,7 +128,7 @@ function StatCard({ icon, label, value, valueColor }: StatCardProps) {
           alignItems: 'center',
           gap: 7,
           fontSize: 12,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           marginBottom: 9,
         }}
       >
@@ -141,7 +141,7 @@ function StatCard({ icon, label, value, valueColor }: StatCardProps) {
           fontWeight: 500,
           fontSize: 24,
           fontVariantNumeric: 'tabular-nums',
-          color: valueColor ?? 'var(--hachi-ink)',
+          color: valueColor ?? 'var(--hellaco-ink)',
         }}
       >
         {value}
@@ -251,7 +251,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
             refY={3.5}
             orient="auto"
           >
-            <path d="M0 0 L7 3.5 L0 7 z" fill="var(--hachi-line)" />
+            <path d="M0 0 L7 3.5 L0 7 z" fill="var(--hellaco-line)" />
           </marker>
           <marker
             id="ogarrowOn"
@@ -261,7 +261,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
             refY={3.5}
             orient="auto"
           >
-            <path d="M0 0 L7 3.5 L0 7 z" fill="var(--hachi-trust)" />
+            <path d="M0 0 L7 3.5 L0 7 z" fill="var(--hellaco-trust)" />
           </marker>
         </defs>
 
@@ -284,7 +284,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
               key={'e' + i}
               d={d}
               fill="none"
-              stroke={act ? 'var(--hachi-trust)' : 'var(--hachi-line)'}
+              stroke={act ? 'var(--hellaco-trust)' : 'var(--hellaco-line)'}
               strokeWidth={act ? 2.2 : 1.3}
               opacity={active && !act ? 0.22 : 0.9}
               strokeLinecap="round"
@@ -302,7 +302,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
           const r = rOf(n, maxFull)
           const sel = ogSel === n.id
           const lit = isLit(n.id)
-          const color = OG_COLOR[n.kind] ?? 'var(--hachi-muted)'
+          const color = OG_COLOR[n.kind] ?? 'var(--hellaco-muted)'
           const nameY = p.y + r + 13
 
           return (
@@ -327,7 +327,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
                 cy={p.y}
                 r={r + 9}
                 fill="none"
-                stroke="var(--hachi-brand)"
+                stroke="var(--hellaco-brand)"
                 strokeWidth={2}
                 opacity={0}
                 className="og-focus-ring"
@@ -346,7 +346,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
                 cx={p.x}
                 cy={p.y}
                 r={r}
-                fill="var(--hachi-surface)"
+                fill="var(--hellaco-surface)"
                 stroke={color}
                 strokeWidth={sel ? 2.5 : 1.6}
                 opacity={lit ? 1 : 0.35}
@@ -378,7 +378,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
                 opacity={lit ? 1 : 0.4}
                 aria-hidden="true"
               >
-                <circle r={7} fill="var(--hachi-surface)" stroke={color} strokeWidth={1} />
+                <circle r={7} fill="var(--hellaco-surface)" stroke={color} strokeWidth={1} />
                 <g transform="translate(-5, -5)">
                   <Icon name={OG_KIND_ICON[n.kind] ?? 'file'} size={10} style={{ color }} />
                 </g>
@@ -389,7 +389,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
                 y={nameY}
                 textAnchor="middle"
                 fontSize={13}
-                fill="var(--hachi-ink)"
+                fill="var(--hellaco-ink)"
                 opacity={lit ? 1 : 0.4}
                 style={{ fontFamily: 'var(--font-body)', pointerEvents: 'none' }}
                 aria-hidden="true"
@@ -409,7 +409,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
           gap: 16,
           padding: '10px 10px 12px',
           fontSize: 11.5,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
         }}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -418,7 +418,7 @@ function GraphPanel({ nodes, ogSel, ogHover, setOgSel, setOgHover }: GraphPanelP
               width: 9,
               height: 9,
               borderRadius: '50%',
-              background: 'var(--hachi-trust)',
+              background: 'var(--hellaco-trust)',
               display: 'inline-block',
             }}
           />
@@ -473,7 +473,7 @@ function TreePanel({ nodes, ogSel, setOgSel }: TreePanelProps) {
         return (
           <div
             key={n.id}
-            className="hachi-og-tree-row"
+            className="hellaco-og-tree-row"
             role="button"
             tabIndex={0}
             aria-current={isSel ? 'true' : undefined}
@@ -487,12 +487,12 @@ function TreePanel({ nodes, ogSel, setOgSel }: TreePanelProps) {
               padding: '8px 14px',
               cursor: 'pointer',
               borderRadius: 8,
-              background: isSel ? 'var(--hachi-cream)' : undefined,
+              background: isSel ? 'var(--hellaco-cream)' : undefined,
               transition: 'background var(--dur-fast) var(--ease)',
             }}
           >
             <span
-              style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}
+              style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}
             >
               <Icon name={OG_KIND_ICON[n.kind] ?? 'file'} size={13} />
             </span>
@@ -505,7 +505,7 @@ function TreePanel({ nodes, ogSel, setOgSel }: TreePanelProps) {
             >
               {n.name}
             </span>
-            <span style={{ fontSize: 12, color: 'var(--hachi-muted)' }}>
+            <span style={{ fontSize: 12, color: 'var(--hellaco-muted)' }}>
               {n.full}t
             </span>
           </div>
@@ -534,7 +534,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
 
   const usedBy = nodes.filter((n) => (n.deps ?? []).includes(dn.id))
 
-  const kindColor = OG_COLOR[dn.kind] ?? 'var(--hachi-muted)'
+  const kindColor = OG_COLOR[dn.kind] ?? 'var(--hellaco-muted)'
   const kindIcon = OG_KIND_ICON[dn.kind] ?? 'file'
 
   return (
@@ -542,8 +542,8 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
       {/* three-pass card */}
       <div
         style={{
-          background: 'var(--hachi-surface)',
-          border: '0.5px solid var(--hachi-line)',
+          background: 'var(--hellaco-surface)',
+          border: '0.5px solid var(--hellaco-line)',
           borderRadius: 16,
           padding: 18,
         }}
@@ -558,7 +558,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
           }}
         >
           <span
-            style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}
+            style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}
           >
             <Icon name={kindIcon} size={16} />
           </span>
@@ -579,7 +579,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
               gap: 6,
               padding: '4px 10px',
               borderRadius: 999,
-              background: 'var(--hachi-cream)',
+              background: 'var(--hellaco-cream)',
               color: kindColor,
               fontSize: 12,
               fontWeight: 500,
@@ -601,7 +601,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
         <div
           style={{
             fontSize: 13,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             marginBottom: 12,
           }}
         >
@@ -612,16 +612,16 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
           {/* pass 1 — index */}
           <div
             style={{
-              border: '0.5px solid var(--hachi-brand)',
+              border: '0.5px solid var(--hellaco-brand)',
               borderRadius: 10,
               padding: '12px 13px',
-              background: 'var(--hachi-brand-tint)',
+              background: 'var(--hellaco-brand-tint)',
             }}
           >
             <div
               style={{
                 fontSize: 12,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 marginBottom: 3,
               }}
             >
@@ -632,14 +632,14 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
                 fontFamily: 'var(--font-display)',
                 fontWeight: 500,
                 fontSize: 21,
-                color: 'var(--hachi-brand)',
+                color: 'var(--hellaco-brand)',
               }}
             >
               {dn.index}
               <span
                 style={{
                   fontSize: 12,
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                   fontWeight: 400,
                 }}
               >
@@ -650,7 +650,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
             <div
               style={{
                 fontSize: 12.5,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 marginTop: 4,
               }}
             >
@@ -661,16 +661,16 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
           {/* pass 2 — dense */}
           <div
             style={{
-              border: '0.5px solid var(--hachi-line)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 10,
               padding: '12px 13px',
-              background: 'var(--hachi-canvas)',
+              background: 'var(--hellaco-canvas)',
             }}
           >
             <div
               style={{
                 fontSize: 12,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 marginBottom: 3,
               }}
             >
@@ -681,14 +681,14 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
                 fontFamily: 'var(--font-display)',
                 fontWeight: 500,
                 fontSize: 21,
-                color: 'var(--hachi-working)',
+                color: 'var(--hellaco-working)',
               }}
             >
               {dn.dense}
               <span
                 style={{
                   fontSize: 12,
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                   fontWeight: 400,
                 }}
               >
@@ -699,7 +699,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
             <div
               style={{
                 fontSize: 12.5,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 marginTop: 4,
               }}
             >
@@ -710,16 +710,16 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
           {/* pass 3 — full */}
           <div
             style={{
-              border: '0.5px solid var(--hachi-line)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 10,
               padding: '12px 13px',
-              background: 'var(--hachi-canvas)',
+              background: 'var(--hellaco-canvas)',
             }}
           >
             <div
               style={{
                 fontSize: 12,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 marginBottom: 3,
               }}
             >
@@ -730,14 +730,14 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
                 fontFamily: 'var(--font-display)',
                 fontWeight: 500,
                 fontSize: 21,
-                color: 'var(--hachi-ink)',
+                color: 'var(--hellaco-ink)',
               }}
             >
               {dn.full}
               <span
                 style={{
                   fontSize: 12,
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                   fontWeight: 400,
                 }}
               >
@@ -748,7 +748,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
             <div
               style={{
                 fontSize: 12.5,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 marginTop: 4,
               }}
             >
@@ -767,13 +767,13 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
               marginBottom: 7,
             }}
           >
-            <span style={{ color: 'var(--hachi-muted)' }}>
+            <span style={{ color: 'var(--hellaco-muted)' }}>
               Index-pass vs the whole node
             </span>
             <span
               style={{
                 fontFamily: 'var(--font-mono)',
-                color: 'var(--hachi-success)',
+                color: 'var(--hellaco-success)',
               }}
             >
               {'−'}{savedPct}% tokens
@@ -784,7 +784,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
               position: 'relative',
               height: 30,
               borderRadius: 6,
-              background: 'var(--hachi-line)',
+              background: 'var(--hellaco-line)',
               overflow: 'hidden',
             }}
           >
@@ -802,7 +802,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: 11,
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                 }}
               >
                 vs full: {dn.full} tok
@@ -812,7 +812,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
               style={{
                 width: `${barWidth}%`,
                 height: '100%',
-                background: 'var(--hachi-brand)',
+                background: 'var(--hellaco-brand)',
                 display: 'grid',
                 placeItems: 'center',
                 minWidth: 52,
@@ -822,7 +822,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: 11,
-                  color: 'var(--hachi-canvas)',
+                  color: 'var(--hellaco-canvas)',
                   fontWeight: 500,
                 }}
               >
@@ -836,8 +836,8 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
       {/* connections card */}
       <div
         style={{
-          background: 'var(--hachi-surface)',
-          border: '0.5px solid var(--hachi-line)',
+          background: 'var(--hellaco-surface)',
+          border: '0.5px solid var(--hellaco-line)',
           borderRadius: 16,
           padding: 18,
         }}
@@ -851,7 +851,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
           }}
         >
           <span
-            style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}
+            style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}
           >
             <Icon name="network" size={16} />
           </span>
@@ -861,7 +861,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
         <div
           style={{
             fontSize: 12,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             marginBottom: 9,
           }}
         >
@@ -873,7 +873,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
             {deps.map((d) => (
               <button
                 key={d.id}
-                className="hachi-og-chip"
+                className="hellaco-og-chip"
                 onClick={() => setOgSel(d.id)}
                 style={{
                   display: 'inline-flex',
@@ -882,23 +882,23 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
                   height: 30,
                   padding: '0 11px',
                   borderRadius: 8,
-                  border: '0.5px solid var(--hachi-line)',
-                  background: 'var(--hachi-canvas)',
+                  border: '0.5px solid var(--hellaco-line)',
+                  background: 'var(--hellaco-canvas)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: 12,
-                  color: 'var(--hachi-ink)',
+                  color: 'var(--hellaco-ink)',
                   cursor: 'pointer',
                   transition: 'background var(--dur-fast) var(--ease)',
                 }}
               >
                 <Icon name="network" size={12} />
                 {d.name}{' '}
-                <span style={{ color: 'var(--hachi-muted)' }}>{d.index}t</span>
+                <span style={{ color: 'var(--hellaco-muted)' }}>{d.index}t</span>
               </button>
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>
+          <div style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>
             Leaf node — no dependencies. Cheapest to load.
           </div>
         )}
@@ -908,7 +908,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
             <div
               style={{
                 fontSize: 12,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 margin: '14px 0 9px',
               }}
             >
@@ -918,7 +918,7 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
               {usedBy.map((u) => (
                 <button
                   key={u.id}
-                  className="hachi-og-chip"
+                  className="hellaco-og-chip"
                   onClick={() => setOgSel(u.id)}
                   style={{
                     display: 'inline-flex',
@@ -927,11 +927,11 @@ function DetailPanel({ dn, nodes, setOgSel }: DetailPanelProps) {
                     height: 30,
                     padding: '0 11px',
                     borderRadius: 8,
-                    border: '0.5px solid var(--hachi-line)',
-                    background: 'var(--hachi-canvas)',
+                    border: '0.5px solid var(--hellaco-line)',
+                    background: 'var(--hellaco-canvas)',
                     fontFamily: 'var(--font-mono)',
                     fontSize: 12,
-                    color: 'var(--hachi-ink)',
+                    color: 'var(--hellaco-ink)',
                     cursor: 'pointer',
                     transition: 'background var(--dur-fast) var(--ease)',
                   }}
@@ -955,7 +955,7 @@ function OgExplorer() {
   const ogView = useStore((s) => s.ogView)
   const setOgSel = useStore((s) => s.setOgSel)
   const setOgView = useStore((s) => s.setOgView)
-  // HACHI-016: distinguish disconnected vs. connected-but-empty skill index
+  // HELLACO-016: distinguish disconnected vs. connected-but-empty skill index
   const reconnecting = useStore((s) => s.reconnecting)
 
   // fetch live data on mount (idempotent; bootstrapLiveData also fires on app mount)
@@ -1008,8 +1008,8 @@ function OgExplorer() {
     borderRadius: 6,
     font: '500 12px var(--font-body)',
     cursor: 'pointer',
-    background: active ? 'var(--hachi-surface)' : 'transparent',
-    color: active ? 'var(--hachi-ink)' : 'var(--hachi-muted)',
+    background: active ? 'var(--hellaco-surface)' : 'transparent',
+    color: active ? 'var(--hellaco-ink)' : 'var(--hellaco-muted)',
     transition: 'background var(--dur-fast) var(--ease)',
   })
 
@@ -1023,7 +1023,7 @@ function OgExplorer() {
     >
       {/* header */}
       <div
-        className="hachi-og-header"
+        className="hellaco-og-header"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -1031,7 +1031,7 @@ function OgExplorer() {
           padding: '0 32px',
           height: 68,
           flexShrink: 0,
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
         }}
       >
         <h1
@@ -1046,15 +1046,15 @@ function OgExplorer() {
           OG explorer
         </h1>
         <span
-          style={{ fontSize: 13, color: 'var(--hachi-muted)' }}
+          style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}
         >
-          how Hachi reads only what a task needs
+          how Hellaco reads only what a task needs
         </span>
       </div>
 
       {/* scrollable body */}
       <div
-        className="hachi-scroll hachi-og-body"
+        className="hellaco-scroll hellaco-og-body"
         style={{ flex: 1, overflow: 'auto', padding: '24px 32px 64px' }}
       >
         <div
@@ -1069,7 +1069,7 @@ function OgExplorer() {
           {/* .og explainer banner */}
           <OgExplainer
             headline=".og three-pass reading"
-            body="loads only the index (~30 tokens) on first pass, so Hachi avoids paying for full skill files on every turn."
+            body="loads only the index (~30 tokens) on first pass, so Hellaco avoids paying for full skill files on every turn."
             whyTooltip={OG_WHY}
           />
 
@@ -1077,19 +1077,19 @@ function OgExplorer() {
           <div
             style={{
               fontSize: 14,
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               lineHeight: '22px',
               maxWidth: 760,
             }}
           >
             The .og library is an object graph, read in three passes — index, then
-            dense, then full — so Hachi loads only what a task needs instead of
+            dense, then full — so Hellaco loads only what a task needs instead of
             whole files.
           </div>
 
           {/* stat cards */}
           <div
-            className="hachi-og-stat-grid"
+            className="hellaco-og-stat-grid"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
@@ -1110,19 +1110,19 @@ function OgExplorer() {
               icon="zap"
               label="Index-pass cost"
               value={ogStats.indexCost}
-              valueColor="var(--hachi-trust)"
+              valueColor="var(--hellaco-trust)"
             />
             <StatCard
               icon="sparkles"
               label="Tokens avoided"
               value={ogStats.avoidedPct}
-              valueColor="var(--hachi-success)"
+              valueColor="var(--hellaco-success)"
             />
           </div>
 
           {/* main two-column area */}
           <div
-            className="hachi-og-panels"
+            className="hellaco-og-panels"
             style={{
               display: 'flex',
               flexWrap: 'wrap',
@@ -1135,8 +1135,8 @@ function OgExplorer() {
               style={{
                 flex: '1 1 440px',
                 minWidth: 0,
-                background: 'var(--hachi-surface)',
-                border: '0.5px solid var(--hachi-line)',
+                background: 'var(--hellaco-surface)',
+                border: '0.5px solid var(--hellaco-line)',
                 borderRadius: 16,
                 overflow: 'hidden',
               }}
@@ -1148,12 +1148,12 @@ function OgExplorer() {
                   alignItems: 'center',
                   gap: 10,
                   padding: '14px 16px',
-                  borderBottom: '0.5px solid var(--hachi-line)',
+                  borderBottom: '0.5px solid var(--hellaco-line)',
                 }}
               >
                 <span
                   style={{
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                     display: 'inline-flex',
                   }}
                 >
@@ -1168,7 +1168,7 @@ function OgExplorer() {
                 <div
                   style={{
                     display: 'inline-flex',
-                    background: 'var(--hachi-cream)',
+                    background: 'var(--hellaco-cream)',
                     borderRadius: 8,
                     padding: 2,
                   }}
@@ -1188,7 +1188,7 @@ function OgExplorer() {
                 </div>
               </div>
 
-              {/* HACHI-016: branch empty state copy — disconnected vs. connected-but-empty index */}
+              {/* HELLACO-016: branch empty state copy — disconnected vs. connected-but-empty index */}
               {ogNodes.length === 0 ? (
                 <div
                   style={{
@@ -1198,7 +1198,7 @@ function OgExplorer() {
                     justifyContent: 'center',
                     gap: 10,
                     padding: '56px 32px',
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                     textAlign: 'center',
                   }}
                 >
@@ -1207,17 +1207,17 @@ function OgExplorer() {
                   </span>
                   {reconnecting ? (
                     <>
-                      <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--hachi-ink)' }}>
+                      <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--hellaco-ink)' }}>
                         Not connected
                       </div>
                       <div style={{ fontSize: 13, maxWidth: 320, lineHeight: '20px' }}>
-                        Connect to a running Hachi gateway — the .og graph will
+                        Connect to a running Hellaco gateway — the .og graph will
                         populate once the gateway is reachable.
                       </div>
                     </>
                   ) : (
                     <>
-                      <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--hachi-ink)' }}>
+                      <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--hellaco-ink)' }}>
                         Skill index is empty
                       </div>
                       <div style={{ fontSize: 13, maxWidth: 320, lineHeight: '20px' }}>

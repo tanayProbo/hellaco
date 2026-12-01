@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — stale-while-revalidate query cache
+// Hellaco Web App — stale-while-revalidate query cache
 //
 // A thin TTL cache that governs WHEN domain loaders run.
 // It does NOT store fetched data — that lives in the zustand store.

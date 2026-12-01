@@ -61,7 +61,7 @@ verifiable, owned audit trail, that is the worst possible inversion.
           ? {
               id,
               icon:
-                color === "var(--hachi-danger)" ? "x" : "circle-check",
+                color === "var(--hellaco-danger)" ? "x" : "circle-check",
               request: a.request,
               decision,
               when: "just now",
@@ -139,23 +139,23 @@ same array.
 ```ts
         // approvals
         allowApproval: (id) => {
-          resolveApproval(id, "allowed once", "var(--hachi-success)");
-          toast("On it — Hachi is working", "working");
+          resolveApproval(id, "allowed once", "var(--hellaco-success)");
+          toast("On it — Hellaco is working", "working");
         },
         alwaysApproval: (id) => {
-          resolveApproval(id, "always allowed", "var(--hachi-success)");
-          toast("Saved — Hachi won't ask again for this", "success");
+          resolveApproval(id, "always allowed", "var(--hellaco-success)");
+          toast("Saved — Hellaco won't ask again for this", "success");
         },
         declineApproval: (id) => {
-          resolveApproval(id, "declined", "var(--hachi-danger)");
-          toast("Stayed put — Hachi is resting", "success");
+          resolveApproval(id, "declined", "var(--hellaco-danger)");
+          toast("Stayed put — Hellaco is resting", "success");
         },
         declineAll: () => {
           const ids = get().approvals.map((a) => a.id);
           ids.forEach((id) =>
-            resolveApproval(id, "declined", "var(--hachi-danger)")
+            resolveApproval(id, "declined", "var(--hellaco-danger)")
           );
-          toast("Stayed put — Hachi is resting", "success");
+          toast("Stayed put — Hellaco is resting", "success");
         },
 ```
 
@@ -419,4 +419,4 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   so a manual browser check right after a page refresh may show a clean table. Trigger a
   decision *without* navigating, and look before the refetch lands.
 - **BB-4 does not apply** — no gateway route changes, so no OpenAPI regeneration.
-- **This task is frontend-only.** No file under `src/hachi/` should appear in your diff.
+- **This task is frontend-only.** No file under `src/hellaco/` should appear in your diff.

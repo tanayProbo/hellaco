@@ -1,4 +1,4 @@
-"""Tests for Hachi Cockpit overlay widgets.
+"""Tests for Hellaco Cockpit overlay widgets.
 
 Each overlay is mounted in a minimal throwaway App — no dependency on
 the 12 cockpit views or CockpitScreen.  Tests are deterministic and
@@ -16,12 +16,12 @@ from unittest.mock import MagicMock
 from textual.app import App, ComposeResult
 from textual.widgets import Static
 
-from hachi.client.gaps import placeholder_approvals
-from hachi.client.models import Approval
-from hachi.tui.cockpit.approval import ApprovalModal
-from hachi.tui.cockpit.help import HelpModal
-from hachi.tui.cockpit.mascot import Mascot
-from hachi.tui.cockpit.palette import CommandPalette, _filter_items, _fuzzy_match
+from hellaco.client.gaps import placeholder_approvals
+from hellaco.client.models import Approval
+from hellaco.tui.cockpit.approval import ApprovalModal
+from hellaco.tui.cockpit.help import HelpModal
+from hellaco.tui.cockpit.mascot import Mascot
+from hellaco.tui.cockpit.palette import CommandPalette, _filter_items, _fuzzy_match
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -288,7 +288,7 @@ def test_fuzzy_match_no_match() -> None:
 
 def test_filter_items_empty_query_returns_all() -> None:
     """Empty query returns all palette items."""
-    from hachi.tui.cockpit.nav import palette_items
+    from hellaco.tui.cockpit.nav import palette_items
 
     all_items = palette_items()
     result = _filter_items("", all_items)
@@ -297,7 +297,7 @@ def test_filter_items_empty_query_returns_all() -> None:
 
 def test_filter_items_narrows_list() -> None:
     """Filtering by 'chat' returns fewer items than full list."""
-    from hachi.tui.cockpit.nav import palette_items
+    from hellaco.tui.cockpit.nav import palette_items
 
     all_items = palette_items()
     result = _filter_items("chat", all_items)
@@ -308,7 +308,7 @@ def test_filter_items_narrows_list() -> None:
 
 def test_filter_items_no_match_returns_empty() -> None:
     """Query that matches nothing returns an empty list."""
-    from hachi.tui.cockpit.nav import palette_items
+    from hellaco.tui.cockpit.nav import palette_items
 
     all_items = palette_items()
     result = _filter_items("zzzzzzzzzzzzzzz", all_items)

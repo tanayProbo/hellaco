@@ -83,7 +83,7 @@ def _make_vault_with_episodic(
     core_memory_max_entries: int = 1000,
 ) -> Any:
     """Return a MemoryVault with ChromaDB fully stubbed, including episodic_collection."""
-    from hachi.core.memory_vault import MemoryVault
+    from hellaco.core.memory_vault import MemoryVault
 
     vault = MemoryVault.__new__(MemoryVault)
 
@@ -125,7 +125,7 @@ class TestBuildEpisodeSummary:
     """Pure function: deterministic, no LLM, no I/O."""
 
     def _fn(self, interactions, **kw):
-        from hachi.core.memory import build_episode_summary
+        from hellaco.core.memory import build_episode_summary
 
         return build_episode_summary(interactions, **kw)
 

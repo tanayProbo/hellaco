@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hachi.core.routing.capability import Capability
+from hellaco.core.routing.capability import Capability
 
 
 def test_capability_is_str_enum() -> None:

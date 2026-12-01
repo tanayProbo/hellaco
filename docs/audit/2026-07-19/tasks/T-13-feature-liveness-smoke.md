@@ -65,12 +65,12 @@ task is 2–3 days and not 4 hours: you are building the first one.
 
 > **Important design finding — state this in your PR so nobody re-litigates it.**
 
-`src/hachi/core/eval/` (`corpus.py`, `replay.py`, `report.py`, `runner.py`,
-`scheduled_report.py`), driven by `hachi eval run`, is a **loop-mechanics** suite.
-`src/hachi/core/eval/corpus.py:1-11`:
+`src/hellaco/core/eval/` (`corpus.py`, `replay.py`, `report.py`, `runner.py`,
+`scheduled_report.py`), driven by `hellaco eval run`, is a **loop-mechanics** suite.
+`src/hellaco/core/eval/corpus.py:1-11`:
 
 ```python
-"""Curated regression corpus of deterministic replay cases for ``hachi eval run``.
+"""Curated regression corpus of deterministic replay cases for ``hellaco eval run``.
 
 Purpose
 -------
@@ -114,14 +114,14 @@ class Step:
 
 ```python
     Step("skill-lint (.og)", [["uv", "run", "python", "scripts/lint_skills.py"]]),
-    Step("eval regression", [["uv", "run", "hachi", "eval", "run"]]),
+    Step("eval regression", [["uv", "run", "hellaco", "eval", "run"]]),
     Step("pytest (full suite)", [["uv", "run", "pytest", "-q"]], in_quick=False),
 ```
 
 ### 3.4 The boot-time obstacles you must design around
 
 **(a) `boot_agent` constructs an LLM client unguarded.**
-`src/hachi/gateway/orchestrator.py:2881-2883`:
+`src/hellaco/gateway/orchestrator.py:2881-2883`:
 
 ```python
     # 6. Initialize the LLM Provider
@@ -143,22 +143,22 @@ constructs an `httpx.Client` **without making a request**. So `kind = "ollama"` 
 key-free, network-free boot. There is a second construction at `:2892-2894` for
 sub-agents — same provider config, same conclusion.
 
-**(b) `get_hachi_paths()` has no environment override.** `src/hachi/core/paths.py:117-124`:
+**(b) `get_hellaco_paths()` has no environment override.** `src/hellaco/core/paths.py:117-124`:
 
 ```python
-def get_hachi_paths() -> HachiPaths:
+def get_hellaco_paths() -> HellacoPaths:
     dirs = PlatformDirs(appname=APP_NAME, appauthor=False, ensure_exists=False)
-    return HachiPaths(
+    return HellacoPaths(
         config_dir=Path(dirs.user_config_path),
         ...
     )
 ```
 
-An unguarded `boot_agent()` in a test **writes into the developer's real `~/.hachi`**. The
-established pattern is `patch("<module>.get_hachi_paths", return_value=fake_paths)` —
+An unguarded `boot_agent()` in a test **writes into the developer's real `~/.hellaco`**. The
+established pattern is `patch("<module>.get_hellaco_paths", return_value=fake_paths)` —
 used ~12 times in `tests/test_backup_restore.py` (e.g. `:86`). Note `orchestrator.py`
 imports the name at module level (`:46`), so the patch target is
-`hachi.gateway.orchestrator.get_hachi_paths` — patching `hachi.core.paths.get_hachi_paths`
+`hellaco.gateway.orchestrator.get_hellaco_paths` — patching `hellaco.core.paths.get_hellaco_paths`
 will **not** take effect there.
 
 **(c) `ProcessSharedServices` leaks across tests.** `tests/conftest.py:75-90` autouse-clears
@@ -201,7 +201,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hachi.core.paths import HachiPaths
+from hellaco.core.paths import HellacoPaths
 
 
 @pytest.fixture(scope="module")
@@ -213,7 +213,7 @@ def live_session(tmp_path_factory):
     memory.backend = "chroma" because T-06's assertion needs a real vault.
     """
     root = tmp_path_factory.mktemp("liveness")
-    paths = HachiPaths(
+    paths = HellacoPaths(
         config_dir=root / "config",
         data_dir=root / "data",
         cache_dir=root / "cache",
@@ -221,8 +221,8 @@ def live_session(tmp_path_factory):
     )
     # Write the settings.toml this profile boots from — see §5.3 for the contents.
     ...
-    with patch("hachi.gateway.orchestrator.get_hachi_paths", return_value=paths):
-        from hachi.gateway.orchestrator import boot_agent
+    with patch("hellaco.gateway.orchestrator.get_hellaco_paths", return_value=paths):
+        from hellaco.gateway.orchestrator import boot_agent
 
         session = boot_agent()
         try:
@@ -351,8 +351,8 @@ features shipped with green tests.
 ```python
 # sketch — one assertion, showing the shape
 def test_liveness_t10_shared_session_store(live_session) -> None:
-    from hachi.gateway.fastapi_app import _resolve_session_store
-    from hachi.gateway.shared_services import ProcessSharedServices
+    from hellaco.gateway.fastapi_app import _resolve_session_store
+    from hellaco.gateway.shared_services import ProcessSharedServices
 
     shared = ProcessSharedServices.instance()
     assert shared is not None, "no shared services after a real boot (BB-6)"
@@ -378,7 +378,7 @@ conclude. This suite exists to be read by whoever it fails on.
 - [ ] The suite requires **no network and no API key**: it passes with
       `ANTHROPIC_API_KEY` unset and no internet.
 - [ ] The suite writes nothing outside `tmp_path` (verify: run it, then confirm your real
-      `~/.hachi` data dir is unmodified).
+      `~/.hellaco` data dir is unmodified).
 - [ ] `scripts/preflight.py` has a blocking `feature liveness (boot smoke)` step, and its
       measured wall time is stated in the PR.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
@@ -451,7 +451,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
   test, proves nothing about whether production reaches it. When you ship a feature, add
   one assertion that the COMPOSITION ROOT wires it — and prove the assertion fails
   without the wiring. "Tests pass" is not "the feature works". Feature-liveness is boot
-  wiring, not loop mechanics: it belongs in this suite, NOT in the `hachi eval run`
+  wiring, not loop mechanics: it belongs in this suite, NOT in the `hellaco eval run`
   corpus, which scripts the LLM transport and asserts on turn trajectories.
 - **Locked by:** `tests/test_feature_liveness.py` — the whole file; `scripts/preflight.py`
   step "feature liveness (boot smoke)"
@@ -460,7 +460,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
 ## 12. Known traps
 
 - **BB-2:** `.env` autoload belongs at the CLI edge, never the core import path.
-  `tests/conftest.py:38-46` sets `HACHI_DISABLE_DOTENV_AUTOLOAD=1` for the whole suite,
+  `tests/conftest.py:38-46` sets `HELLACO_DISABLE_DOTENV_AUTOLOAD=1` for the whole suite,
   specifically so a developer's real keys do not leak into tests and flip
   import-time skip guards. **Do not defeat it.** The T-11 assertion creates its own `.env`
   under `tmp_path` and `chdir`s there (§5.4).
@@ -470,7 +470,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
 - **BB-3:** never `patch.dict(sys.modules)` over `chromadb`. The profile uses
   `backend = "chroma"` for T-06, so a real `PersistentClient` opens — always under
   `tmp_path`.
-- **BB-5:** `paths.workspace_dir` does not exist — construct `HachiPaths` with
+- **BB-5:** `paths.workspace_dir` does not exist — construct `HellacoPaths` with
   `config_dir` / `data_dir` / `cache_dir` / `state_dir` and use the derived properties.
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.

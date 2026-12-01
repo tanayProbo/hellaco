@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~2 hours |
 | **Difficulty** | Low (mechanical) |
-| **Files you will touch** | `src/hachi/gateway/fastapi_app.py`, `tests/test_session_route_ownership.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/gateway/fastapi_app.py`, `tests/test_session_route_ownership.py` (new), `docs/bug-bank.md` |
 | **See also** | [T-61](T-61-single-tenant-adr.md) — the authz-model decision this anticipates |
 
 ---
@@ -176,14 +176,14 @@ to reproduce with a single token — say so rather than inventing one.
 
 ```bash
 # 1. Two session routes take no Request, so they cannot authorise. Read the signatures.
-grep -n "@sessions\." -A 5 src/hachi/gateway/fastapi_app.py | grep -B1 -A4 "async def"
+grep -n "@sessions\." -A 5 src/hellaco/gateway/fastapi_app.py | grep -B1 -A4 "async def"
 
 # 2. Count checks vs. session routes. Expect 7 vs 11.
-grep -c "_check_session_ownership(" src/hachi/gateway/fastapi_app.py
-grep -c "@sessions\." src/hachi/gateway/fastapi_app.py
+grep -c "_check_session_ownership(" src/hellaco/gateway/fastapi_app.py
+grep -c "@sessions\." src/hellaco/gateway/fastapi_app.py
 
 # 3. Confirm the two named handlers have no `request` parameter.
-sed -n '1003,1005p;1036,1041p' src/hachi/gateway/fastapi_app.py
+sed -n '1003,1005p;1036,1041p' src/hellaco/gateway/fastapi_app.py
 ```
 
 **You will see now:** (3) prints
@@ -268,7 +268,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from hachi.gateway.fastapi_app import create_gateway_app
+from hellaco.gateway.fastapi_app import create_gateway_app
 
 TOKEN = "test-token"
 FOREIGN_OWNER_DIGEST = "0" * 64      # a digest that is not sha256(TOKEN)
@@ -330,7 +330,7 @@ def test_session_messages_still_serves_the_owner() -> None:
 
 - [ ] The regression test from §7 exists, and `test_session_messages_denies_a_foreign_owner` failed before the fix with `assert 200 == 403`.
 - [ ] `test_session_messages_still_serves_the_owner` passes — the normal path is unchanged.
-- [ ] `grep -c "_check_session_ownership(" src/hachi/gateway/fastapi_app.py` returns **9** (was 7; the definition line is one of the counted hits).
+- [ ] `grep -c "_check_session_ownership(" src/hellaco/gateway/fastapi_app.py` returns **9** (was 7; the definition line is one of the counted hits).
 - [ ] Every `@sessions.`-decorated handler either takes `request: Request` or has a comment saying why it does not.
 - [ ] The OpenAPI spec and `frontend/src/lib/data/schema.d.ts` are regenerated and committed (BB-4).
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
@@ -361,7 +361,7 @@ def test_session_messages_still_serves_the_owner() -> None:
 ## 10. Verify
 
 ```bash
-uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
 npm run --prefix frontend check:api
 uv run python scripts/preflight.py --quick   # inner loop
 uv run python scripts/preflight.py           # before you call it done
@@ -392,12 +392,12 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 
 - **BB-4 (this task will hit it):** any gateway route change ⇒ regenerate the OpenAPI
   spec **and** the frontend API types, or CI fails.
-  `scripts/preflight.py:124-131` runs `hachi gateway-openapi` + `npm run check:api` as a
+  `scripts/preflight.py:124-131` runs `hellaco gateway-openapi` + `npm run check:api` as a
   **blocking** step, and `check:api` does a `git diff --exit-code` — an unregenerated
   `frontend/src/lib/data/schema.d.ts` fails the gate.
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
-- **`src/hachi/gateway/fastapi_app.py` IS in the strict mypy gate**
+- **`src/hellaco/gateway/fastapi_app.py` IS in the strict mypy gate**
   (`mypy-strict-gate.ini` lists it). Your edit must be strict-clean — annotate
   `request: Request` properly and do not leave an implicit `Any`.
 - **Python parameter ordering, not FastAPI's.** `request: Request` has no default and

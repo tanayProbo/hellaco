@@ -1,8 +1,8 @@
-# Hachi CLI kit
+# Hellaco CLI kit
 
-A recreation of a Hachi command-line session in a window frame. Shows the scriptable run flow:
-`hachi run`, the **inline text leash prompt** (`[d]eny [a]llow once [A]lways · you hold the leash`),
-the allow, colorized output, the always-visible budget, and the "Hachi is resting" close.
+A recreation of a Hellaco command-line session in a window frame. Shows the scriptable run flow:
+`hellaco run`, the **inline text leash prompt** (`[d]eny [a]llow once [A]lways · you hold the leash`),
+the allow, colorized output, the always-visible budget, and the "Hellaco is resting" close.
 
 ## Files
 - `index.html` — entry; renders `window.Cli`.

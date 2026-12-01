@@ -206,7 +206,7 @@ class QAMetricsCollector:
     def pytest_sessionstart(self, session: Any) -> None:
         del session
         enabled = bool(getattr(self.config.option, "qa_metrics", False)) or (
-            os.environ.get("HACHI_QA_METRICS") == "1"
+            os.environ.get("HELLACO_QA_METRICS") == "1"
         )
         if not enabled:
             self.disabled_reason = "opt-in not enabled"
@@ -218,14 +218,14 @@ class QAMetricsCollector:
         workers = getattr(self.config.option, "numprocesses", None)
         if workers not in (None, 0, "0"):
             raise pytest.UsageError(
-                "Hachi QA metrics aggregation does not support pytest-xdist yet. "
+                "Hellaco QA metrics aggregation does not support pytest-xdist yet. "
                 "Run without -n or disable --qa-metrics."
             )
 
         self.started_at = _utc_now()
         self.started_monotonic = time.perf_counter()
         self.started_cpu = time.process_time()
-        db_path = os.environ.get("HACHI_QA_METRICS_DB")
+        db_path = os.environ.get("HELLACO_QA_METRICS_DB")
         try:
             self.store = QARunStore(db_path) if db_path else QARunStore()
             metadata = self._environment_metadata()
@@ -584,8 +584,8 @@ class QAMetricsCollector:
             "plugins": plugin_names,
             "git": self.git,
             "environment_flags": {
-                "HACHI_DISABLE_DOTENV_AUTOLOAD": os.environ.get(
-                    "HACHI_DISABLE_DOTENV_AUTOLOAD"
+                "HELLACO_DISABLE_DOTENV_AUTOLOAD": os.environ.get(
+                    "HELLACO_DISABLE_DOTENV_AUTOLOAD"
                 )
             },
         }
@@ -593,14 +593,14 @@ class QAMetricsCollector:
     def _write_diagnostic(self, message: str) -> None:
         reporter = self.config.pluginmanager.get_plugin("terminalreporter")
         if reporter is not None:
-            reporter.write_line(f"[hachi-qa-metrics] {message}", red=True)
+            reporter.write_line(f"[hellaco-qa-metrics] {message}", red=True)
         else:
             warnings.warn(message, RuntimeWarning, stacklevel=2)
 
 
 def pytest_addoption(parser: Any) -> None:
     """Expose explicit opt-in for repository-local QA metrics."""
-    group = parser.getgroup("hachi")
+    group = parser.getgroup("hellaco")
     group.addoption(
         "--qa-metrics",
         action="store_true",
@@ -613,17 +613,17 @@ def pytest_configure(config: Any) -> None:
     """Register the collector only when explicitly enabled."""
     global _COLLECTOR
     enabled = bool(getattr(config.option, "qa_metrics", False)) or (
-        os.environ.get("HACHI_QA_METRICS") == "1"
+        os.environ.get("HELLACO_QA_METRICS") == "1"
     )
     if not enabled:
         return
-    if config.pluginmanager.get_plugin("hachi-qa-metrics-collector") is not None:
+    if config.pluginmanager.get_plugin("hellaco-qa-metrics-collector") is not None:
         return
     collector = QAMetricsCollector(config)
     _COLLECTOR = collector
     # pytest_warning_recorded is a historic hook. Registering this plugin
     # replays warnings emitted before collector registration.
-    config.pluginmanager.register(collector, "hachi-qa-metrics-collector")
+    config.pluginmanager.register(collector, "hellaco-qa-metrics-collector")
 
 
 def pytest_unconfigure(config: Any) -> None:

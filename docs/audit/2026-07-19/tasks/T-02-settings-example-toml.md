@@ -27,11 +27,11 @@ test in `tests/test_config_loader.py` fails the build if either property regress
 
 ## 2. Why this matters
 
-A user who follows the file's own header (`Copy to ~/.config/hachi/settings.toml`) and then
-edits it produces a settings file that **Hachi silently discards in full**. The loader logs
+A user who follows the file's own header (`Copy to ~/.config/hellaco/settings.toml`) and then
+edits it produces a settings file that **Hellaco silently discards in full**. The loader logs
 an error and returns `{}` — the process keeps running on built-in defaults. Every single
 setting the user wrote is inert, with no crash and no exit code to notice. The failure mode
-is not "one key was ignored", it is "I configured Hachi and *nothing at all* changed", on
+is not "one key was ignored", it is "I configured Hellaco and *nothing at all* changed", on
 first-run onboarding, which is the one flow a v1 cannot fumble.
 
 So the fix is not "make the parser happy". It is **make the example file a thing a user can
@@ -107,7 +107,7 @@ is** — it is harmless, and it is the formatting you are copying for the other 
 
 ### 3.3 The silent-discard path
 
-`src/hachi/core/config_loader.py:105` — `_read_toml`:
+`src/hellaco/core/config_loader.py:105` — `_read_toml`:
 
 ```python
 def _read_toml(
@@ -127,7 +127,7 @@ def _read_toml(
         if primary:
             logger.error(
                 "PRIMARY settings file %s is malformed and was IGNORED. "
-                "Hachi is running on built-in defaults. "
+                "Hellaco is running on built-in defaults. "
                 "Fix the file or delete it to restore normal operation. "
                 "Parse error: %s",
                 path,
@@ -146,7 +146,7 @@ Two corrections to the review here:
 - It is `logger.**error**` on the primary path (`:132`), not "a log-line warning". The
   warning at `:142` is the *secondary* (project-local) path.
 - The escape hatch is real and a test can use it: `strict=True`, or the env var
-  `HACHI_CONFIG_STRICT` (folded in at `config_loader.py:124`), makes `:143-144` **re-raise**
+  `HELLACO_CONFIG_STRICT` (folded in at `config_loader.py:124`), makes `:143-144` **re-raise**
   the `TOMLDecodeError` instead of returning `{}`.
 
 The primary global file is read with `primary=True` at `config_loader.py:279`, inside
@@ -158,7 +158,7 @@ The primary global file is read with `primary=True` at `config_loader.py:279`, i
 
 ### 3.4 `ResolvedConfig` — the target of the second assertion
 
-`src/hachi/core/settings.py:428-462` — `ResolvedConfig`:
+`src/hellaco/core/settings.py:428-462` — `ResolvedConfig`:
 
 ```python
 class ResolvedConfig(BaseModel):
@@ -240,7 +240,7 @@ python - <<'PY'
 import logging, tempfile, pathlib, sys
 sys.path.insert(0, "src")
 logging.basicConfig(level=logging.ERROR)
-from hachi.core.config_loader import _read_toml
+from hellaco.core.config_loader import _read_toml
 d = pathlib.Path(tempfile.mkdtemp()) / "settings.toml"
 d.write_text(pathlib.Path("settings.example.toml").read_text(encoding="utf-8"), encoding="utf-8")
 print("returned:", _read_toml(d, primary=True))
@@ -276,7 +276,7 @@ comment — but **never** leave a live `= null`.
 - **Setting them to `0` or `""`.** This makes the example *wrong*, and dangerously so:
   in `[limits]`, `None` means **"no cap"** while `0` is a **live cap value**. Look at the
   loader's own consumers — a `0` cap and an absent cap are different program states. An
-  example file that ships `max_daily_cost_usd = 0` documents a behaviour Hachi does not have.
+  example file that ships `max_daily_cost_usd = 0` documents a behaviour Hellaco does not have.
 
 Then add the test from §7. The test is the real deliverable; the TOML edit without the
 test just resets the clock on the same bug.
@@ -362,7 +362,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from hachi.core.settings import ResolvedConfig
+from hellaco.core.settings import ResolvedConfig
 
 _EXAMPLE = Path(__file__).resolve().parents[1] / "settings.example.toml"
 
@@ -416,7 +416,7 @@ def test_settings_example_toml_keys_are_known_config_fields() -> None:
     """
     parsed = tomllib.loads(_EXAMPLE.read_text(encoding="utf-8"))
     unknown = _unknown_keys(parsed, ResolvedConfig)
-    assert not unknown, f"settings.example.toml documents keys Hachi ignores: {unknown}"
+    assert not unknown, f"settings.example.toml documents keys Hellaco ignores: {unknown}"
 ```
 
 > If your test passes before you write the fix, the test is wrong. Do not proceed.
@@ -499,7 +499,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` — highest
   built-in defaults with the entire file ignored. Nothing in CI had ever parsed the example.
 - **Fix:** commented out the 11 assignments (matching the pre-existing line-47 precedent)
   rather than deleting them or substituting `0`/`""` — `None` means "no cap" and `0` is a
-  live cap, so a value substitution would document behaviour Hachi does not have.
+  live cap, so a value substitution would document behaviour Hellaco does not have.
 - **Avoid:** any file the docs tell a user to copy must be parsed by a test. And when
   asserting "documented keys are real keys", walk `model_fields` by hand — `ResolvedConfig`
   and all 20 nested section models set `extra="ignore"`, so `model_validate()` accepts

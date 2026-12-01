@@ -2,10 +2,10 @@
 
 This locks the doc-vs-CLI drift class that this audit uncovered — the cookbook
 and security guide referenced commands/subcommands that were never registered
-(`hachi secret set`, `hachi schedule delete`, …), so copy-pasting from the docs
+(`hellaco secret set`, `hellaco schedule delete`, …), so copy-pasting from the docs
 errored with ``No such command``. The test introspects the live Typer app for
-the real command/group/subcommand names and asserts that each ``hachi <cmd>``
-(and ``hachi <group> <sub>``) invocation in the reference docs resolves.
+the real command/group/subcommand names and asserts that each ``hellaco <cmd>``
+(and ``hellaco <group> <sub>``) invocation in the reference docs resolves.
 
 Scope: the user-facing reference docs only. Historical audit/strategy/plan docs
 intentionally describe aspirational commands and are excluded.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import typer
 
-from hachi.cli.main import app
+from hellaco.cli.main import app
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,10 +31,10 @@ _REFERENCE_DOCS = [
     "docs/reference/og-security.md",
 ]
 
-# `hachi foo` or `hachi foo bar`, optionally behind `uv run `. Tokens must look
+# `hellaco foo` or `hellaco foo bar`, optionally behind `uv run `. Tokens must look
 # like command names (lowercase, may contain hyphens); flags/placeholders such
 # as `--json`, `<id>`, `$(...)` naturally fail the token pattern and are skipped.
-_INVOCATION = re.compile(r"\bhachi\s+([a-z][a-z0-9-]*)(?:\s+([a-z][a-z0-9-]*))?")
+_INVOCATION = re.compile(r"\bhellaco\s+([a-z][a-z0-9-]*)(?:\s+([a-z][a-z0-9-]*))?")
 
 
 def _command_tree() -> tuple[set[str], dict[str, set[str]]]:
@@ -68,12 +68,12 @@ def test_documented_cli_commands_exist() -> None:
 
     for source, t1, t2 in _invocations():
         if t1 not in top_names:
-            problems.append(f"{source}: `hachi {t1}` is not a registered command")
+            problems.append(f"{source}: `hellaco {t1}` is not a registered command")
             continue
         # Only validate the second token when the first is a command *group*
         # (for leaf commands the second token is a positional argument).
         if t1 in groups and t2 is not None and t2 not in groups[t1]:
-            problems.append(f"{source}: `hachi {t1} {t2}` — no such subcommand of `{t1}`")
+            problems.append(f"{source}: `hellaco {t1} {t2}` — no such subcommand of `{t1}`")
 
     assert not problems, "Docs reference non-existent CLI commands:\n" + "\n".join(problems)
 

@@ -19,9 +19,9 @@ import time
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from hachi.core.llm import Message
-from hachi.core.memory import MemoryManager
-from hachi.jobs.queue import InMemoryJobQueue, JobWorker
+from hellaco.core.llm import Message
+from hellaco.core.memory import MemoryManager
+from hellaco.jobs.queue import InMemoryJobQueue, JobWorker
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -241,7 +241,7 @@ def test_resolve_llm_client_falls_back_to_vault_singleton():
     """Without an injected client, _resolve_llm_client() falls back to _get_llm_client()."""
     mm = MemoryManager()  # no llm_client
     sentinel = object()
-    with patch("hachi.core.memory_vault._get_llm_client", return_value=sentinel):
+    with patch("hellaco.core.memory_vault._get_llm_client", return_value=sentinel):
         resolved = mm._resolve_llm_client()
     assert resolved is sentinel, "_resolve_llm_client() did not fall back to vault singleton"
 
@@ -258,7 +258,7 @@ def test_background_ops_use_injected_client_not_vault_singleton():
         sentinel_client.generate.side_effect = AssertionError(
             "_get_llm_client() was called — shared client NOT used"
         )
-        with patch("hachi.core.memory_vault._get_llm_client", return_value=sentinel_client):
+        with patch("hellaco.core.memory_vault._get_llm_client", return_value=sentinel_client):
             msgs = _make_messages(12)
             for m in msgs:
                 mm._history.append(m)
@@ -292,7 +292,7 @@ def test_reset_clears_compaction_flag():
 
 def test_sqlite_job_queue_wal_mode(tmp_path):
     """SQLiteJobQueue must open its connection with journal_mode=WAL."""
-    from hachi.jobs.queue import SQLiteJobQueue
+    from hellaco.jobs.queue import SQLiteJobQueue
 
     db = tmp_path / "test_jobs.db"
     jq = SQLiteJobQueue(db_path=db)

@@ -13,17 +13,17 @@ from pathlib import Path
 
 import pytest
 
-import hachi.og_engine.engine as og_engine_mod
+import hellaco.og_engine.engine as og_engine_mod
 from benchmarks.og_bench.metrics import pick_representative_query
-from hachi.og_engine.engine import SkillEngine, estimate_tokens
+from hellaco.og_engine.engine import SkillEngine, estimate_tokens
 
 SAVINGS_THRESHOLD = 0.80
 
 
 def _bundled_skills_dir() -> Path:
     # Derive the package root from a module with a real __file__ (the top-level
-    # `hachi` package is a namespace package, so its __file__ is None).
-    pkg_root = Path(og_engine_mod.__file__).resolve().parent.parent  # .../hachi
+    # `hellaco` package is a namespace package, so its __file__ is None).
+    pkg_root = Path(og_engine_mod.__file__).resolve().parent.parent  # .../hellaco
     return pkg_root / "default_skills"
 
 

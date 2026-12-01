@@ -15,10 +15,10 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import create_gateway_app
-from hachi.gateway.orchestrator import AgentSession
-from hachi.jobs.scheduler import Schedule, ScheduleKind, Scheduler, ScheduleStore
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import create_gateway_app
+from hellaco.gateway.orchestrator import AgentSession
+from hellaco.jobs.scheduler import Schedule, ScheduleKind, Scheduler, ScheduleStore
 
 
 def _fake_scheduler(schedule: Schedule | None) -> MagicMock:

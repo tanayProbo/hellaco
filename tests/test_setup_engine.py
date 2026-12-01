@@ -23,17 +23,17 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from hachi.core.config_loader import load_effective_config
-from hachi.core.onboarding import (
+from hellaco.core.config_loader import load_effective_config
+from hellaco.core.onboarding import (
     OnboardingService,
     persist_provider_api_key_with_fallback,
     probe_provider_connection,
 )
-from hachi.core.paths import HachiPaths
+from hellaco.core.paths import HellacoPaths
 
 
-def _paths(tmp_path: Path) -> HachiPaths:
-    return HachiPaths(
+def _paths(tmp_path: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -62,7 +62,7 @@ def test_quick_setup_persists_and_reloads_gemini(tmp_path: Path) -> None:
 
 
 def test_quick_setup_writes_device_permissions_og(tmp_path: Path) -> None:
-    """Setup must write device-permissions.og so first `hachi run` doesn't re-ask."""
+    """Setup must write device-permissions.og so first `hellaco run` doesn't re-ask."""
     paths = _paths(tmp_path)
     service = OnboardingService(paths=paths)
     assert not paths.permissions_file.exists()

@@ -1,8 +1,8 @@
-/* @ds-bundle: {"format":3,"namespace":"HachiDesignSystem_46e488","components":[{"name":"Badge","sourcePath":"components/core/Badge.jsx"},{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Card","sourcePath":"components/core/Card.jsx"},{"name":"Input","sourcePath":"components/core/Input.jsx"},{"name":"StatusPill","sourcePath":"components/core/StatusPill.jsx"},{"name":"Switch","sourcePath":"components/core/Switch.jsx"},{"name":"LoyalLoop","sourcePath":"components/feedback/LoyalLoop.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"HachiMark","sourcePath":"components/hachi/HachiMark.jsx"},{"name":"LeashPrompt","sourcePath":"components/hachi/LeashPrompt.jsx"},{"name":"RunCard","sourcePath":"components/hachi/RunCard.jsx"},{"name":"Terminal","sourcePath":"components/hachi/Terminal.jsx"}],"sourceHashes":{"components/core/Badge.jsx":"8edcb54d0233","components/core/Button.jsx":"0d38ad002290","components/core/Card.jsx":"ae976756fce6","components/core/Input.jsx":"bb4fd2e0dde0","components/core/StatusPill.jsx":"7c7de6fcf046","components/core/Switch.jsx":"5f429a7f242f","components/feedback/LoyalLoop.jsx":"1eb82b01ee18","components/feedback/Toast.jsx":"de20799080c2","components/hachi/HachiMark.jsx":"63c75e1f016b","components/hachi/LeashPrompt.jsx":"703ca7d21706","components/hachi/RunCard.jsx":"88bed3b42f43","components/hachi/Terminal.jsx":"4ba0f69e1004","ui_kits/cli/Cli.jsx":"0bce52359d87","ui_kits/tui/Tui.jsx":"0f434e8cf515","ui_kits/webapp/Sidebar.jsx":"f9ca54a2c28e","ui_kits/webapp/Workspace.jsx":"51ea28057fed","ui_kits/webapp/icons.jsx":"2d77dabd6a31"},"inlinedExternals":[],"unexposedExports":[]} */
+/* @ds-bundle: {"format":3,"namespace":"HellacoDesignSystem_46e488","components":[{"name":"Badge","sourcePath":"components/core/Badge.jsx"},{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Card","sourcePath":"components/core/Card.jsx"},{"name":"Input","sourcePath":"components/core/Input.jsx"},{"name":"StatusPill","sourcePath":"components/core/StatusPill.jsx"},{"name":"Switch","sourcePath":"components/core/Switch.jsx"},{"name":"LoyalLoop","sourcePath":"components/feedback/LoyalLoop.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"HellacoMark","sourcePath":"components/hellaco/HellacoMark.jsx"},{"name":"LeashPrompt","sourcePath":"components/hellaco/LeashPrompt.jsx"},{"name":"RunCard","sourcePath":"components/hellaco/RunCard.jsx"},{"name":"Terminal","sourcePath":"components/hellaco/Terminal.jsx"}],"sourceHashes":{"components/core/Badge.jsx":"8edcb54d0233","components/core/Button.jsx":"0d38ad002290","components/core/Card.jsx":"ae976756fce6","components/core/Input.jsx":"bb4fd2e0dde0","components/core/StatusPill.jsx":"7c7de6fcf046","components/core/Switch.jsx":"5f429a7f242f","components/feedback/LoyalLoop.jsx":"1eb82b01ee18","components/feedback/Toast.jsx":"de20799080c2","components/hellaco/HellacoMark.jsx":"63c75e1f016b","components/hellaco/LeashPrompt.jsx":"703ca7d21706","components/hellaco/RunCard.jsx":"88bed3b42f43","components/hellaco/Terminal.jsx":"4ba0f69e1004","ui_kits/cli/Cli.jsx":"0bce52359d87","ui_kits/tui/Tui.jsx":"0f434e8cf515","ui_kits/webapp/Sidebar.jsx":"f9ca54a2c28e","ui_kits/webapp/Workspace.jsx":"51ea28057fed","ui_kits/webapp/icons.jsx":"2d77dabd6a31"},"inlinedExternals":[],"unexposedExports":[]} */
 
 (() => {
 
-const __ds_ns = (window.HachiDesignSystem_46e488 = window.HachiDesignSystem_46e488 || {});
+const __ds_ns = (window.HellacoDesignSystem_46e488 = window.HellacoDesignSystem_46e488 || {});
 
 const __ds_scope = {};
 
@@ -20,16 +20,16 @@ function Badge({
 }) {
   const tones = {
     neutral: {
-      bg: "var(--hachi-cream)",
+      bg: "var(--hellaco-cream)",
       fg: "var(--text-muted)"
     },
     brand: {
-      bg: "var(--hachi-brand-tint)",
-      fg: "var(--hachi-brand-hover)"
+      bg: "var(--hellaco-brand-tint)",
+      fg: "var(--hellaco-brand-hover)"
     },
     navy: {
-      bg: "var(--hachi-trust-tint)",
-      fg: "var(--hachi-trust)"
+      bg: "var(--hellaco-trust-tint)",
+      fg: "var(--hellaco-trust)"
     }
   };
   const t = tones[tone] || tones.neutral;
@@ -57,7 +57,7 @@ Object.assign(__ds_scope, { Badge });
 try { (() => {
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /**
- * Hachi Button — sentence case, radius 10, flat. Torii red used only for `primary`.
+ * Hellaco Button — sentence case, radius 10, flat. Torii red used only for `primary`.
  */
 function Button({
   variant = "primary",
@@ -84,14 +84,14 @@ function Button({
   };
   const variants = {
     primary: {
-      background: "var(--hachi-brand)",
+      background: "var(--hellaco-brand)",
       color: "var(--text-on-brand)",
       border: "0.5px solid transparent"
     },
     secondary: {
       background: "transparent",
-      color: "var(--hachi-trust)",
-      border: "1px solid var(--hachi-trust)"
+      color: "var(--hellaco-trust)",
+      border: "1px solid var(--hellaco-trust)"
     },
     ghost: {
       background: "transparent",
@@ -99,7 +99,7 @@ function Button({
       border: "0.5px solid transparent"
     },
     danger: {
-      background: "var(--hachi-danger)",
+      background: "var(--hellaco-danger)",
       color: "#FBF7EF",
       border: "0.5px solid transparent"
     }
@@ -122,9 +122,9 @@ function Button({
     ...style
   };
   const hoverBg = {
-    primary: "var(--hachi-brand-hover)",
-    secondary: "var(--hachi-trust-tint)",
-    ghost: "var(--hachi-cream)",
+    primary: "var(--hellaco-brand-hover)",
+    secondary: "var(--hellaco-trust-tint)",
+    ghost: "var(--hellaco-cream)",
     danger: "#A93226"
   }[variant];
   const onEnter = e => {
@@ -158,7 +158,7 @@ function Card({
   return /*#__PURE__*/React.createElement("div", _extends({
     style: {
       background: "var(--surface-card)",
-      border: "0.5px solid var(--hachi-line)",
+      border: "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-lg)",
       padding,
       ...style
@@ -212,9 +212,9 @@ function Input({
       color: "var(--text-default)",
       fontFamily: mono ? "var(--font-mono)" : "var(--font-body)",
       fontSize: mono ? 13 : 14,
-      border: focus ? "1px solid var(--hachi-brand)" : "0.5px solid var(--hachi-line)",
+      border: focus ? "1px solid var(--hellaco-brand)" : "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-md)",
-      boxShadow: focus ? "0 0 0 3px var(--hachi-brand-tint)" : "none",
+      boxShadow: focus ? "0 0 0 3px var(--hellaco-brand-tint)" : "none",
       outline: "none",
       transition: "border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease)",
       ...style
@@ -233,7 +233,7 @@ Object.assign(__ds_scope, { Input });
 try { (() => {
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /**
- * StatusPill — the four Hachi status states. Tinted bg + dark same-family text + dot.
+ * StatusPill — the four Hellaco status states. Tinted bg + dark same-family text + dot.
  */
 function StatusPill({
   status = "working",
@@ -243,27 +243,27 @@ function StatusPill({
 }) {
   const map = {
     working: {
-      bg: "var(--hachi-working-tint)",
+      bg: "var(--hellaco-working-tint)",
       fg: "#A8651A",
-      dot: "var(--hachi-working)",
+      dot: "var(--hellaco-working)",
       text: "working"
     },
     "on-watch": {
-      bg: "var(--hachi-trust-tint)",
-      fg: "var(--hachi-trust)",
-      dot: "var(--hachi-trust)",
+      bg: "var(--hellaco-trust-tint)",
+      fg: "var(--hellaco-trust)",
+      dot: "var(--hellaco-trust)",
       text: "on watch"
     },
     done: {
-      bg: "var(--hachi-success-tint)",
+      bg: "var(--hellaco-success-tint)",
       fg: "#2C7A50",
-      dot: "var(--hachi-success)",
+      dot: "var(--hellaco-success)",
       text: "done"
     },
     blocked: {
-      bg: "var(--hachi-danger-tint)",
+      bg: "var(--hellaco-danger-tint)",
       fg: "#9E2D21",
-      dot: "var(--hachi-danger)",
+      dot: "var(--hellaco-danger)",
       text: "blocked"
     }
   };
@@ -332,8 +332,8 @@ function Switch({
       width: 40,
       height: 24,
       borderRadius: "var(--radius-pill)",
-      background: checked ? "var(--hachi-brand)" : "var(--hachi-line)",
-      border: "0.5px solid " + (checked ? "var(--hachi-brand)" : "var(--hachi-line)"),
+      background: checked ? "var(--hellaco-brand)" : "var(--hellaco-line)",
+      border: "0.5px solid " + (checked ? "var(--hellaco-brand)" : "var(--hellaco-line)"),
       position: "relative",
       transition: "background var(--dur) var(--ease)",
       flexShrink: 0
@@ -363,11 +363,11 @@ Object.assign(__ds_scope, { Switch });
 try { (() => {
 /**
  * LoyalLoop — the loading spinner. A figure-8 / infinity in Torii red.
- * 8 = ∞ = always on; "hachi" means eight.
+ * 8 = ∞ = always on; "hellaco" means eight.
  */
 function LoyalLoop({
   size = 48,
-  color = "var(--hachi-brand)",
+  color = "var(--hellaco-brand)",
   speed = 1.4,
   style = {}
 }) {
@@ -388,7 +388,7 @@ function LoyalLoop({
     strokeLinecap: "round",
     strokeDasharray: "60 180",
     style: {
-      animation: `hachi-loop-dash ${speed}s linear infinite`
+      animation: `hellaco-loop-dash ${speed}s linear infinite`
     }
   }));
 }
@@ -398,25 +398,25 @@ Object.assign(__ds_scope, { LoyalLoop });
 // components/feedback/Toast.jsx
 try { (() => {
 /**
- * Toast — a pill notification in Hachi's voice. Default tone "success" with a check.
- * e.g. "Task complete — Hachi is resting".
+ * Toast — a pill notification in Hellaco's voice. Default tone "success" with a check.
+ * e.g. "Task complete — Hellaco is resting".
  */
 function Toast({
-  message = "Task complete — Hachi is resting",
+  message = "Task complete — Hellaco is resting",
   tone = "success",
   style = {}
 }) {
   const tones = {
     success: {
-      dot: "var(--hachi-success)",
+      dot: "var(--hellaco-success)",
       glyph: "✓"
     },
     working: {
-      dot: "var(--hachi-working)",
+      dot: "var(--hellaco-working)",
       glyph: "•"
     },
     blocked: {
-      dot: "var(--hachi-danger)",
+      dot: "var(--hellaco-danger)",
       glyph: "!"
     }
   };
@@ -427,7 +427,7 @@ function Toast({
       alignItems: "center",
       gap: 10,
       background: "var(--surface-card)",
-      border: "0.5px solid var(--hachi-line)",
+      border: "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-pill)",
       padding: "10px 18px 10px 12px",
       boxShadow: "0 4px 16px rgba(28,26,32,0.08)",
@@ -457,15 +457,15 @@ function Toast({
 Object.assign(__ds_scope, { Toast });
 })(); } catch (e) { __ds_ns.__errors.push({ path: "components/feedback/Toast.jsx", error: String((e && e.message) || e) }); }
 
-// components/hachi/HachiMark.jsx
+// components/hellaco/HellacoMark.jsx
 try { (() => {
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /**
- * HachiMark — the two-tone mascot, inline so it never depends on an asset path.
+ * HellacoMark — the two-tone mascot, inline so it never depends on an asset path.
  * Never recolour: the dog is always Torii red + cream + ink, in every screen.
  * `variant="knockout"` gives a one-colour silhouette in `currentColor` (16px-safe).
  */
-function HachiMark({
+function HellacoMark({
   size = 40,
   variant = "two-tone",
   style = {},
@@ -477,7 +477,7 @@ function HachiMark({
       width: size,
       height: size,
       role: "img",
-      "aria-label": "Hachi",
+      "aria-label": "Hellaco",
       style: style
     }, rest), /*#__PURE__*/React.createElement("g", {
       transform: "translate(50,52)",
@@ -493,7 +493,7 @@ function HachiMark({
     width: size,
     height: size,
     role: "img",
-    "aria-label": "Hachi",
+    "aria-label": "Hellaco",
     style: style
   }, rest), /*#__PURE__*/React.createElement("g", {
     transform: "translate(50,52)"
@@ -539,18 +539,18 @@ function HachiMark({
     fill: "#1C1A20"
   })));
 }
-Object.assign(__ds_scope, { HachiMark });
-})(); } catch (e) { __ds_ns.__errors.push({ path: "components/hachi/HachiMark.jsx", error: String((e && e.message) || e) }); }
+Object.assign(__ds_scope, { HellacoMark });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/hellaco/HellacoMark.jsx", error: String((e && e.message) || e) }); }
 
-// components/hachi/LeashPrompt.jsx
+// components/hellaco/LeashPrompt.jsx
 try { (() => {
 /**
- * LeashPrompt — Hachi's signature permission card. Calm, plain-language, never an error.
+ * LeashPrompt — Hellaco's signature permission card. Calm, plain-language, never an error.
  * Dog icon + plain request + exact action (mono) + one-line "why" + three choices.
  * Caption: "you hold the leash".
  */
 function LeashPrompt({
-  request = "Hachi wants to run a command",
+  request = "Hellaco wants to run a command",
   action = "npm install",
   why = "Install the dependencies for your build",
   onDeny,
@@ -565,7 +565,7 @@ function LeashPrompt({
       width: 420,
       maxWidth: "100%",
       background: "var(--surface-card)",
-      border: "0.5px solid var(--hachi-line)",
+      border: "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-lg)",
       padding: 24,
       display: "flex",
@@ -585,11 +585,11 @@ function LeashPrompt({
       width: 48,
       height: 48,
       borderRadius: "var(--radius-md)",
-      background: "var(--hachi-cream)",
+      background: "var(--hellaco-cream)",
       display: "grid",
       placeItems: "center"
     }
-  }, /*#__PURE__*/React.createElement(__ds_scope.HachiMark, {
+  }, /*#__PURE__*/React.createElement(__ds_scope.HellacoMark, {
     size: 34
   })), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -612,8 +612,8 @@ function LeashPrompt({
     }
   }, "why: ", why))), /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "var(--hachi-cream)",
-      border: "0.5px solid var(--hachi-line)",
+      background: "var(--hellaco-cream)",
+      border: "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-md)",
       padding: "12px 14px",
       fontFamily: "var(--font-mono)",
@@ -624,9 +624,9 @@ function LeashPrompt({
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
-      color: "var(--hachi-brand)"
+      color: "var(--hellaco-brand)"
     }
-  }, "hachi\xA0\u25B8"), " ", action), /*#__PURE__*/React.createElement("div", {
+  }, "hellaco\xA0\u25B8"), " ", action), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8
@@ -659,21 +659,21 @@ function LeashPrompt({
       gap: 8,
       font: "var(--text-small)",
       color: "var(--text-muted)",
-      borderTop: "0.5px solid var(--hachi-line)",
+      borderTop: "0.5px solid var(--hellaco-line)",
       paddingTop: 12
     }
-  }, /*#__PURE__*/React.createElement(__ds_scope.HachiMark, {
+  }, /*#__PURE__*/React.createElement(__ds_scope.HellacoMark, {
     size: 16,
     variant: "knockout",
     style: {
-      color: "var(--hachi-muted)"
+      color: "var(--hellaco-muted)"
     }
   }), "you hold the leash"));
 }
 Object.assign(__ds_scope, { LeashPrompt });
-})(); } catch (e) { __ds_ns.__errors.push({ path: "components/hachi/LeashPrompt.jsx", error: String((e && e.message) || e) }); }
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/hellaco/LeashPrompt.jsx", error: String((e && e.message) || e) }); }
 
-// components/hachi/RunCard.jsx
+// components/hellaco/RunCard.jsx
 try { (() => {
 /**
  * RunCard — a task with status, thin red progress bar, and always-visible budget.
@@ -695,7 +695,7 @@ function RunCard({
     onClick: onClick,
     style: {
       background: "var(--surface-card)",
-      border: "0.5px solid var(--hachi-line)",
+      border: "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-lg)",
       padding: 20,
       display: "flex",
@@ -724,14 +724,14 @@ function RunCard({
     style: {
       height: 4,
       borderRadius: 999,
-      background: "var(--hachi-line)",
+      background: "var(--hellaco-line)",
       overflow: "hidden"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       width: pct * 100 + "%",
       height: "100%",
-      background: "var(--hachi-brand)",
+      background: "var(--hellaco-brand)",
       borderRadius: 999,
       transition: "width var(--dur-slow) var(--ease)"
     }
@@ -746,12 +746,12 @@ function RunCard({
   }, /*#__PURE__*/React.createElement("span", null, meta || `${Math.round(pct * 100)}% complete`), /*#__PURE__*/React.createElement("span", null, "spent ", money(spent), " of ", money(budget))));
 }
 Object.assign(__ds_scope, { RunCard });
-})(); } catch (e) { __ds_ns.__errors.push({ path: "components/hachi/RunCard.jsx", error: String((e && e.message) || e) }); }
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/hellaco/RunCard.jsx", error: String((e && e.message) || e) }); }
 
-// components/hachi/Terminal.jsx
+// components/hellaco/Terminal.jsx
 try { (() => {
 /**
- * Terminal — the dark mono surface with the red "hachi ▸" prompt.
+ * Terminal — the dark mono surface with the red "hellaco ▸" prompt.
  * `lines` is an array of { text, tone? } where tone tints the line.
  */
 function Terminal({
@@ -794,7 +794,7 @@ function Terminal({
       color: "#E25A44",
       flexShrink: 0
     }
-  }, "hachi\xA0\u25B8"), /*#__PURE__*/React.createElement("span", {
+  }, "hellaco\xA0\u25B8"), /*#__PURE__*/React.createElement("span", {
     style: {
       color: "#FBF7EF"
     }
@@ -804,17 +804,17 @@ function Terminal({
       height: 16,
       background: "#E25A44",
       display: "inline-block",
-      animation: "hachi-caret 1s steps(1) infinite",
+      animation: "hellaco-caret 1s steps(1) infinite",
       marginLeft: 1
     }
-  })), /*#__PURE__*/React.createElement("style", null, `@keyframes hachi-caret{50%{opacity:0}}`));
+  })), /*#__PURE__*/React.createElement("style", null, `@keyframes hellaco-caret{50%{opacity:0}}`));
 }
 Object.assign(__ds_scope, { Terminal });
-})(); } catch (e) { __ds_ns.__errors.push({ path: "components/hachi/Terminal.jsx", error: String((e && e.message) || e) }); }
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/hellaco/Terminal.jsx", error: String((e && e.message) || e) }); }
 
 // ui_kits/cli/Cli.jsx
 try { (() => {
-// Hachi CLI — a realistic terminal transcript in a window frame. Self-contained dark surface.
+// Hellaco CLI — a realistic terminal transcript in a window frame. Self-contained dark surface.
 const C = {
   canvas: "#16151A",
   bar: "#201E25",
@@ -869,7 +869,7 @@ function Cli() {
       maxWidth: "100%",
       borderRadius: "var(--radius-lg)",
       overflow: "hidden",
-      border: "0.5px solid var(--hachi-line)",
+      border: "0.5px solid var(--hellaco-line)",
       background: C.canvas
     }
   }, /*#__PURE__*/React.createElement("div", {
@@ -910,7 +910,7 @@ function Cli() {
       fontFamily: "var(--font-mono)",
       fontSize: 12
     }
-  }, "hachi \u2014 zsh")), /*#__PURE__*/React.createElement("div", {
+  }, "hellaco \u2014 zsh")), /*#__PURE__*/React.createElement("div", {
     style: {
       fontFamily: "var(--font-mono)",
       fontSize: 13,
@@ -924,9 +924,9 @@ function Cli() {
     style: {
       color: C.brand
     }
-  }, "hachi"), " run \"refactor auth module\" --budget 1.00"), /*#__PURE__*/React.createElement(L, {
+  }, "hellaco"), " run \"refactor auth module\" --budget 1.00"), /*#__PURE__*/React.createElement(L, {
     color: C.muted
-  }, "hachi \u25B8 on watch \xB7 budget $1.00"), /*#__PURE__*/React.createElement(L, {
+  }, "hellaco \u25B8 on watch \xB7 budget $1.00"), /*#__PURE__*/React.createElement(L, {
     color: C.muted
   }, "\u2192 scanning src/auth (12 files)"), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -934,7 +934,7 @@ function Cli() {
     }
   }), /*#__PURE__*/React.createElement(L, {
     color: C.brand
-  }, "\u25B8 Hachi wants to run a command"), /*#__PURE__*/React.createElement(L, {
+  }, "\u25B8 Hellaco wants to run a command"), /*#__PURE__*/React.createElement(L, {
     color: C.ink
   }, "  ", "npm install"), /*#__PURE__*/React.createElement(L, {
     color: C.muted
@@ -992,7 +992,7 @@ function Cli() {
     }
   }), /*#__PURE__*/React.createElement(L, {
     color: C.ink
-  }, "Task complete \u2014 Hachi is resting."), /*#__PURE__*/React.createElement(L, {
+  }, "Task complete \u2014 Hellaco is resting."), /*#__PURE__*/React.createElement(L, {
     color: C.muted
   }, "spent $0.21 of $1.00 \xB7 1m 04s"), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1005,16 +1005,16 @@ function Cli() {
       background: C.brand,
       display: "inline-block",
       verticalAlign: "middle",
-      animation: "hachi-caret 1s steps(1) infinite"
+      animation: "hellaco-caret 1s steps(1) infinite"
     }
-  })))), /*#__PURE__*/React.createElement("style", null, `@keyframes hachi-caret{50%{opacity:0}}`));
+  })))), /*#__PURE__*/React.createElement("style", null, `@keyframes hellaco-caret{50%{opacity:0}}`));
 }
 window.Cli = Cli;
 })(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/cli/Cli.jsx", error: String((e && e.message) || e) }); }
 
 // ui_kits/tui/Tui.jsx
 try { (() => {
-// Hachi TUI (Textual) — full-screen terminal layout: header, runs panel, output log, leash dialog, footer.
+// Hellaco TUI (Textual) — full-screen terminal layout: header, runs panel, output log, leash dialog, footer.
 // Colors are the dark-surface literals (the TUI is always dark).
 const TUI = {
   canvas: "#16151A",
@@ -1156,7 +1156,7 @@ function LeashDialog({
     style: {
       color: TUI.brand
     }
-  }, "\u25B8"), " Hachi wants to run a command"), /*#__PURE__*/React.createElement("div", {
+  }, "\u25B8"), " Hellaco wants to run a command"), /*#__PURE__*/React.createElement("div", {
     style: {
       color: TUI.muted,
       fontSize: 12,
@@ -1175,7 +1175,7 @@ function LeashDialog({
     style: {
       color: TUI.brand
     }
-  }, "hachi \u25B8"), " npm install"), /*#__PURE__*/React.createElement("div", {
+  }, "hellaco \u25B8"), " npm install"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8
@@ -1231,7 +1231,7 @@ function Tui() {
   const [active, setActive] = React.useState(1);
   const [dialog, setDialog] = React.useState(true);
   const [log, setLog] = React.useState([{
-    t: "hachi ▸ run refactor --watch",
+    t: "hellaco ▸ run refactor --watch",
     c: TUI.ink
   }, {
     t: "→ scanning src/auth (12 files)",
@@ -1246,7 +1246,7 @@ function Tui() {
   const choose = label => {
     setDialog(false);
     const line = label === "Deny" ? {
-      t: "✗ denied — Hachi is resting",
+      t: "✗ denied — Hellaco is resting",
       c: TUI.danger
     } : {
       t: "✓ allowed — running npm install",
@@ -1277,7 +1277,7 @@ function Tui() {
     style: {
       color: TUI.brand
     }
-  }, "hachi\xA0\u25B8"), /*#__PURE__*/React.createElement("span", {
+  }, "hellaco\xA0\u25B8"), /*#__PURE__*/React.createElement("span", {
     style: {
       color: TUI.muted,
       marginLeft: 10
@@ -1354,13 +1354,13 @@ function Tui() {
     style: {
       color: TUI.brand
     }
-  }, "hachi \u25B8"), /*#__PURE__*/React.createElement("span", {
+  }, "hellaco \u25B8"), /*#__PURE__*/React.createElement("span", {
     style: {
       width: 8,
       height: 15,
       background: TUI.brand,
       display: "inline-block",
-      animation: "hachi-caret 1s steps(1) infinite"
+      animation: "hellaco-caret 1s steps(1) infinite"
     }
   })))), dialog && /*#__PURE__*/React.createElement(LeashDialog, {
     onChoose: choose
@@ -1387,17 +1387,17 @@ function Tui() {
   }), /*#__PURE__*/React.createElement(FooterKey, {
     k: "^q",
     label: "quit"
-  })), /*#__PURE__*/React.createElement("style", null, `@keyframes hachi-caret{50%{opacity:0}}`));
+  })), /*#__PURE__*/React.createElement("style", null, `@keyframes hellaco-caret{50%{opacity:0}}`));
 }
 window.Tui = Tui;
 })(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/tui/Tui.jsx", error: String((e && e.message) || e) }); }
 
 // ui_kits/webapp/Sidebar.jsx
 try { (() => {
-// Hachi web app — left navigation rail. Wordmark, nav, and always-visible budget summary.
+// Hellaco web app — left navigation rail. Wordmark, nav, and always-visible budget summary.
 const {
-  HachiMark
-} = window.HachiDesignSystem_46e488;
+  HellacoMark
+} = window.HellacoDesignSystem_46e488;
 function NavItem({
   icon,
   label,
@@ -1418,7 +1418,7 @@ function NavItem({
       padding: "9px 12px",
       borderRadius: "var(--radius-md)",
       border: "none",
-      background: active ? "var(--hachi-cream)" : hover ? "var(--hachi-cream)" : "transparent",
+      background: active ? "var(--hellaco-cream)" : hover ? "var(--hellaco-cream)" : "transparent",
       color: active ? "var(--text-default)" : "var(--text-muted)",
       font: "var(--text-body)",
       fontSize: 14,
@@ -1431,7 +1431,7 @@ function NavItem({
     name: icon,
     size: 18,
     style: {
-      color: active ? "var(--hachi-brand)" : "currentColor"
+      color: active ? "var(--hellaco-brand)" : "currentColor"
     }
   }), /*#__PURE__*/React.createElement("span", {
     style: {
@@ -1454,7 +1454,7 @@ function Sidebar({
       width: 248,
       flexShrink: 0,
       background: "var(--surface-card)",
-      borderRight: "0.5px solid var(--hachi-line)",
+      borderRight: "0.5px solid var(--hellaco-line)",
       height: "100%",
       display: "flex",
       flexDirection: "column",
@@ -1468,7 +1468,7 @@ function Sidebar({
       gap: 10,
       padding: "6px 8px 18px"
     }
-  }, /*#__PURE__*/React.createElement(HachiMark, {
+  }, /*#__PURE__*/React.createElement(HellacoMark, {
     size: 30
   }), /*#__PURE__*/React.createElement("span", {
     style: {
@@ -1477,7 +1477,7 @@ function Sidebar({
       fontSize: 22,
       color: "var(--text-default)"
     }
-  }, "hachi")), /*#__PURE__*/React.createElement("div", {
+  }, "hellaco")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -1516,8 +1516,8 @@ function Sidebar({
     }
   }), /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "var(--hachi-cream)",
-      border: "0.5px solid var(--hachi-line)",
+      background: "var(--hellaco-cream)",
+      border: "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-md)",
       padding: 14
     }
@@ -1550,14 +1550,14 @@ function Sidebar({
     style: {
       height: 4,
       borderRadius: 999,
-      background: "var(--hachi-line)",
+      background: "var(--hellaco-line)",
       overflow: "hidden"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       width: "8%",
       height: "100%",
-      background: "var(--hachi-brand)",
+      background: "var(--hellaco-brand)",
       borderRadius: 999
     }
   })), /*#__PURE__*/React.createElement("div", {
@@ -1569,11 +1569,11 @@ function Sidebar({
       font: "var(--text-small)",
       color: "var(--text-muted)"
     }
-  }, /*#__PURE__*/React.createElement(HachiMark, {
+  }, /*#__PURE__*/React.createElement(HellacoMark, {
     size: 15,
     variant: "knockout",
     style: {
-      color: "var(--hachi-muted)"
+      color: "var(--hellaco-muted)"
     }
   }), "you hold the leash")));
 }
@@ -1582,13 +1582,13 @@ window.Sidebar = Sidebar;
 
 // ui_kits/webapp/Workspace.jsx
 try { (() => {
-// Hachi web app — main Runs workspace. Interactive: start a run → leash prompt → allow → toast.
+// Hellaco web app — main Runs workspace. Interactive: start a run → leash prompt → allow → toast.
 const {
   RunCard,
   LeashPrompt,
   Button,
   Toast
-} = window.HachiDesignSystem_46e488;
+} = window.HellacoDesignSystem_46e488;
 const SEED_RUNS = [{
   id: 1,
   title: "Refactor auth module",
@@ -1604,7 +1604,7 @@ const SEED_RUNS = [{
   progress: 0.15,
   spent: 0.01,
   budget: 0.5,
-  meta: "Hachi is on watch"
+  meta: "Hellaco is on watch"
 }, {
   id: 3,
   title: "Generate API docs",
@@ -1612,7 +1612,7 @@ const SEED_RUNS = [{
   progress: 1,
   spent: 0.18,
   budget: 1.0,
-  meta: "Hachi is resting"
+  meta: "Hellaco is resting"
 }, {
   id: 4,
   title: "Audit dependencies for CVEs",
@@ -1633,7 +1633,7 @@ function TopBar({
       padding: "0 32px",
       height: 68,
       flexShrink: 0,
-      borderBottom: "0.5px solid var(--hachi-line)",
+      borderBottom: "0.5px solid var(--hellaco-line)",
       background: "var(--surface-page)"
     }
   }, /*#__PURE__*/React.createElement("div", {
@@ -1659,7 +1659,7 @@ function TopBar({
       height: 38,
       padding: "0 12px",
       background: "var(--surface-card)",
-      border: "0.5px solid var(--hachi-line)",
+      border: "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-md)",
       color: "var(--text-muted)",
       width: 220
@@ -1693,7 +1693,7 @@ function Workspace() {
   };
   const newRun = () => {
     setPrompt({
-      request: "Hachi wants to run a command",
+      request: "Hellaco wants to run a command",
       action: "npm install && npm run build",
       why: "Set up the workspace for your new run"
     });
@@ -1707,14 +1707,14 @@ function Workspace() {
       progress: 0.08,
       spent: 0.0,
       budget: 1.0,
-      meta: "Hachi is working"
+      meta: "Hellaco is working"
     }, ...r]);
     setPrompt(null);
-    flashToast("On it — Hachi is working", "working");
+    flashToast("On it — Hellaco is working", "working");
   };
   const deny = () => {
     setPrompt(null);
-    flashToast("Stayed put — Hachi is resting", "success");
+    flashToast("Stayed put — Hellaco is resting", "success");
   };
   return /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1792,8 +1792,8 @@ window.Workspace = Workspace;
 
 // ui_kits/webapp/icons.jsx
 try { (() => {
-// Lucide icons (ISC) — inline path data, stroke 1.75, currentColor. The documented Hachi icon set.
-const HACHI_ICON_PATHS = {
+// Lucide icons (ISC) — inline path data, stroke 1.75, currentColor. The documented Hellaco icon set.
+const HELLACO_ICON_PATHS = {
   "list-checks": '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
   layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   "shopping-bag": '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
@@ -1832,7 +1832,7 @@ function Icon({
       ...style
     },
     dangerouslySetInnerHTML: {
-      __html: HACHI_ICON_PATHS[name] || ""
+      __html: HELLACO_ICON_PATHS[name] || ""
     },
     ...rest
   });
@@ -1856,7 +1856,7 @@ __ds_ns.LoyalLoop = __ds_scope.LoyalLoop;
 
 __ds_ns.Toast = __ds_scope.Toast;
 
-__ds_ns.HachiMark = __ds_scope.HachiMark;
+__ds_ns.HellacoMark = __ds_scope.HellacoMark;
 
 __ds_ns.LeashPrompt = __ds_scope.LeashPrompt;
 

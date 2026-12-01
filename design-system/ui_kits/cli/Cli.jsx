@@ -1,4 +1,4 @@
-// Hachi CLI — a realistic terminal transcript in a window frame. Self-contained dark surface.
+// Hellaco CLI — a realistic terminal transcript in a window frame. Self-contained dark surface.
 const C = {
   canvas: "#16151A", bar: "#201E25", line: "#322F38",
   ink: "#FBF7EF", muted: "#9C968C", brand: "#E25A44",
@@ -15,23 +15,23 @@ function Prompt({ children }) {
 function Cli() {
   return (
     <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 28, boxSizing: "border-box", background: "var(--surface-page)" }}>
-      <div style={{ width: 760, maxWidth: "100%", borderRadius: "var(--radius-lg)", overflow: "hidden", border: "0.5px solid var(--hachi-line)", background: C.canvas }}>
+      <div style={{ width: 760, maxWidth: "100%", borderRadius: "var(--radius-lg)", overflow: "hidden", border: "0.5px solid var(--hellaco-line)", background: C.canvas }}>
         {/* window chrome */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", background: C.bar, borderBottom: `1px solid ${C.line}` }}>
           <span style={{ width: 11, height: 11, borderRadius: "50%", background: "#E0594A" }} />
           <span style={{ width: 11, height: 11, borderRadius: "50%", background: "#E0922E" }} />
           <span style={{ width: 11, height: 11, borderRadius: "50%", background: "#3F9D6B" }} />
-          <span style={{ flex: 1, textAlign: "center", color: C.muted, fontFamily: "var(--font-mono)", fontSize: 12 }}>hachi — zsh</span>
+          <span style={{ flex: 1, textAlign: "center", color: C.muted, fontFamily: "var(--font-mono)", fontSize: 12 }}>hellaco — zsh</span>
         </div>
 
         {/* transcript */}
         <div style={{ fontFamily: "var(--font-mono)", fontSize: 13, lineHeight: "22px", padding: 18, display: "flex", flexDirection: "column", gap: 2 }}>
-          <Prompt><span style={{ color: C.brand }}>hachi</span> run "refactor auth module" --budget 1.00</Prompt>
-          <L color={C.muted}>hachi ▸ on watch · budget $1.00</L>
+          <Prompt><span style={{ color: C.brand }}>hellaco</span> run "refactor auth module" --budget 1.00</Prompt>
+          <L color={C.muted}>hellaco ▸ on watch · budget $1.00</L>
           <L color={C.muted}>→ scanning src/auth (12 files)</L>
           <div style={{ height: 8 }} />
 
-          <L color={C.brand}>▸ Hachi wants to run a command</L>
+          <L color={C.brand}>▸ Hellaco wants to run a command</L>
           <L color={C.ink}>{"  "}npm install</L>
           <L color={C.muted}>{"  "}why: install the dependencies for your build</L>
           <L style={{ marginTop: 2 }}>
@@ -49,13 +49,13 @@ function Cli() {
           <L color={C.green}>✓ tests passing (28/28)</L>
           <div style={{ height: 8 }} />
 
-          <L color={C.ink}>Task complete — Hachi is resting.</L>
+          <L color={C.ink}>Task complete — Hellaco is resting.</L>
           <L color={C.muted}>spent $0.21 of $1.00 · 1m 04s</L>
           <div style={{ height: 6 }} />
-          <Prompt><span style={{ width: 8, height: 15, background: C.brand, display: "inline-block", verticalAlign: "middle", animation: "hachi-caret 1s steps(1) infinite" }} /></Prompt>
+          <Prompt><span style={{ width: 8, height: 15, background: C.brand, display: "inline-block", verticalAlign: "middle", animation: "hellaco-caret 1s steps(1) infinite" }} /></Prompt>
         </div>
       </div>
-      <style>{`@keyframes hachi-caret{50%{opacity:0}}`}</style>
+      <style>{`@keyframes hellaco-caret{50%{opacity:0}}`}</style>
     </div>
   );
 }

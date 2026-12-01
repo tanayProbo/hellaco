@@ -1,29 +1,29 @@
-# Hachi one-liner installer (Windows / PowerShell)
+# Hellaco one-liner installer (Windows / PowerShell)
 #
-#   irm https://raw.githubusercontent.com/OpenGigantic/hachi/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/OpenGigantic/hellaco/main/install.ps1 | iex
 #
-# Bootstraps uv (which manages Python 3.11+), installs Hachi (via PyPI when
-# published or from source as an automatic fallback), puts `hachi` on User PATH,
-# and launches the interactive inline guided setup (`hachi quickstart`).
+# Bootstraps uv (which manages Python 3.11+), installs Hellaco (via PyPI when
+# published or from source as an automatic fallback), puts `hellaco` on User PATH,
+# and launches the interactive inline guided setup (`hellaco quickstart`).
 #
 # Environment overrides:
-#   HACHI_REPO        Source git repo URL (default: https://github.com/OpenGigantic/hachi)
-#   HACHI_REF         Git branch/tag to pin for source installs (e.g. v0.1.0)
-#   HACHI_VERSION     PyPI version to pin (e.g. 0.1.0)
-#   HACHI_HOME        Source checkout directory (default: %USERPROFILE%\.hachi-src)
-#   HACHI_FROM_SOURCE Set to 1 to force a source install instead of PyPI
-#   HACHI_NO_SETUP    Set to 1 to skip launching the interactive setup wizard
+#   HELLACO_REPO        Source git repo URL (default: https://github.com/OpenGigantic/hellaco)
+#   HELLACO_REF         Git branch/tag to pin for source installs (e.g. v0.1.0)
+#   HELLACO_VERSION     PyPI version to pin (e.g. 0.1.0)
+#   HELLACO_HOME        Source checkout directory (default: %USERPROFILE%\.hellaco-src)
+#   HELLACO_FROM_SOURCE Set to 1 to force a source install instead of PyPI
+#   HELLACO_NO_SETUP    Set to 1 to skip launching the interactive setup wizard
 #Requires -Version 5
 $ErrorActionPreference = "Stop"
 
-$RepoUrl = if ($env:HACHI_REPO) { $env:HACHI_REPO } else { "https://github.com/OpenGigantic/hachi" }
+$RepoUrl = if ($env:HELLACO_REPO) { $env:HELLACO_REPO } else { "https://github.com/OpenGigantic/hellaco" }
 # Pin what you install. Empty means the default branch, so re-running later
-# silently upgrades. Set HACHI_REF=v0.1.0 for a reproducible install.
-$HachiRef = $env:HACHI_REF
-$HachiVersion = $env:HACHI_VERSION
-$FromSource = ($env:HACHI_FROM_SOURCE -eq "1")
-$NoSetup = ($env:HACHI_NO_SETUP -eq "1")
-$InstallDir = if ($env:HACHI_HOME) { $env:HACHI_HOME } else { "$env:USERPROFILE\.hachi-src" }
+# silently upgrades. Set HELLACO_REF=v0.1.0 for a reproducible install.
+$HellacoRef = $env:HELLACO_REF
+$HellacoVersion = $env:HELLACO_VERSION
+$FromSource = ($env:HELLACO_FROM_SOURCE -eq "1")
+$NoSetup = ($env:HELLACO_NO_SETUP -eq "1")
+$InstallDir = if ($env:HELLACO_HOME) { $env:HELLACO_HOME } else { "$env:USERPROFILE\.hellaco-src" }
 $BinDir = "$env:USERPROFILE\.local\bin"
 
 function Step($num, $message) { Write-Host "[$num/4] $message" -ForegroundColor Cyan }
@@ -42,7 +42,7 @@ $env:GIT_ASKPASS = ""
 # box-drawing characters into mojibake.
 Write-Host ""
 Write-Host "+------------------------------------------------------+" -ForegroundColor Cyan
-Write-Host "|  Hachi Installer  - Autonomous Agent Engine (.og)    |" -ForegroundColor Cyan
+Write-Host "|  Hellaco Installer  - Autonomous Agent Engine (.og)    |" -ForegroundColor Cyan
 Write-Host "+------------------------------------------------------+" -ForegroundColor Cyan
 Write-Host ""
 
@@ -82,16 +82,16 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 Ok "uv ready"
 
-# 3. Install Hachi - prefer published PyPI wheel via `uv tool install` unless
-#    HACHI_FROM_SOURCE=1, HACHI_REF, or HACHI_REPO is set. Fall back to a git
+# 3. Install Hellaco - prefer published PyPI wheel via `uv tool install` unless
+#    HELLACO_FROM_SOURCE=1, HELLACO_REF, or HELLACO_REPO is set. Fall back to a git
 #    source install automatically if PyPI isn't reachable yet.
-Step 3 "Installing Hachi"
+Step 3 "Installing Hellaco"
 $InstalledVia = "source"
-$HachiExe = $null
+$HellacoExe = $null
 
-$TryPyPI = (-not $FromSource) -and (-not $HachiRef) -and (-not $env:HACHI_REPO)
+$TryPyPI = (-not $FromSource) -and (-not $HellacoRef) -and (-not $env:HELLACO_REPO)
 if ($TryPyPI) {
-    $pkgSpec = if ($HachiVersion) { "hachi-og==$HachiVersion" } else { "hachi-og" }
+    $pkgSpec = if ($HellacoVersion) { "hellaco-og==$HellacoVersion" } else { "hellaco-og" }
     Info "Installing $pkgSpec from PyPI via uv tool..."
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
@@ -103,9 +103,9 @@ if ($TryPyPI) {
         if (-not ($env:Path -split ";" | Where-Object { $_ -eq $BinDir })) {
             $env:Path = "$BinDir;$env:Path"
         }
-        $cmd = Get-Command hachi -ErrorAction SilentlyContinue
+        $cmd = Get-Command hellaco -ErrorAction SilentlyContinue
         if ($cmd) {
-            $HachiExe = $cmd.Source
+            $HellacoExe = $cmd.Source
             $InstalledVia = "pypi"
         }
     }
@@ -118,18 +118,18 @@ if ($InstalledVia -ne "pypi") {
     # Fetch (or update) the source. $env:GIT_TERMINAL_PROMPT=0 and GIT_ASKPASS=""
     # turn a credential prompt into a clean failure rather than an indefinite hang.
     if (Test-Path "$InstallDir\.git") {
-        Info "Updating Hachi in $InstallDir..."
+        Info "Updating Hellaco in $InstallDir..."
         git -C $InstallDir pull --ff-only
         if ($LASTEXITCODE -ne 0) {
             Write-Host "Error: could not update $InstallDir (local changes or rewritten history)." -ForegroundColor Red
-            Write-Host "Remove that directory and re-run, or set HACHI_HOME to a fresh path." -ForegroundColor Red
+            Write-Host "Remove that directory and re-run, or set HELLACO_HOME to a fresh path." -ForegroundColor Red
             exit 1
         }
     }
     else {
-        Info "Cloning Hachi into $InstallDir..."
-        if ($HachiRef) {
-            git clone --depth 1 --branch $HachiRef $RepoUrl $InstallDir
+        Info "Cloning Hellaco into $InstallDir..."
+        if ($HellacoRef) {
+            git clone --depth 1 --branch $HellacoRef $RepoUrl $InstallDir
         }
         else {
             git clone --depth 1 $RepoUrl $InstallDir
@@ -150,15 +150,15 @@ if ($InstalledVia -ne "pypi") {
         exit 1
     }
 
-    # Drop a global hachi.cmd launcher into %USERPROFILE%\.local\bin so Windows
-    # users can run `hachi` from any directory.
+    # Drop a global hellaco.cmd launcher into %USERPROFILE%\.local\bin so Windows
+    # users can run `hellaco` from any directory.
     New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
-    $shimPath = Join-Path $BinDir "hachi.cmd"
-    $shimBody = "@echo off`r`nuv run --project `"$InstallDir`" hachi %*`r`n"
+    $shimPath = Join-Path $BinDir "hellaco.cmd"
+    $shimBody = "@echo off`r`nuv run --project `"$InstallDir`" hellaco %*`r`n"
     [System.IO.File]::WriteAllText($shimPath, $shimBody, [System.Text.Encoding]::ASCII)
-    $HachiExe = $shimPath
+    $HellacoExe = $shimPath
 }
-Ok "Hachi installed ($InstalledVia) at $HachiExe"
+Ok "Hellaco installed ($InstalledVia) at $HellacoExe"
 
 # 4. Ensure %USERPROFILE%\.local\bin is on the persistent User PATH.
 Step 4 "Configuring User PATH"
@@ -178,12 +178,12 @@ if (-not ($env:Path -split ";" | Where-Object { $_.TrimEnd("\") -ieq $BinDir.Tri
 
 # 5. Launch the interactive inline guided setup - only when a human is present.
 if ($NoSetup) {
-    Info "Skipping guided setup (HACHI_NO_SETUP=1). Run 'hachi quickstart' when ready."
+    Info "Skipping guided setup (HELLACO_NO_SETUP=1). Run 'hellaco quickstart' when ready."
 }
 elseif ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
     Write-Host ""
     Info "Launching interactive setup guide..."
-    & $HachiExe quickstart
+    & $HellacoExe quickstart
 }
 else {
     Info "Installed (non-interactive session - skipping guided setup)."
@@ -191,9 +191,9 @@ else {
 
 Write-Host ""
 Write-Host "--------------------------------------------------------" -ForegroundColor DarkGray
-Write-Host "Hachi is installed! Quick commands:" -ForegroundColor Green
-Write-Host "  hachi                  Start the terminal chat TUI"
-Write-Host "  hachi quickstart       Re-run the interactive setup guide"
-Write-Host "  hachi serve            Launch gateway + web UI"
-Write-Host "  hachi doctor           Run environment diagnostics"
+Write-Host "Hellaco is installed! Quick commands:" -ForegroundColor Green
+Write-Host "  hellaco                  Start the terminal chat TUI"
+Write-Host "  hellaco quickstart       Re-run the interactive setup guide"
+Write-Host "  hellaco serve            Launch gateway + web UI"
+Write-Host "  hellaco doctor           Run environment diagnostics"
 Write-Host "--------------------------------------------------------" -ForegroundColor DarkGray

@@ -36,7 +36,7 @@ that produced them (`test_p4_03_parallel_tools.py`, `test_g3_turn_lock.py`,
 `test_backend_fixes_issues.py`) rather than the subject they test. Finding "the tests for
 module X" is archaeology.
 
-When you are done, `tests/` mirrors `src/hachi/`'s package structure, batch-named files are
+When you are done, `tests/` mirrors `src/hellaco/`'s package structure, batch-named files are
 being renamed by subject as they are touched, and the 29 files that compute paths from
 `__file__` no longer break when a file moves.
 
@@ -157,7 +157,7 @@ Path(__file__).parent / "fixtures" / "sample_skill.og"
 at nothing.
 
 ```python
-Path(__file__).parent.parent / "src" / "hachi" / ...      # and .resolve().parent.parent, .resolve().parents[1]
+Path(__file__).parent.parent / "src" / "hellaco" / ...      # and .resolve().parent.parent, .resolve().parents[1]
 ```
 
 `test_brain_constraints:30` · `test_core_tool_cost_guard:24` · `test_docker_assets:14` ·
@@ -235,7 +235,7 @@ and `rg -l "Path\(__file__\)" tests/` showing paths resolved through a shared he
 
 ### Part 1 — the structural move (one commit, inside the freeze window)
 
-`tests/` mirrors `src/hachi/`:
+`tests/` mirrors `src/hellaco/`:
 
 ```
 tests/
@@ -302,7 +302,7 @@ the file for another reason.**
   parametrisation. If the pass/fail count changes, you did something else.
 - **Do not delete `tests/fixtures/`** or move `sample_skill.og`.
 - **Do not touch `conftest.py`'s existing content** beyond adding the two constants. It warms
-  chromadb (BB-3) and sets `HACHI_DISABLE_DOTENV_AUTOLOAD` (BB-2) — both load-bearing.
+  chromadb (BB-3) and sets `HELLACO_DISABLE_DOTENV_AUTOLOAD` (BB-2) — both load-bearing.
 
 ## 6. Steps
 
@@ -327,14 +327,14 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 **A conventional unit test is the wrong instrument for "did 308 files move safely" — the
 right check is the suite's own collection count, before and after.** But there *is* a real,
 lasting invariant worth locking, and it is the one that prevents the tree drifting flat
-again: **every test file lives in a directory that mirrors a real `src/hachi` package.**
+again: **every test file lives in a directory that mirrors a real `src/hellaco` package.**
 
 - **File:** `tests/test_test_tree_layout.py` (**new**; keep it at `tests/` root — it is about
   the tree, not about a package)
 - **Test names:** `test_every_test_file_mirrors_a_src_package`,
   `test_no_test_basename_collisions`
 - **It must assert:** against the real on-disk tree — that each `test_*.py`'s parent
-  directory (relative to `tests/`) corresponds to an existing `src/hachi/...` package, and
+  directory (relative to `tests/`) corresponds to an existing `src/hellaco/...` package, and
   that no two test files share a basename (the §3.4 hazard, made permanent).
 - **It must FAIL before your fix** with a list of 308 files sitting at `tests/` root that
   mirror no package.
@@ -345,14 +345,14 @@ from collections import Counter
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
-SRC = TESTS.parent / "src" / "hachi"
+SRC = TESTS.parent / "src" / "hellaco"
 
 # Files legitimately at tests/ root: cross-cutting suites that belong to no one package.
 ROOT_ALLOWED = {"test_test_tree_layout.py"}
 
 
 def test_every_test_file_mirrors_a_src_package() -> None:
-    """tests/ mirrors src/hachi/. A file at the root belongs to no module — say which.
+    """tests/ mirrors src/hellaco/. A file at the root belongs to no module — say which.
 
     Regression: all 308 test files sat flat in tests/, so 'where are the tests for
     module X' had no mechanical answer and duplicate suites drifted apart.
@@ -365,7 +365,7 @@ def test_every_test_file_mirrors_a_src_package() -> None:
                 orphans.append(str(rel))
             continue
         if not (SRC / rel.parent).is_dir():
-            orphans.append(f"{rel}  (no src/hachi/{rel.parent})")
+            orphans.append(f"{rel}  (no src/hellaco/{rel.parent})")
     assert not orphans, "test files that mirror no src package:\n  " + "\n  ".join(orphans)
 
 
@@ -463,7 +463,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
 
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
-- **BB-7 — the directory junction.** `D:\OpenGigantic\hachi` and a sibling `tokoboros` path
+- **BB-7 — the directory junction.** `D:\OpenGigantic\hellaco` and a sibling `tokoboros` path
   are the same files. During a 300-file move this is genuinely dangerous: a `git mv` executed
   through the junction can look like a delete on one side. Work from the canonical path only,
   and keep `norecursedirs` intact.

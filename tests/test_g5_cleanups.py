@@ -12,10 +12,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.core.llm import Message
-from hachi.core.memory import MemoryManager
-from hachi.core.onboarding import OnboardingService, SetupPlan
-from hachi.core.paths import HachiPaths
+from hellaco.core.llm import Message
+from hellaco.core.memory import MemoryManager
+from hellaco.core.onboarding import OnboardingService, SetupPlan
+from hellaco.core.paths import HellacoPaths
 
 # ---------------------------------------------------------------------------
 # L5 — BM25 prefix-set deduplication
@@ -25,7 +25,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "sample_skill.og"
 
 
 def _engine():
-    from hachi.og_engine.engine import SkillEngine
+    from hellaco.og_engine.engine import SkillEngine
 
     engine = SkillEngine()
     engine.load_file(FIXTURE)
@@ -207,8 +207,8 @@ class TestL6BoundarySelection:
 # ---------------------------------------------------------------------------
 
 
-def _paths(tmp_path: Path) -> HachiPaths:
-    return HachiPaths(
+def _paths(tmp_path: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -238,7 +238,7 @@ class TestM7LightningMemory:
         self, tmp_path: Path, monkeypatch
     ):
         """apply_setup() for lightning tier must write memory enabled to config."""
-        from hachi.core.config_loader import load_effective_config
+        from hellaco.core.config_loader import load_effective_config
 
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
         svc = OnboardingService(paths=_paths(tmp_path))

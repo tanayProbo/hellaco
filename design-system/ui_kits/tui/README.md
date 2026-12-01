@@ -1,7 +1,7 @@
-# Hachi TUI kit (Textual)
+# Hellaco TUI kit (Textual)
 
-A recreation of Hachi's terminal UI (Textual). Always dark (`#16151A`), JetBrains Mono throughout,
-the red `hachi ▸` prompt. Rounded panels with titles set into the border, a header showing live
+A recreation of Hellaco's terminal UI (Textual). Always dark (`#16151A`), JetBrains Mono throughout,
+the red `hellaco ▸` prompt. Rounded panels with titles set into the border, a header showing live
 budget, an output log, the leash dialog rendered as a TUI modal, and a key-binding footer.
 
 ## Files

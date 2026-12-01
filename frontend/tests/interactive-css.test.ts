@@ -5,13 +5,13 @@ import { dirname, join } from 'node:path'
 
 // Regression guard for BB-76: a `<button>` that never declares a base `background`
 // falls through to the User-Agent stylesheet, which paints it `ButtonFace` —
-// #F0F0F0 cold grey on Windows/Chrome. On Hachi's warm bone canvas (#FBF7EF) that
+// #F0F0F0 cold grey on Windows/Chrome. On Hellaco's warm bone canvas (#FBF7EF) that
 // reads as a foreign, unthemed chip. The .tsx idiom `background: open ? tok : undefined`
 // is deliberate (it hands the rest state to CSS so the `:hover` rule still wins —
 // an inline value would out-specify it), so the base rule MUST exist in CSS.
 //
-// .hachi-rating-btn is the correct precedent: it pairs `:hover` with a base
-// `background: var(--hachi-canvas)`. These classes did not, and rendered grey.
+// .hellaco-rating-btn is the correct precedent: it pairs `:hover` with a base
+// `background: var(--hellaco-canvas)`. These classes did not, and rendered grey.
 //
 // Lives outside `src/` on purpose: this is a node-side test that reads a file, and
 // tsconfig scopes typechecking to `src`. Importing `node:fs` from `src` fails
@@ -46,7 +46,7 @@ describe('interactive.css — buttons must not inherit the UA ButtonFace grey', 
     // Guards the guard: if the read ever returns empty, every assertion below would
     // pass vacuously. This is exactly how the `?raw` version failed.
     expect(CSS.length).toBeGreaterThan(1000)
-    expect(CSS).toContain('.hachi-session-title-btn')
+    expect(CSS).toContain('.hellaco-session-title-btn')
   })
 
   it('parser distinguishes a base background from a :hover-only one', () => {
@@ -66,9 +66,9 @@ describe('interactive.css — buttons must not inherit the UA ButtonFace grey', 
   // define :hover without a base background) is tracked separately — several of
   // those set an inline background in .tsx, so they render correctly today.
   const GUARDED = [
-    'hachi-session-title-btn',
-    'hachi-composer-voice-btn',
-    'hachi-leash-always-btn',
+    'hellaco-session-title-btn',
+    'hellaco-composer-voice-btn',
+    'hellaco-leash-always-btn',
   ]
 
   it.each(GUARDED)('.%s declares a base background, not only :hover', (cls) => {
@@ -84,8 +84,8 @@ describe('interactive.css — buttons must not inherit the UA ButtonFace grey', 
 })
 
 describe('interactive.css — overflow link hover treatment (BB-86)', () => {
-  it('.hachi-more-approvals-link has a :hover underline rule', () => {
-    expect(CSS).toContain('.hachi-more-approvals-link:hover')
+  it('.hellaco-more-approvals-link has a :hover underline rule', () => {
+    expect(CSS).toContain('.hellaco-more-approvals-link:hover')
     expect(CSS).toContain('text-decoration: underline')
   })
 })

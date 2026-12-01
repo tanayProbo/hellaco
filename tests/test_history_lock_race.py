@@ -26,9 +26,9 @@ from __future__ import annotations
 import threading
 from typing import Any
 
-import hachi.core.memory as memory_module
-from hachi.core.llm import Message
-from hachi.core.memory import MemoryManager
+import hellaco.core.memory as memory_module
+from hellaco.core.llm import Message
+from hellaco.core.memory import MemoryManager
 
 
 def _make_tool_pair(call_id: str) -> tuple[Message, Message]:

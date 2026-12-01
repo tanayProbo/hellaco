@@ -30,8 +30,8 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
   return (
     <div
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 14,
         padding: 18,
         display: 'flex',
@@ -46,7 +46,7 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
           alignItems: 'center',
           gap: 10,
           fontSize: 12,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           flexWrap: 'wrap',
         }}
       >
@@ -72,13 +72,13 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
         <div style={{ flex: 1 }} />
         {/* current rating badge */}
         {ix.rating === 'up' && (
-          <span style={{ color: 'var(--hachi-trust)', display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+          <span style={{ color: 'var(--hellaco-trust)', display: 'inline-flex', gap: 4, alignItems: 'center' }}>
             <Icon name="arrow-up" size={13} />
             thumbs up
           </span>
         )}
         {ix.rating === 'down' && (
-          <span style={{ color: 'var(--hachi-danger, #c0392b)', display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+          <span style={{ color: 'var(--hellaco-danger, #c0392b)', display: 'inline-flex', gap: 4, alignItems: 'center' }}>
             <Icon name="arrow-up" size={13} style={{ transform: 'rotate(180deg)' }} />
             thumbs down
           </span>
@@ -88,17 +88,17 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
       {/* user input */}
       {ix.userInput && (
         <div>
-          <div style={{ fontSize: 11, color: 'var(--hachi-muted)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <div style={{ fontSize: 11, color: 'var(--hellaco-muted)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             You
           </div>
           <div
             style={{
-              background: 'var(--hachi-canvas)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-canvas)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 10,
               padding: '10px 14px',
               fontSize: 13,
-              color: 'var(--hachi-ink)',
+              color: 'var(--hellaco-ink)',
               lineHeight: '20px',
               whiteSpace: 'pre-wrap',
               wordBreak: 'break-word',
@@ -112,23 +112,23 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
       {/* agent output */}
       {ix.agentOutput && (
         <div>
-          <div style={{ fontSize: 11, color: 'var(--hachi-muted)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Hachi
+          <div style={{ fontSize: 11, color: 'var(--hellaco-muted)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            Hellaco
           </div>
           <div
             style={{
-              background: 'var(--hachi-surface)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-surface)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 10,
               padding: '10px 14px',
               fontSize: 13,
-              color: 'var(--hachi-ink)',
+              color: 'var(--hellaco-ink)',
               lineHeight: '20px',
               wordBreak: 'break-word',
               maxHeight: 200,
               overflow: 'auto',
             }}
-            className="hachi-scroll"
+            className="hellaco-scroll"
           >
             <Markdown text={ix.agentOutput} />
           </div>
@@ -146,9 +146,9 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
                 alignItems: 'center',
                 gap: 4,
                 fontSize: 11,
-                color: 'var(--hachi-ink)',
-                background: 'var(--hachi-canvas)',
-                border: '0.5px solid var(--hachi-line)',
+                color: 'var(--hellaco-ink)',
+                background: 'var(--hellaco-canvas)',
+                border: '0.5px solid var(--hellaco-line)',
                 borderRadius: 6,
                 padding: '2px 8px',
                 fontFamily: 'var(--font-mono)',
@@ -166,9 +166,9 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
                 alignItems: 'center',
                 gap: 4,
                 fontSize: 11,
-                color: 'var(--hachi-trust)',
-                background: 'var(--hachi-trust-tint)',
-                border: '0.5px solid var(--hachi-trust)',
+                color: 'var(--hellaco-trust)',
+                background: 'var(--hellaco-trust-tint)',
+                border: '0.5px solid var(--hellaco-trust)',
                 borderRadius: 6,
                 padding: '2px 8px',
               }}
@@ -184,7 +184,7 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
         <button
           type="button"
-          className="hachi-rating-btn"
+          className="hellaco-rating-btn"
           aria-label="Thumbs up"
           aria-pressed={ix.rating === 'up'}
           onClick={() => void handleRate('up')}
@@ -195,9 +195,9 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
             height: 32,
             padding: '0 12px',
             borderRadius: 10,
-            border: ix.rating === 'up' ? '1px solid var(--hachi-trust)' : '0.5px solid var(--hachi-line)',
-            background: ix.rating === 'up' ? 'var(--hachi-trust-tint)' : undefined,
-            color: ix.rating === 'up' ? 'var(--hachi-trust)' : 'var(--hachi-muted)',
+            border: ix.rating === 'up' ? '1px solid var(--hellaco-trust)' : '0.5px solid var(--hellaco-line)',
+            background: ix.rating === 'up' ? 'var(--hellaco-trust-tint)' : undefined,
+            color: ix.rating === 'up' ? 'var(--hellaco-trust)' : 'var(--hellaco-muted)',
             font: '500 12px var(--font-body)',
             cursor: 'pointer',
             transition: 'background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease)',
@@ -209,7 +209,7 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
 
         <button
           type="button"
-          className="hachi-rating-btn"
+          className="hellaco-rating-btn"
           aria-label="Thumbs down"
           aria-pressed={ix.rating === 'down'}
           onClick={() => void handleRate('down')}
@@ -220,11 +220,11 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
             height: 32,
             padding: '0 12px',
             borderRadius: 10,
-            border: ix.rating === 'down' ? '1px solid var(--hachi-danger, #c0392b)' : '0.5px solid var(--hachi-line)',
+            border: ix.rating === 'down' ? '1px solid var(--hellaco-danger, #c0392b)' : '0.5px solid var(--hellaco-line)',
             background: ix.rating === 'down'
-              ? 'color-mix(in srgb, var(--hachi-danger, #c0392b) 10%, transparent)'
+              ? 'color-mix(in srgb, var(--hellaco-danger, #c0392b) 10%, transparent)'
               : undefined,
-            color: ix.rating === 'down' ? 'var(--hachi-danger, #c0392b)' : 'var(--hachi-muted)',
+            color: ix.rating === 'down' ? 'var(--hellaco-danger, #c0392b)' : 'var(--hellaco-muted)',
             font: '500 12px var(--font-body)',
             cursor: 'pointer',
             transition: 'background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease)',
@@ -245,9 +245,9 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
             height: 32,
             padding: '0 12px',
             borderRadius: 10,
-            border: '0.5px solid var(--hachi-line)',
-            background: notesOpen ? 'var(--hachi-cream)' : 'var(--hachi-canvas)',
-            color: 'var(--hachi-muted)',
+            border: '0.5px solid var(--hellaco-line)',
+            background: notesOpen ? 'var(--hellaco-cream)' : 'var(--hellaco-canvas)',
+            color: 'var(--hellaco-muted)',
             font: '12px var(--font-body)',
             cursor: 'pointer',
           }}
@@ -261,7 +261,7 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
           <span
             style={{
               fontSize: 12,
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               fontStyle: 'italic',
               flex: 1,
               overflow: 'hidden',
@@ -287,9 +287,9 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
               flex: 1,
               padding: '8px 12px',
               borderRadius: 10,
-              border: '0.5px solid var(--hachi-line)',
-              background: 'var(--hachi-canvas)',
-              color: 'var(--hachi-ink)',
+              border: '0.5px solid var(--hellaco-line)',
+              background: 'var(--hellaco-canvas)',
+              color: 'var(--hellaco-ink)',
               font: '13px var(--font-body)',
               resize: 'vertical',
               outline: 'none',
@@ -306,9 +306,9 @@ function InteractionCard({ ix }: { ix: AgentInteraction }) {
               height: 36,
               padding: '0 14px',
               borderRadius: 10,
-              border: '1px solid var(--hachi-trust)',
-              background: 'var(--hachi-trust-tint)',
-              color: 'var(--hachi-trust)',
+              border: '1px solid var(--hellaco-trust)',
+              background: 'var(--hellaco-trust-tint)',
+              color: 'var(--hellaco-trust)',
               font: '500 13px var(--font-body)',
               cursor: 'pointer',
               alignSelf: 'flex-start',
@@ -342,7 +342,7 @@ function Review() {
           padding: '0 32px',
           height: 68,
           flexShrink: 0,
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
         }}
       >
         <h1
@@ -356,18 +356,18 @@ function Review() {
         >
           Review
         </h1>
-        <span style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>
-          rate each turn to improve Hachi
+        <span style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>
+          rate each turn to improve Hellaco
         </span>
         <div style={{ flex: 1 }} />
-        <span style={{ fontSize: 12, color: 'var(--hachi-muted)' }}>
+        <span style={{ fontSize: 12, color: 'var(--hellaco-muted)' }}>
           {interactions.length} turn{interactions.length !== 1 ? 's' : ''}
         </span>
       </div>
 
       {/* scrollable body */}
       <div
-        className="hachi-scroll"
+        className="hellaco-scroll"
         style={{ flex: 1, overflow: 'auto', padding: '24px 32px 64px' }}
       >
         <div style={{ maxWidth: 880, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -376,19 +376,19 @@ function Review() {
           ) : interactions.length === 0 ? (
             <div
               style={{
-                background: 'var(--hachi-surface)',
-                border: '0.5px solid var(--hachi-line)',
+                background: 'var(--hellaco-surface)',
+                border: '0.5px solid var(--hellaco-line)',
                 borderRadius: 14,
                 padding: '48px 24px',
                 textAlign: 'center',
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 fontSize: 14,
               }}
             >
               <div style={{ marginBottom: 8 }}>
                 <Icon name="eye" size={28} />
               </div>
-              No interactions to review yet — start a conversation with Hachi.
+              No interactions to review yet — start a conversation with Hellaco.
             </div>
           ) : (
             interactions.map((ix) => (

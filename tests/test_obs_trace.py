@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 
-from hachi.core.obs.trace import TraceContext, bind, current
+from hellaco.core.obs.trace import TraceContext, bind, current
 
 
 def _make_ctx(**kwargs) -> TraceContext:

@@ -1,7 +1,7 @@
-"""Tests for the `hachi backup` / `hachi restore` CLI commands (AUDIT P1-9 Part A).
+"""Tests for the `hellaco backup` / `hellaco restore` CLI commands (AUDIT P1-9 Part A).
 
 Strategy:
-  - Monkeypatch ``get_hachi_paths()`` in ``hachi.cli.main`` to point at tmp dirs
+  - Monkeypatch ``get_hellaco_paths()`` in ``hellaco.cli.main`` to point at tmp dirs
     so real user data is never touched.
   - Use a real (small) SQLite SessionStore so the hot-backup round-trip is tested
     against real SQL code, not just a file copy.
@@ -17,16 +17,16 @@ from unittest.mock import patch
 
 from typer.testing import CliRunner
 
-from hachi.cli.main import app
-from hachi.core.paths import HachiPaths
+from hellaco.cli.main import app
+from hellaco.core.paths import HellacoPaths
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
 
-def _make_fake_paths(tmp_path: Path) -> HachiPaths:
-    """Return a HachiPaths rooted in *tmp_path* so no real user data is touched."""
+def _make_fake_paths(tmp_path: Path) -> HellacoPaths:
+    """Return a HellacoPaths rooted in *tmp_path* so no real user data is touched."""
     config_dir = tmp_path / "config"
     data_dir = tmp_path / "data"
     state_dir = tmp_path / "state"
@@ -35,7 +35,7 @@ def _make_fake_paths(tmp_path: Path) -> HachiPaths:
     for d in (config_dir, data_dir, state_dir, cache_dir):
         d.mkdir(parents=True, exist_ok=True)
 
-    return HachiPaths(
+    return HellacoPaths(
         config_dir=config_dir,
         data_dir=data_dir,
         cache_dir=cache_dir,
@@ -73,7 +73,7 @@ def _seed_fake_vault(vault_dir: Path) -> None:
 
 
 class TestBackupCommand:
-    """hachi backup creates a timestamped directory with sessions.db and chroma_vault/."""
+    """hellaco backup creates a timestamped directory with sessions.db and chroma_vault/."""
 
     def test_backup_creates_sessions_db(self, tmp_path: Path) -> None:
         """Backup produces a valid SQLite file at <backup_dir>/sessions.db."""
@@ -83,7 +83,7 @@ class TestBackupCommand:
         backup_dest = tmp_path / "backups"
         runner = CliRunner()
 
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["backup", "--dest", str(backup_dest)])
 
         assert result.exit_code == 0, result.output
@@ -91,7 +91,7 @@ class TestBackupCommand:
         backup_dirs = list(backup_dest.iterdir())
         assert len(backup_dirs) == 1
         backup_dir = backup_dirs[0]
-        assert backup_dir.name.startswith("hachi-backup-")
+        assert backup_dir.name.startswith("hellaco-backup-")
 
         sessions_backup = backup_dir / "sessions.db"
         assert sessions_backup.exists(), "sessions.db not found in backup"
@@ -112,7 +112,7 @@ class TestBackupCommand:
         backup_dest = tmp_path / "backups"
         runner = CliRunner()
 
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["backup", "--dest", str(backup_dest)])
 
         assert result.exit_code == 0, result.output
@@ -134,7 +134,7 @@ class TestBackupCommand:
         backup_dest = tmp_path / "backups"
         runner = CliRunner()
 
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["backup", "--dest", str(backup_dest)])
 
         assert result.exit_code == 0, result.output
@@ -151,7 +151,7 @@ class TestBackupCommand:
         backup_dest = tmp_path / "backups"
         runner = CliRunner()
 
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["backup", "--dest", str(backup_dest)])
 
         assert result.exit_code == 0, result.output
@@ -164,7 +164,7 @@ class TestBackupCommand:
         backup_dest = tmp_path / "backups"
         runner = CliRunner()
 
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["backup", "--dest", str(backup_dest)])
 
         assert result.exit_code == 0, result.output
@@ -176,7 +176,7 @@ class TestBackupCommand:
         fake_paths = _make_fake_paths(tmp_path)
         runner = CliRunner()
 
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["backup"])
 
         assert result.exit_code == 0, result.output
@@ -192,17 +192,17 @@ class TestBackupCommand:
 
 
 class TestRestoreCommand:
-    """hachi restore recovers sessions.db and chroma_vault/ from a backup directory."""
+    """hellaco restore recovers sessions.db and chroma_vault/ from a backup directory."""
 
-    def _make_backup(self, tmp_path: Path, fake_paths: HachiPaths) -> Path:
-        """Run hachi backup and return the created backup directory."""
+    def _make_backup(self, tmp_path: Path, fake_paths: HellacoPaths) -> Path:
+        """Run hellaco backup and return the created backup directory."""
         _seed_sessions_db(fake_paths.sessions_db)
         _seed_fake_vault(fake_paths.chroma_dir)
 
         backup_dest = tmp_path / "backups"
         runner = CliRunner()
 
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["backup", "--dest", str(backup_dest)])
 
         assert result.exit_code == 0, result.output
@@ -219,7 +219,7 @@ class TestRestoreCommand:
         fake_paths.sessions_db.unlink(missing_ok=True)
 
         runner = CliRunner()
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["restore", str(backup_dir), "--yes"])
 
         assert result.exit_code == 0, result.output
@@ -243,7 +243,7 @@ class TestRestoreCommand:
         shutil.rmtree(str(fake_paths.chroma_dir), ignore_errors=True)
 
         runner = CliRunner()
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["restore", str(backup_dir), "--yes"])
 
         assert result.exit_code == 0, result.output
@@ -259,7 +259,7 @@ class TestRestoreCommand:
 
         runner = CliRunner()
         # Provide "n" as stdin so the interactive prompt gets a "no" answer.
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["restore", str(backup_dir)], input="n\n")
 
         # Exit 0 (user cancelled cleanly) or the prompt suppressed; either way
@@ -284,7 +284,7 @@ class TestRestoreCommand:
             conn.close()
 
         runner = CliRunner()
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             runner.invoke(app, ["restore", str(backup_dir)], input="n\n")
 
         # The live-row we planted must still be there (restore was aborted).
@@ -300,7 +300,7 @@ class TestRestoreCommand:
         fake_paths = _make_fake_paths(tmp_path)
         runner = CliRunner()
 
-        with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+        with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
             result = runner.invoke(app, ["restore", str(tmp_path / "no-such-dir"), "--yes"])
 
         assert result.exit_code != 0

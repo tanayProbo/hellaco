@@ -1,11 +1,11 @@
-// MessageItem — renders a single chat turn (you/hachi), including
+// MessageItem — renders a single chat turn (you/hellaco), including
 // attachments, action cards, routine proposals, and the streaming cursor.
 // Wrapped in React.memo so that updating the last streaming message text does
 // NOT re-render every prior (stable) message in the list.
 
 import { memo, useState, useCallback } from 'react'
 import { Icon } from '../icons/Icon'
-import { HachiMark } from '../brand/HachiMark'
+import { HellacoMark } from '../brand/HellacoMark'
 import { Markdown } from '../ui/Markdown'
 import type { ChatMessage } from '../../lib/data/types'
 import { attMeta } from './helpers'
@@ -37,7 +37,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className="hachi-ghost-icon-btn-bg"
+      className="hellaco-ghost-icon-btn-bg"
       onClick={handleCopy}
       title={copied ? 'Copied!' : 'Copy message'}
       aria-label={copied ? 'Copied!' : 'Copy message'}
@@ -47,8 +47,8 @@ function CopyButton({ text }: { text: string }) {
         gap: 5,
         padding: '3px 9px',
         borderRadius: 8,
-        border: '0.5px solid var(--hachi-line)',
-        color: copied ? 'var(--hachi-success-fg)' : 'var(--hachi-muted)',
+        border: '0.5px solid var(--hellaco-line)',
+        color: copied ? 'var(--hellaco-success-fg)' : 'var(--hellaco-muted)',
         font: '500 12px var(--font-body)',
         cursor: 'pointer',
       }}
@@ -61,10 +61,10 @@ function CopyButton({ text }: { text: string }) {
 
 export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming, operator, onRetry, lastUsedModel }: MessageItemProps) {
   const isYou = msg.role === 'you'
-  const isHachi = msg.role === 'hachi'
-  const showCursor = isStreaming && isHachi && isLast
+  const isHellaco = msg.role === 'hellaco'
+  const showCursor = isStreaming && isHellaco && isLast
   // Structural error flag takes precedence; fall back to text match for old persisted messages.
-  const isError = isHachi && !isStreaming && (msg.error === true || msg.text === 'Something went wrong — please try again.')
+  const isError = isHellaco && !isStreaming && (msg.error === true || msg.text === 'Something went wrong — please try again.')
 
   if (isYou) {
     const hasAttachments = !!(msg.attachments && msg.attachments.length > 0)
@@ -82,8 +82,8 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
-                    background: 'var(--hachi-surface)',
-                    border: '0.5px solid var(--hachi-line)',
+                    background: 'var(--hellaco-surface)',
+                    border: '0.5px solid var(--hellaco-line)',
                     borderRadius: 10,
                     padding: '5px 9px 5px 5px',
                   }}
@@ -93,7 +93,7 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
                       width: 30,
                       height: 30,
                       borderRadius: 6,
-                      background: 'var(--hachi-cream)',
+                      background: 'var(--hellaco-cream)',
                       display: 'grid',
                       placeItems: 'center',
                       flexShrink: 0,
@@ -106,7 +106,7 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
                     style={{
                       fontSize: 12,
                       fontWeight: 500,
-                      color: 'var(--hachi-ink)',
+                      color: 'var(--hellaco-ink)',
                       maxWidth: 130,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
@@ -126,8 +126,8 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
             style={{
               maxWidth: '80%',
               minWidth: 0,
-              background: 'var(--hachi-cream)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-cream)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: '16px 16px 4px 16px',
               padding: '12px 16px',
               fontSize: 15,
@@ -143,25 +143,25 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
     )
   }
 
-  if (isHachi) {
+  if (isHellaco) {
     const hasRoutine = !!(msg.routine && msg.routine.title)
 
     return (
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        {/* Hachi avatar */}
+        {/* Hellaco avatar */}
         <div
           style={{
             flexShrink: 0,
             width: 34,
             height: 34,
             borderRadius: 10,
-            background: 'var(--hachi-cream)',
+            background: 'var(--hellaco-cream)',
             display: 'grid',
             placeItems: 'center',
             marginTop: 2,
           }}
         >
-          <HachiMark size={22} />
+          <HellacoMark size={22} />
         </div>
 
         {/* message body */}
@@ -180,7 +180,7 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
             style={{
               fontSize: 15,
               lineHeight: '24px',
-              color: isError ? 'var(--hachi-danger)' : 'var(--hachi-ink)',
+              color: isError ? 'var(--hellaco-danger)' : 'var(--hellaco-ink)',
               overflowWrap: 'anywhere',
               wordBreak: 'break-word',
               minWidth: 0,
@@ -206,7 +206,7 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
                 <span
                   style={{
                     fontSize: 11,
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                     fontFamily: 'var(--font-mono, monospace)',
                     opacity: 0.7,
                   }}
@@ -220,7 +220,7 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
                   title={new Date(msg.ts).toLocaleString()}
                   style={{
                     fontSize: 11,
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                     marginLeft: 'auto',
                     fontVariantNumeric: 'tabular-nums',
                   }}
@@ -235,7 +235,7 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
           {isError && onRetry && (
             <button
               type="button"
-              className="hachi-danger-outline-btn"
+              className="hellaco-danger-outline-btn"
               onClick={onRetry}
               style={{
                 display: 'inline-flex',
@@ -244,9 +244,9 @@ export const MessageItem = memo(function MessageItem({ msg, isLast, isStreaming,
                 height: 32,
                 padding: '0 12px',
                 borderRadius: 8,
-                border: '1px solid var(--hachi-danger)',
+                border: '1px solid var(--hellaco-danger)',
                 background: 'transparent',
-                color: 'var(--hachi-danger)',
+                color: 'var(--hellaco-danger)',
                 font: '500 13px var(--font-body)',
                 cursor: 'pointer',
                 alignSelf: 'flex-start',

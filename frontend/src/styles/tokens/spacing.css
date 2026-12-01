@@ -1,4 +1,4 @@
-/* Hachi · spacing, radius, borders
+/* Hellaco · spacing, radius, borders
  * Spacing scale (px): 4 8 12 16 24 32 48 64. Friendly rounded corners. */
 :root {
   --space-1:  4px;
@@ -18,5 +18,5 @@
 
   /* — borders — 0.5px hairlines in Line color — */
   --border-width: 0.5px;
-  --border: var(--border-width) solid var(--hachi-line);
+  --border: var(--border-width) solid var(--hellaco-line);
 }

@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — config / settings domain
+// Hellaco Web App — config / settings domain
 //
 // Wires: GET /config, GET /models, PUT /config/provider,
 //        POST /config/provider/validate, PUT /config/permissions,
@@ -251,7 +251,7 @@ export async function setSafetyLive(level: SafetyLevel): Promise<void> {
   } catch {
     useStore.getState().setSafety(previous);
     useStore.getState().showToast(
-      "Permissions not saved — is Hachi running?",
+      "Permissions not saved — is Hellaco running?",
       "blocked",
     );
   }
@@ -282,7 +282,7 @@ export async function setAskRuleLive(id: string, on: boolean): Promise<void> {
     // Roll back the optimistic flip — a silently-failed write must not look saved.
     useStore.getState().hydrate({ askRules: previousRules });
     useStore.getState().showToast(
-      `Could not update "${ruleLabel}" — is Hachi running?`,
+      `Could not update "${ruleLabel}" — is Hellaco running?`,
       "blocked",
     );
   }

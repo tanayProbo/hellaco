@@ -5,8 +5,8 @@ from __future__ import annotations
 import threading
 from typing import Any
 
-from hachi.core.event_bus import EventBus, Subscription, _pattern_matches
-from hachi.core.runtime_events import RuntimeEvent, now_iso
+from hellaco.core.event_bus import EventBus, Subscription, _pattern_matches
+from hellaco.core.runtime_events import RuntimeEvent, now_iso
 
 # ---------------------------------------------------------------------------
 # Helpers

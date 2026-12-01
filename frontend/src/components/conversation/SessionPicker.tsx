@@ -48,8 +48,8 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
         left: 0,
         minWidth: 260,
         maxWidth: 340,
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 12,
         boxShadow: '0 8px 24px rgba(28,26,32,.10)',
         zIndex: 50,
@@ -61,7 +61,7 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
       {/* New conversation row */}
       <button
         type="button"
-        className="hachi-ghost-icon-btn-bg"
+        className="hellaco-ghost-icon-btn-bg"
         onClick={() => { onNew(); onClose() }}
         style={{
           width: '100%',
@@ -70,11 +70,11 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
           gap: 10,
           padding: '11px 14px',
           border: 'none',
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
           cursor: 'pointer',
           textAlign: 'left',
           font: 'inherit',
-          color: 'var(--hachi-brand)',
+          color: 'var(--hellaco-brand)',
           fontSize: 13,
           fontWeight: 500,
         }}
@@ -85,7 +85,7 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
 
       {/* Session list — FIX 3: filter out obviously-empty unnamed sessions (0 turns, no title) */}
       {sessions.filter((s) => s.active || !(s.turns === 0 && (s.title === 'Unnamed session' || !s.title))).length === 0 && (
-        <div style={{ padding: '12px 14px', fontSize: 13, color: 'var(--hachi-muted)' }}>
+        <div style={{ padding: '12px 14px', fontSize: 13, color: 'var(--hellaco-muted)' }}>
           No recent sessions
         </div>
       )}
@@ -100,8 +100,8 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
               alignItems: 'center',
               gap: 8,
               padding: '6px 8px 6px 10px',
-              borderBottom: '0.5px solid var(--hachi-line)',
-              background: isActive ? 'var(--hachi-cream)' : 'transparent',
+              borderBottom: '0.5px solid var(--hellaco-line)',
+              background: isActive ? 'var(--hellaco-cream)' : 'transparent',
             }}
           >
             <button
@@ -122,7 +122,7 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
                 font: 'inherit',
               }}
             >
-              <span style={{ color: isActive ? 'var(--hachi-brand)' : 'var(--hachi-muted)', display: 'inline-flex', flexShrink: 0 }}>
+              <span style={{ color: isActive ? 'var(--hellaco-brand)' : 'var(--hellaco-muted)', display: 'inline-flex', flexShrink: 0 }}>
                 <Icon name={isActive ? 'circle-check' : 'message-square'} size={14} />
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -130,7 +130,7 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
                   style={{
                     fontSize: 13,
                     fontWeight: isActive ? 500 : 400,
-                    color: 'var(--hachi-ink)',
+                    color: 'var(--hellaco-ink)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -138,7 +138,7 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
                 >
                   {s.title}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--hachi-muted)', marginTop: 1 }}>
+                <div style={{ fontSize: 11, color: 'var(--hellaco-muted)', marginTop: 1 }}>
                   {s.date}{s.turns ? ` · ${s.turns} turn${s.turns !== 1 ? 's' : ''}` : ''}
                 </div>
               </div>
@@ -159,7 +159,7 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
       {/* FIX 3: Clean up empty sessions affordance */}
       <button
         type="button"
-        className="hachi-ghost-icon-btn-bg"
+        className="hellaco-ghost-icon-btn-bg"
         onClick={() => { onCleanupEmpty(); onClose() }}
         style={{
           width: '100%',
@@ -168,12 +168,12 @@ export function SessionPicker({ sessions, activeId, onSwitch, onNew, onDelete, o
           gap: 10,
           padding: '10px 14px',
           border: 'none',
-          borderTop: '0.5px solid var(--hachi-line)',
+          borderTop: '0.5px solid var(--hellaco-line)',
           cursor: 'pointer',
           textAlign: 'left',
           font: 'inherit',
           fontSize: 12,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
         }}
       >
         <Icon name="trash" size={12} />

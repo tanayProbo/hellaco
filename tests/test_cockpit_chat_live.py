@@ -24,10 +24,10 @@ from unittest.mock import MagicMock
 import pytest
 from textual.app import App, ComposeResult
 
-from hachi.client.models import Approval
-from hachi.client.sse import RuntimeEvent
-from hachi.tui.cockpit.data import CockpitData
-from hachi.tui.cockpit.views.chat import ChatView, _TranscriptMessage
+from hellaco.client.models import Approval
+from hellaco.client.sse import RuntimeEvent
+from hellaco.tui.cockpit.data import CockpitData
+from hellaco.tui.cockpit.views.chat import ChatView, _TranscriptMessage
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -89,10 +89,10 @@ class TestChatViewOffline:
                 chat = app.query_one("#view-chat", ChatView)
                 chat.populate(app.cockpit_data)
                 before = len(chat._messages)
-                chat._on_composer_submit("hello hachi")
+                chat._on_composer_submit("hello hellaco")
                 await pilot.pause()
                 user_msgs = [
-                    m for m in chat._messages if m.speaker == "you" and m.text == "hello hachi"
+                    m for m in chat._messages if m.speaker == "you" and m.text == "hello hellaco"
                 ]
                 assert len(user_msgs) >= 1, "user message not appended"
                 assert len(chat._messages) > before
@@ -100,7 +100,7 @@ class TestChatViewOffline:
         _run(_body())
 
     def test_submit_local_echo_reply(self) -> None:
-        """Offline submit produces a local-echo 'hachi' reply (no crash, no live call)."""
+        """Offline submit produces a local-echo 'hellaco' reply (no crash, no live call)."""
 
         async def _body() -> None:
             async with _OfflineApp().run_test(headless=True) as pilot:
@@ -109,8 +109,8 @@ class TestChatViewOffline:
                 chat.populate(app.cockpit_data)
                 chat._on_composer_submit("tell me something")
                 await pilot.pause()
-                hachi_msgs = [m for m in chat._messages if m.speaker == "hachi"]
-                assert len(hachi_msgs) >= 1
+                hellaco_msgs = [m for m in chat._messages if m.speaker == "hellaco"]
+                assert len(hellaco_msgs) >= 1
 
         _run(_body())
 
@@ -184,8 +184,8 @@ class TestChatViewOffline:
                 chat = app.query_one("#view-chat", ChatView)
                 chat.populate(app.cockpit_data)
 
-                # Seed a streaming hachi message
-                chat._messages.append(_TranscriptMessage("hachi", "", is_streaming=True))
+                # Seed a streaming hellaco message
+                chat._messages.append(_TranscriptMessage("hellaco", "", is_streaming=True))
 
                 ev = RuntimeEvent(
                     sequence=1,
@@ -196,7 +196,7 @@ class TestChatViewOffline:
                 chat._apply_event(ev)
                 await pilot.pause()
 
-                streaming = [m for m in chat._messages if m.speaker == "hachi" and m.is_streaming]
+                streaming = [m for m in chat._messages if m.speaker == "hellaco" and m.is_streaming]
                 assert any("Hello" in m.text for m in streaming)
 
         _run(_body())
@@ -232,7 +232,7 @@ class TestChatViewOffline:
                 app = pilot.app
                 chat = app.query_one("#view-chat", ChatView)
                 chat.populate(app.cockpit_data)
-                chat._messages.append(_TranscriptMessage("hachi", "partial", is_streaming=True))
+                chat._messages.append(_TranscriptMessage("hellaco", "partial", is_streaming=True))
 
                 ev = RuntimeEvent(
                     sequence=3,
@@ -243,7 +243,7 @@ class TestChatViewOffline:
                 chat._apply_event(ev)
                 await pilot.pause()
 
-                streaming = [m for m in chat._messages if m.speaker == "hachi" and m.is_streaming]
+                streaming = [m for m in chat._messages if m.speaker == "hellaco" and m.is_streaming]
                 assert len(streaming) == 0, "streaming line was not finalized"
                 assert chat._stop.is_set()
 
@@ -396,7 +396,7 @@ class _LiveGatewayFixture:
         self.token = ""
 
     def __enter__(self) -> _LiveGatewayFixture:
-        from hachi.cli.main import (  # type: ignore[attr-defined]
+        from hellaco.cli.main import (  # type: ignore[attr-defined]
             _resolve_gateway_auth_token,
             _start_gateway_server,
         )
@@ -450,8 +450,8 @@ class TestChatViewLiveMechanics:
             pytest.skip("gateway could not start")
 
         try:
-            from hachi.client.gateway import GatewayClient
-            from hachi.tui.cockpit.data import CockpitData
+            from hellaco.client.gateway import GatewayClient
+            from hellaco.tui.cockpit.data import CockpitData
 
             client = GatewayClient(base_url=fix.base_url, token=fix.token)
             data = CockpitData(client)
@@ -468,8 +468,8 @@ class TestChatViewLiveMechanics:
             pytest.skip("gateway could not start")
 
         try:
-            from hachi.client.gateway import GatewayClient
-            from hachi.tui.cockpit.data import CockpitData
+            from hellaco.client.gateway import GatewayClient
+            from hellaco.tui.cockpit.data import CockpitData
 
             client = GatewayClient(base_url=fix.base_url, token=fix.token)
             data = CockpitData(client)
@@ -493,8 +493,8 @@ class TestChatViewLiveMechanics:
             pytest.skip("gateway could not start")
 
         try:
-            from hachi.client.gateway import GatewayClient
-            from hachi.tui.cockpit.data import CockpitData
+            from hellaco.client.gateway import GatewayClient
+            from hellaco.tui.cockpit.data import CockpitData
 
             client = GatewayClient(base_url=fix.base_url, token=fix.token)
             data = CockpitData(client)
@@ -525,7 +525,7 @@ class TestChatViewLiveMechanics:
             # stream() must not have crashed with an unexpected exception type
             # (GatewayError from "no events yet" is acceptable)
             for exc in errors_seen:
-                from hachi.client.gateway import GatewayError
+                from hellaco.client.gateway import GatewayError
 
                 # Network/transport errors for a brand-new session with no LLM key
                 # are expected.  Any other exception type would be a bug.
@@ -548,8 +548,8 @@ class TestChatViewLiveMechanics:
             pytest.skip("gateway could not start")
 
         try:
-            from hachi.client.gateway import GatewayClient
-            from hachi.tui.cockpit.data import CockpitData
+            from hellaco.client.gateway import GatewayClient
+            from hellaco.tui.cockpit.data import CockpitData
 
             client = GatewayClient(base_url=fix.base_url, token=fix.token)
             data = CockpitData(client)

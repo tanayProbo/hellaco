@@ -9,7 +9,7 @@
 | **Blocks** | [T-13](T-13-feature-liveness-smoke.md) |
 | **Effort** | ~30 minutes — the smallest task in this pack |
 | **Difficulty** | Low (mechanical) |
-| **Files you will touch** | `src/hachi/core/routing/validate.py`, `tests/test_routing_validate.py`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/routing/validate.py`, `tests/test_routing_validate.py`, `docs/bug-bank.md` |
 
 ---
 
@@ -48,7 +48,7 @@ level, `orchestrator.py:2955-2960` — is owned by
 
 ### 3.1 The broken call
 
-`src/hachi/core/routing/validate.py:78-84`:
+`src/hellaco/core/routing/validate.py:78-84`:
 
 ```python
     # Advisory: costly capability overrides (BB-30).
@@ -62,7 +62,7 @@ level, `orchestrator.py:2955-2960` — is owned by
 
 ### 3.2 The signature it violates
 
-`src/hachi/core/routing/policy.py:56`:
+`src/hellaco/core/routing/policy.py:56`:
 
 ```python
     def costly_capability_warnings(self, registry: ModelRegistry) -> list[str]:
@@ -73,7 +73,7 @@ every invocation**, caught by the `except Exception` on the next line.
 
 ### 3.3 The argument is already in scope
 
-`src/hachi/core/routing/validate.py:32-37` — `registry` is the **first parameter** of the
+`src/hellaco/core/routing/validate.py:32-37` — `registry` is the **first parameter** of the
 enclosing function:
 
 ```python
@@ -96,7 +96,7 @@ The function's own docstring at `:45-48` already promises the behaviour:
 
 ### 3.4 The correct call site, for contrast
 
-`src/hachi/gateway/orchestrator.py:2949-2954` — this one works:
+`src/hellaco/gateway/orchestrator.py:2949-2954` — this one works:
 
 ```python
         # Cost-governance guard (BB-30): surface the silent "every chat turn routed to
@@ -111,11 +111,11 @@ The function's own docstring at `:45-48` already promises the behaviour:
 
 `validate_routing` is reached from:
 
-- `src/hachi/cli/main.py:2510` — `_InProcessGatewayRuntime.validate_routing`, which
+- `src/hellaco/cli/main.py:2510` — `_InProcessGatewayRuntime.validate_routing`, which
   imports it at `:2518`.
-- `src/hachi/gateway/control_plane.py:1225-1240` — `GatewayControlPlane.validate_routing`,
+- `src/hellaco/gateway/control_plane.py:1225-1240` — `GatewayControlPlane.validate_routing`,
   which falls back to importing it directly at `:1240` when no handler is attached.
-- `src/hachi/gateway/fastapi_app.py:1564` — the REST route.
+- `src/hellaco/gateway/fastapi_app.py:1564` — the REST route.
 
 ### 3.6 Why it survived
 
@@ -138,7 +138,7 @@ costlier override to flag, so the empty list looks correct.
 Directly reproducible:
 
 ```bash
-uv run python -c "from hachi.core.routing.policy import RoutingPolicy; RoutingPolicy(default_model='m').costly_capability_warnings()"
+uv run python -c "from hellaco.core.routing.policy import RoutingPolicy; RoutingPolicy(default_model='m').costly_capability_warnings()"
 ```
 
 **You will see now:**
@@ -167,7 +167,7 @@ a costly override must produce a non-empty `warnings` list.
 ```
 
 `validate.py` has no logger today — add the two standard lines at the top of the module,
-matching the convention used across `src/hachi/core/`:
+matching the convention used across `src/hellaco/core/`:
 
 ```python
 import logging
@@ -184,7 +184,7 @@ Definition of Done.**
 1. Write the regression test from §7 first. Run it. Watch it fail with
    `assert [] != []`.
 2. Add `import logging` + `logger = logging.getLogger(__name__)` to
-   `src/hachi/core/routing/validate.py`.
+   `src/hellaco/core/routing/validate.py`.
 3. Change `policy.costly_capability_warnings()` →
    `policy.costly_capability_warnings(registry)` at `:80`.
 4. Replace `except Exception: pass` at `:81-82` with the `logger.warning` in §5.
@@ -214,11 +214,11 @@ The threshold is `ratio >= 3.0` (`policy.py:100`).
 
 ```python
 # sketch — adapt to the repo's existing fixtures
-from hachi.core.routing.capability import Capability
-from hachi.core.routing.descriptor import ModelDescriptor, Pricing
-from hachi.core.routing.policy import RoutingPolicy
-from hachi.core.routing.registry import ModelRegistry
-from hachi.core.routing.validate import validate_routing
+from hellaco.core.routing.capability import Capability
+from hellaco.core.routing.descriptor import ModelDescriptor, Pricing
+from hellaco.core.routing.policy import RoutingPolicy
+from hellaco.core.routing.registry import ModelRegistry
+from hellaco.core.routing.validate import validate_routing
 
 
 def _priced_reg() -> ModelRegistry:

@@ -42,7 +42,7 @@ beforeEach(() => {
   useStore.getState().hydrate({
     dataMode: "live",
     runView: { id: 1, title: "Weekly PR summary", status: "working", progress: 0.5, spent: 0, budget: 1 },
-    runLines: [{ text: "hachi ▸ run weekly-pr-summary --watch" }],
+    runLines: [{ text: "hellaco ▸ run weekly-pr-summary --watch" }],
     runDone: false,
     runStreaming: true,
     runLeash: null,

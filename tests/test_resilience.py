@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from hachi.core.llm import BaseLLMClient, LLMResponse, Message, TokenUsage
-from hachi.core.resilience import (
+from hellaco.core.llm import BaseLLMClient, LLMResponse, Message, TokenUsage
+from hellaco.core.resilience import (
     HealthRecorder,
     ResilientClient,
     RetryPolicy,

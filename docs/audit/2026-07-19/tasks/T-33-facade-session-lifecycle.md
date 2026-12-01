@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~half a day |
 | **Difficulty** | Low (mechanical) — the insertion point already exists |
-| **Files you will touch** | `src/hachi/gateway/fastapi_app.py`, `tests/test_gateway_openai_channels.py` |
+| **Files you will touch** | `src/hellaco/gateway/fastapi_app.py`, `tests/test_gateway_openai_channels.py` |
 
 ---
 
@@ -37,7 +37,7 @@ built a workaround for a missing `close_session` call and left the resources hel
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-### 3.1 A fresh session per streaming request — `src/hachi/gateway/fastapi_app.py:1635`, `:1666-1673`
+### 3.1 A fresh session per streaming request — `src/hellaco/gateway/fastapi_app.py:1635`, `:1666-1673`
 
 ```python
         chat_id = f"chatcmpl-{uuid.uuid4().hex[:24]}"
@@ -59,7 +59,7 @@ built a workaround for a missing `close_session` call and left the resources hel
 
 ### 3.2 `close_session` is never called in the facade
 
-The only occurrence in the entire 3,000-line `src/hachi/gateway/fastapi_app.py` is the
+The only occurrence in the entire 3,000-line `src/hellaco/gateway/fastapi_app.py` is the
 `DELETE /sessions/{session_id}` route at `:978`:
 
 ```python
@@ -68,7 +68,7 @@ The only occurrence in the entire 3,000-line `src/hachi/gateway/fastapi_app.py` 
 
 Nothing in `:1593-1813` (the facade) closes anything.
 
-### 3.3 The cap is a hard raise with no eviction — `src/hachi/gateway/control_plane.py:314-318`
+### 3.3 The cap is a hard raise with no eviction — `src/hellaco/gateway/control_plane.py:314-318`
 
 ```python
         with self._connections_lock:
@@ -78,11 +78,11 @@ Nothing in `:1593-1813` (the facade) closes anything.
                 )
 ```
 
-Default 100 (`src/hachi/gateway/control_plane.py:167`: `max_active_sessions: int = 100`), overridable
-via `HACHI_GATEWAY_MAX_SESSIONS` (`src/hachi/cli/main.py:2955`). **No LRU. No TTL. No eviction.** Once
+Default 100 (`src/hellaco/gateway/control_plane.py:167`: `max_active_sessions: int = 100`), overridable
+via `HELLACO_GATEWAY_MAX_SESSIONS` (`src/hellaco/cli/main.py:2955`). **No LRU. No TTL. No eviction.** Once
 full, it stays full.
 
-### 3.4 `close_session` is exactly the right call — `src/hachi/gateway/control_plane.py:509-540`
+### 3.4 `close_session` is exactly the right call — `src/hellaco/gateway/control_plane.py:509-540`
 
 ```python
     def close_session(self, session_id: str) -> dict[str, Any]:
@@ -120,7 +120,7 @@ what actually releases the booted agent's resources.
    conversation disappears from the recent-sessions list. For an ephemeral per-request facade session
    that is desirable; know that it happens.
 
-### 3.5 The insertion point already exists — `src/hachi/gateway/fastapi_app.py:1765-1776`
+### 3.5 The insertion point already exists — `src/hellaco/gateway/fastapi_app.py:1765-1776`
 
 `_openai_event_stream` already has a `finally:` block that tears down its tasks:
 
@@ -142,7 +142,7 @@ what actually releases the booted agent's resources.
 This is where the close belongs. It is the only place guaranteed to run on the normal exit path, the
 `turn_done` break, and an exception.
 
-### 3.6 The observable counter — `src/hachi/gateway/control_plane.py:273-281`
+### 3.6 The observable counter — `src/hellaco/gateway/control_plane.py:273-281`
 
 `readiness()` reports the live session count, which is what your regression test asserts on:
 
@@ -168,8 +168,8 @@ Genuinely reproducible from a shell. Lower the cap so it takes seconds instead o
 
 ```bash
 # Terminal 1 — small cap makes the leak obvious fast
-cd /d/OpenGigantic/hachi
-HACHI_GATEWAY_NO_AUTH=1 HACHI_GATEWAY_MAX_SESSIONS=5 uv run hachi serve --port 8787
+cd /d/OpenGigantic/hellaco
+HELLACO_GATEWAY_NO_AUTH=1 HELLACO_GATEWAY_MAX_SESSIONS=5 uv run hellaco serve --port 8787
 
 # Terminal 2 — baseline
 curl -s localhost:8787/readiness | python -m json.tool | grep active_connections
@@ -192,7 +192,7 @@ until you restart the process.
 **You should see after the fix:** `active_connections` rises during a request and returns to the
 baseline after it completes. Seven requests in a row against a cap of 5 all succeed.
 
-> If `hachi serve` is unavailable in your environment, the §7 test asserts the same property in-process
+> If `hellaco serve` is unavailable in your environment, the §7 test asserts the same property in-process
 > via `GET /readiness` — use that and say so in your report rather than claiming a shell repro you did
 > not run.
 
@@ -239,7 +239,7 @@ Requirements this must satisfy:
   Use `anyio.to_thread.run_sync`, matching how the same handler already calls
   `get_or_create_session` (`:1669-1673`) and `send_message` (`:1705-1707`).
 - **Confirm the logger.** Grep for an existing module-level `logger` in
-  `src/hachi/gateway/fastapi_app.py` and use it. Do not introduce a new logging configuration.
+  `src/hellaco/gateway/fastapi_app.py` and use it. Do not introduce a new logging configuration.
 
 **Non-streaming path:** if [T-32](T-32-facade-session-isolation.md) landed first, requests that supply
 no `user` field now also mint a per-request session, and those leak too. Close them the same way —
@@ -266,7 +266,7 @@ one you are fixing. Scope yourself to the streaming path and note the follow-up.
    non-streaming path is in scope (§5).
 3. Write the regression test from §7. **Run it. Watch it fail.**
 4. Add the guarded `close_session` call to the existing `finally:` block at
-   `src/hachi/gateway/fastapi_app.py:1765-1776`.
+   `src/hellaco/gateway/fastapi_app.py:1765-1776`.
 5. If T-32 landed: add the same guarded close to the non-streaming path, **only** for ephemeral
    (per-request-UUID) sessions.
 6. Re-run the test. Watch it pass.
@@ -331,7 +331,7 @@ def test_openai_streaming_does_not_approach_the_session_cap() -> None:
 ```
 
 > **Prefer the constructor over the private poke.** `GatewayControlPlane.__init__` takes
-> `max_active_sessions` (`src/hachi/gateway/control_plane.py:167`); pass it there and drop the
+> `max_active_sessions` (`src/hellaco/gateway/control_plane.py:167`); pass it there and drop the
 > `cp._max_active_sessions = 3` line. The sketch shows the poke only because
 > `_streaming_control_plane()` is an existing zero-argument helper — extend the helper rather than
 > reaching into a private attribute.
@@ -367,7 +367,7 @@ def test_openai_streaming_does_not_approach_the_session_cap() -> None:
 - **Do not close the shared `"__default__"` session** if T-32 has not landed. Other callers are inside
   it (that is defect 1); closing it mid-flight is strictly worse than the leak.
 - **Do not close `user`-keyed sessions.** They exist precisely to persist across requests.
-- **Do not "fix" the disconnect handling** at `src/hachi/gateway/fastapi_app.py:1727-1731`. That
+- **Do not "fix" the disconnect handling** at `src/hellaco/gateway/fastapi_app.py:1727-1731`. That
   `control_plane.interrupt(session_id)` is **correct** in this handler because the session is
   per-request — see [T-29](T-29-sse-disconnect-scope.md) §3.4, which explicitly protects it.
 - **Do not touch the channels webhook** (`:1818` onward). Its sessions are keyed per sender and are
@@ -422,7 +422,7 @@ re-check the file, the highest entry was `BB-88`, and coordinate with any siblin
   is added or removed and no response shape changes. Do **not** regenerate the OpenAPI spec or the
   frontend types; a spurious regeneration diff makes `check:api` noisy for the next person.
   (It *does* apply to [T-32](T-32-facade-session-isolation.md), which changes the request model.)
-- **`close_session` raises on an unknown id** (`src/hachi/gateway/control_plane.py:537-538`:
+- **`close_session` raises on an unknown id** (`src/hellaco/gateway/control_plane.py:537-538`:
   `raise GatewayProtocolError("Unknown session_id")`). A double-close, or a close after the session was
   already torn down, raises. Always guard it.
 - **`close_session` also deletes the persisted transcript** (`:531-535`, via `self._delete_session`), so

@@ -1,4 +1,4 @@
-// Hachi TUI (Textual) — full-screen terminal layout: header, runs panel, output log, leash dialog, footer.
+// Hellaco TUI (Textual) — full-screen terminal layout: header, runs panel, output log, leash dialog, footer.
 // Colors are the dark-surface literals (the TUI is always dark).
 const TUI = {
   canvas: "#16151A", surface: "#201E25", line: "#322F38",
@@ -47,11 +47,11 @@ function LeashDialog({ onChoose }) {
     <div style={{ position: "absolute", inset: 0, background: "rgba(10,9,12,0.55)", display: "grid", placeItems: "center", borderRadius: 8 }}>
       <div style={{ width: 440, border: `1px solid ${TUI.brand}`, borderRadius: 8, background: TUI.surface, padding: 18 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, color: TUI.ink, fontSize: 14, marginBottom: 4 }}>
-          <span style={{ color: TUI.brand }}>▸</span> Hachi wants to run a command
+          <span style={{ color: TUI.brand }}>▸</span> Hellaco wants to run a command
         </div>
         <div style={{ color: TUI.muted, fontSize: 12, marginBottom: 12 }}>why: install the dependencies for your build</div>
         <div style={{ background: TUI.canvas, border: `1px solid ${TUI.line}`, borderRadius: 5, padding: "9px 12px", color: TUI.ink, marginBottom: 14 }}>
-          <span style={{ color: TUI.brand }}>hachi ▸</span> npm install
+          <span style={{ color: TUI.brand }}>hellaco ▸</span> npm install
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           {btn("d", "Deny", 0, TUI.navy)}
@@ -84,7 +84,7 @@ function Tui() {
   const [active, setActive] = React.useState(1);
   const [dialog, setDialog] = React.useState(true);
   const [log, setLog] = React.useState([
-    { t: "hachi ▸ run refactor --watch", c: TUI.ink },
+    { t: "hellaco ▸ run refactor --watch", c: TUI.ink },
     { t: "→ scanning src/auth (12 files)", c: TUI.muted },
     { t: "✓ session.ts — extracted token guard", c: TUI.green },
     { t: "on watch · spent $0.02 of $1.00", c: TUI.muted },
@@ -93,7 +93,7 @@ function Tui() {
   const choose = (label) => {
     setDialog(false);
     const line = label === "Deny"
-      ? { t: "✗ denied — Hachi is resting", c: TUI.danger }
+      ? { t: "✗ denied — Hellaco is resting", c: TUI.danger }
       : { t: "✓ allowed — running npm install", c: TUI.green };
     setLog((l) => [...l, line]);
   };
@@ -105,7 +105,7 @@ function Tui() {
     }}>
       {/* header */}
       <div style={{ display: "flex", alignItems: "center", padding: "8px 14px", background: TUI.surface, borderBottom: `1px solid ${TUI.line}` }}>
-        <span style={{ color: TUI.brand }}>hachi&nbsp;▸</span>
+        <span style={{ color: TUI.brand }}>hellaco&nbsp;▸</span>
         <span style={{ color: TUI.muted, marginLeft: 10 }}>on watch</span>
         <span style={{ flex: 1 }} />
         <span style={{ color: TUI.muted }}>spent $0.41 of $5.00</span>
@@ -125,8 +125,8 @@ function Tui() {
           <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
             {log.map((l, i) => <div key={i} style={{ color: l.c }}>{l.t}</div>)}
             <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
-              <span style={{ color: TUI.brand }}>hachi ▸</span>
-              <span style={{ width: 8, height: 15, background: TUI.brand, display: "inline-block", animation: "hachi-caret 1s steps(1) infinite" }} />
+              <span style={{ color: TUI.brand }}>hellaco ▸</span>
+              <span style={{ width: 8, height: 15, background: TUI.brand, display: "inline-block", animation: "hellaco-caret 1s steps(1) infinite" }} />
             </div>
           </div>
         </Panel>
@@ -142,7 +142,7 @@ function Tui() {
         <FooterKey k="^l" label="leash" />
         <FooterKey k="^q" label="quit" />
       </div>
-      <style>{`@keyframes hachi-caret{50%{opacity:0}}`}</style>
+      <style>{`@keyframes hellaco-caret{50%{opacity:0}}`}</style>
     </div>
   );
 }

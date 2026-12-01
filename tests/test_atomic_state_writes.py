@@ -1,8 +1,8 @@
 """Regression tests for BB-51: JSON state stores must not self-wipe on a torn
 write, and a corrupt read must not cascade into an overwrite of good data.
 
-Covers the shared :func:`hachi.core.atomic_io.atomic_write_json` /
-:func:`hachi.core.atomic_io.quarantine_corrupt_file` helpers and their use at
+Covers the shared :func:`hellaco.core.atomic_io.atomic_write_json` /
+:func:`hellaco.core.atomic_io.quarantine_corrupt_file` helpers and their use at
 every JSON-state write site: ``secret_store.py``'s ``_MetadataStore`` and
 ``EncryptedFileSecretStore``, ``onboarding.py``'s ``OnboardingService``, and
 the OG engine's skill-usage tracker.
@@ -16,15 +16,15 @@ from unittest.mock import patch
 
 import pytest
 
-from hachi.core.atomic_io import atomic_write_json, quarantine_corrupt_file
-from hachi.core.onboarding import OnboardingService, OnboardingState
-from hachi.core.paths import HachiPaths
-from hachi.core.secret_store import EncryptedFileSecretStore, _MetadataStore
-from hachi.og_engine.engine import SkillEngine
+from hellaco.core.atomic_io import atomic_write_json, quarantine_corrupt_file
+from hellaco.core.onboarding import OnboardingService, OnboardingState
+from hellaco.core.paths import HellacoPaths
+from hellaco.core.secret_store import EncryptedFileSecretStore, _MetadataStore
+from hellaco.og_engine.engine import SkillEngine
 
 
-def _paths(tmp_path: Path) -> HachiPaths:
-    return HachiPaths(
+def _paths(tmp_path: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",

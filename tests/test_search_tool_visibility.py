@@ -18,8 +18,8 @@ Fix: add "web_search" and "extract_url" to _CORE_TOOL_NAMES in orchestrator.py.
 
 from __future__ import annotations
 
-from hachi.core.loop import ToolRegistry
-from hachi.gateway.orchestrator import (
+from hellaco.core.loop import ToolRegistry
+from hellaco.gateway.orchestrator import (
     _CORE_TOOL_NAMES,
     _GROUP_BY_TOOL_NAME,
 )

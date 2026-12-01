@@ -8,10 +8,10 @@ from __future__ import annotations
 
 from typing import Any  # noqa: UP035
 
-from hachi.core.loop import ToolRegistry
-from hachi.integrations.google.calendar import CalendarService
-from hachi.integrations.google.planning import PlanningService
-from hachi.integrations.google.tasks import TasksService
+from hellaco.core.loop import ToolRegistry
+from hellaco.integrations.google.calendar import CalendarService
+from hellaco.integrations.google.planning import PlanningService
+from hellaco.integrations.google.tasks import TasksService
 
 # ---------------------------------------------------------------------------
 # Shared fake client (mirrors test_google_integrations.FakeGoogleClient)
@@ -394,17 +394,17 @@ def test_hub_includes_tasks_and_planning_tools() -> None:
     """Verify the hub wires TasksService and PlanningService without importing OAuth."""
     from unittest.mock import MagicMock, patch
 
-    from hachi.core.loop import ToolRegistry
+    from hellaco.core.loop import ToolRegistry
 
     fake_client = MagicMock()
     fake_client.oauth = MagicMock()
     fake_client.scopes = []
 
     with (
-        patch("hachi.integrations.google.client.GoogleHTTPClient", return_value=fake_client),
-        patch("hachi.core.oauth.OAuthManager"),
+        patch("hellaco.integrations.google.client.GoogleHTTPClient", return_value=fake_client),
+        patch("hellaco.core.oauth.OAuthManager"),
     ):
-        from hachi.integrations.google import GoogleIntegrationHub
+        from hellaco.integrations.google import GoogleIntegrationHub
 
         hub = GoogleIntegrationHub()
         registry = ToolRegistry()

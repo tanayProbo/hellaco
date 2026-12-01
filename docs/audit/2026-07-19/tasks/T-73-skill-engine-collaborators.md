@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week |
 | **Difficulty** | High (needs design judgement — read §9 and §12) |
-| **Files you will touch** | `src/hachi/og_engine/engine.py`, new modules under `src/hachi/og_engine/`, `tests/`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/og_engine/engine.py`, new modules under `src/hellaco/og_engine/`, `tests/`, `docs/bug-bank.md` |
 
 ---
 
@@ -17,21 +17,21 @@
 
 `SkillEngine` is a single 1,556-line class that mixes six unrelated jobs: parsing/indexing,
 BM25 search, lint, usage persistence, skill authoring, and an embedded ChromaDB client. Its
-constructor calls `get_hachi_paths()`, so the "pure library" that the `.og` moat lives in
-**cannot be instantiated without a Hachi home directory** — even to parse a file.
+constructor calls `get_hellaco_paths()`, so the "pure library" that the `.og` moat lives in
+**cannot be instantiated without a Hellaco home directory** — even to parse a file.
 
 When you are done, usage persistence, authoring, and embedding rank live in their own
 collaborators, and `SkillEngine(usage_path=...)` can be constructed anywhere, including in a
-process that has never run Hachi.
+process that has never run Hellaco.
 
 ## 2. Why this matters
 
 `og_engine` is the moat. Its layering is genuinely clean — see §3.5 — and the review's
 comparative analysis calls the enforcement mechanism rarer than it should be even at mature
-companies. What it is *not* is embeddable: `get_hachi_paths()` in `__init__` means the very
+companies. What it is *not* is embeddable: `get_hellaco_paths()` in `__init__` means the very
 first line of any integration — `SkillEngine()` — touches the filesystem and resolves
 platform-specific state directories. That is the difference between "a `.og` library you can
-`pip install`" and "a component of the Hachi app."
+`pip install`" and "a component of the Hellaco app."
 
 The size is the second half. 1,556 lines in one class means every feature that has ever
 touched skills landed here, and there is no seam at which to test any of it in isolation.
@@ -63,13 +63,13 @@ The file is 1,881 lines; `SkillEngine` is the last thing in it, so the class bod
 EOF. Everything above it — `_tokenize` (`:137`), `estimate_tokens` (`:183`), `_lint_result`
 (`:200`), `lint_og_file` (`:214`) — is already module-level and needs no change.
 
-### 3.2 The coupling — `get_hachi_paths()` inside `__init__`, `engine.py:386-395`
+### 3.2 The coupling — `get_hellaco_paths()` inside `__init__`, `engine.py:386-395`
 
 `__init__` is at `:340`. The offending block:
 
 ```python
         # Phase 4: Persistent usage tracking (platformdirs state_dir)
-        _paths = get_hachi_paths()
+        _paths = get_hellaco_paths()
         self._usage_path = _paths.skill_usage_json
         self._usage: dict[str, dict[str, Any]] = self._load_usage()
         # Usage-write debounce: skip the disk write when a flush already happened
@@ -80,15 +80,15 @@ EOF. Everything above it — `_tokenize` (`:137`), `estimate_tokens` (`:183`), `
         self._usage_lock: threading.Lock = threading.Lock()
 ```
 
-`get_hachi_paths` is imported at module level, `engine.py:35`. Note `:389` — the constructor
+`get_hellaco_paths` is imported at module level, `engine.py:35`. Note `:389` — the constructor
 does not merely *resolve* a path, it **reads a file from disk** (`_load_usage`).
 
 A **second, unrelated** call sits at `:875-877`, inside `enable_embedding_rank`:
 
 ```python
-        from hachi.core.paths import get_hachi_paths
+        from hellaco.core.paths import get_hellaco_paths
 
-        db_path = str(get_hachi_paths().state_dir / "og_skill_embeddings")
+        db_path = str(get_hellaco_paths().state_dir / "og_skill_embeddings")
 ```
 
 (A redundant local re-import of a symbol already imported at `:35`.)
@@ -133,9 +133,9 @@ Fields: `_usage_path`, `_usage`, `_usage_last_flush`, `_usage_flush_interval`, `
             logger.warning("P3-04: chromadb not installed; embedding rank unavailable")
             return
 
-        from hachi.core.paths import get_hachi_paths
+        from hellaco.core.paths import get_hellaco_paths
 
-        db_path = str(get_hachi_paths().state_dir / "og_skill_embeddings")
+        db_path = str(get_hellaco_paths().state_dir / "og_skill_embeddings")
         client = chromadb.PersistentClient(
             path=db_path, settings=Settings(anonymized_telemetry=False)
         )
@@ -162,7 +162,7 @@ argument means an 81-site diff for a refactor that is supposed to change no beha
 
 `pyproject.toml:179-193`, the `og_engine is pure` contract, has **no `ignore_imports` key at
 all**: zero exemptions against nine forbidden packages. `og_engine → core` is the one
-permitted direction, and `from hachi.core.paths import get_hachi_paths` uses it legally.
+permitted direction, and `from hellaco.core.paths import get_hellaco_paths` uses it legally.
 
 **So there is nothing to fix in the import graph.** The problem is that a *constructor*
 resolves environment state — a testability and embeddability problem, not a layering one.
@@ -187,16 +187,16 @@ logic that `with_role` will never run. Read this method before you touch `__init
 The embeddability failure is real and reproducible in one command.
 
 ```bash
-# SkillEngine() resolves a Hachi home directory and READS A FILE, at construction.
+# SkillEngine() resolves a Hellaco home directory and READS A FILE, at construction.
 python -c "
-import hachi.og_engine.engine as e, unittest.mock as m
-with m.patch.object(e, 'get_hachi_paths', side_effect=RuntimeError('no Hachi home')):
+import hellaco.og_engine.engine as e, unittest.mock as m
+with m.patch.object(e, 'get_hellaco_paths', side_effect=RuntimeError('no Hellaco home')):
     e.SkillEngine()
 "
 ```
 
-**You will see now:** `RuntimeError: no Hachi home`, raised from `__init__` — before a single
-`.og` file has been named. A consumer embedding the `.og` library in a process with no Hachi
+**You will see now:** `RuntimeError: no Hellaco home`, raised from `__init__` — before a single
+`.og` file has been named. A consumer embedding the `.og` library in a process with no Hellaco
 installation cannot construct the object at all.
 
 **You should see after the fix:** `SkillEngine(usage_path=Path("/tmp/usage.json"))`
@@ -206,9 +206,9 @@ caller omitted the argument.
 Confirm the rest of §3 mechanically:
 
 ```bash
-wc -l src/hachi/og_engine/engine.py                       # 1881
-rg -n "^class SkillEngine" src/hachi/og_engine/engine.py  # 326  -> body is 1,556 lines
-rg -n "get_hachi_paths" src/hachi/og_engine/engine.py     # 35 (import), 387, 875, 877
+wc -l src/hellaco/og_engine/engine.py                       # 1881
+rg -n "^class SkillEngine" src/hellaco/og_engine/engine.py  # 326  -> body is 1,556 lines
+rg -n "get_hellaco_paths" src/hellaco/og_engine/engine.py     # 35 (import), 387, 875, 877
 rg -n "SkillEngine\(" src/ | grep -vc "class SkillEngine" # 20 construction sites
 rg -o "SkillEngine\(" tests/ | wc -l                      # 61
 uv run lint-imports                                       # 3 kept, 0 broken (baseline)
@@ -228,9 +228,9 @@ uv run lint-imports                                       # 3 kept, 0 broken (ba
     ) -> None:
 ```
 
-- `usage_path=None` (the default) → resolve `get_hachi_paths().skill_usage_json` exactly as
+- `usage_path=None` (the default) → resolve `get_hellaco_paths().skill_usage_json` exactly as
   today. **All 81 existing call sites keep working, byte-identical.**
-- `usage_path=<Path>` → use it, and **never call `get_hachi_paths()`**.
+- `usage_path=<Path>` → use it, and **never call `get_hellaco_paths()`**.
 
 That single change makes the class embeddable and gives every test a real isolation seam. It
 is worth landing on its own, before any extraction.
@@ -242,7 +242,7 @@ today's `state_dir / "og_skill_embeddings"`, and drop the redundant local re-imp
 
 New modules beside `engine.py`: `og_engine/usage.py`, `og_engine/authoring.py`,
 `og_engine/embedding.py`. Each owns its own state and takes its dependencies as arguments —
-no module-level path resolution, no `get_hachi_paths()` in any constructor.
+no module-level path resolution, no `get_hellaco_paths()` in any constructor.
 
 ```python
 class UsageTracker:
@@ -291,8 +291,8 @@ Stopping after (3) resolves the finding entirely.
 ## 6. Steps
 
 1. `uv run lint-imports` and the full suite — record the baseline.
-2. Write the §7 test. Watch it fail with `RuntimeError: no Hachi home`.
-3. Add the keyword-only `usage_path` parameter; resolve via `get_hachi_paths()` only when it
+2. Write the §7 test. Watch it fail with `RuntimeError: no Hellaco home`.
+3. Add the keyword-only `usage_path` parameter; resolve via `get_hellaco_paths()` only when it
    is `None`. Run the full suite. **Commit.**
 4. Add `db_path` to `enable_embedding_rank`; delete the redundant import at `:875`. Full
    suite. **Commit.**
@@ -315,12 +315,12 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 
 - **File:** `tests/test_og_engine.py` (**existing** — it already owns `SkillEngine`; do not
   start a new file)
-- **Test names:** `test_engine_constructs_without_a_hachi_home`,
+- **Test names:** `test_engine_constructs_without_a_hellaco_home`,
   `test_injected_usage_path_is_used_verbatim`
 - **It must assert:** the real, observed behaviour — that construction succeeds with
-  `get_hachi_paths` unavailable, and that a supplied path is the file actually written. Not
+  `get_hellaco_paths` unavailable, and that a supplied path is the file actually written. Not
   that a mock was called.
-- **It must FAIL before your fix** with `RuntimeError: no Hachi home` raised from
+- **It must FAIL before your fix** with `RuntimeError: no Hellaco home` raised from
   `SkillEngine.__init__` (and, for the second test, `TypeError: __init__() got an unexpected
   keyword argument 'usage_path'`).
 
@@ -333,17 +333,17 @@ from unittest import mock
 import pytest
 
 
-def test_engine_constructs_without_a_hachi_home(tmp_path: Path) -> None:
-    """The .og library must be embeddable — no Hachi home required to construct.
+def test_engine_constructs_without_a_hellaco_home(tmp_path: Path) -> None:
+    """The .og library must be embeddable — no Hellaco home required to construct.
 
-    Regression: SkillEngine.__init__ called get_hachi_paths() and read the usage
+    Regression: SkillEngine.__init__ called get_hellaco_paths() and read the usage
     JSON from disk, so `SkillEngine()` failed outright in any process that had
-    never run Hachi — even to parse a single .og file.
+    never run Hellaco — even to parse a single .og file.
     """
-    import hachi.og_engine.engine as engine_mod
+    import hellaco.og_engine.engine as engine_mod
 
     with mock.patch.object(
-        engine_mod, "get_hachi_paths", side_effect=RuntimeError("no Hachi home")
+        engine_mod, "get_hellaco_paths", side_effect=RuntimeError("no Hellaco home")
     ):
         engine = engine_mod.SkillEngine(usage_path=tmp_path / "usage.json")
 
@@ -352,7 +352,7 @@ def test_engine_constructs_without_a_hachi_home(tmp_path: Path) -> None:
 
 def test_injected_usage_path_is_used_verbatim(tmp_path: Path) -> None:
     """An injected usage path is the file that actually gets written."""
-    from hachi.og_engine.engine import SkillEngine
+    from hellaco.og_engine.engine import SkillEngine
 
     usage = tmp_path / "nested" / "usage.json"
     engine = SkillEngine(usage_path=usage)
@@ -368,7 +368,7 @@ def test_with_role_view_shares_the_usage_tracker() -> None:
 
     Views must share one tracker (one file, one lock) — not get a second one.
     """
-    from hachi.og_engine.engine import SkillEngine
+    from hellaco.og_engine.engine import SkillEngine
 
     engine = SkillEngine()
     view = engine.with_role("orchestrator")
@@ -384,8 +384,8 @@ def test_with_role_view_shares_the_usage_tracker() -> None:
 ## 8. Acceptance criteria
 
 - [ ] The §7 tests exist; the first two failed before the fix.
-- [ ] `SkillEngine(usage_path=...)` constructs with `get_hachi_paths` unavailable.
-- [ ] `rg -n "get_hachi_paths" src/hachi/og_engine/engine.py` shows **no call inside `__init__`** when `usage_path` is supplied; the redundant local re-import at `:875` is gone.
+- [ ] `SkillEngine(usage_path=...)` constructs with `get_hellaco_paths` unavailable.
+- [ ] `rg -n "get_hellaco_paths" src/hellaco/og_engine/engine.py` shows **no call inside `__init__`** when `usage_path` is supplied; the redundant local re-import at `:875` is gone.
 - [ ] All 20 `src/` construction sites and 61 test sites are **unchanged** — the parameter is defaulted (`git diff --stat` proves it).
 - [ ] Every public method that existed on `SkillEngine` still exists, with the same signature.
 - [ ] `uv run lint-imports` reports `Contracts: 3 kept, 0 broken`, and the `og_engine is pure` contract still has **zero** `ignore_imports`.
@@ -403,7 +403,7 @@ def test_with_role_view_shares_the_usage_tracker() -> None:
   [T-68](T-68-import-linter-exemption-burndown.md).
 - **Do not change any retrieval behaviour.** BM25 weights, `_tokenize`, `_prefix_matched_qids`
   (`:448`), scope rules in `_is_visible` (`:416`) — all untouched. The eval harness
-  (`hachi eval run`, blocking in preflight) will catch a change in retrieval ranking, and
+  (`hellaco eval run`, blocking in preflight) will catch a change in retrieval ranking, and
   that failure is genuinely hard to debug from inside a big refactor.
 - **Do not "fix" `with_role`'s `__new__` + `__dict__.update`.** It is deliberate (a shared,
   no-copy view) and documented at `:516-533`. Replacing it with a real constructor changes
@@ -445,10 +445,10 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N`; `BB-88` is
 today, and sibling tasks in this pack also append — re-check before you write):
 
 ```markdown
-### BB-N — `SkillEngine.__init__` resolved a Hachi home, so the "pure" .og library was not embeddable
+### BB-N — `SkillEngine.__init__` resolved a Hellaco home, so the "pure" .og library was not embeddable
 
-- **Symptom:** `SkillEngine()` raised in any process without a Hachi installation — the
-  constructor called `get_hachi_paths()` and then READ the usage JSON from disk before any
+- **Symptom:** `SkillEngine()` raised in any process without a Hellaco installation — the
+  constructor called `get_hellaco_paths()` and then READ the usage JSON from disk before any
   .og file was named. Tests could not isolate usage state without monkeypatching platform
   paths, and `get_stale_skills` / `get_usage_report` were untestable without a real home dir.
 - **Root cause:** persistent usage tracking was added straight onto the class that owns
@@ -466,7 +466,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
   `mock.patch(..., side_effect=RuntimeError)` on its path resolver, it is not pure.
   Related trap: `SkillEngine.with_role()` builds views via `__new__` + `__dict__.update`, so
   extracted collaborators are shared by reference and must be safe to share.
-- **Locked by:** `tests/test_og_engine.py` — `test_engine_constructs_without_a_hachi_home`, `test_with_role_view_shares_the_usage_tracker`
+- **Locked by:** `tests/test_og_engine.py` — `test_engine_constructs_without_a_hellaco_home`, `test_with_role_view_shares_the_usage_tracker`
 ```
 
 ## 12. Known traps

@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Operator observability domain loader
+// Hellaco Web App — Operator observability domain loader
 // NO dedicated route — just hydrates the store. Existing components
 // (ActivityLens in work.tsx, pack panel) auto-render.
 //

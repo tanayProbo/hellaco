@@ -86,7 +86,7 @@ def test_report_contains_persisted_data_and_filename(tmp_path, completed_store):
         store=completed_store,
         generated_at=_FIXED,
     )
-    assert path.name == "Hachi_API_Test_Report_25112026_203015.html"
+    assert path.name == "Hellaco_API_Test_Report_25112026_203015.html"
     text = path.read_text()
     for expected in (
         "report-run-1",

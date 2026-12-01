@@ -9,7 +9,7 @@
 | **Blocks** | [T-48](T-48-memory-package-boundary.md) — it must know whether `memory_provider.py` still exists before it moves it |
 | **Effort** | ~1 day (option A: delete) · ~4 days (option B: adopt) |
 | **Difficulty** | **High — DECISION REQUIRED. Read §5 before you write a line.** |
-| **Files you will touch** | `src/hachi/core/memory_provider.py`, `src/hachi/gateway/orchestrator.py`, `src/hachi/gateway/shared_services.py`, `src/hachi/core/user_profile.py` (option B only), `tests/test_memory_provider.py`, `docs/DECISIONS.md`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/memory_provider.py`, `src/hellaco/gateway/orchestrator.py`, `src/hellaco/gateway/shared_services.py`, `src/hellaco/core/user_profile.py` (option B only), `tests/test_memory_provider.py`, `docs/DECISIONS.md`, `docs/bug-bank.md` |
 
 ---
 
@@ -62,21 +62,21 @@ Filtered to the memory provider (the other hits are LLM/search providers), the
 complete list is:
 
 ```
-src/hachi/gateway/orchestrator.py:3024      _provider = ChromaMemoryProvider(vault=vault)
-src/hachi/gateway/orchestrator.py:3026      _provider = resolve_provider(_memory_settings)
-src/hachi/gateway/orchestrator.py:3030      if isinstance(_provider, ChromaMemoryProvider):
-src/hachi/gateway/orchestrator.py:3031          _provider.initialize(...)
-src/hachi/gateway/orchestrator.py:3038          _provider.initialize(brain_dir=...)
-src/hachi/gateway/orchestrator.py:3039      vault = _provider.vault if isinstance(...) else None
-src/hachi/gateway/orchestrator.py:3045      _is_fts5_only = isinstance(_provider, FTS5MemoryProvider)
-src/hachi/gateway/orchestrator.py:3058          _provider.attach_graph_index(_graph_index)
-src/hachi/gateway/orchestrator.py:3072          _provider.attach_graph_index(_graph_index)
-src/hachi/gateway/orchestrator.py:3087          _provider.attach_memory_writer(_shared.memory_writer)
-src/hachi/gateway/orchestrator.py:3099          _provider.attach_memory_writer(_memory_writer)
-src/hachi/gateway/shared_services.py:300    _provider = resolve_provider(_memory_settings)
-src/hachi/gateway/shared_services.py:301    _provider.initialize(brain_dir=brain_dir)
-src/hachi/gateway/shared_services.py:302    if isinstance(_provider, ChromaMemoryProvider):
-src/hachi/gateway/shared_services.py:303        vault = _provider.vault
+src/hellaco/gateway/orchestrator.py:3024      _provider = ChromaMemoryProvider(vault=vault)
+src/hellaco/gateway/orchestrator.py:3026      _provider = resolve_provider(_memory_settings)
+src/hellaco/gateway/orchestrator.py:3030      if isinstance(_provider, ChromaMemoryProvider):
+src/hellaco/gateway/orchestrator.py:3031          _provider.initialize(...)
+src/hellaco/gateway/orchestrator.py:3038          _provider.initialize(brain_dir=...)
+src/hellaco/gateway/orchestrator.py:3039      vault = _provider.vault if isinstance(...) else None
+src/hellaco/gateway/orchestrator.py:3045      _is_fts5_only = isinstance(_provider, FTS5MemoryProvider)
+src/hellaco/gateway/orchestrator.py:3058          _provider.attach_graph_index(_graph_index)
+src/hellaco/gateway/orchestrator.py:3072          _provider.attach_graph_index(_graph_index)
+src/hellaco/gateway/orchestrator.py:3087          _provider.attach_memory_writer(_shared.memory_writer)
+src/hellaco/gateway/orchestrator.py:3099          _provider.attach_memory_writer(_memory_writer)
+src/hellaco/gateway/shared_services.py:300    _provider = resolve_provider(_memory_settings)
+src/hellaco/gateway/shared_services.py:301    _provider.initialize(brain_dir=brain_dir)
+src/hellaco/gateway/shared_services.py:302    if isinstance(_provider, ChromaMemoryProvider):
+src/hellaco/gateway/shared_services.py:303        vault = _provider.vault
 ```
 
 **`upsert`, `search` and `delete` do not appear.** Only `initialize()`,
@@ -89,14 +89,14 @@ So the interface that *is* used is not the interface that is *declared*.
 
 ### 3.2 Boot unwraps the provider — two sites
 
-`src/hachi/gateway/orchestrator.py:3039-3040`, inside `boot_agent`:
+`src/hellaco/gateway/orchestrator.py:3039-3040`, inside `boot_agent`:
 
 ```python
         vault = _provider.vault if isinstance(_provider, ChromaMemoryProvider) else None
     memory.set_vault(vault)
 ```
 
-`src/hachi/gateway/shared_services.py:300-307`, inside `ProcessSharedServices`:
+`src/hellaco/gateway/shared_services.py:300-307`, inside `ProcessSharedServices`:
 
 ```python
         _provider = resolve_provider(_memory_settings)
@@ -114,7 +114,7 @@ it past boot.
 
 ### 3.3 The alternative backends are "memory off", not a swap
 
-`resolve_provider` — `src/hachi/core/memory_provider.py:285-304`:
+`resolve_provider` — `src/hellaco/core/memory_provider.py:285-304`:
 
 ```python
     backend = (memory_settings.backend or "chroma").strip().lower()
@@ -137,7 +137,7 @@ memory tool short-circuits — e.g. `tools/memory_tools.py:190`:
             return "Long-term memory is not available (backend=in_memory has no semantic store)."
 ```
 
-`FTS5MemoryProvider.delete` — `src/hachi/core/memory_provider.py:277-279` — is the
+`FTS5MemoryProvider.delete` — `src/hellaco/core/memory_provider.py:277-279` — is the
 clearest single statement of the problem:
 
 ```python
@@ -158,9 +158,9 @@ files directly.
 
 ### 3.4 `user_profile.py` bypasses the seam entirely — twelve private reaches
 
-`UserProfileStore` (`src/hachi/core/user_profile.py:226`) talks to `MemoryVault`
+`UserProfileStore` (`src/hellaco/core/user_profile.py:226`) talks to `MemoryVault`
 internals directly. The audit's "422-480" undershoots; the real range is **422-498**.
-Verified with `rg -n "_vault\._|MemoryVault\._" src/hachi/core/user_profile.py` — the
+Verified with `rg -n "_vault\._|MemoryVault\._" src/hellaco/core/user_profile.py` — the
 complete list:
 
 ```
@@ -219,13 +219,13 @@ rg -n "provider\.(upsert|search|delete)\(" src/
 
 # 2. Every use of a resolved memory provider. Expect: only initialize / attach_* /
 #    .vault / isinstance — never upsert, search or delete.
-rg -n "_provider\." src/hachi/gateway/orchestrator.py src/hachi/gateway/shared_services.py
+rg -n "_provider\." src/hellaco/gateway/orchestrator.py src/hellaco/gateway/shared_services.py
 
 # 3. The unwrap that discards the seam. Expect: two hits.
 rg -n "isinstance\(_provider, ChromaMemoryProvider\)" src/
 
 # 4. The FTS5 backend's delete. Expect: `return False` with a docstring saying so.
-rg -n -A 3 "def delete" src/hachi/core/memory_provider.py
+rg -n -A 3 "def delete" src/hellaco/core/memory_provider.py
 ```
 
 **You will see now:** (1) silence — the contract has no callers; (2) only
@@ -243,7 +243,7 @@ seeing once, because it is what a user experiences:
 
 ```bash
 # In a scratch config only. Set memory.backend = "in_memory" in settings.toml, then:
-hachi run --once "Remember that my deploy target is fly.io, then search your memory for 'deploy'."
+hellaco run --once "Remember that my deploy target is fly.io, then search your memory for 'deploy'."
 ```
 
 Today the agent's memory tools answer *"Long-term memory is not available
@@ -330,7 +330,7 @@ perfectly functional `upsert`/`search` pair sitting unused at
 
 ### Target state under option (A)
 
-1. `src/hachi/core/memory_provider.py` is **deleted**.
+1. `src/hellaco/core/memory_provider.py` is **deleted**.
 2. `core/settings.py:77` narrows: `MemoryBackend = Literal["chroma", "fts5_only"]`.
    The `MemorySettings.backend` default stays `"chroma"`.
 3. `gateway/shared_services.py:296-307` becomes a direct build:
@@ -340,7 +340,7 @@ perfectly functional `upsert`/`search` pair sitting unused at
    _raw_memory = config.get("memory", {})
    _memory_settings = MemorySettings.model_validate(_raw_memory)
    if _memory_settings.backend != "fts5_only":
-       from hachi.core.memory_vault import MemoryVault
+       from hellaco.core.memory_vault import MemoryVault
 
        vault = MemoryVault(brain_dir=brain_dir)
        # Mark as the process-shared vault so an individual AgentSession never
@@ -387,7 +387,7 @@ reviewed before starting.)*
    `:3099`. Confirm the FTS5 read/write path still has its `MemoryIndex` and
    `MemoryWriter` — they come from `_shared.graph_index` / `_shared.memory_writer` or
    the locally-built pair, not from the provider.
-7. Delete `src/hachi/core/memory_provider.py`.
+7. Delete `src/hellaco/core/memory_provider.py`.
 8. Delete `tests/test_memory_provider.py`.
 9. `rg -n "MemoryProvider|ChromaMemoryProvider|InMemoryProvider|FTS5MemoryProvider|resolve_provider" src/ tests/`
    must return **nothing** (mind `resolve_provider_model` in `core/onboarding.py:145` —
@@ -422,7 +422,7 @@ import typing
 
 import pytest
 
-from hachi.core.settings import MemoryBackend, MemorySettings
+from hellaco.core.settings import MemoryBackend, MemorySettings
 
 
 def _declared_backends() -> list[str]:
@@ -455,7 +455,7 @@ def test_every_declared_backend_produces_a_working_memory_or_is_not_declared(
 
 def test_memory_provider_abc_is_gone() -> None:
     """The unadopted seam was deleted, not left half-wired (T-49 option A)."""
-    assert importlib.util.find_spec("hachi.core.memory_provider") is None
+    assert importlib.util.find_spec("hellaco.core.memory_provider") is None
 ```
 
 Notes for whoever writes this for real:
@@ -479,7 +479,7 @@ Notes for whoever writes this for real:
 - [ ] The regression test from §7 exists, and failed before the fix with `vault is None` for at least one declared backend.
 - [ ] **Option A:** `rg -n "MemoryProvider|resolve_provider\(" src/` returns nothing (excluding `resolve_provider_model`, an unrelated symbol in `core/onboarding.py`).
 - [ ] **Option A:** `rg -n "in_memory" src/ tests/ settings.example.toml docs/guides/` shows no surviving claim that the backend exists.
-- [ ] **Option B:** `rg -n "\.vault\b" src/hachi/gateway/` returns nothing — no call site unwraps the provider.
+- [ ] **Option B:** `rg -n "\.vault\b" src/hellaco/gateway/` returns nothing — no call site unwraps the provider.
 - [ ] The three memory settings (`recall_distance_max`, `core_memory_max_entries`, `decay_half_life_days`) still reach `MemoryVault` — verify against [T-06](T-06-memory-settings-reach-vault.md) rather than assuming.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).

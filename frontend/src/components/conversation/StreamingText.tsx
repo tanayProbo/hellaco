@@ -15,10 +15,10 @@ export const StreamingCursor = memo(function StreamingCursor() {
         display: 'inline-block',
         width: 8,
         height: 17,
-        background: 'var(--hachi-brand)',
+        background: 'var(--hellaco-brand)',
         marginLeft: 2,
         verticalAlign: 'text-bottom',
-        animation: 'hachiBlink 1s steps(1) infinite',
+        animation: 'hellacoBlink 1s steps(1) infinite',
       }}
     />
   )

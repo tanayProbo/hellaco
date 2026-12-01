@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | 2–4 days **either way** (the ADR itself: half a day) |
 | **Difficulty** | High — **this is a decision task first and a code task second** |
-| **Files you will touch** | `docs/DECISIONS.md`, `docs/architecture/adr/0006-*.md` (new), then either `src/hachi/gateway/fastapi_app.py` + `src/hachi/gateway/control_plane.py` (delete path) or those plus a persistence layer (finish path) |
+| **Files you will touch** | `docs/DECISIONS.md`, `docs/architecture/adr/0006-*.md` (new), then either `src/hellaco/gateway/fastapi_app.py` + `src/hellaco/gateway/control_plane.py` (delete path) or those plus a persistence layer (finish path) |
 | **See also** | [T-62](T-62-session-messages-ownership-check.md) — the cheap fix worth doing **regardless of what you decide here** |
 
 ---
@@ -33,7 +33,7 @@ single-principal, or finish it. Both are defensible. The current middle is not.
 This is the worst state a security control can be in: enough ceremony that readers
 believe it works, not enough capability to do anything. Every future contributor —
 human or agent — will read `_check_session_ownership`, `owner_token_hash` and the 403
-branch and reasonably conclude that Hachi enforces per-caller session isolation. It
+branch and reasonably conclude that Hellaco enforces per-caller session isolation. It
 does not. It cannot.
 
 That misreading has a cost even before a second token exists. It is why
@@ -43,7 +43,7 @@ someone adds a second token — a shared team gateway, a service account, an API
 integration — the decorative control becomes a real hole in whichever routes were
 never wired, with an owner map that evaporates on restart.
 
-An honest "Hachi is single-principal; the bearer token *is* the identity" is a
+An honest "Hellaco is single-principal; the bearer token *is* the identity" is a
 perfectly good v1 posture and matches the repo's stated stance
 ([CLAUDE.md](../../../../CLAUDE.md): multi-tenant is out of scope, "single-tenant is
 load-bearing"). Half-built multi-principal is not.
@@ -196,17 +196,17 @@ the inertness instead, and say so rather than inventing a command.
 
 ```bash
 # 1. One token per process: one parameter, one comparison.
-grep -n "auth_token" src/hachi/gateway/fastapi_app.py
+grep -n "auth_token" src/hellaco/gateway/fastapi_app.py
 
 # 2. The owner map is a key on the live-connection dict; nothing persists it.
-grep -n "owner_token_hash" src/hachi/gateway/control_plane.py src/hachi/gateway/fastapi_app.py
+grep -n "owner_token_hash" src/hellaco/gateway/control_plane.py src/hellaco/gateway/fastapi_app.py
 
 # 3. No persistence layer knows about owners.
-grep -rn "owner" src/hachi/core/session_store.py
+grep -rn "owner" src/hellaco/core/session_store.py
 
 # 4. How many routes check vs. how many session routes exist.
-grep -c "_check_session_ownership(" src/hachi/gateway/fastapi_app.py
-grep -c "@sessions\." src/hachi/gateway/fastapi_app.py
+grep -c "_check_session_ownership(" src/hellaco/gateway/fastapi_app.py
+grep -c "@sessions\." src/hellaco/gateway/fastapi_app.py
 ```
 
 **You will see now:** (1) one factory parameter at `:443`, one comparison at `:592`,
@@ -248,7 +248,7 @@ is the whole problem.
 > *Risk:* the delete touches ~14 route handlers. Mechanical, but wide.
 >
 > **(b) FINISH — make it real.** Requires all four of:
-> 1. **Persisted owners** — an owner column on the durable session store (`grep -rn "owner" src/hachi/core/session_store.py` returns nothing today), not a key on `_connections`.
+> 1. **Persisted owners** — an owner column on the durable session store (`grep -rn "owner" src/hellaco/core/session_store.py` returns nothing today), not a key on `_connections`.
 > 2. **Token identities** — a principal id that is *not* `sha256(bearer)`, so rotation doesn't orphan sessions (§3.5). That means a token table, which means token issuance, which means token management UI or CLI.
 > 3. **Uniform enforcement** — including the two routes in §3.4 and any future one; ideally a dependency, not a per-handler call, so "forgot to check" is structurally impossible.
 > 4. **Fail-closed default** — `None` owner must stop meaning *allow*, which requires a migration for existing ownerless rows.
@@ -272,7 +272,7 @@ Target state, either way:
 3. A summary entry is added to `docs/DECISIONS.md`.
 4. The code matches the ADR. No third state.
 5. Observable outcome: a reader of `fastapi_app.py` can tell, in under a minute, whether
-   Hachi enforces per-caller session isolation — and the answer the code gives is true.
+   Hellaco enforces per-caller session isolation — and the answer the code gives is true.
 
 ## 6. Steps
 
@@ -337,8 +337,8 @@ def test_gateway_is_single_principal_by_decision() -> None:
     This test exists so the removal reads as deliberate. If you are reintroducing
     per-caller ownership, supersede ADR-0006 first — do not just delete this test.
     """
-    from hachi.gateway import control_plane as cp_mod
-    from hachi.gateway import fastapi_app as app_mod
+    from hellaco.gateway import control_plane as cp_mod
+    from hellaco.gateway import fastapi_app as app_mod
 
     assert not hasattr(cp_mod.GatewayControlPlane, "set_session_owner")
     assert not hasattr(cp_mod.GatewayControlPlane, "get_session_owner")
@@ -354,7 +354,7 @@ def test_gateway_is_single_principal_by_decision() -> None:
 - [ ] `docs/DECISIONS.md` has a summary entry.
 - [ ] The regression test from §7 exists and failed before the change.
 - [ ] **Option (a):** `grep -rn "owner_token_hash\|_check_session_ownership\|_check_run_ownership" src/` returns nothing; `_require_auth` no longer returns a digest.
-- [ ] **Option (b):** `grep -rn "owner" src/hachi/core/session_store.py` shows a persisted column; every route in §3.4 plus the two in [T-62](T-62-session-messages-ownership-check.md) is covered; a missing owner is **denied**, not allowed.
+- [ ] **Option (b):** `grep -rn "owner" src/hellaco/core/session_store.py` shows a persisted column; every route in §3.4 plus the two in [T-62](T-62-session-messages-ownership-check.md) is covered; a missing owner is **denied**, not allowed.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
 
@@ -367,7 +367,7 @@ def test_gateway_is_single_principal_by_decision() -> None:
   **per-principal isolation within one tenant**, not tenancy. If your design grows an
   org/workspace concept, stop and escalate.
 - **Do not change the authentication path while changing the authorisation path.**
-  `_require_auth`'s bearer comparison (`:592-595`), the `HACHI_GATEWAY_NO_AUTH` opt-out
+  `_require_auth`'s bearer comparison (`:592-595`), the `HELLACO_GATEWAY_NO_AUTH` opt-out
   (`:584`), and the startup guards (`:490`, `:503`) are separate, tested, security-
   critical machinery with their own audit history (MR-2 / UC-AUTH-001 / ADV-014 /
   CRIT-001 are all named in that docstring). Touch ownership only.
@@ -413,9 +413,9 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   `python -m pytest` / `python -m mypy`.
 - **BB-4:** any gateway route change ⇒ regenerate the OpenAPI spec **and** the frontend
   API types, or CI fails. `scripts/preflight.py:124-131` runs
-  `hachi gateway-openapi` + `npm run check:api` as a blocking step. Removing a 403
+  `hellaco gateway-openapi` + `npm run check:api` as a blocking step. Removing a 403
   response or changing a signature changes the schema.
-- **`src/hachi/gateway/fastapi_app.py` IS in the strict mypy gate**
+- **`src/hellaco/gateway/fastapi_app.py` IS in the strict mypy gate**
   (`mypy-strict-gate.ini`). Every edit must be strict-clean — including the return-type
   change to `_require_auth` under option (a), which ripples into ~14 handlers.
 - **`_require_auth` has two legitimate `None` returns** (`:584-591`): no-auth mode and

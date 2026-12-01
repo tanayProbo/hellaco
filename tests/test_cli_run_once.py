@@ -1,14 +1,14 @@
-"""Tests for `hachi run --once` — the non-interactive one-shot CLI mode.
+"""Tests for `hellaco run --once` — the non-interactive one-shot CLI mode.
 
 Regression guard for the doc-vs-CLI drift where the cookbook documented
-`hachi run --once "<task>"` and `echo … | hachi run --once` (the whole
+`hellaco run --once "<task>"` and `echo … | hellaco run --once` (the whole
 "Run a one-shot task from the CLI" recipe) but the flag did not exist — the
 command errored with ``No such option: --once`` and there was no one-shot code
 path anywhere in the CLI. This locks the implemented behaviour:
 
-  * ``hachi run --once "<task>"`` boots an agent, runs one turn, prints the reply
-  * ``echo "<task>" | hachi run --once`` reads the prompt from stdin
-  * a bare positional prompt (``hachi run "<task>"``) also runs one-shot
+  * ``hellaco run --once "<task>"`` boots an agent, runs one turn, prints the reply
+  * ``echo "<task>" | hellaco run --once`` reads the prompt from stdin
+  * a bare positional prompt (``hellaco run "<task>"``) also runs one-shot
   * empty one-shot input exits non-zero with a helpful message (no agent boot)
   * a boot/chat failure exits 1 and still shuts the agent down
   * only the reply reaches stdout (no interactive boot banner) so it pipes cleanly
@@ -20,7 +20,7 @@ from unittest.mock import MagicMock, patch
 
 from typer.testing import CliRunner
 
-from hachi.cli.main import app
+from hellaco.cli.main import app
 
 runner = CliRunner()
 
@@ -34,7 +34,7 @@ def _fake_agent(reply: str = "one-shot reply") -> MagicMock:
 
 def test_run_once_arg_runs_single_turn() -> None:
     agent = _fake_agent(reply="42 files changed")
-    with patch("hachi.cli.main.boot_agent", return_value=agent) as boot:
+    with patch("hellaco.cli.main.boot_agent", return_value=agent) as boot:
         result = runner.invoke(app, ["run", "--once", "how many files changed?"])
 
     assert result.exit_code == 0, result.output
@@ -46,7 +46,7 @@ def test_run_once_arg_runs_single_turn() -> None:
 
 def test_run_once_reads_stdin_when_no_arg() -> None:
     agent = _fake_agent(reply="stdin answer")
-    with patch("hachi.cli.main.boot_agent", return_value=agent):
+    with patch("hellaco.cli.main.boot_agent", return_value=agent):
         result = runner.invoke(app, ["run", "--once"], input="summarise the changelog\n")
 
     assert result.exit_code == 0, result.output
@@ -56,7 +56,7 @@ def test_run_once_reads_stdin_when_no_arg() -> None:
 
 def test_positional_prompt_implies_one_shot() -> None:
     agent = _fake_agent(reply="pos answer")
-    with patch("hachi.cli.main.boot_agent", return_value=agent):
+    with patch("hellaco.cli.main.boot_agent", return_value=agent):
         result = runner.invoke(app, ["run", "do the thing"])
 
     assert result.exit_code == 0, result.output
@@ -67,7 +67,7 @@ def test_positional_prompt_implies_one_shot() -> None:
 def test_run_once_empty_input_exits_2_without_booting() -> None:
     # --once with no argument and empty stdin → helpful error, and we must NOT
     # boot an agent (nothing to ask it).
-    with patch("hachi.cli.main.boot_agent") as boot:
+    with patch("hellaco.cli.main.boot_agent") as boot:
         result = runner.invoke(app, ["run", "--once"], input="")
 
     assert result.exit_code == 2, result.output
@@ -79,7 +79,7 @@ def test_run_once_agent_error_exits_1_and_shuts_down() -> None:
     agent = MagicMock()
     agent.chat.side_effect = RuntimeError("LLM unavailable")
     agent.shutdown.return_value = None
-    with patch("hachi.cli.main.boot_agent", return_value=agent):
+    with patch("hellaco.cli.main.boot_agent", return_value=agent):
         result = runner.invoke(app, ["run", "--once", "hello"])
 
     assert result.exit_code == 1
@@ -89,7 +89,7 @@ def test_run_once_agent_error_exits_1_and_shuts_down() -> None:
 
 
 def test_run_once_boot_failure_exits_1() -> None:
-    with patch("hachi.cli.main.boot_agent", side_effect=RuntimeError("no api key")):
+    with patch("hellaco.cli.main.boot_agent", side_effect=RuntimeError("no api key")):
         result = runner.invoke(app, ["run", "--once", "hello"])
 
     assert result.exit_code == 1
@@ -99,10 +99,10 @@ def test_run_once_boot_failure_exits_1() -> None:
 
 def test_run_once_stdout_is_only_the_reply() -> None:
     agent = _fake_agent(reply="clean output")
-    with patch("hachi.cli.main.boot_agent", return_value=agent):
+    with patch("hellaco.cli.main.boot_agent", return_value=agent):
         result = runner.invoke(app, ["run", "--once", "hi"])
 
     assert result.exit_code == 0
     assert "clean output" in result.output
     # The interactive boot banner must NOT appear in one-shot mode.
-    assert "Hachi is online" not in result.output
+    assert "Hellaco is online" not in result.output

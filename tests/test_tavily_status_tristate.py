@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 
 def _connector_status_tavily() -> dict:
-    from hachi.integrations.oauth_flow import connector_status
+    from hellaco.integrations.oauth_flow import connector_status
 
     return connector_status("tavily")
 
@@ -27,7 +27,7 @@ class TestTavilyStatusTristate:
         monkeypatch.delenv("TAVILY_API_KEY", raising=False)
         with (
             patch(
-                "hachi.integrations.oauth_flow.is_apikey_connector_configured", return_value=False
+                "hellaco.integrations.oauth_flow.is_apikey_connector_configured", return_value=False
             ),
             patch(
                 "importlib.util.find_spec",
@@ -47,7 +47,7 @@ class TestTavilyStatusTristate:
         monkeypatch.delenv("TAVILY_API_KEY", raising=False)
         with (
             patch(
-                "hachi.integrations.oauth_flow.is_apikey_connector_configured", return_value=False
+                "hellaco.integrations.oauth_flow.is_apikey_connector_configured", return_value=False
             ),
             patch("importlib.util.find_spec", return_value=object()),
         ):
@@ -61,7 +61,7 @@ class TestTavilyStatusTristate:
         """Package installed AND API key present → status must be 'connected'."""
         with (
             patch(
-                "hachi.integrations.oauth_flow.is_apikey_connector_configured", return_value=True
+                "hellaco.integrations.oauth_flow.is_apikey_connector_configured", return_value=True
             ),
             patch("importlib.util.find_spec", return_value=object()),
         ):
@@ -73,11 +73,11 @@ class TestTavilyStatusTristate:
         """The package_installed logic must not change status of non-Tavily connectors."""
         with (
             patch(
-                "hachi.integrations.oauth_flow.is_apikey_connector_configured", return_value=False
+                "hellaco.integrations.oauth_flow.is_apikey_connector_configured", return_value=False
             ),
             patch("importlib.util.find_spec", return_value=None),
         ):
-            from hachi.integrations.oauth_flow import connector_status
+            from hellaco.integrations.oauth_flow import connector_status
 
             # Use a non-tavily connector that exists in the registry
             result = connector_status("tavily")

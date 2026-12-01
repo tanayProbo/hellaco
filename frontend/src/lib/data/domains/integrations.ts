@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — integrations + MCP inventory domain
+// Hellaco Web App — integrations + MCP inventory domain
 // Wires:
 //   GET /capabilities  → Integration[] (native integrations only)
 //   GET /runtime/mcp/inventory → McpServer[] + McpTool[]
@@ -505,7 +505,7 @@ export async function startIntegrationOAuth(id: string): Promise<void> {
     const top = Math.round(window.screenY + (window.outerHeight - height) / 2);
     const popup = window.open(
       authorization_url,
-      `hachi_oauth_${id}`,
+      `hellaco_oauth_${id}`,
       `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no`,
     );
 
@@ -518,16 +518,16 @@ export async function startIntegrationOAuth(id: string): Promise<void> {
     const openedPopup: Window = popup;
 
     // Listen for a postMessage from the callback page (backend renders a tiny
-    // HTML page that calls window.opener.postMessage({ type: "hachi_oauth_done" }, ...)).
+    // HTML page that calls window.opener.postMessage({ type: "hellaco_oauth_done" }, ...)).
     // SECURITY: reject any message whose origin differs from this app's own origin
-    // so a malicious third-party popup cannot spoof the "hachi_oauth_done" signal.
+    // so a malicious third-party popup cannot spoof the "hellaco_oauth_done" signal.
     function onMessage(ev: MessageEvent) {
       if (
         ev.origin !== window.location.origin ||
         ev.source !== openedPopup ||
         !ev.data ||
         typeof ev.data !== "object" ||
-        (ev.data as Record<string, unknown>).type !== "hachi_oauth_done"
+        (ev.data as Record<string, unknown>).type !== "hellaco_oauth_done"
       ) {
         return;
       }

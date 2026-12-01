@@ -13,7 +13,7 @@ fixes were delegated to Sonnet 4.6 subagents; orchestration, decisions, and veri
 
 ## ⚠️ Operational findings (require human action — NOT code-fixable)
 
-1. **Live secrets in `.env`.** `D:\OpenGigantic\hachi\.env` holds real, plaintext production
+1. **Live secrets in `.env`.** `D:\OpenGigantic\hellaco\.env` holds real, plaintext production
    credentials (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `TELEGRAM_BOT_TOKEN`,
    `GOOGLE_CLIENT_SECRET`, `NOTION_API_KEY`, Discord/Slack tokens, STT/TTS keys). The file is
    gitignored (verified) so it is not in git history, but these keys should be **rotated** because
@@ -66,7 +66,7 @@ switch **unmounts/remounts** the whole message subtree, so code blocks go from p
 styled in one repaint — the flash — plus a layout shift (inline spans → block `<pre>`/`<div>`).
 
 **Decided/Changed.** Render `<Markdown text={msg.text} isStreaming={showCursor}/>` **always** (drop the
-StreamingText branch for hachi messages). New `isStreaming` prop: keep synchronous per-flush parsing
+StreamingText branch for hellaco messages). New `isStreaming` prop: keep synchronous per-flush parsing
 (cheap; the existing `FLUSH_MIN_INTERVAL_MS=48` throttle bounds cadence and `useMemo(parseBlocks,
 [text])` bounds re-parse), but for an **unclosed** fenced code block render the styled `<pre>`
 container with un-highlighted text so chrome appears the instant ``` arrives. Stable block keys
@@ -149,7 +149,7 @@ spec demands.
 ## Issue 6 — `.env` credentials ignored; "Needs setup" shown wrongly
 
 **Found (6a).** OAuth2 connectors compute "configured" via `is_configured()` which reads **only** the
-canonical `HACHI_OAUTH_<NAME>_CLIENT_ID` env name. A user's `.env` with the bare `GOOGLE_CLIENT_ID`
+canonical `HELLACO_OAUTH_<NAME>_CLIENT_ID` env name. A user's `.env` with the bare `GOOGLE_CLIENT_ID`
 (what the legacy Google path uses) therefore reads as unconfigured. apikey connectors (Telegram/
 WhatsApp/Tavily) already check vault-or-env and work. `.env` *is* loaded (via
 `cli/main.py::_load_dotenv_into_environ`), contradicting the stale `.env` comment.
@@ -163,20 +163,20 @@ WhatsApp/Tavily) already check vault-or-env and work. `.env` *is* loaded (via
   connection** button (`POST /integrations/{id}/credentials/test`), a "currently configured" masked
   hint, and an env-sourced tag. Secrets are never put in localStorage (verified: only UI-dismissal
   flags are).
-- **6c:** CLI commands `hachi set K=v [K2=v2 ...]`, `hachi get K` (masked), `hachi list-keys`
-  (status: vault/env/not-set), `hachi unset K`, validated against a `KNOWN_CREDENTIAL_KEYS` schema
+- **6c:** CLI commands `hellaco set K=v [K2=v2 ...]`, `hellaco get K` (masked), `hellaco list-keys`
+  (status: vault/env/not-set), `hellaco unset K`, validated against a `KNOWN_CREDENTIAL_KEYS` schema
   (warn on unknown). Backed by the existing `CredentialVault`. *(wave 2 — in `cli/main.py`)*
 - **6d:** repo-wide scan found **zero `TOKOBOROS_` in tracked code/docs/CI/Docker**; the only
   occurrences are in the user's local `.env` (`STT_API_KEY`, `TTS_API_KEY`, 5× `SMTP_*`). So the
   rename is a no-op in code; we add a **startup back-compat shim** that copies any set `TOKOBOROS_*`
-  to its `HACHI_*` equivalent (if unset) and logs a deprecation warning. *(wave 2)*
+  to its `HELLACO_*` equivalent (if unset) and logs a deprecation warning. *(wave 2)*
 
 **Why.** [ADR] **6d shim despite the "no migration shims" memory.** A prior decision ripped out
 back-compat shims and resolved never to reintroduce them. The current explicit instruction overrides
 that, and this shim is narrow (env-var only, deprecation-warned, no persistent state) and directly
 serves the user's own working `.env`. Tension noted here for reversibility. The alias approach for 6a
 is preferred over forcing users to rename env vars because it makes the *common* `.env` (bare provider
-names) "just work" while keeping the canonical `HACHI_OAUTH_*` names authoritative.
+names) "just work" while keeping the canonical `HELLACO_OAUTH_*` names authoritative.
 
 ---
 
@@ -191,8 +191,8 @@ literal `Authorization` secret.
 
 **Decided/Changed.** `config_loader` gains load-time validation: warn on unknown top-level/section keys
 (diffed against `ResolvedConfig`), surface malformed primary-config clearly, and a **strict mode**
-(`HACHI_CONFIG_STRICT=1`) that raises. A **world-writable check** (`mode & 0o002`) warns (aborts under
-strict) on POSIX, best-effort on Windows. `settings.toml` + `**/.hachi/settings.toml` added to
+(`HELLACO_CONFIG_STRICT=1`) that raises. A **world-writable check** (`mode & 0o002`) warns (aborts under
+strict) on POSIX, best-effort on Windows. `settings.toml` + `**/.hellaco/settings.toml` added to
 `.gitignore`; new `settings.example.toml` documents every key (type/default/effect). Full key
 reference in `docs/guides/configuration.md`.
 
@@ -208,7 +208,7 @@ world-writable check defends the remaining OS-level vector the spec names.
 
 **Found (8a/8b).** `.og` files are parsed by `og_engine` with a 3-pass (index→dense→full) model;
 malformed/missing files are handled gracefully (skipped + logged, sandbox fallback). The agent can
-write `.og` via `save_skill`/`add_mcp_server` but only into the skills dir, never `~/.hachi/`
+write `.og` via `save_skill`/`add_mcp_server` but only into the skills dir, never `~/.hellaco/`
 (blocked). **Crucially: permissions are engine-enforced** — `PermissionGate.check_command/check_path`
 block actions *before* execution; only an advisory tier/folder **summary** is injected into the
 prompt, **not** the full blocked-paths/commands policy. So the agent cannot read and "reason around"
@@ -223,7 +223,7 @@ and there is **no content version history** (only an in-file `::changelog` + sem
 - **8a/8b fix:** `upsert_skill` write made **atomic** (temp + `os.replace`).
 - **8c versioning:** new `core/og_history.py` — **append-only** `<skills_dir>/.og-history/<name>.jsonl`
   (`{version, utc-timestamp, author: human|agent, summary, sha256, content}`), wired into
-  `upsert_skill` (author=`agent`). CLI `hachi og rollback <name> --version N` (wave 2, records
+  `upsert_skill` (author=`agent`). CLI `hellaco og rollback <name> --version N` (wave 2, records
   author=`human`). UI history view (wave 2 / tracked TODO).
 
 **Why.** [ADR] **Permissions stay out of the prompt; history stays append-only and out of agent reach.**
@@ -393,7 +393,7 @@ on `usage.updated` + `session.chat.completed` (A8 emits field, A7 populates, A1 
 > regenerated and re-typechecked clean.
 
 - **Frontend:** `tsc --noEmit` clean; **56 vitest tests pass**; `vite build` succeeds (199 modules).
-- **OpenAPI contract:** schema re-exported (`hachi gateway-openapi`), `schema.d.ts` regenerated
+- **OpenAPI contract:** schema re-exported (`hellaco gateway-openapi`), `schema.d.ts` regenerated
   (`generate:api`, +128 lines for the new routes/shapes), frontend **re-typechecks clean against the new
   schema**. (The regenerated `schema.d.ts` is an intentional, committable change — `check:api` "diff" is expected.)
 - **Backend lint:** `ruff check src tests` — **all checks pass**.
@@ -422,7 +422,7 @@ on `usage.updated` + `session.chat.completed` (A8 emits field, A7 populates, A1 
 - **Lesson:** parallel lanes must be regression-tested against the *whole* suite, not just their own new
   tests — isolated green is necessary but not sufficient. The first full run is what caught all 17.
 - **Live integration proof:** exporting the OpenAPI schema imports the entire gateway cleanly (all lanes
-  integrate), and the run shows the **`TOKOBOROS_*`→`HACHI_*` shim firing** on the real `.env` with the
+  integrate), and the run shows the **`TOKOBOROS_*`→`HELLACO_*` shim firing** on the real `.env` with the
   expected deprecation warnings (Issue 6d verified live).
 
 ## Tracked follow-ups (`TODO`)
@@ -430,7 +430,7 @@ on `usage.updated` + `session.chat.completed` (A8 emits field, A7 populates, A1 
 - `TODO(issue1)`: full server-side session re-boot-on-resume (current fix makes `session_state` SQLite-tolerant + returns a typed `session_expired`; the frontend then resumes/creates cleanly).
 - `TODO(issue9)`: modality-tagged daily ledger for a true per-session voice/text/image cost split.
 - `TODO(issue10)`: cosine write-time dedup for paraphrases; bound/TTL `delegation_log`. (LRU eviction for `core_memory` is done: recall stamps `last_accessed`, `prune_core_memory` evicts least recently used first.)
-- `TODO(issue8c)`: gateway route + UI view for `.og` version history (CLI `hachi og history`/`rollback` shipped; the append-only store + engine wiring shipped).
+- `TODO(issue8c)`: gateway route + UI view for `.og` version history (CLI `hellaco og history`/`rollback` shipped; the append-only store + engine wiring shipped).
 - Voice provider/hardware limits (documented, not code-fixable): Whisper is batch-only (mitigate via Groq `whisper-large-v3-turbo` through `stt_base_url`); OpenAI/ElevenLabs TTS buffer server-side until they expose `synthesize_stream`; energy-RMS VAD is noise-sensitive (a WASM VAD like Silero is the upgrade path).
 
 ---
@@ -486,7 +486,7 @@ The Vite dev server (HMR) does pick up frontend edits live, but it was talking t
 
 ### Frontend: retry / cross-section leak / title / session list
 - **Retry returned the *previous/unrelated* response + duplicated the user message.** `handleRetry`
-  called `startTask` (which appends a fresh you/hachi pair), and — the real correctness bug — SSE
+  called `startTask` (which appends a fresh you/hellaco pair), and — the real correctness bug — SSE
   events were applied to the global store with **no session scoping**, so a stale stream (or a
   query from another screen) rendered into the current chat (the "Aditya Dhanraj" leak). Fixes:
   new `store.retryLastMessage()` that resets the failed bubble in place (no duplicate); and a
@@ -552,7 +552,7 @@ happens. Closed in three layers.
   `INSERT OR IGNORE` = first-write-wins, survives restart) + `get/save_idempotent_response`. The
   route reads `Idempotency-Key` (header preferred, `idempotency_key` body field fallback), replays
   the stored response on a hit, and persists **only on success** (`send_message` raises on failure →
-  left retryable). Frontend keys each turn on the stable assistant-bubble id (`turn-${hachiMsgId}`);
+  left retryable). Frontend keys each turn on the stable assistant-bubble id (`turn-${hellacoMsgId}`);
   `retryLastMessage` already reuses that id, so a retry/double-submit replays server-side with zero
   extra state. `control_plane` untouched (uses injected callbacks, no store handle) — store resolved
   in the route via the existing `ProcessSharedServices` pattern (`_resolve_session_store`, patchable).
@@ -628,7 +628,7 @@ changed modules; OpenAPI + frontend contract regenerated and consistent.
 ### P0-4 — making the Docker self-host recipe actually run (`frontend/` + `Dockerfile` + compose + CI)
 - **Found:** `docker compose up` failed on first invocation. (1) `frontend` service built `./frontend`
   with `dockerfile: Dockerfile` — which **did not exist** → immediate build failure. (2) The backend
-  runs non-root `USER hachi` (uid 10001) but volumes mounted to `/root/.config/hachi` etc. — paths the
+  runs non-root `USER hellaco` (uid 10001) but volumes mounted to `/root/.config/hellaco` etc. — paths the
   non-root user **cannot write**. (3) `test_docker_assets.py` only asserted the string `"8787"` was
   present, so CI was falsely green over all of it.
 - **Changed:**
@@ -640,17 +640,17 @@ changed modules; OpenAPI + frontend contract regenerated and consistent.
     browser never holds it), and `proxy_buffering off` keeps SSE streaming. SPA `try_files` fallback
     for client-side routing.
   - **writable volumes:** switched the four backend volumes from `/root/...` bind mounts to **named
-    volumes** targeting `/home/hachi/...` (the platformdirs paths for that user). The Dockerfile now
-    pre-creates those XDG dirs `chown`ed to `hachi`, so each named volume **inherits hachi ownership**
+    volumes** targeting `/home/hellaco/...` (the platformdirs paths for that user). The Dockerfile now
+    pre-creates those XDG dirs `chown`ed to `hellaco`, so each named volume **inherits hellaco ownership**
     on first init and the non-root user can write. (A host bind mount would be created root-owned and
     re-break writes — hence named volumes, the standard non-root pattern.)
   - **honest tests + CI:** replaced the string-only `test_docker_assets.py` with 10 structural guards
-    (frontend Dockerfile exists/builds/serves; volumes target `/home/hachi` not `/root`; named volumes
+    (frontend Dockerfile exists/builds/serves; volumes target `/home/hellaco` not `/root`; named volumes
     declared; Dockerfile pre-creates+chowns the dirs; nginx proxies `/api` with prefix-strip + token +
     SSE; entrypoint reads the secret). Added a `docker-smoke` CI job (`docker compose config` +
     `docker compose build` of **both** images) so a missing/broken Dockerfile can't pass green again.
-  - `.gitignore`: ignore `.hachi/` (holds the local gateway-token secret).
-- **Verification:** `docker compose config` **valid** (volumes resolve to `/home/hachi`, both contexts
+  - `.gitignore`: ignore `.hellaco/` (holds the local gateway-token secret).
+- **Verification:** `docker compose config` **valid** (volumes resolve to `/home/hellaco`, both contexts
   build); compose + ci YAML parse-validated; 10 structural tests green. A live `docker compose build`
   could **not** be run locally — Docker Desktop's Linux engine went down mid-session — so the live
   build is verified by the new `docker-smoke` CI job (stable Linux Docker), exactly the audit's
@@ -664,7 +664,7 @@ changed modules; OpenAPI + frontend contract regenerated and consistent.
   (a different import order, a non-CLI entrypoint, or a `.env` in a directory the loader didn't read)
   was **never seen**: every Google tool failed "Missing GOOGLE_CLIENT_ID" despite being configured.
   Two compounding gaps: (a) `register_google_tools` gated the real-vs-stub decision on bare
-  `os.environ`, and (b) `hachi setup` persists keys to `config_dir/.env`, but the startup loader only
+  `os.environ`, and (b) `hellaco setup` persists keys to `config_dir/.env`, but the startup loader only
   read `cwd/.env` — so a wizard-configured credential was written to disk and never loaded next run.
 - **Changed (three layers, so "configure → it works" is reliably true):**
   1. **Lazy resolution** (`oauth.py`): replaced the import-time globals with `_resolve_env()` (read at
@@ -678,10 +678,10 @@ changed modules; OpenAPI + frontend contract regenerated and consistent.
      every other wizard-configured credential (SMTP/Telegram/…) being silently ignored on the next run.
 - **Not changed (by design):** the first-time consent still uses the local-server browser flow
   (`webbrowser.open` + loopback redirect). On a headless gateway the intended path is to run
-  `hachi auth google` once (browser, consent, token persisted); the gateway then uses the saved token
+  `hellaco auth google` once (browser, consent, token persisted); the gateway then uses the saved token
   and refreshes silently. A first Google call in a headless context with no saved token still blocks
   ~120 s on the browser flow — noted as a follow-up (a non-interactive guard that returns
-  "run `hachi auth google`" instead of hanging).
+  "run `hellaco auth google`" instead of hanging).
 - **Tests (9):** 4 oauth regression (value set after import is resolved; env beats .env; .env
   fallback; dotenv parsing) + updated 4 patch sites to the resolver + 4 "no-credentials" stub tests
   now force the resolver to None (clearing only `os.environ` no longer suffices in a repo that ships a
@@ -705,8 +705,8 @@ of the backlog is the roadmapped P1 tier). Both closed:
   contact, file upload) are reversible and can adopt the same one-line pattern later.*
 - **Headless first-auth fail-fast.** A first Google call in the gateway with no saved token used to
   open a browser + block ~120 s on a dead loopback redirect. The `gateway`/`serve` server now
-  `setdefault`s `HACHI_OAUTH_NONINTERACTIVE=1`; `_run_google_browser_flow` checks it and raises a clear
-  "run `hachi auth google`" error immediately. `hachi auth google` runs in its own interactive process
+  `setdefault`s `HELLACO_OAUTH_NONINTERACTIVE=1`; `_run_google_browser_flow` checks it and raises a clear
+  "run `hellaco auth google`" error immediately. `hellaco auth google` runs in its own interactive process
   (flag unset) so the real consent still works. Gotcha caught: `test_cli_gateway_command` invokes the
   `gateway` command → sets the flag **process-wide** for the suite, so the existing browser-flow tests
   were made hermetic (`delenv`).
@@ -725,7 +725,7 @@ of the backlog is the roadmapped P1 tier). Both closed:
 
 - **Changed:**
 
-  1. **`src/hachi/core/routing/classifier.py` (new):** Pure `classify_turn_capability(user_input: str)
+  1. **`src/hellaco/core/routing/classifier.py` (new):** Pure `classify_turn_capability(user_input: str)
      -> Capability` function. No LLM calls. Rules (top-to-bottom, first match wins):
      - **LONG\_CONTEXT** — prompt ≥ 16 000 chars (~4 000 tokens) OR long-doc phrase detected
        ("entire file", "whole codebase", "all pages", "full document", etc.).
@@ -741,7 +741,7 @@ of the backlog is the roadmapped P1 tier). Both closed:
      - **REASONING (default)** — all other turns (REASONING is the widest capability net:
        all Anthropic models support it so the router always has candidates).
 
-  2. **`src/hachi/core/loop.py`:**
+  2. **`src/hellaco/core/loop.py`:**
      - Added `self._turn_client: BaseLLMClient = llm_client` instance attribute (set in `__init__`,
        default = `llm_client` so router=None path is byte-for-byte unchanged).
      - Added `_resolve_turn_client(user_input)` method: calls `router.new_turn()` (clears the A12
@@ -772,12 +772,12 @@ of the backlog is the roadmapped P1 tier). Both closed:
   - `uv run pytest tests/test_hot_path_routing.py tests/test_e2e_loop.py tests/test_routing_compat.py
     tests/test_routing_router.py tests/test_routing_capability.py tests/test_routing_policy.py
     tests/test_provider_registry.py tests/test_routing_registry.py -q` → **119 passed / 0 failed**.
-  - `uv run ruff check src/hachi/core/loop.py src/hachi/core/routing/classifier.py
+  - `uv run ruff check src/hellaco/core/loop.py src/hellaco/core/routing/classifier.py
     tests/test_hot_path_routing.py` → **All checks passed**.
   - `uv run ruff format --check` (same three files) → **already formatted / clean**.
-  - `uv run mypy src/hachi/core/loop.py --ignore-missing-imports` → **10 errors (baseline = 10,
+  - `uv run mypy src/hellaco/core/loop.py --ignore-missing-imports` → **10 errors (baseline = 10,
     no new errors introduced)**.
-  - `uv run mypy src/hachi/gateway/orchestrator.py --ignore-missing-imports` → **34 errors (baseline =
+  - `uv run mypy src/hellaco/gateway/orchestrator.py --ignore-missing-imports` → **34 errors (baseline =
     34, untouched)**.
 
 ---
@@ -792,7 +792,7 @@ caps in `core/loop.py` were enforced (`_budget_exceeded` / `_turn_budget_exceede
 the calendar-day cap was silently ignored.
 
 **Changed.**
-- `src/hachi/gateway/orchestrator.py` — three minimal edits:
+- `src/hellaco/gateway/orchestrator.py` — three minimal edits:
   1. Added `_max_daily_cost_usd: float | None = None` instance attribute to
      `AgentSession.__init__` with a comment noting the P1-3 source.
   2. Added `AgentSession._daily_cap_exceeded() -> str | None` helper (before
@@ -804,9 +804,9 @@ the calendar-day cap was silently ignored.
      `[BUDGET LIMIT REACHED] daily cost cap reached (~$X.XXXX >= $Y.YY)` — same format
      as `loop.py`'s per-session/per-turn refusals.
   4. In `boot_agent`: reads `max_daily_cost_usd` from `limits_cfg` /
-     `HACHI_MAX_DAILY_COST_USD` env (same pattern as session/turn caps), assigns to
+     `HELLACO_MAX_DAILY_COST_USD` env (same pattern as session/turn caps), assigns to
      `session._max_daily_cost_usd` after `set_session_store`.
-  5. Added `BUDGET_EXCEEDED` import from `hachi.core.runtime_events`.
+  5. Added `BUDGET_EXCEEDED` import from `hellaco.core.runtime_events`.
 - `tests/test_daily_cap_enforcement.py` — new file; 12 focused tests covering all cases:
   cap not set / zero / store None (all return None), under cap, at cap, over cap, store
   read error (fail-open), date key alignment, and `_chat_impl_inner` refusal message +
@@ -821,8 +821,8 @@ runtime event taxonomy — no new event invented.
 **Verify.**
 ```
 uv run pytest tests/test_daily_cap_enforcement.py tests/test_daily_spend_ledger.py -q
-uv run ruff check src/hachi/gateway/orchestrator.py
-uv run mypy src/hachi/gateway/orchestrator.py --ignore-missing-imports
+uv run ruff check src/hellaco/gateway/orchestrator.py
+uv run mypy src/hellaco/gateway/orchestrator.py --ignore-missing-imports
 ```
 
 ---
@@ -838,20 +838,20 @@ full LLM and tool costs after the user hit Stop. There was also no HTTP route to
 a mid-turn cancellation explicitly.
 
 **Decided/Changed.**
-1. **`GatewayControlPlane.__init__`** (`src/hachi/gateway/control_plane.py`) — added
+1. **`GatewayControlPlane.__init__`** (`src/hellaco/gateway/control_plane.py`) — added
    `on_interrupt: Callable[[str], dict[str, Any]] | None = None` parameter (stored as
    `self._on_interrupt`), mirroring the existing `on_chat`/`on_connect` callback pattern.
 2. **`GatewayControlPlane.interrupt(session_id)`** — new public method: checks that the
    session is live (returns `{"interrupted": False}` if not), then calls `_on_interrupt`
    if wired (swallows handler exceptions so it never leaks a 5xx). Always returns
    `dict[str, Any]` with a single `"interrupted"` bool key.
-3. **`_InProcessGatewayRuntime.interrupt_session(session_id)`** (`src/hachi/cli/main.py`)
+3. **`_InProcessGatewayRuntime.interrupt_session(session_id)`** (`src/hellaco/cli/main.py`)
    — new method: looks up the `AgentSession` by session_id under `_agents_lock`, calls
    `agent.loop.cancel()` (thread-safe), returns `{"interrupted": True/False}`.
-4. **`_build_gateway_control_plane`** (`src/hachi/cli/main.py`) — wires
+4. **`_build_gateway_control_plane`** (`src/hellaco/cli/main.py`) — wires
    `on_interrupt=runtime.interrupt_session if runtime else None` (one new line, matching
    the pattern of the 30+ other callbacks in that function).
-5. **`POST /sessions/{session_id}/interrupt`** (`src/hachi/gateway/fastapi_app.py`) —
+5. **`POST /sessions/{session_id}/interrupt`** (`src/hellaco/gateway/fastapi_app.py`) —
    new route; uses the same `_check_session_ownership` + `_require_auth` as every other
    `/sessions/{id}` route; returns `SessionInterruptResponse` (new `BaseModel`). Returns
    200 with `{"interrupted": false}` for non-live sessions (safe, never 404/500).
@@ -863,7 +863,7 @@ a mid-turn cancellation explicitly.
    fires `POST /sessions/{id}/interrupt` as a fire-and-forget (`catch(() => void 0)`)
    before calling `abortSse()`, so the Stop button explicitly stops the server-side
    worker thread even when SSE disconnect detection lags.
-8. **OpenAPI** — `openapi/hachi-openapi.json` and `frontend/src/lib/data/schema.d.ts`
+8. **OpenAPI** — `openapi/hellaco-openapi.json` and `frontend/src/lib/data/schema.d.ts`
    regenerated to include the new route and `SessionInterruptResponse` schema.
 9. **Tests** — `tests/test_gateway_interrupt.py` (new, 13 tests): control-plane unit
    tests (handler called, unknown-session safe, no-runtime safe, handler-exception safe),
@@ -881,10 +881,10 @@ lag by one poll interval.
 **Verify.**
 ```
 uv run pytest tests/test_gateway_interrupt.py tests/test_gateway_control_plane.py tests/test_loop_backstop_cancel.py tests/test_session_ownership.py -q
-uv run ruff check src/hachi/gateway/control_plane.py src/hachi/gateway/fastapi_app.py src/hachi/cli/main.py tests/test_gateway_interrupt.py
-uv run ruff format --check src/hachi/gateway/control_plane.py src/hachi/gateway/fastapi_app.py src/hachi/cli/main.py tests/test_gateway_interrupt.py
-uv run mypy src/hachi/gateway/fastapi_app.py --ignore-missing-imports   # must be 0
-uv run mypy src/hachi/gateway/control_plane.py --ignore-missing-imports  # must be 0
+uv run ruff check src/hellaco/gateway/control_plane.py src/hellaco/gateway/fastapi_app.py src/hellaco/cli/main.py tests/test_gateway_interrupt.py
+uv run ruff format --check src/hellaco/gateway/control_plane.py src/hellaco/gateway/fastapi_app.py src/hellaco/cli/main.py tests/test_gateway_interrupt.py
+uv run mypy src/hellaco/gateway/fastapi_app.py --ignore-missing-imports   # must be 0
+uv run mypy src/hellaco/gateway/control_plane.py --ignore-missing-imports  # must be 0
 npm run --prefix frontend typecheck   # must be 0
 ```
 
@@ -903,7 +903,7 @@ from MCP server '...'"`) that the loop treated as a successful tool result
 (`is_error=False`), hiding failures from the LLM and the operator view.
 
 **Decided/Changed.**
-1. **`src/hachi/core/mcp_client.py`** — Added:
+1. **`src/hellaco/core/mcp_client.py`** — Added:
    - Three new imports at top: `MCPError`, `HealthRecorder + RetryPolicy + resilient_call`.
    - `_MCPTimeoutError(TimeoutError)` — private exception for transport-dead/no-response
      cases; `TimeoutError` base ensures `resilience._is_transient` recognises it as
@@ -950,9 +950,9 @@ to the old `call_tool` (same return value, same truncation logic).
 **Verify.**
 ```
 PYTHONPATH=src uv run --with pytest --no-project pytest tests/test_mcp_resilience.py tests/test_mcp_transport_and_config.py tests/test_mcp_client_timeout.py tests/test_mcp_injection_guard.py -q
-uv run ruff check src/hachi/core/mcp_client.py tests/test_mcp_resilience.py
-uv run ruff format --check src/hachi/core/mcp_client.py tests/test_mcp_resilience.py
-uv run mypy src/hachi/core/mcp_client.py src/hachi/core/resilience.py src/hachi/core/errors.py --ignore-missing-imports   # 0 errors across all three
+uv run ruff check src/hellaco/core/mcp_client.py tests/test_mcp_resilience.py
+uv run ruff format --check src/hellaco/core/mcp_client.py tests/test_mcp_resilience.py
+uv run mypy src/hellaco/core/mcp_client.py src/hellaco/core/resilience.py src/hellaco/core/errors.py --ignore-missing-imports   # 0 errors across all three
 ```
 
 ---
@@ -969,7 +969,7 @@ Key Decisions / Active State / Blocked).
 
 **Changed.**
 
-- `src/hachi/core/memory.py` — 3 logical edits:
+- `src/hellaco/core/memory.py` — 3 logical edits:
   1. Added `import threading` to the import block.
   2. Added `self._history_lock: threading.Lock = threading.Lock()` in `__init__` with a
      comment explaining the concurrency contract.
@@ -1016,9 +1016,9 @@ rather than the dense checkpoint the background job worked to produce.
 **Verify.**
 ```
 uv run pytest tests/test_compaction_summary_applyback.py tests/test_conversation_memory.py tests/test_memory_tools_queue.py tests/test_p2_02_job_queue.py tests/test_g3_compaction.py tests/test_memory_fixes.py -q
-uv run ruff check src/hachi/core/memory.py tests/test_compaction_summary_applyback.py
-uv run ruff format --check src/hachi/core/memory.py tests/test_compaction_summary_applyback.py
-uv run mypy src/hachi/core/memory.py --ignore-missing-imports  # 16 errors before, 16 errors after
+uv run ruff check src/hellaco/core/memory.py tests/test_compaction_summary_applyback.py
+uv run ruff format --check src/hellaco/core/memory.py tests/test_compaction_summary_applyback.py
+uv run mypy src/hellaco/core/memory.py --ignore-missing-imports  # 16 errors before, 16 errors after
 ```
 
 Results (2026-06-24): 4/4 new tests pass; 231/231 memory+compact+job tests pass;
@@ -1037,16 +1037,16 @@ silently dropped. `handle_extract_fact` in `job_handlers.py` existed as a stub s
 no actual extraction. `JobContext.llm_client` and `JobContext.memory_writer` fields were absent.
 
 **Changed.**
-1. **`src/hachi/core/memory.py`** — Added module-level `extract_facts(text, *, vault, llm_client,
+1. **`src/hellaco/core/memory.py`** — Added module-level `extract_facts(text, *, vault, llm_client,
    memory_writer=None, session_id="") -> str` containing the shared extraction core (flat JSON-bucket
    path and M1 typed tool-call path). Both `_run_fact_extraction` and `_run_typed_extraction` now
    delegate to it. `sync_turn` with a queue now enqueues `Job(handler_name="extract_fact",
    payload={"session_id": str, "text": str, "typed": bool})` — no `func=`, no closures.
 
-2. **`src/hachi/core/runtime/job_handlers.py`** — `JobContext` gains `llm_client` and
+2. **`src/hellaco/core/runtime/job_handlers.py`** — `JobContext` gains `llm_client` and
    `memory_writer` fields. `build_job_context` resolves: (a) vault via `get_memory_vault()`,
    (b) LLM client via `memory_vault._get_llm_client()` (the module-level singleton used by the
-   vault itself), (c) MemoryWriter via `MemoryWriter(get_hachi_paths().memory_dir)` only when
+   vault itself), (c) MemoryWriter via `MemoryWriter(get_hellaco_paths().memory_dir)` only when
    `typed=True`. All three accept injected factory callables for test isolation.
    `handle_extract_fact` is now real: resolves context, guards against None vault/client (returns
    `"skipped:..."` — never raises), calls `extract_facts`, catches LLM exceptions (returns
@@ -1082,9 +1082,9 @@ handler calls `extract_facts` once inside a single try/except.
 **Verify.**
 ```
 PYTHONPATH=src uv run --with pytest --no-project pytest tests/test_durable_fact_extraction.py tests/test_memory_tools_queue.py tests/test_p2_02_job_queue.py tests/test_conversation_memory.py tests/test_durable_store.py tests/test_durable_waits.py tests/test_job_queue.py tests/test_memory_fixes.py tests/test_memory_loud_failures.py tests/test_memory_reliability.py -q
-uv run ruff check src/hachi/core/memory.py src/hachi/core/runtime/job_handlers.py tests/test_durable_fact_extraction.py tests/test_memory_tools_queue.py
-uv run ruff format --check src/hachi/core/memory.py src/hachi/core/runtime/job_handlers.py tests/test_durable_fact_extraction.py tests/test_memory_tools_queue.py
-uv run mypy src/hachi/core/memory.py src/hachi/core/runtime/job_handlers.py --ignore-missing-imports
+uv run ruff check src/hellaco/core/memory.py src/hellaco/core/runtime/job_handlers.py tests/test_durable_fact_extraction.py tests/test_memory_tools_queue.py
+uv run ruff format --check src/hellaco/core/memory.py src/hellaco/core/runtime/job_handlers.py tests/test_durable_fact_extraction.py tests/test_memory_tools_queue.py
+uv run mypy src/hellaco/core/memory.py src/hellaco/core/runtime/job_handlers.py --ignore-missing-imports
 ```
 
 Results (2026-06-24): 120/120 tests pass; ruff check + format clean; mypy before=18 errors (16+2),
@@ -1094,20 +1094,20 @@ after=15 (13+2) — net improvement of 3 (refactored methods removed some pre-ex
 
 ### P1-9 — backup/restore CLI + Windows CI + GitHub connector
 
-#### Part A — `hachi backup` / `hachi restore` CLI
+#### Part A — `hellaco backup` / `hellaco restore` CLI
 
 **Found.** `SessionStore.backup(dest)` existed (core/session_store.py:862) with no callers and no
 CLI entry point. The memory vault (ChromaDB at `paths.chroma_dir`) had no backup path at all. Users
 had no supported way to protect or recover their session history or memory vault.
 
 **Changed.**
-- `src/hachi/cli/main.py`: Added `@app.command("backup")` and `@app.command("restore")`.
-  - `hachi backup [--dest <dir>]`: creates `<dest>/hachi-backup-<YYYYMMDD-HHMMSS>/` containing
+- `src/hellaco/cli/main.py`: Added `@app.command("backup")` and `@app.command("restore")`.
+  - `hellaco backup [--dest <dir>]`: creates `<dest>/hellaco-backup-<YYYYMMDD-HHMMSS>/` containing
     (1) `sessions.db` via `SessionStore.backup()` (online hot-backup, safe with a running gateway),
     (2) `chroma_vault/` via `shutil.copytree`, (3) `settings.toml` + `device-permissions.og`.
     `.env` files are **explicitly excluded** (contain secrets) — the output states this clearly.
     Default dest: `<state_dir>/backups/`.
-  - `hachi restore <src> [--yes]`: copies `sessions.db` back via `shutil.copy2` and replaces the
+  - `hellaco restore <src> [--yes]`: copies `sessions.db` back via `shutil.copy2` and replaces the
     live `chroma_vault/` via `shutil.rmtree` + `copytree`. Requires `--yes` or interactive
     confirmation; refuses cleanly on cancel. Exits 1 with a clear message if src is missing.
 - `tests/test_backup_restore.py`: 11 tests covering backup creates files (sessions.db round-trip via
@@ -1136,17 +1136,17 @@ Windows-specific path guards already exist; CI should verify they stay working.
 #### Part C — phantom GitHub connector removed
 
 **Found.** `connector_registry.py` registered a full GitHub OAuth2 `ConnectorSpec` (id="github")
-with authorize/token URLs and env-var mappings, but there is no `src/hachi/integrations/github/`
+with authorize/token URLs and env-var mappings, but there is no `src/hellaco/integrations/github/`
 backend and no GitHub tool. A user who clicked "Connect GitHub" in the UI would complete the OAuth
 flow and then have nothing to use it with — a dead UI affordance.
 
 **Decision: REMOVED the registration** (clean removal was straightforward — no deep entanglement).
 
 **Changed.**
-- `src/hachi/integrations/connector_registry.py`: Removed the `github` `ConnectorDef` from
+- `src/hellaco/integrations/connector_registry.py`: Removed the `github` `ConnectorDef` from
   `CONNECTORS` and the `"github"` entry from `OAUTH2_CLIENT_ID_ALIASES`. Updated the module
   docstring table to remove the github rows and added a NOTE explaining the intentional absence
-  (add back once `src/hachi/integrations/github/` exists).
+  (add back once `src/hellaco/integrations/github/` exists).
 - `tests/test_oauth_integrations.py`: Updated `test_all_connectors_have_ids` to assert
   `"github" not in ids` (with explanatory comment) and lowered the minimum connector count from 5
   to 4. Replaced the github-specific `test_status_configured_when_creds_present_but_no_token` test
@@ -1165,9 +1165,9 @@ until the frontend is updated or GitHub tools are implemented).
 **Verify.**
 ```
 uv run pytest tests/test_backup_restore.py tests/test_oauth_integrations.py -q
-uv run ruff check src/hachi/cli/main.py src/hachi/integrations/connector_registry.py tests/test_backup_restore.py tests/test_oauth_integrations.py
-uv run ruff format --check src/hachi/cli/main.py src/hachi/integrations/connector_registry.py tests/test_backup_restore.py tests/test_oauth_integrations.py
-uv run mypy src/hachi/cli/main.py src/hachi/integrations/connector_registry.py --ignore-missing-imports
+uv run ruff check src/hellaco/cli/main.py src/hellaco/integrations/connector_registry.py tests/test_backup_restore.py tests/test_oauth_integrations.py
+uv run ruff format --check src/hellaco/cli/main.py src/hellaco/integrations/connector_registry.py tests/test_backup_restore.py tests/test_oauth_integrations.py
+uv run mypy src/hellaco/cli/main.py src/hellaco/integrations/connector_registry.py --ignore-missing-imports
 python -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml')); print('ci.yml OK')"
 ```
 
@@ -1189,7 +1189,7 @@ tool accepted the old flat `{content, category}` list and the old vault category
 
 **Changed.**
 
-- **`src/hachi/core/user_profile.py`** — new module; zero additions to existing files:
+- **`src/hellaco/core/user_profile.py`** — new module; zero additions to existing files:
   - `PROFILE_CATEGORIES = frozenset({"identity","preferences","routines","knowledge"})` — the
     four P1-7 schema buckets.
   - `_resolve_read_category(vault_category)` — maps old vault categories (name→identity,
@@ -1211,7 +1211,7 @@ tool accepted the old flat `{content, category}` list and the old vault category
     - `export() -> dict` — returns `{profile: grouped, corrections: all log entries, stats: vault
       capacity}`.
 
-- **`src/hachi/tools/memory_tools.py`** — minimal additions only:
+- **`src/hellaco/tools/memory_tools.py`** — minimal additions only:
   - `register_memory_tools` signature extended with optional `profile_store=None`; auto-builds a
     `UserProfileStore` from the live vault when omitted (backward-compat — existing callers pass
     zero new args).
@@ -1247,9 +1247,9 @@ and continue to write the old category strings; they and the new tool coexist wi
 **Verify.**
 ```
 PYTHONPATH=src uv run --with pytest --no-project pytest tests/test_user_profile_store.py tests/test_memory_tools_queue.py tests/test_conversation_memory.py -q
-uv run ruff check src/hachi/core/user_profile.py src/hachi/tools/memory_tools.py tests/test_user_profile_store.py
-uv run ruff format --check src/hachi/core/user_profile.py src/hachi/tools/memory_tools.py tests/test_user_profile_store.py
-uv run mypy src/hachi/core/user_profile.py src/hachi/tools/memory_tools.py --ignore-missing-imports
+uv run ruff check src/hellaco/core/user_profile.py src/hellaco/tools/memory_tools.py tests/test_user_profile_store.py
+uv run ruff format --check src/hellaco/core/user_profile.py src/hellaco/tools/memory_tools.py tests/test_user_profile_store.py
+uv run mypy src/hellaco/core/user_profile.py src/hellaco/tools/memory_tools.py --ignore-missing-imports
 ```
 
 ---
@@ -1270,17 +1270,17 @@ principals would share one memory store → cross-user PII recall and profile co
 **Changed (action a only — documentation + comment seams; NO behavioral change).**
 
 - **`README.md`**: Added a prominent "Security model / single-tenant" subsection (before the
-  Configuration section) stating that Hachi is a single-operator product, that ChromaDB collections
+  Configuration section) stating that Hellaco is a single-operator product, that ChromaDB collections
   are shared per-install, that `account_id` namespacing exists but is unplumbed, and explicitly
   warning against adding a second principal without wiring `account_id` first.
 - **`SECURITY.md`**: Added a "Trust model" section (before "Security Architecture Notes") with the
   same constraint, the explicit do-not-add-second-user warning, the two required wiring steps
   (`MemoryVault` constructor + `ProcessSharedServices` fingerprint), and a reference to the vault
   `account_id` seam (ADV-023).
-- **`src/hachi/gateway/orchestrator.py`** (line ~1263): Extended the `principal="session"` comment
+- **`src/hellaco/gateway/orchestrator.py`** (line ~1263): Extended the `principal="session"` comment
   with a SINGLE-TENANT block explaining the unplumbed state and what must be done before a second
   principal is added — so a future developer wiring multi-tenant sees the warning at the code.
-- **`src/hachi/core/memory_vault.py`** (`__init__`, line ~302): Added a SINGLE-TENANT comment
+- **`src/hellaco/core/memory_vault.py`** (`__init__`, line ~302): Added a SINGLE-TENANT comment
   block before the `resolved_account` assignment — the exact construction site where `account_id`
   would be wired — with the same warning and cross-references.
 
@@ -1297,8 +1297,8 @@ singleton. This is non-trivial and out of scope for the current hardening pass.
 
 **Verify.**
 ```
-uv run ruff check src/hachi/gateway/orchestrator.py src/hachi/core/memory_vault.py
-uv run mypy src/hachi/gateway/orchestrator.py src/hachi/core/memory_vault.py --ignore-missing-imports
+uv run ruff check src/hellaco/gateway/orchestrator.py src/hellaco/core/memory_vault.py
+uv run mypy src/hellaco/gateway/orchestrator.py src/hellaco/core/memory_vault.py --ignore-missing-imports
 PYTHONPATH=src uv run --with pytest --no-project pytest tests/test_memory_vault.py -q
 ```
 
@@ -1316,7 +1316,7 @@ the provider context window BEFORE the count limit (30 messages) was reached. Th
 **Changed.**
 
 *Files changed:*
-- `src/hachi/core/memory.py` — token-budget implementation
+- `src/hellaco/core/memory.py` — token-budget implementation
 - `tests/test_token_window_management.py` — 12 new tests (all green)
 
 *Changes:*
@@ -1327,7 +1327,7 @@ the provider context window BEFORE the count limit (30 messages) was reached. Th
 2. **Constructor param** `max_active_tokens: int | None = None` added to `MemoryManager.__init__`.
    Resolution order (highest to lowest priority):
    - Explicit constructor arg
-   - `HACHI_MAX_ACTIVE_TOKENS` environment variable
+   - `HELLACO_MAX_ACTIVE_TOKENS` environment variable
    - Module constant `_MAX_ACTIVE_TOKENS`
 
 3. **Token trigger in `add_message`** (fires BEFORE the count trigger so large messages compact
@@ -1367,11 +1367,11 @@ PYTHONPATH=src uv run --with pytest --no-project pytest \
     tests/test_g3_compaction.py -q
 # → 37 passed
 
-uv run ruff check src/hachi/core/memory.py tests/test_token_window_management.py
-uv run ruff format --check src/hachi/core/memory.py tests/test_token_window_management.py
+uv run ruff check src/hellaco/core/memory.py tests/test_token_window_management.py
+uv run ruff format --check src/hellaco/core/memory.py tests/test_token_window_management.py
 # → All checks passed / 2 files already formatted
 
-uv run mypy src/hachi/core/memory.py --ignore-missing-imports
+uv run mypy src/hellaco/core/memory.py --ignore-missing-imports
 # → 11 errors (baseline was 13 — net improvement of 2)
 ```
 
@@ -1392,7 +1392,7 @@ forever in "attempt 1 < max_retries" without ever reaching the exhausted branch.
 
 **Changed.**
 
-*`src/hachi/jobs/queue.py`*
+*`src/hellaco/jobs/queue.py`*
 - Added `DEAD_LETTER = "dead_letter"` to `JobStatus` — semantically: retry-exhausted but handler
   exists; re-driveable.
 - Retry path (`execute_one`): changed `update_status(PENDING)` call to `update_attempt()` for
@@ -1411,17 +1411,17 @@ forever in "attempt 1 < max_retries" without ever reaching the exhausted branch.
 - `update_status` in `SQLiteJobQueue`: clears `_func_table` entry on `DEAD_LETTER` (same as
   `FAILED`/`COMPLETED`/`CANCELLED`).
 
-*`src/hachi/core/runtime_read_models.py`*
+*`src/hellaco/core/runtime_read_models.py`*
 - `RuntimeReadModelStore.consume_event`: added `"job.dead_letter"` alongside `"job.failed"` in
   the failure-projection branch so dead-lettered jobs appear in `failed_jobs()` / the web UI
   "Needs attention" panel.
 
-*`src/hachi/cli/commands/jobs.py`* (new file)
-- `hachi jobs dead-letter`: lists current dead-letter jobs (table or JSON).
-- `hachi jobs redrive`: calls `queue.redrive_dead_letter()`, prints count.
-- Opens the production `SQLiteJobQueue` via `PlatformDirs("hachi", "opengigantic")` / `jobs.db`.
+*`src/hellaco/cli/commands/jobs.py`* (new file)
+- `hellaco jobs dead-letter`: lists current dead-letter jobs (table or JSON).
+- `hellaco jobs redrive`: calls `queue.redrive_dead_letter()`, prints count.
+- Opens the production `SQLiteJobQueue` via `PlatformDirs("hellaco", "opengigantic")` / `jobs.db`.
 
-*`src/hachi/cli/main.py`*
+*`src/hellaco/cli/main.py`*
 - Imports and registers `jobs_app` under `"jobs"`.
 
 *`tests/test_job_queue.py`*
@@ -1432,7 +1432,7 @@ forever in "attempt 1 < max_retries" without ever reaching the exhausted branch.
 A retry-exhausted job represents a transient/resolvable failure (e.g. provider outage, ChromaDB
 unavailable). Silently deleting it after cleanup discards durable work with no recovery path.
 Dead-lettering preserves the job + its payload/error until an operator explicitly re-drives it
-(`hachi jobs redrive`) or until the underlying problem is fixed. Structurally-unexecutable jobs
+(`hellaco jobs redrive`) or until the underlying problem is fixed. Structurally-unexecutable jobs
 (no handler registered) remain terminal FAILED because re-driving them would just fail again.
 
 **Verify.**
@@ -1441,15 +1441,15 @@ PYTHONPATH=src uv run --with pytest --no-project pytest \
     tests/test_job_dead_letter.py tests/test_p2_02_job_queue.py tests/test_job_queue.py -q
 # → 41 passed
 
-uv run ruff check src/hachi/jobs/queue.py src/hachi/cli/main.py \
-    src/hachi/cli/commands/jobs.py src/hachi/core/runtime_read_models.py \
+uv run ruff check src/hellaco/jobs/queue.py src/hellaco/cli/main.py \
+    src/hellaco/cli/commands/jobs.py src/hellaco/core/runtime_read_models.py \
     tests/test_job_dead_letter.py tests/test_job_queue.py
 # → All checks passed
 
-uv run mypy src/hachi/jobs/queue.py --ignore-missing-imports
+uv run mypy src/hellaco/jobs/queue.py --ignore-missing-imports
 # → 3 errors (unchanged from baseline)
 
-uv run mypy src/hachi/cli/main.py --ignore-missing-imports
+uv run mypy src/hellaco/cli/main.py --ignore-missing-imports
 # → 122 errors (unchanged from baseline)
 ```
 
@@ -1461,7 +1461,7 @@ uv run mypy src/hachi/cli/main.py --ignore-missing-imports
 `tests/test_prompt_composer.py` only asserted structural shape (ordering, section headers,
 which fragments appear in cacheable vs dynamic split) — it used a hardcoded `_BRAIN =
 "STABLE_BRAIN_CONTENT"` fixture and never touched the shipped `brain.og`.  Deleting any
-constraint line from `src/hachi/default_skills/brain.og` would not fail any test.
+constraint line from `src/hellaco/default_skills/brain.og` would not fail any test.
 
 **Changed.**
 Added `tests/test_brain_constraints.py` (11 new tests; 0 source file changes).
@@ -1516,20 +1516,20 @@ uv run ruff format --check tests/test_brain_constraints.py
 ### P2-11 — deep readiness probe + compose healthcheck
 
 **Found.**
-`_gateway_readiness_probe()` in `src/hachi/cli/main.py` (line ~2028) only checked that
+`_gateway_readiness_probe()` in `src/hellaco/cli/main.py` (line ~2028) only checked that
 two files exist (`global_config_toml`, `permissions_file`).  A gateway with no provider
 API key, an unwritable session-store directory, or a dead job-worker thread still
-reported `"ready": true`.  `docker-compose.yml` had no `healthcheck` for the `hachi`
+reported `"ready": true`.  `docker-compose.yml` had no `healthcheck` for the `hellaco`
 service — Docker could not distinguish a broken gateway from a healthy one.
 
 **Changed.**
 
 | File | Change |
 |------|--------|
-| `src/hachi/cli/main.py` | `_gateway_readiness_probe` now returns `(bool, list[str], dict[str, str])` with five checks. Added `_GATEWAY_RESIDENT_WORKER` module-level slot; `_InProcessGatewayRuntime._boot_session_agent` populates it after agent boot so the probe can inspect worker liveness without coupling to the runtime instance. Added `ResidentWorkerThread` import. |
-| `src/hachi/gateway/control_plane.py` | `readiness()` unpacks both 2-tuple (legacy) and 3-tuple probes; adds `checks` key to the returned dict. Constructor type annotation updated. |
-| `src/hachi/gateway/fastapi_app.py` | `ReadinessResponse` Pydantic model gains `checks: dict[str, str]` field (default `{}`). |
-| `docker-compose.yml` | Added `healthcheck` to the `hachi` service (30 s interval, 10 s timeout, 3 retries, 20 s start_period, `curl --fail http://localhost:8787/readiness`). `frontend.depends_on` now waits for `service_healthy`. |
+| `src/hellaco/cli/main.py` | `_gateway_readiness_probe` now returns `(bool, list[str], dict[str, str])` with five checks. Added `_GATEWAY_RESIDENT_WORKER` module-level slot; `_InProcessGatewayRuntime._boot_session_agent` populates it after agent boot so the probe can inspect worker liveness without coupling to the runtime instance. Added `ResidentWorkerThread` import. |
+| `src/hellaco/gateway/control_plane.py` | `readiness()` unpacks both 2-tuple (legacy) and 3-tuple probes; adds `checks` key to the returned dict. Constructor type annotation updated. |
+| `src/hellaco/gateway/fastapi_app.py` | `ReadinessResponse` Pydantic model gains `checks: dict[str, str]` field (default `{}`). |
+| `docker-compose.yml` | Added `healthcheck` to the `hellaco` service (30 s interval, 10 s timeout, 3 retries, 20 s start_period, `curl --fail http://localhost:8787/readiness`). `frontend.depends_on` now waits for `service_healthy`. |
 | `tests/test_readiness_probe.py` | 12 new tests covering all five checks and the HTTP route. |
 
 **Readiness checks performed** (all fast + side-effect-free; no live API calls):
@@ -1590,7 +1590,7 @@ The healthcheck originally used `curl`, but `python:3.12-slim` does not include 
 (the Dockerfile runs only `pip install` — no `apt-get install curl`).  Using `curl`
 would cause the healthcheck to always exit with "curl: not found", permanently marking
 the container unhealthy and preventing the `frontend` service (which has
-`depends_on: hachi: condition: service_healthy`) from ever starting.  The replacement
+`depends_on: hellaco: condition: service_healthy`) from ever starting.  The replacement
 uses `urllib.request.urlopen` from Python's stdlib: it raises on non-2xx responses
 (including the 503 the readiness route returns when not ready) and on
 connection-refused during startup, so the exit code semantics are identical to
@@ -1598,16 +1598,16 @@ connection-refused during startup, so the exit code semantics are identical to
 
 **Verify.**
 ```
-cd /d/OpenGigantic/hachi
+cd /d/OpenGigantic/hellaco
 PYTHONPATH=src uv run --with pytest --no-project pytest \
     tests/test_readiness_probe.py tests/test_gateway_control_plane.py \
     tests/test_cli_gateway_command.py -q
 
-uv run ruff check src/hachi/cli/main.py src/hachi/gateway/fastapi_app.py \
-    src/hachi/gateway/control_plane.py tests/test_readiness_probe.py
-uv run ruff format --check src/hachi/cli/main.py src/hachi/gateway/fastapi_app.py \
-    src/hachi/gateway/control_plane.py tests/test_readiness_probe.py
-uv run mypy src/hachi/gateway/fastapi_app.py src/hachi/cli/main.py \
+uv run ruff check src/hellaco/cli/main.py src/hellaco/gateway/fastapi_app.py \
+    src/hellaco/gateway/control_plane.py tests/test_readiness_probe.py
+uv run ruff format --check src/hellaco/cli/main.py src/hellaco/gateway/fastapi_app.py \
+    src/hellaco/gateway/control_plane.py tests/test_readiness_probe.py
+uv run mypy src/hellaco/gateway/fastapi_app.py src/hellaco/cli/main.py \
     --ignore-missing-imports  # fastapi_app MUST be 0; cli/main stays at 122
 python -c "import yaml; yaml.safe_load(open('docker-compose.yml')); print('compose valid')"
 ```
@@ -1627,16 +1627,16 @@ the rehydration machinery (`resume_from_session`, `boot_agent(resume_session_id=
 
 | File | Change |
 |------|--------|
-| `src/hachi/cli/main.py` | Added `_ACTIVE_RUNTIME: _InProcessGatewayRuntime \| None = None` module-level slot (alongside `_GATEWAY_RESIDENT_WORKER`). `_start_gateway_server` and the `gateway` command set it when a runtime is created. Added `rehydrate_session(session_id) → AgentSession \| None` method to `_InProcessGatewayRuntime`: boots a fresh agent via the REAL `_boot_session_agent(session_id, resume_session_id=session_id)` path and registers it in `_agents`. |
-| `src/hachi/core/runtime/resume.py` | Rewrote `_do_resume`. Now reads `_ACTIVE_RUNTIME` from `hachi.cli.main` via `getattr()` at call time (so monkeypatching works). Hot path: session is in `_agents` → `agent.chat(inject_text)` directly. Cold path: session absent → `runtime.rehydrate_session(session_id)` → chat on the rehydrated agent. No-runtime path: `_ACTIVE_RUNTIME is None` → `HonestResumeError` (honest fail preserved). |
+| `src/hellaco/cli/main.py` | Added `_ACTIVE_RUNTIME: _InProcessGatewayRuntime \| None = None` module-level slot (alongside `_GATEWAY_RESIDENT_WORKER`). `_start_gateway_server` and the `gateway` command set it when a runtime is created. Added `rehydrate_session(session_id) → AgentSession \| None` method to `_InProcessGatewayRuntime`: boots a fresh agent via the REAL `_boot_session_agent(session_id, resume_session_id=session_id)` path and registers it in `_agents`. |
+| `src/hellaco/core/runtime/resume.py` | Rewrote `_do_resume`. Now reads `_ACTIVE_RUNTIME` from `hellaco.cli.main` via `getattr()` at call time (so monkeypatching works). Hot path: session is in `_agents` → `agent.chat(inject_text)` directly. Cold path: session absent → `runtime.rehydrate_session(session_id)` → chat on the rehydrated agent. No-runtime path: `_ACTIVE_RUNTIME is None` → `HonestResumeError` (honest fail preserved). |
 | `tests/test_cold_start_resume.py` | 5 new tests (see below). |
 
 **Rehydration wire (how it connects to existing machinery).**
 `resume.py._do_resume` calls `runtime.rehydrate_session(session_id)` in
-`src/hachi/cli/main.py` (line ~329), which calls
+`src/hellaco/cli/main.py` (line ~329), which calls
 `self._boot_session_agent(session_id, resume_session_id=session_id)` (line ~266),
 which calls `boot_agent(resume_session_id=session_id)` in
-`src/hachi/gateway/orchestrator.py` (~line 2128).  `boot_agent` creates an
+`src/hellaco/gateway/orchestrator.py` (~line 2128).  `boot_agent` creates an
 `AgentSession`, then `AgentSession.resume_from_session(source_session_id, max_messages=40)`
 (~line 571) loads the SQLite transcript via `SessionStore.get_session_messages` and
 seeds it into the `MemoryManager`.  This is the SAME path used by
@@ -1656,7 +1656,7 @@ returned in order.  A fake session that bypassed `boot_agent` would have
 `seen_resume_session_id=None` and `replayed_messages=[]`, failing both assertions.
 
 **What still HonestResumeError-s.**
-When `_ACTIVE_RUNTIME is None` (standalone `hachi run` CLI, `uv run hachi` without
+When `_ACTIVE_RUNTIME is None` (standalone `hellaco run` CLI, `uv run hellaco` without
 `--runtime`, or any context where the gateway was never started), `_do_resume` raises
 `HonestResumeError("_ACTIVE_RUNTIME is None …")`. Tested by
 `TestNoRuntimeHonestFail.test_raises_honest_resume_error_when_no_runtime`. The run is
@@ -1671,18 +1671,18 @@ and `test_double_wake_is_noop_for_running`.
 
 **Verify.**
 ```
-cd /d/OpenGigantic/hachi
+cd /d/OpenGigantic/hellaco
 PYTHONPATH=src uv run --with pytest --no-project pytest \
     tests/test_cold_start_resume.py tests/test_durable_store.py \
     tests/test_durable_waits.py tests/test_suspend_workflow.py \
     tests/test_gateway_runtime_validation.py -q
 
-uv run ruff check src/hachi/core/runtime/resume.py src/hachi/cli/main.py \
+uv run ruff check src/hellaco/core/runtime/resume.py src/hellaco/cli/main.py \
     tests/test_cold_start_resume.py
-uv run ruff format --check src/hachi/core/runtime/resume.py \
-    src/hachi/cli/main.py tests/test_cold_start_resume.py
-uv run mypy src/hachi/core/runtime/resume.py src/hachi/gateway/orchestrator.py \
-    src/hachi/cli/main.py src/hachi/gateway/control_plane.py \
+uv run ruff format --check src/hellaco/core/runtime/resume.py \
+    src/hellaco/cli/main.py tests/test_cold_start_resume.py
+uv run mypy src/hellaco/core/runtime/resume.py src/hellaco/gateway/orchestrator.py \
+    src/hellaco/cli/main.py src/hellaco/gateway/control_plane.py \
     --ignore-missing-imports
 # resume.py/control_plane.py MUST be 0 errors; orchestrator stays at 34; cli/main stays at 122
 ```
@@ -1826,12 +1826,12 @@ uv run ruff format --check tests/test_perf_regression.py  # 1 file already forma
 **Found.** `SessionStore` already had `get_interactions()` and `set_interaction_rating()` (written as the P0-2 eval plumbing), but no gateway routes exposed them to the frontend or eval tooling. The `/review` UI and any trajectory-eval harness had no way to read rows or post ratings without going directly to SQLite.
 
 **Changed.**
-- `src/hachi/gateway/fastapi_app.py` — four new Pydantic models (`InteractionRecord`, `InteractionListResponse`, `RatingRequest`, `RatingResponse`) added above the `_lifespan` function (line ~340 area). New `interactions_router` (prefix `/interactions`, `protected_dependencies`) with two routes:
+- `src/hellaco/gateway/fastapi_app.py` — four new Pydantic models (`InteractionRecord`, `InteractionListResponse`, `RatingRequest`, `RatingResponse`) added above the `_lifespan` function (line ~340 area). New `interactions_router` (prefix `/interactions`, `protected_dependencies`) with two routes:
   - `GET /interactions` — query params `session_id` (optional) and `limit` (1–500, default 100). If `session_id` supplied: `_check_session_ownership` then `store.get_interactions(session_id=..., limit=...)`. Otherwise: fetch all rows then filter to sessions owned by the caller (mirrors `list_sessions`' `_owned` helper); no-auth returns everything. 503 if the store is unavailable.
   - `PUT /interactions/{interaction_id}/rating` — body `{rating: "up"|"down", notes?: str}`. Looks up the row's `session_id` first (via `get_interactions` scan), ownership-checks that session, then calls `store.set_interaction_rating`. Returns 404 if no row matched; 422 if `rating` is not `"up"` or `"down"` (Pydantic `Literal`).
   - `app.include_router(interactions_router)` appended to the existing `include_router` block (~line 2507).
-- `tests/test_interactions_api.py` — 23 new tests across 5 classes; all use real `SessionStore(db_path=tmp_path)` seeded via `log_interaction`, with `patch("hachi.gateway.fastapi_app._resolve_session_store", ...)` to inject the isolated DB.
-- `openapi/hachi-openapi.json` — regenerated; now contains `/interactions` and `/interactions/{interaction_id}/rating`.
+- `tests/test_interactions_api.py` — 23 new tests across 5 classes; all use real `SessionStore(db_path=tmp_path)` seeded via `log_interaction`, with `patch("hellaco.gateway.fastapi_app._resolve_session_store", ...)` to inject the isolated DB.
+- `openapi/hellaco-openapi.json` — regenerated; now contains `/interactions` and `/interactions/{interaction_id}/rating`.
 
 **Why.** The write side (`log_interaction`) was complete but dark. This adds the read surface needed for the `/review` UI and eval tooling without any write-side coupling. Ownership gating mirrors the existing `list_sessions` / `get_session` pattern so no new security surface is introduced. `Literal["up","down"]` at the API layer constrains the free-text store column to a meaningful vocabulary without changing the store schema.
 
@@ -1840,14 +1840,14 @@ uv run ruff format --check tests/test_perf_regression.py  # 1 file already forma
 uv run pytest tests/test_interactions_api.py -q
 # 23 passed
 
-uv run ruff check src/hachi/gateway/fastapi_app.py tests/test_interactions_api.py
+uv run ruff check src/hellaco/gateway/fastapi_app.py tests/test_interactions_api.py
 # All checks passed!
 
 uv run python -m mypy --config-file mypy-strict-gate.ini
 # Success: no issues found in 36 source files
 
-uv run hachi gateway-openapi --output openapi/hachi-openapi.json
-# then: python -c "import json; data=json.load(open('openapi/hachi-openapi.json')); ..."
+uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
+# then: python -c "import json; data=json.load(open('openapi/hellaco-openapi.json')); ..."
 # ['/interactions', '/interactions/{interaction_id}/rating']
 ```
 
@@ -1859,13 +1859,13 @@ uv run hachi gateway-openapi --output openapi/hachi-openapi.json
 
 **Changed.**
 
-- `src/hachi/core/eval/__init__.py` — package init, re-exports public API.
-- `src/hachi/core/eval/report.py` — **REAL analytics; pure function, no I/O.** `build_failure_report(interactions, *, since) -> EvalReport` aggregates over `interaction_log` rows. `EvalReport` fields: `total_turns`, `rated_up`, `rated_down`, `unrated`, `failure_rate` (`down / (up+down)`, 0.0 when no rated turns), `avg_cost_per_turn` (excludes None-cost rows from denominator), `total_cost`, `errored_turns` (output empty/whitespace OR starts with `[error]`/`error:`/`exception:`/`traceback`/`[incomplete]`), `top_failing_tools` (tool→count from down-rated turns only, sorted desc), `per_model` (model→`PerModelStats{count,avg_cost,down_count}`), `recent_failures` (last 10 down-rated turns). Optional `since` ISO filter applied before all aggregation.
-- `src/hachi/core/eval/runner.py` — **REAL execution; dependency-injected turn_fn.** Four assertion kinds: `ToolCalledAssertion`, `OutputContainsAssertion`, `NoErrorAssertion`, `MaxCostAssertion`. `run_case(case, turn_fn=...)` calls the injected `turn_fn` (real `ExecutionLoop` in tests, real `AgentSession` in production), evaluates all assertions against the real `TurnTrajectory`, and sets `passed=True` only when the failures list is empty — never hardcoded. `DEFAULT_SUITE` has 2 seed cases; docstring is explicit this is a starting scaffold.
-- `src/hachi/cli/commands/eval.py` — `eval_app` Typer sub-app with two commands:
-  - `hachi eval report [--json] [--since ISO] [--session SID] [--limit N]` — opens the real SessionStore (same path as `hachi session`), calls `get_interactions`, calls `build_failure_report`, renders a Rich table or JSON. Fully functional.
-  - `hachi eval run [--suite PATH]` — honestly reports "not wired" rather than faking a pass (see "Why" below). Suite loading (`.py` files) is scaffolded; JSON format stub present.
-- `src/hachi/cli/main.py` — one line added: `app.add_typer(eval_app, name="eval")`.
+- `src/hellaco/core/eval/__init__.py` — package init, re-exports public API.
+- `src/hellaco/core/eval/report.py` — **REAL analytics; pure function, no I/O.** `build_failure_report(interactions, *, since) -> EvalReport` aggregates over `interaction_log` rows. `EvalReport` fields: `total_turns`, `rated_up`, `rated_down`, `unrated`, `failure_rate` (`down / (up+down)`, 0.0 when no rated turns), `avg_cost_per_turn` (excludes None-cost rows from denominator), `total_cost`, `errored_turns` (output empty/whitespace OR starts with `[error]`/`error:`/`exception:`/`traceback`/`[incomplete]`), `top_failing_tools` (tool→count from down-rated turns only, sorted desc), `per_model` (model→`PerModelStats{count,avg_cost,down_count}`), `recent_failures` (last 10 down-rated turns). Optional `since` ISO filter applied before all aggregation.
+- `src/hellaco/core/eval/runner.py` — **REAL execution; dependency-injected turn_fn.** Four assertion kinds: `ToolCalledAssertion`, `OutputContainsAssertion`, `NoErrorAssertion`, `MaxCostAssertion`. `run_case(case, turn_fn=...)` calls the injected `turn_fn` (real `ExecutionLoop` in tests, real `AgentSession` in production), evaluates all assertions against the real `TurnTrajectory`, and sets `passed=True` only when the failures list is empty — never hardcoded. `DEFAULT_SUITE` has 2 seed cases; docstring is explicit this is a starting scaffold.
+- `src/hellaco/cli/commands/eval.py` — `eval_app` Typer sub-app with two commands:
+  - `hellaco eval report [--json] [--since ISO] [--session SID] [--limit N]` — opens the real SessionStore (same path as `hellaco session`), calls `get_interactions`, calls `build_failure_report`, renders a Rich table or JSON. Fully functional.
+  - `hellaco eval run [--suite PATH]` — honestly reports "not wired" rather than faking a pass (see "Why" below). Suite loading (`.py` files) is scaffolded; JSON format stub present.
+- `src/hellaco/cli/main.py` — one line added: `app.add_typer(eval_app, name="eval")`.
 - `tests/test_eval_report.py` — 26 tests; pin exact aggregation math: rating counts, failure_rate fractions, cost sum/avg, errored_turns rule (empty + prefix), top_failing_tools counts and sort order, per_model stats, since filter inclusion/exclusion, recent_failures cap at 10.
 - `tests/test_eval_runner.py` — 12 tests including the **anti-fake proof**: `test_unsatisfiable_assertion_fails_with_reason` passes `output_contains("NEVER_IN_OUTPUT")` against a scripted ExecutionLoop that returns "pong" — asserts `passed=False` with the needle in the failure reason. Any runner that hardcodes pass would break this test.
 
@@ -1875,7 +1875,7 @@ uv run hachi gateway-openapi --output openapi/hachi-openapi.json
 
 *Runner*: dependency-injecting `turn_fn` keeps the runner framework-agnostic and makes the anti-fake guarantee testable without a live API key. The scripted `ExecutionLoop` in the test is the same class that runs in production — not a mock — so the test covers real assertion logic against real loop output.
 
-*`eval run` not wired*: wiring `boot_agent` in the CLI command would require workspace init, LLM credentials, and skills loading — too fragile for a first-pass CLI and not guaranteed in CI. The runner itself is fully exercised in tests. When a real turn_fn is available, wire it in `eval.py` with `from hachi.gateway.orchestrator import boot_agent`.
+*`eval run` not wired*: wiring `boot_agent` in the CLI command would require workspace init, LLM credentials, and skills loading — too fragile for a first-pass CLI and not guaranteed in CI. The runner itself is fully exercised in tests. When a real turn_fn is available, wire it in `eval.py` with `from hellaco.gateway.orchestrator import boot_agent`.
 
 *`errored_turns` rule*: conservative prefix list catches the three real failure modes (empty reply, crash traces, iteration-limit `[INCOMPLETE]`) without over-flagging short valid responses like "No." The rule is documented in the module docstring and tested.
 
@@ -1884,15 +1884,15 @@ uv run hachi gateway-openapi --output openapi/hachi-openapi.json
 PYTHONPATH=src uv run --with pytest --no-project pytest tests/test_eval_report.py tests/test_eval_runner.py -q
 # 38 passed in 4.68s
 
-uv run ruff check src/hachi/core/eval/__init__.py src/hachi/core/eval/report.py \
-    src/hachi/core/eval/runner.py src/hachi/cli/commands/eval.py \
+uv run ruff check src/hellaco/core/eval/__init__.py src/hellaco/core/eval/report.py \
+    src/hellaco/core/eval/runner.py src/hellaco/cli/commands/eval.py \
     tests/test_eval_report.py tests/test_eval_runner.py
 # All checks passed!
 
-uv run mypy src/hachi/core/eval src/hachi/cli/commands/eval.py --ignore-missing-imports
+uv run mypy src/hellaco/core/eval src/hellaco/cli/commands/eval.py --ignore-missing-imports
 # Success: no issues found in 4 source files
 
-PYTHONPATH=src uv run --no-project python -c "from hachi.cli.main import app; app()" eval report --json
+PYTHONPATH=src uv run --no-project python -c "from hellaco.cli.main import app; app()" eval report --json
 # {"total_turns": 25, "rated_up": 0, "rated_down": 0, "unrated": 25, "failure_rate": 0.0,
 #  "avg_cost_per_turn": 0.0, "total_cost": 0.0, "errored_turns": 0,
 #  "top_failing_tools": [], "per_model": {"gpt-4o-mini": {"count": 25, ...}},
@@ -1903,7 +1903,7 @@ PYTHONPATH=src uv run --no-project python -c "from hachi.cli.main import app; ap
 
 ### Eval loop E3 — /review frontend screen
 
-**Found.** The gateway already exposes `GET /interactions` and `PUT /interactions/{id}/rating` (committed in the P0 sweep on `reassess`), but the frontend had no screen to display or rate turns. The committed `schema.d.ts` was also stale — it predated these endpoints being added to `openapi/hachi-openapi.json`, so CI `frontend-contract` would have failed on next push.
+**Found.** The gateway already exposes `GET /interactions` and `PUT /interactions/{id}/rating` (committed in the P0 sweep on `reassess`), but the frontend had no screen to display or rate turns. The committed `schema.d.ts` was also stale — it predated these endpoints being added to `openapi/hellaco-openapi.json`, so CI `frontend-contract` would have failed on next push.
 
 **Changed.**
 
@@ -1934,17 +1934,17 @@ npm run check:api      # ✓ clean after schema.d.ts committed (diff is the prev
 
 ---
 
-### E4 — Wire `hachi eval run` via record/replay corpus (2026-06-24)
+### E4 — Wire `hellaco eval run` via record/replay corpus (2026-06-24)
 
-**Gap.** `hachi eval run` previously printed "not wired in this release" and exited 0 unconditionally. The gap was honest but meant the command could never serve as a CI gate.
+**Gap.** `hellaco eval run` previously printed "not wired in this release" and exited 0 unconditionally. The gap was honest but meant the command could never serve as a CI gate.
 
 **What was built.**
 
 | File | Role |
 |------|------|
-| `src/hachi/core/eval/replay.py` (NEW) | Production replay harness: `ScriptedLLMClient`, `ToolSpec`, `ReplayCase`, `make_replay_turn_fn`, `run_replay_suite` |
-| `src/hachi/core/eval/corpus.py` (NEW) | Curated seed corpus: `DEFAULT_REPLAY_SUITE` with 5 cases (plain text, single-tool, two-tool trajectory, multi-turn smoke, output_contains smoke) |
-| `src/hachi/cli/commands/eval.py` (EDITED) | `eval run` command rewired: loads `DEFAULT_REPLAY_SUITE`, calls `run_replay_suite`, prints a Rich scorecard, exits 1 on any failure |
+| `src/hellaco/core/eval/replay.py` (NEW) | Production replay harness: `ScriptedLLMClient`, `ToolSpec`, `ReplayCase`, `make_replay_turn_fn`, `run_replay_suite` |
+| `src/hellaco/core/eval/corpus.py` (NEW) | Curated seed corpus: `DEFAULT_REPLAY_SUITE` with 5 cases (plain text, single-tool, two-tool trajectory, multi-turn smoke, output_contains smoke) |
+| `src/hellaco/cli/commands/eval.py` (EDITED) | `eval run` command rewired: loads `DEFAULT_REPLAY_SUITE`, calls `run_replay_suite`, prints a Rich scorecard, exits 1 on any failure |
 | `tests/test_eval_replay.py` (NEW) | 20 tests covering `ScriptedLLMClient`, `make_replay_turn_fn`, `run_replay_suite`, the full corpus, the anti-fake property, and CLI exit codes |
 
 **Anti-fake guarantee.**
@@ -1960,14 +1960,14 @@ npm run check:api      # ✓ clean after schema.d.ts committed (diff is the prev
 uv run pytest tests/test_eval_replay.py tests/test_eval_runner.py -v
 # 33 passed in 4.54s (17 new in test_eval_replay.py + 16 pre-existing in test_eval_runner.py)
 
-uv run ruff check src/hachi/core/eval src/hachi/cli/commands/eval.py tests/test_eval_replay.py
+uv run ruff check src/hellaco/core/eval src/hellaco/cli/commands/eval.py tests/test_eval_replay.py
 # All checks passed!
 
-uv run mypy src/hachi/core/eval src/hachi/cli/commands/eval.py --ignore-missing-imports
+uv run mypy src/hellaco/core/eval src/hellaco/cli/commands/eval.py --ignore-missing-imports
 # Success: no issues found in 6 source files
 
-uv run hachi eval run
-# ───────────────────── hachi eval run — 5 case(s) ──────────────────────
+uv run hellaco eval run
+# ───────────────────── hellaco eval run — 5 case(s) ──────────────────────
 #   PASS  plain_text_reply
 #   PASS  single_tool_call
 #   PASS  two_tool_trajectory
@@ -1978,7 +1978,7 @@ uv run hachi eval run
 # Exit code: 0
 
 # Failure path (suite with output_contains("NEVER_PRESENT") assertion):
-# ───────────────────── hachi eval run — 1 case(s) ──────────────────────
+# ───────────────────── hellaco eval run — 1 case(s) ──────────────────────
 #   FAIL  will_fail
 #          ↳ output_contains('NEVER_PRESENT'): not found; output starts with 'pong'
 # ───────────────────────────────────────────────────────────────────────
@@ -1991,11 +1991,11 @@ uv run hachi eval run
 ### E5 — Weekly failure-report automation (2026-06-24)
 
 **Gap.** The `interaction_log` + `build_failure_report()` already existed, but nothing
-triggered a periodic report.  A user could only get a report by running `hachi eval report`
+triggered a periodic report.  A user could only get a report by running `hellaco eval report`
 manually.  The audit named "weekly-failure-report automation" as the natural next increment
-so Hachi self-reports failure-rate degradation over time without human prompting.
+so Hellaco self-reports failure-rate degradation over time without human prompting.
 
-**Design: why NOT the agent-turn scheduler.**  `src/hachi/jobs/scheduler.py` fires agent
+**Design: why NOT the agent-turn scheduler.**  `src/hellaco/jobs/scheduler.py` fires agent
 turns (`Schedule.task` → `session.chat()`).  A failure report is internal computation, not
 an LLM turn — it needs no Anthropic API key, no tool loop, and must never contribute to
 session cost.  Using the scheduler would model it as a user request, add noise to the
@@ -2005,13 +2005,13 @@ interaction_log, and block on the session lock during a live turn.
 the established pattern for resident internal computation: a module-level function that
 starts a daemon thread with a `while True: sleep(); try: work(); except: log_debug` loop.
 `_start_eval_report_scheduler` follows exactly this shape:
-- Thread named `hachi-eval-report`, daemon=True
+- Thread named `hellaco-eval-report`, daemon=True
 - Sleeps `min(interval_seconds, 3600)` per tick (caps at 1 h so the process stays
   responsive even with a 1-week interval)
 - Calls `maybe_generate_report(...)` inside try/except, logs at debug on failure, never
   raises
 
-**Decoupled core (`src/hachi/core/eval/scheduled_report.py`).**  All logic is extracted
+**Decoupled core (`src/hellaco/core/eval/scheduled_report.py`).**  All logic is extracted
 into a pure module with no orchestrator imports:
 - `render_report_markdown(report)` — pure EvalReport → markdown
 - `ReportArtifact` — typed result (md_path, json_path, report, generated_at)
@@ -2022,22 +2022,22 @@ into a pure module with no orchestrator imports:
 - `maybe_generate_report(store, *, out_dir, marker_path, interval_seconds, limit, emit, now)`
   — the single testable unit the thread calls each wake
 
-**Opt-in, default off.**  `EvalReportSettings(BaseModel)` in `src/hachi/core/settings.py`
+**Opt-in, default off.**  `EvalReportSettings(BaseModel)` in `src/hellaco/core/settings.py`
 with `enabled: bool = False`, `interval_seconds: int = 604800`, `limit: int = 1000`.
 Boot wiring in `orchestrator.boot_agent` reads `config.get("eval_reports", {})` and calls
 `_start_eval_report_scheduler` only when `enabled=True`.  Nothing runs unless the operator
 adds `[eval_reports] enabled = true` to `settings.toml`.
 
 **Event.**  `EVAL_REPORT_GENERATED = "eval.report.generated"` added to
-`src/hachi/core/runtime_events.py`.  Payload carries `markdown_path`, `json_path`,
+`src/hellaco/core/runtime_events.py`.  Payload carries `markdown_path`, `json_path`,
 `total_turns`, `failure_rate`, `generated_at`.
 
-**Output location.**  `get_hachi_paths().state_dir / "eval-reports"` — confirmed
+**Output location.**  `get_hellaco_paths().state_dir / "eval-reports"` — confirmed
 `state_dir` is where `sessions.db`, `schedules.json`, and `checkpoints/` already live.
 `workspace_dir` does not exist; `data_dir` is for persistent data not ephemeral reports.
 
-**Manual entry point: `hachi eval snapshot`.**  New `@eval_app.command("snapshot")` in
-`src/hachi/cli/commands/eval.py`.  Generates the artifact immediately, updates the weekly
+**Manual entry point: `hellaco eval snapshot`.**  New `@eval_app.command("snapshot")` in
+`src/hellaco/cli/commands/eval.py`.  Generates the artifact immediately, updates the weekly
 marker (so the scheduler clock resets), and prints the written paths + totals.  Does not
 touch `eval report` or `eval run`.
 
@@ -2050,28 +2050,28 @@ uv run pytest tests/test_eval_scheduled_report.py -q
 uv run pytest tests/test_eval_report.py tests/test_eval_runner.py tests/test_eval_replay.py -q
 # 55 passed in 5.71s (no regression)
 
-uv run ruff check src/hachi/core/eval src/hachi/core/runtime_events.py \
-    src/hachi/gateway/orchestrator.py src/hachi/cli/commands/eval.py \
+uv run ruff check src/hellaco/core/eval src/hellaco/core/runtime_events.py \
+    src/hellaco/gateway/orchestrator.py src/hellaco/cli/commands/eval.py \
     tests/test_eval_scheduled_report.py
 # All checks passed!
 
-uv run mypy src/hachi/core/eval src/hachi/core/runtime_events.py \
-    src/hachi/cli/commands/eval.py --ignore-missing-imports
+uv run mypy src/hellaco/core/eval src/hellaco/core/runtime_events.py \
+    src/hellaco/cli/commands/eval.py --ignore-missing-imports
 # Success: no issues found in 8 source files
 
-uv run mypy src/hachi/gateway/orchestrator.py --ignore-missing-imports
+uv run mypy src/hellaco/gateway/orchestrator.py --ignore-missing-imports
 # Found 34 errors (all pre-existing; zero new errors from E5 symbols)
 
-uv run hachi eval snapshot --out $TEMP/hachi-eval-test
+uv run hellaco eval snapshot --out $TEMP/hellaco-eval-test
 # Snapshot written  turns=27  failure_rate=0.0%
-#   md  → C:\Users\opsin\AppData\Local\Temp\hachi-eval-test\eval-report-20260624-172538.md
-#   json→ C:\Users\opsin\AppData\Local\Temp\hachi-eval-test\eval-report-20260624-172538.json
+#   md  → C:\Users\opsin\AppData\Local\Temp\hellaco-eval-test\eval-report-20260624-172538.md
+#   json→ C:\Users\opsin\AppData\Local\Temp\hellaco-eval-test\eval-report-20260624-172538.json
 ```
 
 **Honest residual limitation.**  The resident scheduler is intentionally dormant until
-opted in.  Because `hachi gateway` boot_agent is the entry point, the scheduler is NOT
-active in `hachi run` (TUI mode) — it fires only when the gateway is running.  A user who
-never runs the gateway can still generate reports on demand via `hachi eval snapshot`.
+opted in.  Because `hellaco gateway` boot_agent is the entry point, the scheduler is NOT
+active in `hellaco run` (TUI mode) — it fires only when the gateway is running.  A user who
+never runs the gateway can still generate reports on demand via `hellaco eval snapshot`.
 The first automatic run fires at the first `min(interval, 3600)` tick after `enabled=True`
 boot — not immediately on boot.  Both behaviours are intentional: the first-tick-delay
 avoids a report storm on restart; gateway-only scope keeps the clean process model intact.
@@ -2124,7 +2124,7 @@ losing usage metrics for that provider.
   this is symmetric with the non-streaming `generate` path and left as a potential follow-up.
 
 **Files changed.**
-- `src/hachi/core/llm.py` — `__init__` (new `stream_usage` param + `_stream_usage` attr),
+- `src/hellaco/core/llm.py` — `__init__` (new `stream_usage` param + `_stream_usage` attr),
   `generate_stream` (two lines: opt-in block after `payload["stream"] = True`),
   `create_llm_client` (read `stream_usage` from config + thread to all 4 construction sites).
 - `tests/test_streaming.py` — updated `_make_openai_client()` to set `_stream_usage = True`
@@ -2143,10 +2143,10 @@ uv run pytest tests/test_streaming.py -q
 uv run pytest tests/ -q -k "llm or openai or stream or usage or cost"
 # 195 passed, 3584 deselected in 43.44s
 
-uv run ruff check src/hachi/core/llm.py tests/test_streaming.py
+uv run ruff check src/hellaco/core/llm.py tests/test_streaming.py
 # All checks passed!
 
-uv run mypy src/hachi/core/llm.py --ignore-missing-imports
+uv run mypy src/hellaco/core/llm.py --ignore-missing-imports
 # Success: no issues found in 1 source file
 ```
 
@@ -2204,13 +2204,13 @@ uv run mypy src/hachi/core/llm.py --ignore-missing-imports
 uv run pytest tests/test_eval_replay.py tests/test_eval_runner.py tests/test_eval_assertions.py -q
 # 64 passed in 5.19s
 
-uv run ruff check src/hachi/core/eval tests/test_eval_replay.py tests/test_eval_runner.py tests/test_eval_assertions.py
+uv run ruff check src/hellaco/core/eval tests/test_eval_replay.py tests/test_eval_runner.py tests/test_eval_assertions.py
 # All checks passed!
 
-uv run mypy src/hachi/core/eval --ignore-missing-imports
+uv run mypy src/hellaco/core/eval --ignore-missing-imports
 # Success: no issues found in 6 source files
 
-uv run hachi eval run
+uv run hellaco eval run
 # 14 passed / 0 failed  out of 14 total  (exit code 0)
 ```
 
@@ -2264,7 +2264,7 @@ breaking the invariant that all recall paths redact secrets (MED-009).
 5. **Part D fix** — `search_delegations` now calls `_redact_results()` on its return path,
    matching `semantic_search` and `search_user_profile`.
 
-**Settings** (`src/hachi/core/settings.py` — strict-gated):
+**Settings** (`src/hellaco/core/settings.py` — strict-gated):
 `episodic_top_k: int = 3` added to `MemorySettings`. Set to 0 to disable episodic recall.
 
 **Invariants preserved.**
@@ -2279,10 +2279,10 @@ breaking the invariant that all recall paths redact secrets (MED-009).
 **Files changed.**
 | File | Change |
 |------|--------|
-| `src/hachi/core/memory_vault.py` | Add `episodic_memory` to `_COLLECTION_SPECS`; add `episodic_collection` lazy property; add `upsert_episode()` + `search_episodic()`; fix `search_delegations` to call `_redact_results()` |
-| `src/hachi/core/memory.py` | Add `build_episode_summary()` pure function (module level) |
-| `src/hachi/core/settings.py` | Add `episodic_top_k: int = 3` to `MemorySettings` |
-| `src/hachi/gateway/orchestrator.py` | Add `self._episodic_top_k = 3` in `__init__`; wire episodic recall in turn start; wire episodic capture in `shutdown()`; set `session._episodic_top_k = _memory_settings.episodic_top_k` in `boot_agent` |
+| `src/hellaco/core/memory_vault.py` | Add `episodic_memory` to `_COLLECTION_SPECS`; add `episodic_collection` lazy property; add `upsert_episode()` + `search_episodic()`; fix `search_delegations` to call `_redact_results()` |
+| `src/hellaco/core/memory.py` | Add `build_episode_summary()` pure function (module level) |
+| `src/hellaco/core/settings.py` | Add `episodic_top_k: int = 3` to `MemorySettings` |
+| `src/hellaco/gateway/orchestrator.py` | Add `self._episodic_top_k = 3` in `__init__`; wire episodic recall in turn start; wire episodic capture in `shutdown()`; set `session._episodic_top_k = _memory_settings.episodic_top_k` in `boot_agent` |
 | `tests/test_episodic_memory.py` | New: 19 tests covering `build_episode_summary`, round-trip upsert/search, redaction, top_k=0 guard, idempotency, search_delegations redaction (Part D) |
 
 **Capture-cadence limitation.** Episodes are captured exactly once per session, at shutdown.
@@ -2297,16 +2297,16 @@ turns or on a time interval) is a documented follow-up.
 uv run pytest tests/test_episodic_memory.py tests/test_memory_fixes.py tests/test_memory_vault_close.py tests/test_memory_provider.py -q
 # 61 passed in 8.92s
 
-uv run ruff check src/hachi/core/memory_vault.py src/hachi/core/memory.py src/hachi/core/settings.py src/hachi/gateway/orchestrator.py tests/test_episodic_memory.py
+uv run ruff check src/hellaco/core/memory_vault.py src/hellaco/core/memory.py src/hellaco/core/settings.py src/hellaco/gateway/orchestrator.py tests/test_episodic_memory.py
 # All checks passed!
 
-uv run mypy src/hachi/core/memory_vault.py src/hachi/core/settings.py --ignore-missing-imports
+uv run mypy src/hellaco/core/memory_vault.py src/hellaco/core/settings.py --ignore-missing-imports
 # Success: no issues found in 2 source files
 
 uv run python -m mypy --config-file mypy-strict-gate.ini
 # Success: no issues found in 36 source files
 
-uv run mypy src/hachi/gateway/orchestrator.py --ignore-missing-imports
+uv run mypy src/hellaco/gateway/orchestrator.py --ignore-missing-imports
 # Found 34 errors (all pre-existing; zero new errors from M1)
 ```
 
@@ -2371,10 +2371,10 @@ Both remain 0 errors after M2. `memory_vault.py` is advisory — also clean.
 
 | File | Change |
 |------|--------|
-| `src/hachi/core/memory_vault.py` | Add `_DECAY_OVERFETCH`, `_DECAY_OVERFETCH_CAP` constants; add `_decay_score()` module-level pure function; add `decay_half_life_days` param to `__init__`; add `apply_decay` param to `_query_collection` with over-fetch and try/except-wrapped re-rank; add `apply_decay=False` to `search_user_profile` call |
-| `src/hachi/core/settings.py` | Add `decay_half_life_days: float | None = None` to `MemorySettings` |
-| `src/hachi/core/memory_provider.py` | Add `decay_half_life_days: float | None = None` kwarg to `ChromaMemoryProvider.initialize()`; thread it into `_kwargs` |
-| `src/hachi/gateway/orchestrator.py` | Pass `decay_half_life_days=_memory_settings.decay_half_life_days` in the `ChromaMemoryProvider.initialize()` call in `boot_agent` |
+| `src/hellaco/core/memory_vault.py` | Add `_DECAY_OVERFETCH`, `_DECAY_OVERFETCH_CAP` constants; add `_decay_score()` module-level pure function; add `decay_half_life_days` param to `__init__`; add `apply_decay` param to `_query_collection` with over-fetch and try/except-wrapped re-rank; add `apply_decay=False` to `search_user_profile` call |
+| `src/hellaco/core/settings.py` | Add `decay_half_life_days: float | None = None` to `MemorySettings` |
+| `src/hellaco/core/memory_provider.py` | Add `decay_half_life_days: float | None = None` kwarg to `ChromaMemoryProvider.initialize()`; thread it into `_kwargs` |
+| `src/hellaco/gateway/orchestrator.py` | Pass `decay_half_life_days=_memory_settings.decay_half_life_days` in the `ChromaMemoryProvider.initialize()` call in `boot_agent` |
 | `tests/test_memory_decay.py` | New: 20 tests covering `_decay_score` unit (age-0, half-life, unparseable, empty, Unknown-Date, distance-0, extreme-age, monotonicity, naive-ts, future-ts, half-life-0-guard), re-rank order flip via `_query_collection` and `semantic_search`, over-fetch+truncate, user_profile not-decayed, distance-gate-precedes-decay, default-off parity, C-RECENT contract |
 
 **Config key to enable:** `memory.decay_half_life_days = 30.0` in `settings.toml`.
@@ -2390,7 +2390,7 @@ python -m pytest tests/test_memory_decay.py tests/test_episodic_memory.py tests/
 python -m mypy --config-file mypy-strict-gate.ini
 # Success: no issues found in 36 source files
 
-python -m ruff check src/hachi/core/memory_vault.py src/hachi/core/memory_provider.py src/hachi/core/settings.py src/hachi/gateway/orchestrator.py tests/test_memory_decay.py
+python -m ruff check src/hellaco/core/memory_vault.py src/hellaco/core/memory_provider.py src/hellaco/core/settings.py src/hellaco/gateway/orchestrator.py tests/test_memory_decay.py
 # All checks passed!
 ```
 
@@ -2399,7 +2399,7 @@ python -m ruff check src/hachi/core/memory_vault.py src/hachi/core/memory_provid
 ## Container sandbox backend — S1 (2026-06-25)
 
 **Found.**
-`src/hachi/core/sandbox.py` contained a single concrete class (`SandboxExecutor`) with no
+`src/hellaco/core/sandbox.py` contained a single concrete class (`SandboxExecutor`) with no
 abstraction layer, making it impossible to slot in a hardened execution backend without
 rewriting callers. `security-audit` emitted an unconditional `medium` finding
 `sandbox.process_backend` regardless of the runtime configuration — even if an operator had
@@ -2428,12 +2428,12 @@ with safe defaults:
 
 | Env var | Default | Meaning |
 |---|---|---|
-| `HACHI_SANDBOX_IMAGE` | `python:3.12-slim` | Docker image |
-| `HACHI_SANDBOX_MEMORY` | `512m` | `--memory` + `--memory-swap` (no swap) |
-| `HACHI_SANDBOX_PIDS` | `256` | `--pids-limit` |
-| `HACHI_SANDBOX_CPUS` | `1.0` | `--cpus` |
-| `HACHI_SANDBOX_NETWORK` | `none` | `--network` |
-| `HACHI_SANDBOX_USER` | `65534:65534` | `--user` (nobody:nogroup) |
+| `HELLACO_SANDBOX_IMAGE` | `python:3.12-slim` | Docker image |
+| `HELLACO_SANDBOX_MEMORY` | `512m` | `--memory` + `--memory-swap` (no swap) |
+| `HELLACO_SANDBOX_PIDS` | `256` | `--pids-limit` |
+| `HELLACO_SANDBOX_CPUS` | `1.0` | `--cpus` |
+| `HELLACO_SANDBOX_NETWORK` | `none` | `--network` |
+| `HELLACO_SANDBOX_USER` | `65534:65534` | `--user` (nobody:nogroup) |
 
 Every `docker run` invocation is built as a list (never `shell=True`) and includes:
 `--rm`, `--network none`, `--read-only`, `--cap-drop ALL`,
@@ -2442,12 +2442,12 @@ Every `docker run` invocation is built as a list (never `shell=True`) and includ
 `--tmpfs /tmp:rw,size=64m`, `-v <exec_dir>:/work:ro`, `-w /work`.
 
 Deps + `--network none` → immediate `SandboxResult(success=False, exit_code=-1)` with
-an explanatory message (suggest `HACHI_SANDBOX_NETWORK=bridge` or baking deps into the
+an explanatory message (suggest `HELLACO_SANDBOX_NETWORK=bridge` or baking deps into the
 image). Timeout → best-effort `docker kill` then `exit_code=124`.
 
 ### Fail-fast factory  
 `create_sandbox_backend(backend=None, *, sandbox_root=None)` resolves the backend from
-the `HACHI_SANDBOX_BACKEND` env var (default `"process"`). When `"container"` is
+the `HELLACO_SANDBOX_BACKEND` env var (default `"process"`). When `"container"` is
 selected but Docker is absent: raises `OSError` immediately — **never silently downgrades
 to the process backend**, as that would be a security surprise.
 
@@ -2496,9 +2496,9 @@ similar to the existing `docker-smoke` CI job (a follow-up, not part of S1 unit 
 
 | File | Change |
 |---|---|
-| `src/hachi/core/sandbox.py` | `SandboxBackend` ABC; module-level `validate_dependencies()`; `SandboxExecutor` subclasses `SandboxBackend` (back-compat preserved); new `ContainerSandboxExecutor`; `container_backend_available()`; `create_sandbox_backend()` factory; `sandbox_audit_finding()` helper; updated module docstring |
-| `src/hachi/tools/sandbox_tools.py` | `_executor` typed as `list[SandboxBackend]`; lazy init via `create_sandbox_backend()`; registration-time log conditional on backend; per-invocation log conditional on `is_hardened` |
-| `src/hachi/cli/main.py` | Replace unconditional `add_finding(medium, sandbox.process_backend)` with `sandbox_audit_finding()` + conditional `add_finding(*_sb_finding)` |
+| `src/hellaco/core/sandbox.py` | `SandboxBackend` ABC; module-level `validate_dependencies()`; `SandboxExecutor` subclasses `SandboxBackend` (back-compat preserved); new `ContainerSandboxExecutor`; `container_backend_available()`; `create_sandbox_backend()` factory; `sandbox_audit_finding()` helper; updated module docstring |
+| `src/hellaco/tools/sandbox_tools.py` | `_executor` typed as `list[SandboxBackend]`; lazy init via `create_sandbox_backend()`; registration-time log conditional on backend; per-invocation log conditional on `is_hardened` |
+| `src/hellaco/cli/main.py` | Replace unconditional `add_finding(medium, sandbox.process_backend)` with `sandbox_audit_finding()` + conditional `add_finding(*_sb_finding)` |
 | `tests/test_sandbox_backend.py` | New: 37 unit tests (factory, container command flags, timeout, deps+network, audit helper, availability probe, backward-compat method) |
 | `DECISIONS.md` | This entry |
 
@@ -2510,7 +2510,7 @@ python -m pytest tests/test_sandbox_backend.py tests/test_g4_security_depth.py t
 python -m mypy --config-file mypy-strict-gate.ini
 # Success: no issues found in 36 source files
 
-python -m ruff check src/hachi/core/sandbox.py src/hachi/tools/sandbox_tools.py src/hachi/cli/main.py tests/test_sandbox_backend.py
+python -m ruff check src/hellaco/core/sandbox.py src/hellaco/tools/sandbox_tools.py src/hellaco/cli/main.py tests/test_sandbox_backend.py
 # All checks passed!
 ```
 
@@ -2528,12 +2528,12 @@ config-dir `.env` into `os.environ`. During pytest collection this pulls the dev
 `ANTHROPIC_API_KEY` etc. into the process, which (a) flips import-time `@skipif(not getenv(...))`
 guards so live-gateway tests RUN — and `test_cockpit_chat_live` then makes **billed** LLM calls every
 suite run — and (b) leaks secrets into the test process.
-**Changed.** Guard the merge behind `HACHI_DISABLE_DOTENV_AUTOLOAD`; `tests/conftest.py` sets it
-(`setdefault`, before any hachi import). Production default unchanged (autoload on). New
+**Changed.** Guard the merge behind `HELLACO_DISABLE_DOTENV_AUTOLOAD`; `tests/conftest.py` sets it
+(`setdefault`, before any hellaco import). Production default unchanged (autoload on). New
 `tests/test_dotenv_hermeticity.py` regression-guards the flag + the conftest default.
 
 ### Layer 2 — `os.environ` leak past monkeypatch
-**Found.** `_apply_tokoboros_shim()` writes `HACHI_*` straight into `os.environ`; a test that triggers
+**Found.** `_apply_tokoboros_shim()` writes `HELLACO_*` straight into `os.environ`; a test that triggers
 it (`test_shim_covers_all_renames`) leaks those keys because monkeypatch only undoes vars it set.
 Order-dependent failures in later email/SMTP tests.
 **Changed.** Autouse diff-based `_restore_os_environ` fixture in conftest — snapshot `dict(os.environ)`
@@ -2567,12 +2567,12 @@ with **no** API key — memory CRUD needs no LLM. `POST /sessions` does heavy sy
 ChromaDB vault init that exceeds `GatewayClient.DEFAULT_TIMEOUT = 15s` on a cold Windows process
 (uncached imports) or under full-suite load (Nth PersistentClient).
 **Changed.** `GatewayClient.__init__` gains a `timeout` arg; absent that, it reads
-`HACHI_GATEWAY_CLIENT_TIMEOUT` (else the 15s default). conftest grants 90s for the test process.
+`HELLACO_GATEWAY_CLIENT_TIMEOUT` (else the 15s default). conftest grants 90s for the test process.
 Production default unchanged. Rejected `flake-wip`'s `@skipif(not ANTHROPIC_API_KEY)` on the whole
 class — empirically wrong (would skip 12 passing keyless tests) and would hide real regressions.
 
 ### Files changed
-`src/hachi/cli/main.py` (dotenv guard) · `src/hachi/client/gateway.py` (configurable timeout) ·
+`src/hellaco/cli/main.py` (dotenv guard) · `src/hellaco/client/gateway.py` (configurable timeout) ·
 `tests/conftest.py` (flags + chromadb warm + env-restore fixture; removed harmful chromadb fixture) ·
 `tests/test_file_platform.py` (sentinel restore) · `tests/test_dotenv_hermeticity.py` (new).
 
@@ -2637,7 +2637,7 @@ Adopted the "guardrails" plan's mechanical floor + memory layer to stop AI-intro
 regressions/drift. Phase 1 (the Gate + the Locks) + Memory; the Rails (Phase 2) and
 role-agents (Phase 4) are deliberately deferred. Single session, no subagents.
 
-**Found.** Hachi's checks existed only as 8 separate CI jobs — no single local gate, and nothing
+**Found.** Hellaco's checks existed only as 8 separate CI jobs — no single local gate, and nothing
 *mechanically* stopped a bad diff landing. ruff + strict-mypy-gate were already green; full-tree
 mypy and `ruff format` were NOT (113 files would reformat).
 
@@ -2675,7 +2675,7 @@ on the guardrail files; stop-guard, auto-format, session-start). preflight green
 step (ruff / mypy-gate / skill-lint / eval; full pytest 3941 pass, and the 2 timing tests pass
 once sequential). Caught + fixed en route: the PowerShell matcher hole; preflight's cp1252 console
 crash; and **BB-2 was a stale absolute** — `.env` IS autoloaded at the CLI edge, gated by
-`HACHI_DISABLE_DOTENV_AUTOLOAD` and locked by `test_dotenv_hermeticity.py` — corrected in the bug bank.
+`HELLACO_DISABLE_DOTENV_AUTOLOAD` and locked by `test_dotenv_hermeticity.py` — corrected in the bug bank.
 
 **Deferred (the plan's phasing).** Phase 2 Rails (vulture dead-code, deptry unused-deps, jscpd
 duplication, ruff `PLR0913` max-params, import-linter boundaries — add to preflight advisory→
@@ -2708,7 +2708,7 @@ defaults, vulture 8 at confidence ≥80.
   direct `core.approvals→gateway.workspace` import flipped the contract to BROKEN; reverted.
   `unmatched_ignore_imports_alerting` stays at its ERROR default, so a stale ignore (a seam later
   removed) fails until deleted — the ratchet self-cleans.
-- **Dependency rail — `deptry` (ADVISORY).** `[tool.deptry]` models Hachi's extras truthfully:
+- **Dependency rail — `deptry` (ADVISORY).** `[tool.deptry]` models Hellaco's extras truthfully:
   `known_first_party=["benchmarks"]`, `optional_dependencies_dev_groups=["dev","security"]`, a
   `package_module_name_map` for distributions whose import name differs (docx/pptx/googleapiclient…),
   and `per_rule_ignores` freezing only **confirmed** false-positives (tzdata data-pkg; tavily-python
@@ -2822,7 +2822,7 @@ message of a new topic (turn 2+), the root cause is this lag. Fix: run a second 
 when the semantic similarity between consecutive queries drops below a threshold — but that adds
 complexity; defer until a real complaint surfaces.
 
-**Implementation.** `src/hachi/gateway/orchestrator.py`:
+**Implementation.** `src/hellaco/gateway/orchestrator.py`:
 - `_run_prefetch_job` (~line 1203): episodic block added after semantic block; id-keyed dedup.
 - `_chat_impl_inner` (~line 1582): turn-1 inline fallback now handles both semantic + episodic with
   the same id-keyed dedup. The old always-synchronous standalone episodic block was removed.
@@ -2866,12 +2866,12 @@ retitle in #159). The suite on that commit was `6 failed, 4398 passed`. Four ind
    contradicted CONTRIBUTING.md ("No API key is needed to develop or to run the test suite"). Fixed
    in `f18febe` (`_make_boot_client` + `UnconfiguredLLMClient`). BB-96.
 2. **Stale generated artifacts** — the `/status` route (from #154) was in neither
-   `openapi/hachi-openapi.json` nor `frontend/src/lib/data/schema.d.ts`, so `frontend-contract`
+   `openapi/hellaco-openapi.json` nor `frontend/src/lib/data/schema.d.ts`, so `frontend-contract`
    failed on a TS diff and named the wrong file. Regenerated; a fresh export is now byte-identical
    to the committed JSON. BB-100.
 3. **Benchmark graded the wrong corpus** — `skill benchmark` defaults to `get_skills_dir()` (the
    mutable user workspace) while its `--help` claims the bundled corpus: 49 nodes → P@5 0.677 on a
-   fresh runner vs 60 nodes → P@5 1.00 shipped. Pinned with `--dir src/hachi/default_skills`, and
+   fresh runner vs 60 nodes → P@5 1.00 shipped. Pinned with `--dir src/hellaco/default_skills`, and
    the step added to `preflight.py`, which had never run it (BB-99).
 4. Smaller: `_build_argv` matched interpreters by exact name, so the daemon installed
    `python3.12 gateway …` (BB-98); two fail-closed stat guards were unreachable (BB-97); two POSIX
@@ -2921,7 +2921,7 @@ re-adding the contexts to the protection object.
 
 ## Tracked-tree secret scan — PRODUCT-AUDIT P-30 closed (2026-11-26)
 
-**What.** `hachi security-audit` gained `--scan-tree` (with `--tree-root`, default: the
+**What.** `hellaco security-audit` gained `--scan-tree` (with `--tree-root`, default: the
 current directory). The audit's own checks inspect the process environment and the resolved
 config and never open a file, so a credential committed to the tree passed the gate
 untouched; the new check runs `core/secret_scanner.py` over every git-tracked file and

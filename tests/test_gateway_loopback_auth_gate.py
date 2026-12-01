@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import _is_loopback_host, create_gateway_app
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import _is_loopback_host, create_gateway_app
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -62,16 +62,16 @@ class TestNoAuthNonLoopbackFastapiLayer:
         self, host: str, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """(a) NO_AUTH=1 with a non-loopback bind_host must raise ValueError."""
-        monkeypatch.setenv("HACHI_GATEWAY_NO_AUTH", "1")
+        monkeypatch.setenv("HELLACO_GATEWAY_NO_AUTH", "1")
         cp = GatewayControlPlane()
-        with pytest.raises(ValueError, match="HACHI_GATEWAY_NO_AUTH=1 is not permitted"):
+        with pytest.raises(ValueError, match="HELLACO_GATEWAY_NO_AUTH=1 is not permitted"):
             create_gateway_app(cp, auth_token=_TOKEN, bind_host=host)
 
     def test_no_auth_non_loopback_error_mentions_host(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Error message must include the offending host address."""
-        monkeypatch.setenv("HACHI_GATEWAY_NO_AUTH", "1")
+        monkeypatch.setenv("HELLACO_GATEWAY_NO_AUTH", "1")
         cp = GatewayControlPlane()
         with pytest.raises(ValueError, match="0.0.0.0"):
             create_gateway_app(cp, auth_token=_TOKEN, bind_host="0.0.0.0")
@@ -90,7 +90,7 @@ class TestNoAuthLoopbackAllowed:
         self, host: str, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """(b) NO_AUTH=1 on a loopback address is permitted."""
-        monkeypatch.setenv("HACHI_GATEWAY_NO_AUTH", "1")
+        monkeypatch.setenv("HELLACO_GATEWAY_NO_AUTH", "1")
         cp = GatewayControlPlane()
         # Must not raise.
         app = create_gateway_app(cp, auth_token=_TOKEN, bind_host=host)
@@ -100,7 +100,7 @@ class TestNoAuthLoopbackAllowed:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """When bind_host is None (unit-test mode), NO_AUTH guard is skipped entirely."""
-        monkeypatch.setenv("HACHI_GATEWAY_NO_AUTH", "1")
+        monkeypatch.setenv("HELLACO_GATEWAY_NO_AUTH", "1")
         cp = GatewayControlPlane()
         app = create_gateway_app(cp, auth_token=_TOKEN)
         assert app is not None
@@ -118,7 +118,7 @@ class TestNonLoopbackNoTokenFastapiLayer:
     def test_non_loopback_no_token_raises(
         self, host: str, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.delenv("HACHI_GATEWAY_NO_AUTH", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_NO_AUTH", raising=False)
         cp = GatewayControlPlane()
         with pytest.raises(ValueError, match="without an auth token"):
             create_gateway_app(cp, auth_token=None, bind_host=host)
@@ -126,7 +126,7 @@ class TestNonLoopbackNoTokenFastapiLayer:
     def test_non_loopback_with_token_does_not_raise(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.delenv("HACHI_GATEWAY_NO_AUTH", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_NO_AUTH", raising=False)
         cp = GatewayControlPlane()
         app = create_gateway_app(cp, auth_token=_TOKEN, bind_host="0.0.0.0")
         assert app is not None
@@ -135,7 +135,7 @@ class TestNonLoopbackNoTokenFastapiLayer:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Unit-test helpers call create_gateway_app without bind_host; must not error."""
-        monkeypatch.delenv("HACHI_GATEWAY_NO_AUTH", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_NO_AUTH", raising=False)
         cp = GatewayControlPlane()
         app = create_gateway_app(cp, auth_token=None)
         assert app is not None
@@ -154,23 +154,23 @@ class TestNoAuthNonLoopbackCLILayer:
         self, host: str, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """(a) CLI startup guard raises before the server thread is created."""
-        from hachi.cli.main import _start_gateway_server
+        from hellaco.cli.main import _start_gateway_server
 
-        monkeypatch.setenv("HACHI_GATEWAY_NO_AUTH", "1")
+        monkeypatch.setenv("HELLACO_GATEWAY_NO_AUTH", "1")
         # Also set a token so the non-loopback token error doesn't fire first.
-        monkeypatch.setenv("HACHI_GATEWAY_API_TOKEN", _TOKEN)
+        monkeypatch.setenv("HELLACO_GATEWAY_API_TOKEN", _TOKEN)
 
-        with pytest.raises(OSError, match="HACHI_GATEWAY_NO_AUTH=1 is not permitted"):
+        with pytest.raises(OSError, match="HELLACO_GATEWAY_NO_AUTH=1 is not permitted"):
             _start_gateway_server(host=host, port=0, attach_runtime=False)
 
     def test_no_auth_non_loopback_error_in_run_gateway(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """OSError propagates from _start_gateway_server to _run_gateway_http_server."""
-        from hachi.cli.main import _start_gateway_server
+        from hellaco.cli.main import _start_gateway_server
 
-        monkeypatch.setenv("HACHI_GATEWAY_NO_AUTH", "1")
-        monkeypatch.setenv("HACHI_GATEWAY_API_TOKEN", _TOKEN)
+        monkeypatch.setenv("HELLACO_GATEWAY_NO_AUTH", "1")
+        monkeypatch.setenv("HELLACO_GATEWAY_API_TOKEN", _TOKEN)
 
         with pytest.raises(OSError, match="not permitted"):
             _start_gateway_server(host="0.0.0.0", port=0)
@@ -188,11 +188,11 @@ class TestNoAuthLoopbackCLILayerAllowed:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """(b) NO_AUTH=1 on 127.0.0.1 does not raise the NO_AUTH guard."""
-        from hachi.cli.main import _start_gateway_server
+        from hellaco.cli.main import _start_gateway_server
 
-        monkeypatch.setenv("HACHI_GATEWAY_NO_AUTH", "1")
+        monkeypatch.setenv("HELLACO_GATEWAY_NO_AUTH", "1")
         # Provide a token so the server can start cleanly; then stop it.
-        monkeypatch.setenv("HACHI_GATEWAY_API_TOKEN", _TOKEN)
+        monkeypatch.setenv("HELLACO_GATEWAY_API_TOKEN", _TOKEN)
 
         server, base_url, runtime = _start_gateway_server(
             host="127.0.0.1", port=0, attach_runtime=False
@@ -215,23 +215,23 @@ class TestNonLoopbackNoTokenCLILayer:
     def test_non_loopback_no_token_raises_oserror(
         self, host: str, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """(c) non-loopback without HACHI_GATEWAY_API_TOKEN raises OSError."""
-        from hachi.cli.main import _resolve_gateway_auth_token
+        """(c) non-loopback without HELLACO_GATEWAY_API_TOKEN raises OSError."""
+        from hellaco.cli.main import _resolve_gateway_auth_token
 
-        monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN", raising=False)
-        monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN_FILE", raising=False)
-        monkeypatch.delenv("HACHI_GATEWAY_NO_AUTH", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN_FILE", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_NO_AUTH", raising=False)
 
-        with pytest.raises(OSError, match="HACHI_GATEWAY_API_TOKEN"):
+        with pytest.raises(OSError, match="HELLACO_GATEWAY_API_TOKEN"):
             _resolve_gateway_auth_token(host)
 
     def test_non_loopback_with_explicit_token_succeeds(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from hachi.cli.main import _resolve_gateway_auth_token
+        from hellaco.cli.main import _resolve_gateway_auth_token
 
-        monkeypatch.setenv("HACHI_GATEWAY_API_TOKEN", "explicit-token-abc")
-        monkeypatch.delenv("HACHI_GATEWAY_NO_AUTH", raising=False)
+        monkeypatch.setenv("HELLACO_GATEWAY_API_TOKEN", "explicit-token-abc")
+        monkeypatch.delenv("HELLACO_GATEWAY_NO_AUTH", raising=False)
 
         token = _resolve_gateway_auth_token("0.0.0.0")
         assert token == "explicit-token-abc"
@@ -249,13 +249,13 @@ class TestLoopbackNoEnvBootsAndYieldsToken:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """(d) 127.0.0.1 with no env vars returns a non-empty token."""
-        from hachi.cli.main import _resolve_gateway_auth_token
+        from hellaco.cli.main import _resolve_gateway_auth_token
 
         token_path = tmp_path / "gateway-token"
-        monkeypatch.setattr("hachi.cli.main._default_gateway_token_path", lambda: token_path)
-        monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN", raising=False)
-        monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN_FILE", raising=False)
-        monkeypatch.delenv("HACHI_GATEWAY_NO_AUTH", raising=False)
+        monkeypatch.setattr("hellaco.cli.main._default_gateway_token_path", lambda: token_path)
+        monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN_FILE", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_NO_AUTH", raising=False)
 
         token = _resolve_gateway_auth_token("127.0.0.1")
         assert token  # non-empty
@@ -265,13 +265,13 @@ class TestLoopbackNoEnvBootsAndYieldsToken:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """(d) _start_gateway_server on loopback with no env vars starts and yields token."""
-        from hachi.cli.main import _start_gateway_server
+        from hellaco.cli.main import _start_gateway_server
 
         token_path = tmp_path / "gateway-token"
-        monkeypatch.setattr("hachi.cli.main._default_gateway_token_path", lambda: token_path)
-        monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN", raising=False)
-        monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN_FILE", raising=False)
-        monkeypatch.delenv("HACHI_GATEWAY_NO_AUTH", raising=False)
+        monkeypatch.setattr("hellaco.cli.main._default_gateway_token_path", lambda: token_path)
+        monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN_FILE", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_NO_AUTH", raising=False)
 
         server, base_url, runtime = _start_gateway_server(
             host="127.0.0.1", port=0, attach_runtime=False
@@ -290,13 +290,13 @@ class TestLoopbackNoEnvBootsAndYieldsToken:
         self, host: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """(d) All three loopback addresses auto-generate a token without error."""
-        from hachi.cli.main import _resolve_gateway_auth_token
+        from hellaco.cli.main import _resolve_gateway_auth_token
 
         token_path = tmp_path / f"gateway-token-{host.replace(':', '-')}"
-        monkeypatch.setattr("hachi.cli.main._default_gateway_token_path", lambda: token_path)
-        monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN", raising=False)
-        monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN_FILE", raising=False)
-        monkeypatch.delenv("HACHI_GATEWAY_NO_AUTH", raising=False)
+        monkeypatch.setattr("hellaco.cli.main._default_gateway_token_path", lambda: token_path)
+        monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN_FILE", raising=False)
+        monkeypatch.delenv("HELLACO_GATEWAY_NO_AUTH", raising=False)
 
         token = _resolve_gateway_auth_token(host)
         assert token

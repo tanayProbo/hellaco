@@ -1,4 +1,4 @@
-# Hachi — Consolidated Forward Backlog
+# Hellaco — Consolidated Forward Backlog
 
 **Compiled 2026-07-05.** One board that fuses the 2026-07-03 production audit
 ([`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md), [`DETAILED_FINDINGS.md`](DETAILED_FINDINGS.md),
@@ -44,7 +44,7 @@ Everything else in [`TASKS.md`](TASKS.md) is Done. These three are the only rema
 
 | ID | Item | Type | Status | Blocking question for the owner |
 |---|---|---|---|---|
-| **H9** | `pipx install hachi-og` 404s — package not on PyPI | Release/ops | **Blocked (decision)** | Cut `0.1.0` to PyPI now, or keep the README leading with `install.sh`/`git clone` and mark pipx "coming soon"? Needs PyPI creds + a go/no-go. |
+| **H9** | `pipx install hellaco-og` 404s — package not on PyPI | Release/ops | **Blocked (decision)** | Cut `0.1.0` to PyPI now, or keep the README leading with `install.sh`/`git clone` and mark pipx "coming soon"? Needs PyPI creds + a go/no-go. |
 | **M10** | `tokoboros` compat shim reintroduced (`cli/main.py:151-184`, `gateway/workspace.py:49-90`) — violates CLAUDE.md's anti-shim rule | Decision | **Blocked (decision)** | Was it added to cover a real self-heal/migration need? Either remove it or formally reverse the CLAUDE.md rule. Check `git blame` on those lines first. |
 | **A3** | Session/data retention sweep never wired (`cleanup_completed()` defined 3×, called by zero production code); `jobs.db`/`interaction_log`/`idempotency_keys`/`daily_spend`/checkpoints grow monotonically | Code | **Done** (2026-07-05, BB-72) | — |
 
@@ -77,14 +77,14 @@ Priority key: **P0** = finish making the claims true / unblock; **P1** = the dur
 | ID | Title | WS | Bet | Priority | Size | Deps |
 |---|---|---|---|---|---|---|
 | **T0** ✅ | Commit the audit + competitive-review docs | — | — | P0 | S | none |
-| **A1** | Cut `hachi-og 0.1.0` to PyPI (= H9) | A | 1 | P0 | S | decision |
+| **A1** | Cut `hellaco-og 0.1.0` to PyPI (= H9) | A | 1 | P0 | S | decision |
 | **A2** | Resolve the tokoboros shim (= M10) | A | 1 | P0 | S | decision |
 | **A3** ✅ | Wire the retention/prune sweep (= H8 deferred) | A | 1 | P1 | M | none |
 | **A4** | Real OAuth token consumption for Notion/Slack (= H5 bridge) | A | 3 | P2 | M | none |
 | **A5** | Claim-vs-code truth-pass re-verification | A | 1 | P1 | S | A1–A4 |
 | **B1** | Trust-receipt design + threat model (spec) | B | 2 | P1 | M | none |
 | **B2** | Append-only hash-chained signed event ledger | B | 2 | P1 | L | B1 |
-| **B3** | `hachi audit export` / `verify` CLI | B | 2 | P1 | M | B2 |
+| **B3** | `hellaco audit export` / `verify` CLI | B | 2 | P1 | M | B2 |
 | **B4** | "What it did today" receipt view (web + TUI) | B | 2 | P2 | M | B2 |
 | **C1** | Assertion enforcement at skill-load / opt-in gate | C | 3 | P1 | M | none |
 | **C2** | `device-permissions.og` policy-as-code at the PermissionGate | C | 3 | P1 | L | C1 |
@@ -94,7 +94,7 @@ Priority key: **P0** = finish making the claims true / unblock; **P1** = the dur
 | **D3** | Editable, verifiable user-model (G3) | D | 4 | P2 | L | D1 |
 | **E1** | Goals / work-inbox (Kanban) over the job queue | E | 5 | P2 | L | none |
 | **E2** | Consequence-boundary approvals (plan + blast-radius) (G4) | E | 5 | P1 | L | F1 |
-| **E3** | One-command import bridge (OpenClaw / Hermes → Hachi) | E | 5 | P2 | M | D1 |
+| **E3** | One-command import bridge (OpenClaw / Hermes → Hellaco) | E | 5 | P2 | M | D1 |
 | **F1** | Static blast-radius analyzer for a skill/pack (G2) | F | 5 | P1 | L | none |
 | **F2** | `.ogpack` install with consent-sheet / scope-diff (G2) | F | 5 | P2 | L | F1 |
 | **F3** | Portable sovereignty export (memory+skills+audit) (G5) | F | 2 | P2 | M | B2 |
@@ -124,14 +124,14 @@ E1 (independent)      G1 (independent)
 
 The audit's must-have #1/#5/#6 are mostly closed; these are the residuals.
 
-### A1 — Cut `hachi-og 0.1.0` to PyPI  *(= audit H9 · P0 · S · needs decision)*
-- **Goal:** the README's most prominent install path (`pipx install hachi-og`) works.
+### A1 — Cut `hellaco-og 0.1.0` to PyPI  *(= audit H9 · P0 · S · needs decision)*
+- **Goal:** the README's most prominent install path (`pipx install hellaco-og`) works.
 - **Why:** first-contact install failure is the highest-signal credibility loss for an OSS launch.
-- **Do:** confirm `release.yml` is publish-ready; tag `v0.1.0`; publish; smoke-test `pipx install hachi-og`
+- **Do:** confirm `release.yml` is publish-ready; tag `v0.1.0`; publish; smoke-test `pipx install hellaco-og`
   in a clean venv; flip the README from "coming soon" to the real command.
 - **Owner decision (gate):** publish now vs. defer. If defer → the *code* task is the README hedge
   (lead with `install.sh`/`git clone`, mark pipx "coming soon"). **Do not publish unilaterally.**
-- **DoD:** `pipx install hachi-og` resolves and `hachi --version` runs in a fresh environment; README matches.
+- **DoD:** `pipx install hellaco-og` resolves and `hellaco --version` runs in a fresh environment; README matches.
 
 ### A2 — Resolve the tokoboros compat shim  *(= audit M10 · P0 · S · needs decision)*
 - **Goal:** stop violating CLAUDE.md's "no tokoboros shims" rule, or reverse the rule deliberately.
@@ -193,7 +193,7 @@ their agent produced, and have it verified without trusting the vendor?
 - **Do:** implement per B1 over the existing event stream; make writes fail-closed; add a chain-verify routine.
 - **DoD:** tests prove (a) records are append-only, (b) any edit/deletion is detectable, (c) a full run replays from the ledger; gate green; BB entry.
 
-### B3 — `hachi audit export` / `hachi audit verify` CLI  *(P1 · M · deps B2)*
+### B3 — `hellaco audit export` / `hellaco audit verify` CLI  *(P1 · M · deps B2)*
 - **Goal:** a user can export a portable receipt and anyone can verify it offline.
 - **DoD:** `export` produces a self-contained artifact; `verify` validates the chain + signature on a machine
   that never ran the agent; round-trip test in CI.
@@ -250,7 +250,7 @@ inconsistency ([GAP_ANALYSIS.md](GAP_ANALYSIS.md) §6 G3) with deterministic, in
 
 ## 9. Workstream E — legibility for long-running work  *(Bet 5 · G4)*
 
-The Hermes-Kanban lesson: autonomy must be *visible*. Hachi has the job queue + `/runs` to back this.
+The Hermes-Kanban lesson: autonomy must be *visible*. Hellaco has the job queue + `/runs` to back this.
 
 ### E1 — Goals / work-inbox (Kanban) surface  *(P2 · L)*
 - **Goal:** a board that shows queued/running/done delegated work, backed by the real job queue + `/runs` (not demo data).
@@ -262,14 +262,14 @@ The Hermes-Kanban lesson: autonomy must be *visible*. Hachi has the job queue + 
 - **DoD:** a multi-step task surfaces one plan + one approval at the consequential step; tests; ties into B2's receipt.
 
 ### E3 — One-command import bridge  *(P2 · M · deps D1)*
-- **Goal:** strip switching cost — import OpenClaw/Hermes `MEMORY.md`/`SKILL.md` + memory into Hachi's stores in one command.
-- **DoD:** `hachi import <openclaw|hermes> <path>` maps their memory/skills into `.og` + the vault; round-trip test; docs.
+- **Goal:** strip switching cost — import OpenClaw/Hermes `MEMORY.md`/`SKILL.md` + memory into Hellaco's stores in one command.
+- **DoD:** `hellaco import <openclaw|hermes> <path>` maps their memory/skills into `.og` + the vault; round-trip test; docs.
 
 ---
 
 ## 10. Workstream F — `.og` as flagship: provable blast-radius + portability  *(G2 · G5 · Bet 5)*
 
-Hachi's one genuinely novel, hard-to-copy bet: typed, scoped, permission-declarative skills make a static
+Hellaco's one genuinely novel, hard-to-copy bet: typed, scoped, permission-declarative skills make a static
 "what could this touch" proof *possible* — the structurally-correct answer to marketplace-poisoning that
 plain-markdown competitors structurally cannot match.
 
@@ -284,14 +284,14 @@ plain-markdown competitors structurally cannot match.
 
 ### F3 — Portable sovereignty export  *(P2 · M · deps B2)*
 - **Goal (G5 falsifiable test):** export governed memory + skills + audit history as a provably-yours artifact and move it to another host.
-- **DoD:** `hachi export --sovereign` bundles `.og` skills + memory + the B2 ledger; a second install verifies + adopts it; round-trip test.
+- **DoD:** `hellaco export --sovereign` bundles `.og` skills + memory + the B2 ledger; a second install verifies + adopts it; round-trip test.
 
 ---
 
 ## 11. Workstream G — channel breadth reality  *(must-have #7 · P3)*
 
 ### G1 — De-facade the channels people actually route life through  *(P3 · L)*
-- **Goal:** WhatsApp/Telegram/Slack/email are real end-to-end, not shallow/facade transports (OpenClaw ~23, Hermes ~10; Hachi ~4–5 and thin).
+- **Goal:** WhatsApp/Telegram/Slack/email are real end-to-end, not shallow/facade transports (OpenClaw ~23, Hermes ~10; Hellaco ~4–5 and thin).
 - **Do:** pick the 3–4 users actually route through; make send+receive real; drop or clearly-label the rest.
 - **DoD:** each supported channel has a live send/receive integration test; docs list only what works.
 - **Refs:** [GAP_ANALYSIS.md](GAP_ANALYSIS.md) §4 must-have #7; audit H5.

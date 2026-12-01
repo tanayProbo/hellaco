@@ -47,7 +47,7 @@ refactor will read this comment first and conclude there is no cycle to worry ab
 
 ```ts
 // ============================================================
-// Hachi Web App — chat / sessions / streaming domain
+// Hellaco Web App — chat / sessions / streaming domain
 // Wires: POST /sessions (lazy, once), POST /sessions/{id}/messages,
 //        GET /sessions/{id}/stream (SSE), GET /sessions?limit=10
 //

@@ -38,12 +38,12 @@ These files define the agent's operating envelope.  The engine refuses any
 **Rules for Tier 1:**
 - Owned by the human operator; edited only via the setup wizard or direct file edit.
 - World-writable mode is a security violation; the config loader warns (or aborts under
-  `HACHI_CONFIG_STRICT=1`) when it detects this on POSIX.
+  `HELLACO_CONFIG_STRICT=1`) when it detects this on POSIX.
 - Not indexed by the engine for agent retrieval — they are loaded once at session boot.
 
 ### Tier 2 — Advisory bundled skills
 
-Skills shipped with Hachi (`~/.hachi/skills/*.og` files installed by the package, not
+Skills shipped with Hellaco (`~/.hellaco/skills/*.og` files installed by the package, not
 `learned/`).  The agent can read these via `search_skill` / `load_skill` but cannot
 overwrite them through `upsert_skill` (the tool only writes to `learned/`).
 
@@ -73,10 +73,10 @@ Tier-1 or Tier-2 skills (wave-2 enforcement; tracked as a follow-up).
 `.og` files must never contain literal API keys, passwords, tokens, or other credentials.
 
 - Reference credentials by **environment variable name** (e.g. `api_key_env = "ANTHROPIC_API_KEY"`).
-- Store secrets in the secret store (`hachi secrets --set <name>`) and reference by key name.
+- Store secrets in the secret store (`hellaco secrets --set <name>`) and reference by key name.
 - **Correction (2026-11-16):** an earlier revision of this section claimed the CI
   `security` job "scans all tracked files including `.og` files for secret
-  patterns". At the time that was false for the audit itself: `hachi
+  patterns". At the time that was false for the audit itself: `hellaco
   security-audit` inspects the process environment and resolved config; its own
   checks never open a file, and its `oauth.google_client_secret_embedded` check
   fires on a `GOOGLE_CLIENT_SECRET` exported into the environment, not on a key
@@ -134,7 +134,7 @@ corrupt `.og` file with no way to recover the previous state.
 
 ## 5. Append-only version history
 
-`src/hachi/core/og_history.py` implements a Tier-1 append-only sidecar store.
+`src/hellaco/core/og_history.py` implements a Tier-1 append-only sidecar store.
 
 **Storage:** `<skills_dir>/.og-history/<slug>.jsonl` — one JSON line per version.
 
@@ -158,9 +158,9 @@ Each line:
 - The history directory (`.og-history/`) lives outside `learned/` and is not reachable
   via normal tool paths — the agent cannot delete history through its tool registry.
 
-**Wave-2 CLI integration (`hachi og rollback`):**
+**Wave-2 CLI integration (`hellaco og rollback`):**
 ```python
-from hachi.core.og_history import record_version, list_versions, get_version
+from hellaco.core.og_history import record_version, list_versions, get_version
 
 # Record a human-authored rollback
 record_version(name, content, author="human", summary="rollback to v2", skills_dir=skills_dir)
@@ -178,11 +178,11 @@ snapshot = get_version(name, 2, skills_dir=skills_dir)
 
 `settings.toml` may contain API key environment variable names and, in legacy
 configurations, direct credential references.  It is listed in `.gitignore` at repo
-root and for project-local files (`**/.hachi/settings.toml`).
+root and for project-local files (`**/.hellaco/settings.toml`).
 
 On POSIX the config loader checks that `settings.toml` is not world-writable.  A
 world-writable settings file means any unprivileged process on the machine can inject
-a rogue provider URL or escalate permissions.  Under `HACHI_CONFIG_STRICT=1` (or the
+a rogue provider URL or escalate permissions.  Under `HELLACO_CONFIG_STRICT=1` (or the
 `strict=True` parameter), the loader raises `PermissionError` immediately rather than
 logging a warning.
 

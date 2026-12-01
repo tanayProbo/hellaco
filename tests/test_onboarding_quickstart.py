@@ -10,19 +10,19 @@ from pathlib import Path
 
 import pytest
 
-from hachi.core.config_loader import load_effective_config
-from hachi.core.onboarding import (
+from hellaco.core.config_loader import load_effective_config
+from hellaco.core.onboarding import (
     OnboardingService,
     default_api_key_env_for,
     default_model_for,
 )
-from hachi.core.paths import HachiPaths
+from hellaco.core.paths import HellacoPaths
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _paths(tmp_path: Path) -> HachiPaths:
-    return HachiPaths(
+def _paths(tmp_path: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -57,7 +57,7 @@ def test_openrouter_provider_supported(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_create_llm_client_routes_openrouter() -> None:
-    from hachi.core.llm import OpenAICompatibleClient, create_llm_client
+    from hellaco.core.llm import OpenAICompatibleClient, create_llm_client
 
     client = create_llm_client({"kind": "openrouter", "model": "openai/gpt-4o-mini"})
     try:
@@ -83,7 +83,7 @@ def test_validate_provider_anthropic_missing_key(tmp_path: Path, monkeypatch) ->
     from types import SimpleNamespace
 
     monkeypatch.setattr(
-        "hachi.core.secret_store.create_default_secret_store",
+        "hellaco.core.secret_store.create_default_secret_store",
         lambda *_a, **_kw: SimpleNamespace(get=lambda _n: None),
     )
     ok, msg = _service(tmp_path).validate_provider(kind="anthropic")
@@ -152,7 +152,7 @@ def test_probe_reaches_a_keyless_custom_endpoint() -> None:
     """A local inference server usually has no auth; probing must still work."""
     import httpx
 
-    from hachi.core.onboarding import probe_provider_connection
+    from hellaco.core.onboarding import probe_provider_connection
 
     seen: dict[str, object] = {}
 
@@ -175,10 +175,10 @@ def test_probe_reaches_a_keyless_custom_endpoint() -> None:
 
 def test_probe_rejects_non_http_schemes(monkeypatch) -> None:
     """`file://` and friends must never be fetched as a provider endpoint."""
-    from hachi.core.onboarding import probe_provider_connection
+    from hellaco.core.onboarding import probe_provider_connection
 
     monkeypatch.setattr(
-        "hachi.core.secret_store.create_default_secret_store",
+        "hellaco.core.secret_store.create_default_secret_store",
         lambda *_a, **_kw: type("S", (), {"get": lambda _self, _n: None})(),
     )
     result = probe_provider_connection(kind="openai-compatible", base_url="file:///etc/passwd")
@@ -192,7 +192,7 @@ def test_needs_setup_accepts_a_keyless_custom_endpoint(tmp_path: Path, monkeypat
     from types import SimpleNamespace
 
     monkeypatch.setattr(
-        "hachi.core.secret_store.create_default_secret_store",
+        "hellaco.core.secret_store.create_default_secret_store",
         lambda *_a, **_kw: SimpleNamespace(get=lambda _n: None),
     )
     for env_name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
@@ -202,7 +202,7 @@ def test_needs_setup_accepts_a_keyless_custom_endpoint(tmp_path: Path, monkeypat
     service = OnboardingService(paths=paths)
     service.quick_setup(kind="ollama", permission_tier="guided")  # marks setup complete
 
-    from hachi.core.config_loader import load_effective_config, write_global_config
+    from hellaco.core.config_loader import load_effective_config, write_global_config
 
     config = load_effective_config(paths=paths)
     config.provider.kind = "openai-compatible"

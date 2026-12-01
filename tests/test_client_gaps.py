@@ -1,5 +1,5 @@
 """
-Unit tests for ``hachi.client.gaps`` — placeholder data getters.
+Unit tests for ``hellaco.client.gaps`` — placeholder data getters.
 
 Ensures every getter returns well-formed model instances matching the
 expected types.  No network calls.
@@ -7,7 +7,7 @@ expected types.  No network calls.
 
 from __future__ import annotations
 
-from hachi.client.gaps import (
+from hellaco.client.gaps import (
     DATA_GAPS,
     placeholder_active_jobs,
     placeholder_activity,
@@ -34,7 +34,7 @@ from hachi.client.gaps import (
     placeholder_tool_calls,
     placeholder_trust_bar,
 )
-from hachi.client.models import (
+from hellaco.client.models import (
     ActivityEvent,
     AgentRow,
     Approval,

@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~half a day |
 | **Difficulty** | Medium — the code is small; §5 contains one design question you must read before writing anything |
-| **Files you will touch** | `src/hachi/gateway/fastapi_app.py`, `tests/test_gateway_openai_channels.py` |
+| **Files you will touch** | `src/hellaco/gateway/fastapi_app.py`, `tests/test_gateway_openai_channels.py` |
 
 ---
 
@@ -28,7 +28,7 @@ Every other session-scoped route in the gateway calls `_check_session_ownership`
 single exception, and it is also the only route that hands out a **shared** session — so the one place
 missing the check is the one place where the check would actually catch something. The failure is not
 "two conversations get mixed up in the UI"; it is that a bearer holder can read another principal's
-accumulated agent memory and write to it. Hachi's stated moat is an owned, verifiable audit trail. A
+accumulated agent memory and write to it. Hellaco's stated moat is an owned, verifiable audit trail. A
 route where the audit trail attributes A's actions to B's session is that moat leaking. If your fix
 gives each caller a distinct session but still never checks ownership, you have fixed the symptom and
 left the hole.
@@ -39,7 +39,7 @@ left the hole.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-### 3.1 The shared session — `openai_chat_completions`, `src/hachi/gateway/fastapi_app.py:1639-1643`
+### 3.1 The shared session — `openai_chat_completions`, `src/hellaco/gateway/fastapi_app.py:1639-1643`
 
 ```python
         if not payload.stream:
@@ -49,7 +49,7 @@ left the hole.
             )
 ```
 
-No `session_key` is passed. `complete_chat` defaults it (`src/hachi/gateway/control_plane.py:487-492`):
+No `session_key` is passed. `complete_chat` defaults it (`src/hellaco/gateway/control_plane.py:487-492`):
 
 ```python
     def complete_chat(
@@ -62,7 +62,7 @@ No `session_key` is passed. `complete_chat` defaults it (`src/hachi/gateway/cont
 ```
 
 and forwards to `get_or_create_session`, which defaults to the same literal
-(`src/hachi/gateway/control_plane.py:448-450`):
+(`src/hellaco/gateway/control_plane.py:448-450`):
 
 ```python
     def get_or_create_session(
@@ -74,7 +74,7 @@ and forwards to `get_or_create_session`, which defaults to the same literal
 
 ### 3.2 `complete_chat` is just two calls — this is why the fix is small
 
-`src/hachi/gateway/control_plane.py:506-507`:
+`src/hellaco/gateway/control_plane.py:506-507`:
 
 ```python
         session_id = self.get_or_create_session(session_key, owner_token_hash=owner_token_hash)
@@ -85,7 +85,7 @@ The plumbing you need already exists and is already tested
 (`tests/test_gateway_openai_changes...` — see §3.5). You are not building a mechanism; you are using
 one the route declined to use.
 
-### 3.3 Ownership is stamped on create, never checked on reuse — `src/hachi/gateway/control_plane.py:478-484`
+### 3.3 Ownership is stamped on create, never checked on reuse — `src/hellaco/gateway/control_plane.py:478-484`
 
 ```python
             with self._connections_lock:
@@ -102,7 +102,7 @@ The stamping is inside the `if not known:` branch — it runs **only when the se
 Caller A creates `"__default__"` and stamps it; caller B reuses it and is never compared against the
 stored owner.
 
-### 3.4 Zero ownership checks in the facade — `src/hachi/gateway/fastapi_app.py`
+### 3.4 Zero ownership checks in the facade — `src/hellaco/gateway/fastapi_app.py`
 
 `_check_session_ownership` is defined at `:746`:
 
@@ -149,12 +149,12 @@ valid mechanism. Just do not mistake it for coverage of the route.
 
 ### 3.6 Auth is single-token — this constrains the design in §5
 
-`_require_auth` (`src/hachi/gateway/fastapi_app.py:556`) returns the **sha256 of the caller's bearer
+`_require_auth` (`src/hellaco/gateway/fastapi_app.py:556`) returns the **sha256 of the caller's bearer
 token**, and the app is constructed with **one** `auth_token`. So every authenticated caller in a normal
 deployment produces the **same** `caller_hash`; in no-auth mode it is `None`. Read §5 before assuming
 the token hash is a usable identity.
 
-### 3.7 The request model already accepts extra fields — `src/hachi/gateway/fastapi_app.py:223-227`
+### 3.7 The request model already accepts extra fields — `src/hellaco/gateway/fastapi_app.py:223-227`
 
 ```python
 class OpenAIChatRequest(BaseModel):
@@ -173,8 +173,8 @@ clients that send it — declaring it explicitly is a one-line, backwards-compat
 
 ```bash
 # Terminal 1
-cd /d/OpenGigantic/hachi
-HACHI_GATEWAY_NO_AUTH=1 uv run hachi serve --port 8787
+cd /d/OpenGigantic/hellaco
+HELLACO_GATEWAY_NO_AUTH=1 uv run hellaco serve --port 8787
 
 # Terminal 2 — "client A" plants something in the shared session
 curl -s -X POST localhost:8787/v1/chat/completions \
@@ -227,7 +227,7 @@ today.
 
 When the client supplies no stable id, the only safe default is **no sharing at all**. This makes the
 non-streaming path behave exactly like the streaming path already does (`f"openai-{chat_id}"` from a
-fresh UUID, `src/hachi/gateway/fastapi_app.py:1635`, `:1668`) — a known, shipped behaviour rather than
+fresh UUID, `src/hellaco/gateway/fastapi_app.py:1635`, `:1668`) — a known, shipped behaviour rather than
 a new invention. It costs a session boot per request, which is precisely the leak
 [T-33](T-33-facade-session-lifecycle.md) closes. **The two tasks are complements: T-32 makes sessions
 plentiful, T-33 makes them disposable. Land both.**
@@ -253,7 +253,7 @@ Target state:
         )
 ```
 
-Also declare the field explicitly on the request model (`src/hachi/gateway/fastapi_app.py:223-227`) so
+Also declare the field explicitly on the request model (`src/hellaco/gateway/fastapi_app.py:223-227`) so
 it appears in the OpenAPI spec instead of riding on `extra="allow"`:
 
 ```python
@@ -262,7 +262,7 @@ class OpenAIChatRequest(BaseModel):
     messages: list[OpenAIMessage]
     model: str | None = None
     stream: bool = False
-    user: str | None = None   # OpenAI's stable end-user id; keys the Hachi session (T-32)
+    user: str | None = None   # OpenAI's stable end-user id; keys the Hellaco session (T-32)
 ```
 
 **Critical ordering constraint:** you must split `complete_chat` into its two underlying calls
@@ -271,7 +271,7 @@ the session id — checking afterwards means the unauthorized turn already execu
 memory, and already cost money. A 403 after the fact is not access control.
 
 Apply the same `_check_session_ownership(session_id, caller_hash)` line to the streaming path, right
-after `get_or_create_session` at `src/hachi/gateway/fastapi_app.py:1669-1673`. It is a no-op there
+after `get_or_create_session` at `src/hellaco/gateway/fastapi_app.py:1669-1673`. It is a no-op there
 today (the key is per-request, so the session is always freshly owned) but it costs one line and makes
 "the facade checks ownership" true without exceptions.
 
@@ -280,7 +280,7 @@ today (the key is per-request, so the session is always freshly owned) but it co
 1. **Confirm [T-31](T-31-openai-facade-decision.md) landed with option (a) or (b).** If it landed with
    (c) or (d), stop — this task is superseded.
 2. Write the two regression tests from §7. **Run them. Watch them fail.**
-3. Add `user: str | None = None` to `OpenAIChatRequest` (`src/hachi/gateway/fastapi_app.py:223-227`).
+3. Add `user: str | None = None` to `OpenAIChatRequest` (`src/hellaco/gateway/fastapi_app.py:223-227`).
 4. In `openai_chat_completions`, replace the `complete_chat(...)` call at `:1641-1643` with the
    three-step `get_or_create_session` → `_check_session_ownership` → `send_message` sequence from §5.
 5. Add `_check_session_ownership(session_id, caller_hash)` to the streaming path immediately after
@@ -380,7 +380,7 @@ def test_openai_facade_rejects_foreign_session_owner() -> None:
 - [ ] `_check_session_ownership` is called on **both** facade paths, **before** `send_message` runs.
 - [ ] The 19 pre-existing tests in `tests/test_gateway_openai_channels.py` still pass — including
       `test_complete_chat_reuses_session_per_key` (`:211`), which must remain untouched.
-- [ ] `openapi/hachi-openapi.json` reflects the new `user` field and
+- [ ] `openapi/hellaco-openapi.json` reflects the new `user` field and
       `frontend/src/lib/data/schema.d.ts` was regenerated (BB-4, §12).
 - [ ] `npm run --prefix frontend check:api` exits clean.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
@@ -392,12 +392,12 @@ def test_openai_facade_rejects_foreign_session_owner() -> None:
   request and you will want to close it. That is [T-33](T-33-facade-session-lifecycle.md), which has
   its own regression test asserting `active_connections` returns to baseline. Land this first, then
   that.
-- **Do not touch multi-turn history** (`_last_user_text`, `src/hachi/gateway/fastapi_app.py:320-335`).
+- **Do not touch multi-turn history** (`_last_user_text`, `src/hellaco/gateway/fastapi_app.py:320-335`).
   Adding a `user` field will make you think "now I can thread the conversation properly". You cannot —
   [T-31](T-31-openai-facade-decision.md) §9 explains why that is an open design question and
   explicitly forbids speccing it as an ordinary task.
 - **Do not fix `usage` or the echoed model name** (`:1637`, `:1657-1661`). Defect 4, separate work.
-- **Do not touch the channels webhook** (`src/hachi/gateway/fastapi_app.py:1818` onward). It uses the
+- **Do not touch the channels webhook** (`src/hellaco/gateway/fastapi_app.py:1818` onward). It uses the
   same `get_or_create_session` helper and shares this test file, so it looks adjacent — but it already
   keys per sender, which is a defensible design. Changing it is unrequested behaviour change.
 - **Do not remove or relax BB-58's model validation** at `:1613-1633`.
@@ -418,7 +418,7 @@ def test_openai_facade_rejects_foreign_session_owner() -> None:
 uv run pytest -q tests/test_gateway_openai_channels.py tests/test_gateway_interrupt.py
 
 # BB-4 — MANDATORY, the request model changed
-uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
 npm run --prefix frontend generate:api
 
 uv run python scripts/preflight.py --quick   # inner loop
@@ -464,7 +464,7 @@ re-check the file, the highest entry was `BB-88`, and coordinate with any siblin
 - **BB-4 — THIS TASK CHANGES A GATEWAY REQUEST SHAPE.** Declaring `user` on `OpenAIChatRequest` alters
   the OpenAPI document. Run both:
   ```bash
-  uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+  uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
   npm run --prefix frontend generate:api
   ```
   or `scripts/preflight.py`'s "openapi <-> frontend contract" step (`scripts/preflight.py:124-131`)

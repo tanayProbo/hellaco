@@ -16,7 +16,7 @@ import json
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from hachi.core.llm import (
+from hellaco.core.llm import (
     LLMResponse,
     Message,
     TokenUsage,
@@ -46,7 +46,7 @@ class _MinimalClient:
     # We can't actually inherit since _MinimalClient doesn't extend BaseLLMClient,
     # so we import the default from the ABC and call it directly.
     def generate_stream(self, **kwargs: Any):  # type: ignore[override]
-        from hachi.core.llm import BaseLLMClient
+        from hellaco.core.llm import BaseLLMClient
 
         return BaseLLMClient.generate_stream(self, **kwargs)  # type: ignore[arg-type]
 
@@ -121,9 +121,9 @@ def test_drain_stream_returns_chunks_and_response() -> None:
 
 def _make_anthropic_client() -> Any:
     """Return an AnthropicClient with the Anthropic SDK patched so no API key needed."""
-    from hachi.core.llm import AnthropicClient
+    from hellaco.core.llm import AnthropicClient
 
-    with patch("hachi.core.llm.anthropic.Anthropic") as mock_anthropic:
+    with patch("hellaco.core.llm.anthropic.Anthropic") as mock_anthropic:
         client = AnthropicClient.__new__(AnthropicClient)
         client.api_key = "sk-test"
         client.model = "claude-test"
@@ -236,7 +236,7 @@ def test_anthropic_generate_stream_passes_system_prompt() -> None:
 
 
 def _make_openai_client() -> Any:
-    from hachi.core.llm import OpenAICompatibleClient
+    from hellaco.core.llm import OpenAICompatibleClient
 
     client = OpenAICompatibleClient.__new__(OpenAICompatibleClient)
     client.base_url = "https://api.example.com/v1"
@@ -447,7 +447,7 @@ def test_openai_stream_default_sends_stream_options() -> None:
 
 def test_openai_stream_opt_out_omits_stream_options() -> None:
     """When stream_usage=False the payload must NOT contain stream_options."""
-    from hachi.core.llm import OpenAICompatibleClient
+    from hellaco.core.llm import OpenAICompatibleClient
 
     # Build via __init__ so stream_usage=False is wired through the normal code path.
     client = OpenAICompatibleClient(
@@ -534,7 +534,7 @@ def test_openai_stream_no_usage_chunk_logs_warning(caplog: Any) -> None:
     mock_resp = _make_mock_stream_response(body)
     client._http.stream = MagicMock(return_value=mock_resp)
 
-    with caplog.at_level(logging.WARNING, logger="hachi.core.llm"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.core.llm"):
         drain_stream(client.generate_stream(messages=[Message(role="user", content="ping")]))
 
     assert any("usage" in r.getMessage().lower() for r in caplog.records), (
@@ -549,7 +549,7 @@ def test_openai_stream_no_usage_chunk_logs_warning(caplog: Any) -> None:
 
 def test_anthropic_generate_still_works_after_refactor() -> None:
     """Refactoring generate() to use _build_kwargs must not change its behaviour."""
-    from hachi.core.llm import AnthropicClient
+    from hellaco.core.llm import AnthropicClient
 
     client = AnthropicClient.__new__(AnthropicClient)
     client.api_key = "sk-test"
@@ -758,7 +758,7 @@ def test_openai_stream_empty_tool_use_id_gets_synthesized_unique_ids() -> None:
 
 
 def test_anthropic_generate_surfaces_stop_reason() -> None:
-    from hachi.core.llm import AnthropicClient
+    from hellaco.core.llm import AnthropicClient
 
     client = AnthropicClient.__new__(AnthropicClient)
     client.api_key = "sk-test"

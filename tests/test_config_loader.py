@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.core.config_loader import load_effective_config
-from hachi.core.paths import HachiPaths
+from hellaco.core.config_loader import load_effective_config
+from hellaco.core.paths import HellacoPaths
 
 
-def _paths(tmp_path: Path) -> HachiPaths:
-    return HachiPaths(
+def _paths(tmp_path: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -35,8 +35,8 @@ model = "global-model"
     )
 
     project_dir = tmp_path / "project"
-    (project_dir / ".hachi").mkdir(parents=True, exist_ok=True)
-    (project_dir / ".hachi" / "settings.toml").write_text(
+    (project_dir / ".hellaco").mkdir(parents=True, exist_ok=True)
+    (project_dir / ".hellaco" / "settings.toml").write_text(
         """
 [provider]
 model = "project-model"
@@ -70,7 +70,7 @@ def test_config_precedence_env_auto_detects_without_explicit_config(
     paths.config_dir.mkdir(parents=True, exist_ok=True)
 
     project_dir = tmp_path / "project"
-    (project_dir / ".hachi").mkdir(parents=True, exist_ok=True)
+    (project_dir / ".hellaco").mkdir(parents=True, exist_ok=True)
     (project_dir / ".env").write_text("OPENAI_API_KEY=testkey\n", encoding="utf-8")
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
@@ -88,7 +88,7 @@ def test_env_numeric_parse_failure_does_not_override_agent_tokens(
     paths = _paths(tmp_path)
     paths.config_dir.mkdir(parents=True, exist_ok=True)
 
-    monkeypatch.setenv("HACHI_MAX_TOKENS", "not-a-number")
+    monkeypatch.setenv("HELLACO_MAX_TOKENS", "not-a-number")
 
     cfg = load_effective_config(paths=paths)
 
@@ -121,7 +121,7 @@ def test_openai_default_model_is_catalog_member(monkeypatch, tmp_path: Path) -> 
     gpt-4.1-mini is not in BUNDLED_MODEL_DEFAULTS, so using it as the fallback model
     breaks cost tracking and model-selection UI (Bug 1).
     """
-    from hachi.core.routing.registry import ModelRegistry
+    from hellaco.core.routing.registry import ModelRegistry
 
     paths = _paths(tmp_path)
     paths.config_dir.mkdir(parents=True, exist_ok=True)

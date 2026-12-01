@@ -1,4 +1,4 @@
-# Claude Code hooks — Hachi's mechanical floor
+# Claude Code hooks — Hellaco's mechanical floor
 
 These hooks are the **enforced** layer of the guardrails (CLAUDE.md is the advisory
 layer). They run whether the model "wants" them to or not. Wired in

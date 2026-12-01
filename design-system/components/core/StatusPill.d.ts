@@ -11,5 +11,5 @@ export interface StatusPillProps {
   style?: CSSProperties;
 }
 
-/** The four Hachi status states as a tinted pill. */
+/** The four Hellaco status states as a tinted pill. */
 export function StatusPill(props: StatusPillProps): JSX.Element;

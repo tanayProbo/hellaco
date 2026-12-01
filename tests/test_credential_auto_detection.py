@@ -20,11 +20,11 @@ from unittest.mock import patch
 
 import pytest
 
-from hachi.integrations.connector_registry import (
+from hellaco.integrations.connector_registry import (
     OAUTH2_CLIENT_ID_ALIASES,
     get_connector,
 )
-from hachi.integrations.oauth_flow import (
+from hellaco.integrations.oauth_flow import (
     all_connector_statuses,
     connector_status,
 )
@@ -33,8 +33,8 @@ from hachi.integrations.oauth_flow import (
 # Helpers
 # ---------------------------------------------------------------------------
 
-_CANONICAL_ID = "HACHI_OAUTH_GOOGLE_CLIENT_ID"
-_CANONICAL_SECRET = "HACHI_OAUTH_GOOGLE_CLIENT_SECRET"
+_CANONICAL_ID = "HELLACO_OAUTH_GOOGLE_CLIENT_ID"
+_CANONICAL_SECRET = "HELLACO_OAUTH_GOOGLE_CLIENT_SECRET"
 _ALIAS_ID = "GOOGLE_CLIENT_ID"
 _ALIAS_SECRET = "GOOGLE_CLIENT_SECRET"
 _FAKE_ID = "test-client-id.apps.googleusercontent.com"
@@ -54,7 +54,7 @@ def _clean_google_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 class TestGoogleIsConfigured:
     def test_canonical_env_var_configures(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """HACHI_OAUTH_GOOGLE_CLIENT_ID present → is_configured() True."""
+        """HELLACO_OAUTH_GOOGLE_CLIENT_ID present → is_configured() True."""
         _clean_google_env(monkeypatch)
         monkeypatch.setenv(_CANONICAL_ID, _FAKE_ID)
         connector = get_connector("google")
@@ -120,7 +120,7 @@ class TestConnectorStatusSourceOAuth2:
     ) -> dict[str, Any]:
         """Call connector_status with the token store reporting no stored token."""
         with patch(
-            "hachi.integrations.oauth_flow._token_store.is_connected",
+            "hellaco.integrations.oauth_flow._token_store.is_connected",
             return_value=token_connected,
         ):
             return connector_status(connector_id)
@@ -174,7 +174,7 @@ class TestConnectorStatusSourceApikey:
         monkeypatch.setenv(self._ENV_VAR, self._FAKE_TOKEN)
         # Patch vault to return nothing so the env path is exercised.
         with patch(
-            "hachi.integrations.oauth_flow.get_apikey_credential",
+            "hellaco.integrations.oauth_flow.get_apikey_credential",
             return_value=None,
         ):
             status = connector_status("telegram")
@@ -189,7 +189,7 @@ class TestConnectorStatusSourceApikey:
         """Vault has the token → source='vault'."""
         monkeypatch.delenv(self._ENV_VAR, raising=False)
         with patch(
-            "hachi.integrations.oauth_flow.get_apikey_credential",
+            "hellaco.integrations.oauth_flow.get_apikey_credential",
             return_value=self._FAKE_TOKEN,
         ):
             status = connector_status("telegram")
@@ -202,7 +202,7 @@ class TestConnectorStatusSourceApikey:
         """Neither vault nor env → source=None."""
         monkeypatch.delenv(self._ENV_VAR, raising=False)
         with patch(
-            "hachi.integrations.oauth_flow.get_apikey_credential",
+            "hellaco.integrations.oauth_flow.get_apikey_credential",
             return_value=None,
         ):
             status = connector_status("telegram")
@@ -221,11 +221,11 @@ class TestAllConnectorStatusesSource:
         # Patch out vault and token store so this is pure env-check only.
         with (
             patch(
-                "hachi.integrations.oauth_flow._token_store.is_connected",
+                "hellaco.integrations.oauth_flow._token_store.is_connected",
                 return_value=False,
             ),
             patch(
-                "hachi.integrations.oauth_flow.get_apikey_credential",
+                "hellaco.integrations.oauth_flow.get_apikey_credential",
                 return_value=None,
             ),
         ):
@@ -242,11 +242,11 @@ class TestAllConnectorStatusesSource:
         monkeypatch.setenv(_ALIAS_ID, _FAKE_ID)
         with (
             patch(
-                "hachi.integrations.oauth_flow._token_store.is_connected",
+                "hellaco.integrations.oauth_flow._token_store.is_connected",
                 return_value=False,
             ),
             patch(
-                "hachi.integrations.oauth_flow.get_apikey_credential",
+                "hellaco.integrations.oauth_flow.get_apikey_credential",
                 return_value=None,
             ),
         ):

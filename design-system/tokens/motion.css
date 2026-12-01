@@ -1,4 +1,4 @@
-/* Hachi · motion
+/* Hellaco · motion
  * Flat & calm. No gradients/glows/shadows beyond functional focus rings.
  * Durations 120 / 200 / 320ms; one shared ease.
  * The loyal loop = infinity / figure-8 in Torii red (8 = ∞ = always on). */
@@ -11,6 +11,6 @@
   --transition: var(--dur) var(--ease);
 }
 
-@keyframes hachi-loop-dash {
+@keyframes hellaco-loop-dash {
   to { stroke-dashoffset: -240; }
 }

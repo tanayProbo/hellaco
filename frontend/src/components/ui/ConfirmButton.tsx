@@ -62,9 +62,9 @@ export function ConfirmButton({
   const isDanger = tone === 'danger';
 
   const restingBg = 'transparent';
-  const armedBg   = isDanger ? 'var(--hachi-danger-tint)' : 'var(--hachi-working-tint)';
-  const armedBorder = isDanger ? 'var(--hachi-danger)' : 'var(--hachi-working)';
-  const armedColor  = isDanger ? 'var(--hachi-danger-fg)' : 'var(--hachi-working-fg)';
+  const armedBg   = isDanger ? 'var(--hellaco-danger-tint)' : 'var(--hellaco-working-tint)';
+  const armedBorder = isDanger ? 'var(--hellaco-danger)' : 'var(--hellaco-working)';
+  const armedColor  = isDanger ? 'var(--hellaco-danger-fg)' : 'var(--hellaco-working-fg)';
 
   const btnStyle: CSSProperties = {
     display: 'inline-flex',
@@ -78,7 +78,7 @@ export function ConfirmButton({
     borderRadius: 8,
     border: armed ? `0.5px solid ${armedBorder}` : 'none',
     background: armed ? armedBg : restingBg,
-    color: armed ? armedColor : 'var(--hachi-muted)',
+    color: armed ? armedColor : 'var(--hellaco-muted)',
     font: '500 13px var(--font-body)',
     cursor: 'pointer',
     transition: 'background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease)',

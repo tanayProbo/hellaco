@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Spend analytics domain loader
+// Hellaco Web App — Spend analytics domain loader
 // NO dedicated route — just hydrates the store. Existing components
 // (computeSpend / spend panel in work.tsx) auto-render from the slices.
 //

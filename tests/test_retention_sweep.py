@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from hachi.core.checkpoints import CheckpointManager
-from hachi.core.session_store import SessionStore
-from hachi.jobs.queue import (
+from hellaco.core.checkpoints import CheckpointManager
+from hellaco.core.session_store import SessionStore
+from hellaco.jobs.queue import (
     InMemoryJobQueue,
     Job,
     JobRegistry,
@@ -105,7 +105,7 @@ def test_inmemory_queue_also_swept(tmp_path: Path) -> None:
 
     Ensures the sweep does not hard-code the SQLite path.
     """
-    from hachi.jobs.queue import JobResult
+    from hellaco.jobs.queue import JobResult
 
     q = InMemoryJobQueue()
     j = Job(job_id="test-old", name="old", handler_name="noop", payload={})

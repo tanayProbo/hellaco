@@ -7,7 +7,7 @@ Covers:
 - G1-T5: POST /runtime/mcp/register
 - G1-T6: GET /skills/kennel, POST /skills/add
 - G1-T7: session resume wiring (_InProcessGatewayRuntime._pending_resume_session_id)
-- G1-T8: hachi serve StaticFiles mount
+- G1-T8: hellaco serve StaticFiles mount
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import create_gateway_app
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import create_gateway_app
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -296,8 +296,8 @@ def test_skill_add_missing_kennel_id_returns_422() -> None:
 
 def test_pending_resume_session_id_consumed_on_first_connect() -> None:
     """The pending resume id is consumed on the first register_connection call."""
-    from hachi.cli.main import _InProcessGatewayRuntime
-    from hachi.gateway.control_plane import ConnectRequest
+    from hellaco.cli.main import _InProcessGatewayRuntime
+    from hellaco.gateway.control_plane import ConnectRequest
 
     runtime = _InProcessGatewayRuntime()
     runtime._pending_resume_session_id = "old-session-123"
@@ -327,8 +327,8 @@ def test_pending_resume_session_id_consumed_on_first_connect() -> None:
 
 def test_pending_resume_not_consumed_when_agents_already_exist() -> None:
     """The pending resume id is only consumed for the very first session."""
-    from hachi.cli.main import _InProcessGatewayRuntime
-    from hachi.gateway.control_plane import ConnectRequest
+    from hellaco.cli.main import _InProcessGatewayRuntime
+    from hellaco.gateway.control_plane import ConnectRequest
 
     runtime = _InProcessGatewayRuntime()
     runtime._pending_resume_session_id = "old-session-456"
@@ -360,7 +360,7 @@ def test_update_limits_runtime_writes_config(
     """update_limits writes max_turn_cost_usd (per-task) and max_daily_cost_usd (daily)."""
     from types import SimpleNamespace
 
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     class _FakeLimits:
         max_turn_cost_usd: float | None = None
@@ -388,8 +388,8 @@ def test_update_limits_runtime_writes_config(
 
     cfg = _FakeConfig()
     written: list[Any] = []
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: cfg)
-    monkeypatch.setattr("hachi.cli.main.write_global_config", lambda c: written.append(c))
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: cfg)
+    monkeypatch.setattr("hellaco.cli.main.write_global_config", lambda c: written.append(c))
 
     runtime = _InProcessGatewayRuntime()
     runtime.update_limits({"per_task_cap_usd": 2.0, "daily_cap_usd": 10.0})
@@ -400,19 +400,19 @@ def test_update_limits_runtime_writes_config(
 
 
 # ---------------------------------------------------------------------------
-# G1-T8 — hachi serve StaticFiles mount
+# G1-T8 — hellaco serve StaticFiles mount
 # ---------------------------------------------------------------------------
 
 
 def test_serve_mounts_static_files_when_dist_exists(tmp_path: Path) -> None:
     """create_gateway_app mounts StaticFiles when frontend_dist is a valid directory."""
-    from hachi.gateway.fastapi_app import create_gateway_app
+    from hellaco.gateway.fastapi_app import create_gateway_app
 
     # Create a minimal dist directory with an index.html carrying a marker that
     # cannot appear in any API response.
     #
-    # This previously used the literal "Hachi" as the assertion — which the
-    # gateway's own service descriptor ({"service": "Hachi Gateway"}) also
+    # This previously used the literal "Hellaco" as the assertion — which the
+    # gateway's own service descriptor ({"service": "Hellaco Gateway"}) also
     # satisfies. The test therefore passed while GET / was returning JSON
     # instead of the SPA, and never verified the mount at all.
     marker = "<!--SPA-MOUNT-MARKER-->"

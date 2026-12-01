@@ -18,16 +18,16 @@ pytest.importorskip("opentelemetry")
 
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-import hachi.core.tracing as _tracing
-from hachi.core.obs.sink import ObservabilitySink
-from hachi.core.obs.trace import (
+import hellaco.core.tracing as _tracing
+from hellaco.core.obs.sink import ObservabilitySink
+from hellaco.core.obs.trace import (
     TraceContext,
     attach_otel_context,
     bind,
     copy_otel_context,
     detach_otel_context,
 )
-from hachi.core.runtime_events import RuntimeEvent, now_iso
+from hellaco.core.runtime_events import RuntimeEvent, now_iso
 
 
 @pytest.fixture(autouse=True)

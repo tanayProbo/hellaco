@@ -9,7 +9,7 @@
 | **Blocks** | [T-13](T-13-feature-liveness-smoke.md) |
 | **Effort** | ~4–6 hours |
 | **Difficulty** | Medium |
-| **Files you will touch** | `src/hachi/cli/main.py`, `src/hachi/core/bundled_packs.py` (docstring only), `tests/test_kennel_install.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/cli/main.py`, `src/hellaco/core/bundled_packs.py` (docstring only), `tests/test_kennel_install.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -19,8 +19,8 @@ The skill kennel is a complete lie end-to-end. `GET /skills/kennel` never return
 single bundled pack (the import that would load them names a module that does not
 exist), and `POST /skills/add` returns `{"ok": True, "installed": True}` **without
 installing anything** — it never even looks at the `kennel_id` it was given. Five real
-packs ship inside the wheel at `src/hachi/packs/` and a fully-working install function
-sits unused in `src/hachi/core/bundled_packs.py`.
+packs ship inside the wheel at `src/hellaco/packs/` and a fully-working install function
+sits unused in `src/hellaco/core/bundled_packs.py`.
 
 When you are done: the kennel lists the five real bundled packs, clicking **Add**
 installs the pack's `.og` files into the user's skills directory, and any failure on
@@ -47,7 +47,7 @@ existing function, not writing a new subsystem.
 
 ### 3.1 The list path imports a module that does not exist
 
-`src/hachi/cli/main.py:2225-2247` — `_InProcessGatewayRuntime.get_kennel`:
+`src/hellaco/cli/main.py:2225-2247` — `_InProcessGatewayRuntime.get_kennel`:
 
 ```python
     def get_kennel(self) -> list[dict]:
@@ -57,7 +57,7 @@ existing function, not writing a new subsystem.
         the agent's installed skill index so the browse panel is never empty.
         """
         try:
-            from hachi.og_engine.bundled_packs import list_bundled_packs
+            from hellaco.og_engine.bundled_packs import list_bundled_packs
 
             packs = list_bundled_packs()
             if packs:
@@ -74,8 +74,8 @@ existing function, not writing a new subsystem.
 
 Broken on **two** counts:
 
-1. **Wrong package.** The module is `hachi.core.bundled_packs`, not
-   `hachi.og_engine.bundled_packs`.
+1. **Wrong package.** The module is `hellaco.core.bundled_packs`, not
+   `hellaco.og_engine.bundled_packs`.
 2. **Wrong symbol.** `list_bundled_packs` exists **nowhere in `src/`** — not even in
    the correct module. (It is named only in that module's own stale docstring, see 3.3.)
 
@@ -85,7 +85,7 @@ The `except Exception: pass` at `:2246-2247` swallows the `ModuleNotFoundError`,
 
 ### 3.2 The install path installs nothing
 
-`src/hachi/cli/main.py:2266-2291` — `add_skill_from_kennel`:
+`src/hellaco/cli/main.py:2266-2291` — `add_skill_from_kennel`:
 
 ```python
     def add_skill_from_kennel(self, kennel_id: str) -> dict:
@@ -112,15 +112,15 @@ Dead on **three** counts:
 1. `kennel_id` is validated non-empty at `:2279-2280` and then **never used again**.
    Nothing is installed.
 2. `agent.skill_engine.reindex()` at `:2287` — **`SkillEngine` has no `reindex`
-   method.** Verified: `grep -rn "def reindex" src/hachi/og_engine/engine.py` returns
+   method.** Verified: `grep -rn "def reindex" src/hellaco/og_engine/engine.py` returns
    nothing. The public re-index mechanism is `SkillEngine.load_directory(skills_dir)`
-   (`src/hachi/og_engine/engine.py:540`). So `:2287` raises `AttributeError` on every
+   (`src/hellaco/og_engine/engine.py:540`). So `:2287` raises `AttributeError` on every
    call and `:2288-2289` swallows it.
 3. The return value is a hardcoded success literal.
 
 ### 3.3 The real module — and it has zero production callers
 
-`src/hachi/core/bundled_packs.py`. Real exports:
+`src/hellaco/core/bundled_packs.py`. Real exports:
 
 | Symbol | Line | Signature |
 |---|---|---|
@@ -130,7 +130,7 @@ Dead on **three** counts:
 | `get_bundled_consent_sheet` | `:75` | `(pack_id: str) -> str` |
 
 Its own module docstring is stale and names the nonexistent function
-(`src/hachi/core/bundled_packs.py:4`):
+(`src/hellaco/core/bundled_packs.py:4`):
 
 ```python
 :func:`list_bundled_packs` enumerates them; :func:`install_bundled_pack` copies
@@ -140,19 +140,19 @@ Its own module docstring is stale and names the nonexistent function
 
 ```
 $ grep -rn "install_bundled_pack\|list_bundled_manifests\|list_bundled_pack_dirs\|get_bundled_consent_sheet" src/
-src/hachi/core/bundled_packs.py:...   (definitions and internal use only)
+src/hellaco/core/bundled_packs.py:...   (definitions and internal use only)
 ```
 
 Every other hit is in `tests/test_p2_12_agent_packs.py`. The whole subsystem is dead,
 not just the import.
 
 `install_bundled_pack` delegates to `install_ogpack_from_dir`
-(`src/hachi/core/og_pack.py:334-341`), which returns
+(`src/hellaco/core/og_pack.py:334-341`), which returns
 `tuple[OgPackManifest, list[str]]` and writes into `skills_dir/packs/<id>/`.
 
 ### 3.4 The manifest shape you must adapt to the wire format
 
-`src/hachi/core/og_pack.py:77-103` — `OgPackManifest` is a
+`src/hellaco/core/og_pack.py:77-103` — `OgPackManifest` is a
 `@dataclass(frozen=True, slots=True)`:
 
 ```python
@@ -176,28 +176,28 @@ title map), `version` ← `semver`, `tags` ← `[]` or scope ids.
 ### 3.5 The five real packs
 
 ```
-$ ls src/hachi/packs/
+$ ls src/hellaco/packs/
 crm-agent  finance-agent  inbox-sentinel  meeting-copilot  research-agent
 ```
 
-`src/hachi/packs/crm-agent/pack.toml`:
+`src/hellaco/packs/crm-agent/pack.toml`:
 
 ```toml
 id = "crm-agent"
 semver = "1.0.0"
 min_agent_version = "0.1.0"
 description = "Relationship management: tracks contacts, captures interactions, writes person nodes, answers 'catch me up on X'."
-author = "Hachi Team"
+author = "Hellaco Team"
 ```
 
 ### 3.6 The full user-visible chain (cite this in your PR)
 
 | Layer | Anchor |
 |---|---|
-| CLI wiring | `src/hachi/cli/main.py:3019-3020` — `get_kennel=support.get_kennel`, `add_skill=support.add_skill_from_kennel` |
-| Control plane ctor | `src/hachi/gateway/control_plane.py:145` (`get_kennel` param), `:223` (`self._get_kennel = get_kennel`) |
-| Control plane methods | `src/hachi/gateway/control_plane.py:1183-1187` (`kennel()`), `:1189-1192` (`add_skill()`) |
-| REST | `src/hachi/gateway/fastapi_app.py:1958-1961` (`GET /skills/kennel`), `:1964-1970` (`POST /skills/add`) |
+| CLI wiring | `src/hellaco/cli/main.py:3019-3020` — `get_kennel=support.get_kennel`, `add_skill=support.add_skill_from_kennel` |
+| Control plane ctor | `src/hellaco/gateway/control_plane.py:145` (`get_kennel` param), `:223` (`self._get_kennel = get_kennel`) |
+| Control plane methods | `src/hellaco/gateway/control_plane.py:1183-1187` (`kennel()`), `:1189-1192` (`add_skill()`) |
+| REST | `src/hellaco/gateway/fastapi_app.py:1958-1961` (`GET /skills/kennel`), `:1964-1970` (`POST /skills/add`) |
 | Frontend loader | `frontend/src/lib/data/domains/skills.ts:138` (`loadKennel`), `:164-178` (`addSkillLive`) |
 | Frontend UI | `frontend/src/routes/skills.tsx:127` (`KennelCard`), `:184-188` (`kennel` state + `useEffect`) |
 
@@ -215,7 +215,7 @@ was installed.
 
 ### 3.7 Why the tests did not catch it
 
-- `tests/test_p2_12_agent_packs.py:137-190` tests `hachi.core.bundled_packs` **directly**
+- `tests/test_p2_12_agent_packs.py:137-190` tests `hellaco.core.bundled_packs` **directly**
   and is green — but nothing in `src/` imports that module, so it is a green orphan.
 - `tests/test_g1_wave1.py:247-256` stubs the handler entirely:
 
@@ -237,19 +237,19 @@ This is CF-1's structural point in one place: **the units pass; the wiring is ab
 The import failure is directly reproducible:
 
 ```bash
-uv run python -c "import hachi.og_engine.bundled_packs"
+uv run python -c "import hellaco.og_engine.bundled_packs"
 ```
 
 **You will see now:**
 
 ```
-ModuleNotFoundError: No module named 'hachi.og_engine.bundled_packs'
+ModuleNotFoundError: No module named 'hellaco.og_engine.bundled_packs'
 ```
 
 **You should see after the fix:** nothing — because that import is gone. Instead:
 
 ```bash
-uv run python -c "from hachi.core.bundled_packs import list_bundled_manifests; print([m.id for m in list_bundled_manifests()])"
+uv run python -c "from hellaco.core.bundled_packs import list_bundled_manifests; print([m.id for m in list_bundled_manifests()])"
 # ['crm-agent', 'finance-agent', 'inbox-sentinel', 'meeting-copilot', 'research-agent']
 ```
 
@@ -261,13 +261,13 @@ Confirm it yourself:
 
 ```bash
 # the whole method body — read it; there is no install call in it
-sed -n '2266,2292p' src/hachi/cli/main.py
+sed -n '2266,2292p' src/hellaco/cli/main.py
 ```
 
 Confirm `reindex` is absent:
 
 ```bash
-grep -rn "def reindex" src/hachi/og_engine/engine.py   # no output
+grep -rn "def reindex" src/hellaco/og_engine/engine.py   # no output
 ```
 
 ## 5. What "fixed" looks like
@@ -277,7 +277,7 @@ grep -rn "def reindex" src/hachi/og_engine/engine.py   # no output
 ```python
     def get_kennel(self) -> list[dict]:
         try:
-            from hachi.core.bundled_packs import list_bundled_manifests
+            from hellaco.core.bundled_packs import list_bundled_manifests
 
             manifests = list_bundled_manifests()
             if manifests:
@@ -292,7 +292,7 @@ grep -rn "def reindex" src/hachi/og_engine/engine.py   # no output
                     for m in manifests
                 ]
             logger.warning(
-                "get_kennel: no bundled pack manifests found under hachi/packs — "
+                "get_kennel: no bundled pack manifests found under hellaco/packs — "
                 "the kennel will fall back to installed skills"
             )
         except Exception:
@@ -314,10 +314,10 @@ translation table unless a pack id titles badly.
         if not kennel_id.strip():
             raise GatewayProtocolError("kennel_id cannot be empty")
 
-        from hachi.core.bundled_packs import install_bundled_pack
-        from hachi.core.paths import get_hachi_paths
+        from hellaco.core.bundled_packs import install_bundled_pack
+        from hellaco.core.paths import get_hellaco_paths
 
-        skills_dir = get_hachi_paths().skills_dir       # BB-5: NOT paths.workspace_dir
+        skills_dir = get_hellaco_paths().skills_dir       # BB-5: NOT paths.workspace_dir
         result = install_bundled_pack(kennel_id.strip(), skills_dir, confirm=False)
         if result is None:
             raise GatewayProtocolError(f"unknown kennel pack: {kennel_id!r}")
@@ -362,11 +362,11 @@ regeneration is required** because no route signature changed. (If you change
 ## 6. Steps
 
 1. Write the regression test from §7 first. Run it. Watch it fail.
-2. Fix the stale docstring at `src/hachi/core/bundled_packs.py:4` — replace
+2. Fix the stale docstring at `src/hellaco/core/bundled_packs.py:4` — replace
    `list_bundled_packs` with `list_bundled_manifests`. (One line; it is what sent the
    original author to a nonexistent symbol.)
 3. Add `_pack_display_name(pack_id: str) -> str` near the other module-level helpers in
-   `src/hachi/cli/main.py`.
+   `src/hellaco/cli/main.py`.
 4. Rewrite the `try` block in `get_kennel` (`cli/main.py:2231-2247`) per §5. Keep the
    installed-skills fallback that follows it.
 5. Rewrite `add_skill_from_kennel` (`cli/main.py:2282-2291`) per §5.
@@ -399,13 +399,13 @@ from unittest.mock import patch
 
 import pytest
 
-from hachi.cli.main import _InProcessGatewayRuntime
-from hachi.core.paths import HachiPaths
+from hellaco.cli.main import _InProcessGatewayRuntime
+from hellaco.core.paths import HellacoPaths
 
 
 @pytest.fixture
 def runtime_and_paths(tmp_path: Path):
-    paths = HachiPaths(
+    paths = HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -415,14 +415,14 @@ def runtime_and_paths(tmp_path: Path):
     # Construct the runtime the way the existing CLI tests do — check
     # tests/test_backup_restore.py for the established patch target/shape.
     runtime = _InProcessGatewayRuntime()      # adapt to the real ctor
-    with patch("hachi.cli.main.get_hachi_paths", return_value=paths):
+    with patch("hellaco.cli.main.get_hellaco_paths", return_value=paths):
         yield runtime, paths
 
 
 def test_get_kennel_lists_real_bundled_packs(runtime_and_paths):
     runtime, _ = runtime_and_paths
     ids = {item["id"] for item in runtime.get_kennel()}
-    # These five ship in the wheel at src/hachi/packs/.
+    # These five ship in the wheel at src/hellaco/packs/.
     assert {"crm-agent", "research-agent", "inbox-sentinel"} <= ids
     crm = next(i for i in runtime.get_kennel() if i["id"] == "crm-agent")
     assert crm["description"]          # real manifest text, not ""
@@ -439,7 +439,7 @@ def test_add_skill_from_kennel_actually_installs_og_files(runtime_and_paths):
 
 
 def test_add_skill_from_kennel_rejects_unknown_pack(runtime_and_paths):
-    from hachi.gateway.control_plane import GatewayProtocolError
+    from hellaco.gateway.control_plane import GatewayProtocolError
 
     runtime, _ = runtime_and_paths
     with pytest.raises(GatewayProtocolError):
@@ -511,17 +511,17 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
   Requesting a pack id that does not exist also returned `{"ok": true, "installed": true}`.
 - **Root cause:** three independent dead links in one feature.
   (1) `_InProcessGatewayRuntime.get_kennel` imported
-  `hachi.og_engine.bundled_packs.list_bundled_packs` — wrong *package* (the module is
-  `hachi.core.bundled_packs`) **and** a symbol that exists nowhere in `src/`. The
+  `hellaco.og_engine.bundled_packs.list_bundled_packs` — wrong *package* (the module is
+  `hellaco.core.bundled_packs`) **and** a symbol that exists nowhere in `src/`. The
   `ModuleNotFoundError` was swallowed by `except Exception: pass`.
   (2) `add_skill_from_kennel` validated `kennel_id` as non-empty and then never used
   it — no install call existed in the method — before returning a hardcoded
   `{"ok": True, "installed": True}`.
   (3) Its re-index call was `agent.skill_engine.reindex()`; `SkillEngine` has no
   `reindex` method, so that raised `AttributeError` into another `except: pass`.
-  No function in `hachi/core/bundled_packs.py` had any production caller at all.
+  No function in `hellaco/core/bundled_packs.py` had any production caller at all.
 - **Fix:** re-pointed the listing at `list_bundled_manifests()`, called the existing
-  `install_bundled_pack(pack_id, get_hachi_paths().skills_dir)` (BB-5) on the add path,
+  `install_bundled_pack(pack_id, get_hellaco_paths().skills_dir)` (BB-5) on the add path,
   raised `GatewayProtocolError` on an unknown pack id, corrected the re-index call to
   `skill_engine.load_directory(skills_dir)`, and replaced both `except Exception: pass`
   swallows with `logger.warning(..., exc_info=True)`.
@@ -538,7 +538,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
 
 ## 12. Known traps
 
-- **BB-5:** `paths.workspace_dir` does not exist — use `get_hachi_paths().skills_dir`.
+- **BB-5:** `paths.workspace_dir` does not exist — use `get_hellaco_paths().skills_dir`.
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
 - **BB-4:** any gateway *route or model* change ⇒ regenerate the OpenAPI spec **and**
@@ -546,8 +546,8 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
   need this — but if you alter `SkillAddRequest` (`fastapi_app.py:305`), you do.
 - **`install_bundled_pack` writes to a real directory.** It has no dry-run. Your test
   MUST pass a `tmp_path`-backed `skills_dir` or it will write into the developer's real
-  `~/.hachi` data dir. `get_hachi_paths()` (`core/paths.py:117-124`) has **no env
-  override** — patch it (`patch("hachi.cli.main.get_hachi_paths", ...)`, the pattern
+  `~/.hellaco` data dir. `get_hellaco_paths()` (`core/paths.py:117-124`) has **no env
+  override** — patch it (`patch("hellaco.cli.main.get_hellaco_paths", ...)`, the pattern
   used throughout `tests/test_backup_restore.py`).
 - **`OgPackManifest` is frozen + slotted** (`og_pack.py:77`) — you cannot attach a
   `name` attribute to it. Map to the wire dict instead.

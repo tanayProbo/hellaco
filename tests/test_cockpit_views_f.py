@@ -18,10 +18,10 @@ import asyncio
 from textual.app import App, ComposeResult
 from textual.widgets import Input, Static
 
-from hachi.tui.cockpit.data import CockpitData
-from hachi.tui.cockpit.views.chat import ChatView
-from hachi.tui.cockpit.views.resources import ResourcesView
-from hachi.tui.cockpit.views.settings import SettingsView
+from hellaco.tui.cockpit.data import CockpitData
+from hellaco.tui.cockpit.views.chat import ChatView
+from hellaco.tui.cockpit.views.resources import ResourcesView
+from hellaco.tui.cockpit.views.settings import SettingsView
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -236,7 +236,7 @@ class TestChatView:
     """ChatView isolation tests."""
 
     def test_chat_populate_shows_transcript(self) -> None:
-        """populate() must render 'hachi' in the transcript."""
+        """populate() must render 'hellaco' in the transcript."""
 
         async def _body() -> None:
             async with _ChatApp().run_test() as pilot:
@@ -245,8 +245,8 @@ class TestChatView:
                 await pilot.pause()
                 transcript = pilot.app.query_one("#chat-transcript", Static)
                 rendered = _static_text(transcript)
-                assert "hachi" in rendered.lower(), (
-                    f"Missing 'hachi' in transcript: {rendered!r}"
+                assert "hellaco" in rendered.lower(), (
+                    f"Missing 'hellaco' in transcript: {rendered!r}"
                 )
 
         _run(_body())
@@ -314,7 +314,7 @@ class TestChatView:
         _run(_body())
 
     def test_chat_input_submit_appends_reply(self) -> None:
-        """Submitting the composer appends both user + hachi reply messages."""
+        """Submitting the composer appends both user + hellaco reply messages."""
 
         async def _body() -> None:
             async with _ChatApp().run_test() as pilot:

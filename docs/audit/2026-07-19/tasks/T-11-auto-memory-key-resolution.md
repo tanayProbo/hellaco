@@ -9,7 +9,7 @@
 | **Blocks** | [T-13](T-13-feature-liveness-smoke.md) |
 | **Effort** | ~4–6 hours |
 | **Difficulty** | Medium |
-| **Files you will touch** | `src/hachi/core/memory.py`, `src/hachi/core/memory_vault.py`, `src/hachi/core/runtime/job_handlers.py`, `src/hachi/jobs/queue.py` *(or the read model — see §5.3)*, `tests/test_auto_memory_key_resolution.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/memory.py`, `src/hellaco/core/memory_vault.py`, `src/hellaco/core/runtime/job_handlers.py`, `src/hellaco/jobs/queue.py` *(or the read model — see §5.3)*, `tests/test_auto_memory_key_resolution.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -34,7 +34,7 @@ outcome is **distinguishable from success** in the jobs surface.
 > ('auto-memory') was a complete, silent no-op"* — is the same failure one layer up, and
 > its recorded Fix says the gate was changed *"from `if not os.environ.get("ANTHROPIC_API_KEY")`
 > to `if llm_client is None`"*. **That change is not in the code.** `core/memory.py:222`
-> still reads the env var, and `git log -L 218,228:src/hachi/core/memory.py` shows exactly
+> still reads the env var, and `git log -L 218,228:src/hellaco/core/memory.py` shows exactly
 > one commit touching those lines — the original introduction. The bug-bank entry
 > describes a fix that was never applied. Say so explicitly in your PR: a bug bank whose
 > entries do not match the code is worse than no bug bank.
@@ -52,12 +52,12 @@ the "report success, degrade silently" thesis contradiction CF-1 names.
 
 ### 3.1 Gate 1 — inside `extract_facts`
 
-`src/hachi/core/memory.py:218-224` (function `extract_facts`, def at `:182`):
+`src/hellaco/core/memory.py:218-224` (function `extract_facts`, def at `:182`):
 
 ```python
     import os
 
-    from hachi.core.llm import Message as _LLMMessage
+    from hellaco.core.llm import Message as _LLMMessage
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
         logger.debug("extract_facts: ANTHROPIC_API_KEY not set — skipping")
@@ -80,7 +80,7 @@ var. That is exactly what BB-40 says was fixed.
 
 ### 3.2 Gate 2 — the client factory the memory path uses
 
-`src/hachi/core/memory_vault.py:294-305` — `_get_llm_client`:
+`src/hellaco/core/memory_vault.py:294-305` — `_get_llm_client`:
 
 ```python
     global _llm_client_instance
@@ -91,7 +91,7 @@ var. That is exactly what BB-40 says was fixed.
     with _llm_client_lock:
         # Double-checked locking: re-check after acquiring the lock.
         if _llm_client_instance is None:
-            from hachi.core.llm import AnthropicClient
+            from hellaco.core.llm import AnthropicClient
 
             _llm_client_instance = AnthropicClient(timeout=30.0)
     return _llm_client_instance
@@ -104,7 +104,7 @@ injected.
 
 ### 3.3 The contrast — how chat resolves the key
 
-`src/hachi/core/llm.py:859-882` — `create_llm_client`:
+`src/hellaco/core/llm.py:859-882` — `create_llm_client`:
 
 ```python
     api_key: str | None = None
@@ -120,7 +120,7 @@ injected.
         return AnthropicClient(api_key=kind_key, model=model, max_tokens=max_tokens)
 ```
 
-**The resolver you must call is `_resolve_api_key`** — `src/hachi/core/llm.py:55-69`:
+**The resolver you must call is `_resolve_api_key`** — `src/hellaco/core/llm.py:55-69`:
 
 ```python
 def _resolve_api_key(api_key_env: str | None, explicit_api_key: str | None = None) -> str | None:
@@ -147,7 +147,7 @@ is live in production.
 
 ### 3.4 Skips are recorded as COMPLETED
 
-`src/hachi/core/runtime/job_handlers.py:176-192`:
+`src/hellaco/core/runtime/job_handlers.py:176-192`:
 
 ```python
     if ctx.vault is None:
@@ -165,7 +165,7 @@ is live in production.
         return "skipped:no_llm_client"
 ```
 
-The handler **returns a string; it never raises**. `src/hachi/jobs/queue.py:434-450` then
+The handler **returns a string; it never raises**. `src/hellaco/jobs/queue.py:434-450` then
 records it as a success:
 
 ```python
@@ -187,7 +187,7 @@ Nothing ever reaches the `JobStatus.FAILED` branch at `:420-433`, so the audit's
 
 ### 3.5 The COMPLETED-on-skip is deliberate — do not just flip it
 
-`src/hachi/core/runtime/job_handlers.py:154-157`:
+`src/hellaco/core/runtime/job_handlers.py:154-157`:
 
 ```python
     Graceful degradation: if vault OR llm_client cannot be resolved (API key absent,
@@ -201,16 +201,16 @@ and (b) make the skip *visible as a skip*.
 
 ### 3.6 Layering constraint
 
-`src/hachi/core/memory_vault.py:320-327`:
+`src/hellaco/core/memory_vault.py:320-327`:
 
 ```python
-# NOTE — layering: this module (hachi.core.memory_vault) must NOT import
-# hachi.gateway (the import-linter "engine must not import the gateway
+# NOTE — layering: this module (hellaco.core.memory_vault) must NOT import
+# hellaco.gateway (the import-linter "engine must not import the gateway
 # service" contract forbids it and has no ignore entry for this module).
 ```
 
-`hachi.core.llm` and `hachi.core.secret_store` are **core → core** and therefore fine.
-`create_default_secret_store` lives at `src/hachi/core/secret_store.py:485`.
+`hellaco.core.llm` and `hellaco.core.secret_store` are **core → core** and therefore fine.
+`create_default_secret_store` lives at `src/hellaco/core/secret_store.py:485`.
 
 ## 4. Reproduce the failure
 
@@ -220,7 +220,7 @@ Directly reproducible — this is the whole bug in three lines:
 uv run python -c "
 import os
 os.environ.pop('ANTHROPIC_API_KEY', None)
-from hachi.core.memory_vault import _get_llm_client
+from hellaco.core.memory_vault import _get_llm_client
 print('memory client ->', _get_llm_client())
 "
 ```
@@ -238,8 +238,8 @@ printf 'ANTHROPIC_API_KEY=sk-not-a-real-key\n' > .env
 uv run python -c "
 import os
 os.environ.pop('ANTHROPIC_API_KEY', None)
-from hachi.core.llm import _resolve_api_key
-from hachi.core.memory_vault import _get_llm_client
+from hellaco.core.llm import _resolve_api_key
+from hellaco.core.memory_vault import _get_llm_client
 print('chat path  ->', bool(_resolve_api_key('ANTHROPIC_API_KEY')))   # True
 print('memory path->', _get_llm_client() is not None)                 # False today
 "
@@ -255,7 +255,7 @@ non-raising handler to `JobStatus.COMPLETED` unconditionally. There is no code p
 
 ### 5.1 Gate 2 — resolve through the same chain chat uses
 
-`src/hachi/core/memory_vault.py:294-305`:
+`src/hellaco/core/memory_vault.py:294-305`:
 
 ```python
     global _llm_client_instance
@@ -266,12 +266,12 @@ non-raising handler to `JobStatus.COMPLETED` unconditionally. There is no code p
     # secret store first, then _resolve_api_key (explicit -> env var -> project .env).
     # Checking os.environ["ANTHROPIC_API_KEY"] alone made auto-memory a silent no-op for
     # every user who stored their key in the keyring or a .env — see BB-40 and its
-    # successor. Layering: core->core imports only; NEVER import hachi.gateway here.
-    from hachi.core.llm import _resolve_api_key
+    # successor. Layering: core->core imports only; NEVER import hellaco.gateway here.
+    from hellaco.core.llm import _resolve_api_key
 
     api_key: str | None = None
     try:
-        from hachi.core.secret_store import create_default_secret_store
+        from hellaco.core.secret_store import create_default_secret_store
 
         api_key = create_default_secret_store().get("ANTHROPIC_API_KEY")
     except Exception:
@@ -291,7 +291,7 @@ non-raising handler to `JobStatus.COMPLETED` unconditionally. There is no code p
 
     with _llm_client_lock:
         if _llm_client_instance is None:
-            from hachi.core.llm import AnthropicClient
+            from hellaco.core.llm import AnthropicClient
 
             _llm_client_instance = AnthropicClient(api_key=api_key, timeout=30.0)
     return _llm_client_instance
@@ -308,7 +308,7 @@ explicitly is what makes the keyring path work.
 
 ### 5.2 Gate 1 — delete the redundant env check
 
-`src/hachi/core/memory.py:222-224` → delete. The `llm_client` parameter is the correct
+`src/hellaco/core/memory.py:222-224` → delete. The `llm_client` parameter is the correct
 signal, and both callers already enforce it. If you want belt-and-braces, replace it with:
 
 ```python
@@ -388,7 +388,7 @@ def _no_env_key(monkeypatch):
     """The whole point: the key must NOT be in os.environ."""
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     # _get_llm_client memoises into a module global — reset it or the test is order-dependent.
-    import hachi.core.memory_vault as mv
+    import hellaco.core.memory_vault as mv
     monkeypatch.setattr(mv, "_llm_client_instance", None, raising=False)
 
 
@@ -396,7 +396,7 @@ def test_memory_llm_client_resolves_key_from_project_dotenv(tmp_path, monkeypatc
     (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=sk-test-not-real\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)          # _resolve_api_key reads Path.cwd() / ".env"
 
-    from hachi.core.memory_vault import _get_llm_client
+    from hellaco.core.memory_vault import _get_llm_client
 
     client = _get_llm_client()
     assert client is not None, (
@@ -406,7 +406,7 @@ def test_memory_llm_client_resolves_key_from_project_dotenv(tmp_path, monkeypatc
 
 
 def test_extract_facts_does_not_gate_on_the_env_var():
-    from hachi.core.memory import extract_facts
+    from hellaco.core.memory import extract_facts
 
     class _Client:
         model = "claude-haiku-4-5"
@@ -438,7 +438,7 @@ value.
 ## 8. Acceptance criteria
 
 - [ ] The regression tests from §7 exist, and failed before the fix.
-- [ ] `grep -rn 'os.environ.get("ANTHROPIC_API_KEY")' src/hachi/core/memory.py src/hachi/core/memory_vault.py`
+- [ ] `grep -rn 'os.environ.get("ANTHROPIC_API_KEY")' src/hellaco/core/memory.py src/hellaco/core/memory_vault.py`
       returns nothing (both gates are gone).
 - [ ] With the key **only** in a project `.env` (or the secret store), `_get_llm_client()`
       returns a client.
@@ -447,7 +447,7 @@ value.
 - [ ] A `skipped:*` job outcome is observable from outside the handler (distinct event or
       structured payload field) — a UI can tell it apart from a real extraction.
 - [ ] Skips are still `JobStatus.COMPLETED` — no retry loop was introduced (§3.5).
-- [ ] `memory_vault.py` still imports nothing from `hachi.gateway` (`uv run lint-imports`
+- [ ] `memory_vault.py` still imports nothing from `hellaco.gateway` (`uv run lint-imports`
       passes).
 - [ ] BB-40's Fix section is corrected to record that its `extract_facts` change never
       landed.
@@ -465,7 +465,7 @@ value.
   the user's provider config, which is a real design change with cost and quality
   implications. **Note it as a follow-up; do not build it here.** This task is: resolve
   the Anthropic key the same way chat does.
-- **Do not import `hachi.gateway` from `memory_vault.py`** — explicitly forbidden at
+- **Do not import `hellaco.gateway` from `memory_vault.py`** — explicitly forbidden at
   `memory_vault.py:320-327` and enforced by the import-linter contract at
   `pyproject.toml:213-237`. `core.llm` and `core.secret_store` are fine.
 - **Do not add `.env` autoload to a core import path** — see BB-2 and §12. You are
@@ -539,7 +539,7 @@ never applied. Correct it to point at this entry.
   Adding a top-level `.env` load to a core module previously turned the suite red across
   unrelated tests and was reverted. `_resolve_api_key` reads `.env` **lazily at call
   time** — that is the sanctioned shape. Do not hoist it to import time.
-  `tests/conftest.py:38-46` sets `HACHI_DISABLE_DOTENV_AUTOLOAD=1` for the whole suite so
+  `tests/conftest.py:38-46` sets `HELLACO_DISABLE_DOTENV_AUTOLOAD=1` for the whole suite so
   the developer's real keys never leak into tests; your tests must create their own
   `.env` under `tmp_path` and `monkeypatch.chdir` into it.
 - **BB-40** is the direct predecessor — read it in full before starting.

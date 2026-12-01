@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/hachi-blink-contributing.svg" alt="CONTRIBUTING.md - Hachi the dog blinking" width="480">
+  <img src="docs/assets/hellaco-blink-contributing.svg" alt="CONTRIBUTING.md - Hellaco the dog blinking" width="480">
 </p>
 
-# Contributing to Hachi
+# Contributing to Hellaco
 
-Thanks for being here. Hachi is pre-release and the surface is still moving, which means
+Thanks for being here. Hellaco is pre-release and the surface is still moving, which means
 contributions land fast and the maintainers are motivated to review them quickly.
 
 ---
@@ -14,7 +14,7 @@ contributions land fast and the maintainers are motivated to review them quickly
 No API key is needed to develop or to run the test suite. Everything below works offline.
 
 ```bash
-git clone https://github.com/OpenGigantic/hachi && cd hachi
+git clone https://github.com/OpenGigantic/hellaco && cd hellaco
 uv sync --extra dev                      # Python 3.11+; uv provisions it for you
 uv run pytest -q                         # ~4,300 tests, a couple of minutes
 uv run python scripts/preflight.py --quick   # the fast gate: ruff, mypy, skill lint, eval
@@ -24,7 +24,7 @@ That last command is the loop you will actually live in. The **full** gate — w
 `uv run python scripts/preflight.py`.
 
 You only need a provider key if you want to *use* the agent:
-`uv run hachi quickstart` walks you through it.
+`uv run hellaco quickstart` walks you through it.
 
 See [README.md](README.md) for what the project actually is.
 
@@ -32,9 +32,9 @@ See [README.md](README.md) for what the project actually is.
 
 ## Before you start: check the issues first
 
-Hachi is growing, and the more contributors we have, the easier it is for two people to
+Hellaco is growing, and the more contributors we have, the easier it is for two people to
 quietly build the same thing. A few minutes in the
-[issues tab](https://github.com/OpenGigantic/hachi/issues) up front prevents that.
+[issues tab](https://github.com/OpenGigantic/hellaco/issues) up front prevents that.
 
 **Before you write any code, docs or skills:**
 
@@ -64,7 +64,7 @@ This keeps work visible, avoids duplicated effort, and makes collaboration the d
 ## Finding something to work on
 
 The lowest-friction contribution is a **new `.og` skill** — around 30 lines, no Python, linted
-in CI. Look at `src/hachi/default_skills/` for the shape, then `docs/reference/objectgraph-spec.md`
+in CI. Look at `src/hellaco/default_skills/` for the shape, then `docs/reference/objectgraph-spec.md`
 for the tag reference.
 
 Issues labelled `good first issue` are scoped and have a file path plus an acceptance criterion.
@@ -75,33 +75,33 @@ write a lot of code.
 
 ## Your first pull request
 
-Follow these steps to contribute a change to Hachi and submit it for review.
+Follow these steps to contribute a change to Hellaco and submit it for review.
 
 ### 1. Fork the repository
 
-Open the [Hachi repository](https://github.com/OpenGigantic/hachi) on GitHub and click **Fork**. This creates your own copy of the repository under your GitHub account.
+Open the [Hellaco repository](https://github.com/OpenGigantic/hellaco) on GitHub and click **Fork**. This creates your own copy of the repository under your GitHub account.
 
 ### 2. Clone your fork
 
 Open a terminal and clone your fork. Replace `YOUR_USERNAME` with your GitHub username.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/hachi.git
-cd hachi
+git clone https://github.com/YOUR_USERNAME/hellaco.git
+cd hellaco
 ```
 
 ### 3. Connect the original repository
 
-Add the original Hachi repository as a remote named `upstream`.
+Add the original Hellaco repository as a remote named `upstream`.
 
 ```bash
-git remote add upstream https://github.com/OpenGigantic/hachi.git
+git remote add upstream https://github.com/OpenGigantic/hellaco.git
 git remote -v
 ```
 
 You should now have:
 - `origin` pointing to your fork.
-- `upstream` pointing to the original Hachi repository.
+- `upstream` pointing to the original Hellaco repository.
 
 ### 4. Create a branch
 
@@ -157,7 +157,7 @@ Replace the example file path and branch name with your actual values.
 Visit your fork on GitHub. Click **Compare & pull request** for the branch you just pushed.
 
 Before submitting, check that:
-- The base repository is `OpenGigantic/hachi`.
+- The base repository is `OpenGigantic/hellaco`.
 - The base branch is `main`.
 - The compare branch is your contribution branch.
 
@@ -245,7 +245,7 @@ in the PR.
 3. Include `::assertion` blocks where the skill has preconditions — they are executed before the
    skill runs.
 4. Keep `::dense` inside the budget; lint rejects an over-long summary.
-5. Lint it: `uv run hachi skill lint src/hachi/default_skills/`.
+5. Lint it: `uv run hellaco skill lint src/hellaco/default_skills/`.
 
 See [docs/reference/objectgraph-spec.md](docs/reference/objectgraph-spec.md).
 

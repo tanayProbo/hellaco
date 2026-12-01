@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-from hachi.jobs.queue import (
+from hellaco.jobs.queue import (
     Job,
     JobRegistry,
     JobResult,

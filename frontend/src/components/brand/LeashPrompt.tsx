@@ -1,12 +1,12 @@
 import React, { useState, useEffect, CSSProperties } from 'react'
-import { HachiMark } from './HachiMark'
+import { HellacoMark } from './HellacoMark'
 import { ConfirmButton } from '../ui/ConfirmButton'
 
 /** localStorage key — suppress leash explanation after first interaction. */
-const LEASH_EXPLAIN_KEY = 'hachi.leash-explain-dismissed'
+const LEASH_EXPLAIN_KEY = 'hellaco.leash-explain-dismissed'
 
 export interface LeashPromptProps {
-  /** Plain-language request headline, e.g. "Hachi wants to run a command". */
+  /** Plain-language request headline, e.g. "Hellaco wants to run a command". */
   request: string
   /** One-line reason rendered after "why:". */
   why: string
@@ -26,7 +26,7 @@ export interface LeashPromptProps {
   onDecline: () => void
   /**
    * Pre-formatted countdown label (e.g. "1m 30s" from useCountdown().label).
-   * null → render "no auto-decline — Hachi waits until you decide".
+   * null → render "no auto-decline — Hellaco waits until you decide".
    * undefined → omit the countdown row entirely.
    */
   countdown?: string | null
@@ -40,7 +40,7 @@ export interface LeashPromptProps {
 }
 
 /**
- * LeashPrompt — Hachi's signature calm permission card.
+ * LeashPrompt — Hellaco's signature calm permission card.
  *
  * Never looks like an error. Always a matter-of-fact question.
  * The caption "you hold the leash" anchors user control at the bottom.
@@ -51,7 +51,7 @@ export interface LeashPromptProps {
  *   high: Decline is SOLID trust (the safe default is visually dominant).
  * "Always allow" is always the quiet ghost third option (arm-then-confirm).
  *
- * Ported from design-system/components/hachi/LeashPrompt.jsx + contract §5.
+ * Ported from design-system/components/hellaco/LeashPrompt.jsx + contract §5.
  */
 export function LeashPrompt({
   request,
@@ -104,8 +104,8 @@ export function LeashPrompt({
       style={{
         width: 420,
         maxWidth: '100%',
-        background: 'var(--surface-card, var(--hachi-surface, #FFFDF8))',
-        border: '0.5px solid var(--border-hairline, var(--hachi-line, #E2D9C9))',
+        background: 'var(--surface-card, var(--hellaco-surface, #FFFDF8))',
+        border: '0.5px solid var(--border-hairline, var(--hellaco-line, #E2D9C9))',
         borderRadius: 'var(--radius-lg, 16px)',
         padding: 24,
         display: 'flex',
@@ -122,12 +122,12 @@ export function LeashPrompt({
             width: 48,
             height: 48,
             borderRadius: 'var(--radius-md, 10px)',
-            background: 'var(--surface-cream, var(--hachi-cream, #F3E9D2))',
+            background: 'var(--surface-cream, var(--hellaco-cream, #F3E9D2))',
             display: 'grid',
             placeItems: 'center',
           }}
         >
-          <HachiMark size={34} />
+          <HellacoMark size={34} />
         </div>
         <div
           style={{
@@ -145,7 +145,7 @@ export function LeashPrompt({
                 fontSize: 17,
                 fontWeight: 500,
                 lineHeight: '24px',
-                color: 'var(--text-default, var(--hachi-ink, #1C1A20))',
+                color: 'var(--text-default, var(--hellaco-ink, #1C1A20))',
               }}
             >
               {request}
@@ -174,7 +174,7 @@ export function LeashPrompt({
               fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
               fontSize: 13,
               lineHeight: '20px',
-              color: 'var(--text-muted, var(--hachi-muted, #696460))',
+              color: 'var(--text-muted, var(--hellaco-muted, #696460))',
             }}
           >
             why: {why}
@@ -189,13 +189,13 @@ export function LeashPrompt({
             fontSize: 12,
             lineHeight: '18px',
             fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
-            color: 'var(--text-muted, var(--hachi-muted, #696460))',
-            background: 'var(--hachi-trust-tint, #E4EAF3)',
+            color: 'var(--text-muted, var(--hellaco-muted, #696460))',
+            background: 'var(--hellaco-trust-tint, #E4EAF3)',
             borderRadius: 'var(--radius-md, 10px)',
             padding: '8px 12px',
           }}
         >
-          The leash keeps you in control — Hachi stops here for any risky or
+          The leash keeps you in control — Hellaco stops here for any risky or
           irreversible action and waits for your decision before proceeding.
         </div>
       )}
@@ -204,19 +204,19 @@ export function LeashPrompt({
       {action && (
         <div
           style={{
-            background: 'var(--surface-cream, var(--hachi-cream, #F3E9D2))',
-            border: '0.5px solid var(--border-hairline, var(--hachi-line, #E2D9C9))',
+            background: 'var(--surface-cream, var(--hellaco-cream, #F3E9D2))',
+            border: '0.5px solid var(--border-hairline, var(--hellaco-line, #E2D9C9))',
             borderRadius: 'var(--radius-md, 10px)',
             padding: '12px 14px',
             fontFamily: 'var(--font-mono, JetBrains Mono, monospace)',
             fontSize: 13,
             lineHeight: '22px',
-            color: 'var(--text-default, var(--hachi-ink, #1C1A20))',
+            color: 'var(--text-default, var(--hellaco-ink, #1C1A20))',
             wordBreak: 'break-word',
           }}
         >
-          <span style={{ color: 'var(--hachi-brand, #C94230)' }}>
-            {'hachi ▸'}
+          <span style={{ color: 'var(--hellaco-brand, #C94230)' }}>
+            {'hellaco ▸'}
           </span>{' '}
           {action}
         </div>
@@ -228,7 +228,7 @@ export function LeashPrompt({
           <div
             style={{
               fontSize: 12,
-              color: 'var(--text-muted, var(--hachi-muted, #696460))',
+              color: 'var(--text-muted, var(--hellaco-muted, #696460))',
               marginBottom: 8,
               fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
             }}
@@ -245,11 +245,11 @@ export function LeashPrompt({
                   gap: 6,
                   padding: '6px 10px',
                   borderRadius: 8,
-                  background: 'var(--hachi-canvas)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-canvas)',
+                  border: '0.5px solid var(--hellaco-line)',
                   fontFamily: 'var(--font-mono, JetBrains Mono, monospace)',
                   fontSize: 12,
-                  color: 'var(--hachi-ink)',
+                  color: 'var(--hellaco-ink)',
                 }}
               >
                 {f}
@@ -266,7 +266,7 @@ export function LeashPrompt({
             fontSize: 12,
             lineHeight: '18px',
             fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
-            color: 'var(--text-muted, var(--hachi-muted, #696460))',
+            color: 'var(--text-muted, var(--hellaco-muted, #696460))',
             display: 'flex',
             alignItems: 'center',
             gap: 6,
@@ -278,7 +278,7 @@ export function LeashPrompt({
               width: 6,
               height: 6,
               borderRadius: '50%',
-              background: 'var(--hachi-danger, #C0392B)',
+              background: 'var(--hellaco-danger, #C0392B)',
               flexShrink: 0,
             }}
           />
@@ -296,12 +296,12 @@ export function LeashPrompt({
             fontSize: 12,
             lineHeight: '18px',
             fontFamily: 'var(--font-mono, JetBrains Mono, monospace)',
-            color: 'var(--text-muted, var(--hachi-muted, #696460))',
+            color: 'var(--text-muted, var(--hellaco-muted, #696460))',
           }}
         >
           {countdown !== null
             ? <>auto-declines in {countdown}</>
-            : <>no auto-decline — Hachi waits until you decide</>
+            : <>no auto-decline — Hellaco waits until you decide</>
           }
         </div>
       )}
@@ -316,7 +316,7 @@ export function LeashPrompt({
           style={{
             height: 3,
             borderRadius: 999,
-            background: 'var(--hachi-line)',
+            background: 'var(--hellaco-line)',
             overflow: 'hidden',
           }}
         >
@@ -339,15 +339,15 @@ export function LeashPrompt({
       <div data-testid={actionsTestId} style={{ display: 'flex', gap: 8 }}>
         <button
           type="button"
-          className={isHighRisk ? 'hachi-leash-decline-high-btn' : 'hachi-leash-decline-btn'}
+          className={isHighRisk ? 'hellaco-leash-decline-high-btn' : 'hellaco-leash-decline-btn'}
           onClick={handleDecline}
           style={{
             flex: 1,
             height: 44,
             padding: '0 14px',
             borderRadius: 'var(--radius-md, 10px)',
-            border: isHighRisk ? '0.5px solid transparent' : '1.5px solid var(--hachi-trust, #2F4B7C)',
-            color: isHighRisk ? undefined : 'var(--hachi-trust, #2F4B7C)',
+            border: isHighRisk ? '0.5px solid transparent' : '1.5px solid var(--hellaco-trust, #2F4B7C)',
+            color: isHighRisk ? undefined : 'var(--hellaco-trust, #2F4B7C)',
             fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
             fontSize: 14,
             fontWeight: 500,
@@ -361,15 +361,15 @@ export function LeashPrompt({
         </button>
         <button
           type="button"
-          className="hachi-leash-allow-once-btn"
+          className="hellaco-leash-allow-once-btn"
           onClick={handleAllowOnce}
           style={{
             flex: 1,
             height: 44,
             padding: '0 14px',
             borderRadius: 'var(--radius-md, 10px)',
-            border: '1.5px solid var(--hachi-brand, #C94230)',
-            color: 'var(--hachi-brand, #C94230)',
+            border: '1.5px solid var(--hellaco-brand, #C94230)',
+            color: 'var(--hellaco-brand, #C94230)',
             fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
             fontSize: 14,
             fontWeight: 500,
@@ -404,15 +404,15 @@ export function LeashPrompt({
           fontSize: 13,
           lineHeight: '20px',
           fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
-          color: 'var(--text-muted, var(--hachi-muted, #696460))',
-          borderTop: '0.5px solid var(--border-hairline, var(--hachi-line, #E2D9C9))',
+          color: 'var(--text-muted, var(--hellaco-muted, #696460))',
+          borderTop: '0.5px solid var(--border-hairline, var(--hellaco-line, #E2D9C9))',
           paddingTop: 12,
         }}
       >
-        <HachiMark
+        <HellacoMark
           size={16}
           variant="knockout"
-          style={{ color: 'var(--text-muted, var(--hachi-muted, #696460))' }}
+          style={{ color: 'var(--text-muted, var(--hellaco-muted, #696460))' }}
         />
         you hold the leash
       </div>

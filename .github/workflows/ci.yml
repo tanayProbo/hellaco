@@ -29,11 +29,11 @@ jobs:
 
   security:
     runs-on: ubuntu-latest
-    # Hachi's security-audit mixes two kinds of check:
+    # Hellaco's security-audit mixes two kinds of check:
     #   (a) SOURCE checks  — is the code/committed config sound? (embedded secrets,
     #       unrestricted permission tier, terminal allow-all, capability secret_ref)
     #   (b) POSTURE checks — how is *this deployment/runner* configured? (is
-    #       GOOGLE_CLIENT_ID set, is HACHI_REST_ALLOWLIST populated, is the sandbox
+    #       GOOGLE_CLIENT_ID set, is HELLACO_REST_ALLOWLIST populated, is the sandbox
     #       backend containerised)
     # Only (a) is a function of a pull request's diff. Left unconfigured, (b) fires
     # on every fresh runner (2 high + 1 medium, exit 2), so the PR gate was red for
@@ -42,7 +42,7 @@ jobs:
     # exclude the one posture check that cannot be satisfied on a shared runner.
     #
     # sandbox.process_backend is ignored rather than "fixed" by setting
-    # HACHI_SANDBOX_BACKEND=container because that would make the gate depend on
+    # HELLACO_SANDBOX_BACKEND=container because that would make the gate depend on
     # Docker being present on the runner — swapping a permanently-red gate for an
     # intermittently-red one. The gate must be deterministic.
     #
@@ -57,7 +57,7 @@ jobs:
     # not on a secret in a source file. There is currently no tree secret-scan
     # step in this workflow, so a pull request that commits an API key passes.
     # (`docs/reference/og-security.md` used to claim otherwise; corrected.)
-    # Tracking: PRODUCT-AUDIT P-30 — wire `hachi/core/secret_scanner.py` over the
+    # Tracking: PRODUCT-AUDIT P-30 — wire `hellaco/core/secret_scanner.py` over the
     # tracked files, with an allowlist for the deliberate fixtures under tests/
     # (AWS's documentation example key, the sk-ant-api03 fixture, etc.) so the
     # scan can be a hard gate rather than another suppressed red. Fixture values
@@ -65,7 +65,7 @@ jobs:
     # literal into this comment tripped the tree scan on the workflow itself.
     env:
       GOOGLE_CLIENT_ID: ci-posture-placeholder.apps.googleusercontent.com
-      HACHI_REST_ALLOWLIST: api.example.com
+      HELLACO_REST_ALLOWLIST: api.example.com
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -83,7 +83,7 @@ jobs:
 
       - name: Run security audit
         run: |
-          uv run python -m hachi.cli.main security-audit --json --fail-on-high \
+          uv run python -m hellaco.cli.main security-audit --json --fail-on-high \
             --ignore-checks sandbox.process_backend
         continue-on-error: true
 
@@ -92,7 +92,7 @@ jobs:
       # red on every PR for weeks without anyone noticing.
       - name: Strict security audit (fail on medium)
         run: |
-          uv run python -m hachi.cli.main security-audit --json --fail-on-high --fail-on-medium \
+          uv run python -m hellaco.cli.main security-audit --json --fail-on-high --fail-on-medium \
             --ignore-checks sandbox.process_backend
 
       # ---------------------------------------------------------------------------
@@ -111,7 +111,7 @@ jobs:
       #
       # Accepted, NOT remediable: chromadb 1.5.9 is the newest release on PyPI and
       # carries four unpatched advisories. All four are defects in chromadb's HTTP
-      # *server* API (/api/v2/...), which Hachi never runs — it only ever uses the
+      # *server* API (/api/v2/...), which Hellaco never runs — it only ever uses the
       # embedded PersistentClient. Scope analysis and the guards that keep it that
       # way are in SECURITY.md ("chromadb advisory scope") and
       # tests/test_dependency_policy.py. Re-audit on
@@ -126,7 +126,7 @@ jobs:
             --ignore-vuln CVE-2026-45833 \
             --ignore-vuln PYSEC-2026-3721
         # PYSEC-2026-3721 is in `pip` itself — the installer present in the audit
-          # venv, not a runtime dependency of hachi-og and not shipped to users.
+          # venv, not a runtime dependency of hellaco-og and not shipped to users.
           # Nothing a user installs is affected; upgrading it is a CI-image chore.
         continue-on-error: ${{ github.event_name != 'pull_request' }}
 
@@ -162,7 +162,7 @@ jobs:
         run: uv sync --extra dev
 
       # T1.3: ruff is now a hard gate on every push and PR.
-      # Pre-existing ruff state (2026-06-19): 1 error in src/hachi/core/browser.py
+      # Pre-existing ruff state (2026-06-19): 1 error in src/hellaco/core/browser.py
       # (F401 unused import) and 3 in tests/ (I001, F401 x2).  These must be fixed
       # before this gate will pass green on main.  They are trivial auto-fixable
       # errors; the owning team should run `uv run ruff check --fix src tests`
@@ -243,7 +243,7 @@ jobs:
     # Regression gate for the agent loop (P4 Eval). Replays the curated eval
     # corpus (DEFAULT_REPLAY_SUITE) through the REAL ExecutionLoop driven by a
     # scripted LLM — deterministic, no API key needed — and FAILS if any case
-    # regresses. `hachi eval run` exits non-zero on any case failure, so this
+    # regresses. `hellaco eval run` exits non-zero on any case failure, so this
     # job blocks merges that break the loop's control-flow contracts.
     runs-on: ubuntu-latest
     steps:
@@ -262,7 +262,7 @@ jobs:
         run: uv sync --extra dev
 
       - name: Run eval regression suite
-        run: uv run hachi eval run
+        run: uv run hellaco eval run
 
   frontend-contract:
     runs-on: ubuntu-latest
@@ -290,7 +290,7 @@ jobs:
         run: npm install --prefix frontend
 
       - name: Export OpenAPI schema
-        run: uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+        run: uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
 
       - name: Verify generated API artifacts are current
         run: npm run --prefix frontend check:api
@@ -310,8 +310,8 @@ jobs:
 
       - name: Provide a dummy gateway token secret
         run: |
-          mkdir -p .hachi
-          echo "ci-smoke-token" > .hachi/gateway_api_token.txt
+          mkdir -p .hellaco
+          echo "ci-smoke-token" > .hellaco/gateway_api_token.txt
 
       - name: Validate compose config
         run: docker compose config

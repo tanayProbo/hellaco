@@ -13,37 +13,37 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _build_fake_wheel(dest: Path, *, empty: bool = False, leak_anvaya: bool = False) -> Path:
-    whl = dest / "hachi_og-0.1.0-py3-none-any.whl"
+    whl = dest / "hellaco_og-0.1.0-py3-none-any.whl"
     with zipfile.ZipFile(whl, "w", compression=zipfile.ZIP_STORED) as zf:
         zf.writestr(
-            "hachi_og-0.1.0.dist-info/entry_points.txt",
-            "[console_scripts]\nhachi = hachi.cli.main:app\n",
+            "hellaco_og-0.1.0.dist-info/entry_points.txt",
+            "[console_scripts]\nhellaco = hellaco.cli.main:app\n",
         )
         if not empty:
-            zf.writestr("hachi/cli/main.py", "# main\n" + ("x" * 210_000))
-            zf.writestr("hachi/cli/wizard.py", "# wizard\n")
+            zf.writestr("hellaco/cli/main.py", "# main\n" + ("x" * 210_000))
+            zf.writestr("hellaco/cli/wizard.py", "# wizard\n")
             for i in range(105):
-                zf.writestr(f"hachi/core/mod_{i}.py", f"# mod {i}\n")
-            zf.writestr("hachi/default_skills/brain.og", "::meta\n")
+                zf.writestr(f"hellaco/core/mod_{i}.py", f"# mod {i}\n")
+            zf.writestr("hellaco/default_skills/brain.og", "::meta\n")
             for i in range(25):
-                zf.writestr(f"hachi/default_skills/skill_{i}.og", "::meta\n")
+                zf.writestr(f"hellaco/default_skills/skill_{i}.og", "::meta\n")
         if leak_anvaya:
             zf.writestr(".anvaya/scratch.txt", "secret")
     return whl
 
 
 def _build_fake_sdist(dest: Path, *, empty: bool = False) -> Path:
-    sdist = dest / "hachi_og-0.1.0.tar.gz"
+    sdist = dest / "hellaco_og-0.1.0.tar.gz"
     with tarfile.open(sdist, "w:gz") as tf:
         if not empty:
             for i in range(105):
                 data = f"# mod {i}\n".encode()
-                info = tarfile.TarInfo(f"hachi_og-0.1.0/src/hachi/mod_{i}.py")
+                info = tarfile.TarInfo(f"hellaco_og-0.1.0/src/hellaco/mod_{i}.py")
                 info.size = len(data)
                 tf.addfile(info, BytesIO(data))
             for i in range(25):
                 data = b"::meta\n"
-                info = tarfile.TarInfo(f"hachi_og-0.1.0/src/hachi/default_skills/skill_{i}.og")
+                info = tarfile.TarInfo(f"hellaco_og-0.1.0/src/hellaco/default_skills/skill_{i}.og")
                 info.size = len(data)
                 tf.addfile(info, BytesIO(data))
     return sdist
@@ -77,5 +77,5 @@ def test_verify_sdist_rejects_missing_src(tmp_path: Path) -> None:
 def test_release_workflow_runs_verify_dist_and_smoke_test() -> None:
     text = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "scripts/verify_dist.py" in text
-    assert "hachi quickstart --help" in text
+    assert "hellaco quickstart --help" in text
     assert "pypa/gh-action-pypi-publish" in text

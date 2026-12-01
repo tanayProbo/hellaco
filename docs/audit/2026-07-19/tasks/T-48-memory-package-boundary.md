@@ -9,20 +9,20 @@
 | **Blocks** | nothing |
 | **Effort** | ~3 days |
 | **Difficulty** | Low (mechanical) — but wide. 197 import statements across 50 files. |
-| **Files you will touch** | `src/hachi/core/memory*.py` (12 files), `src/hachi/core/graph_recall.py`, `src/hachi/core/conversation_memory.py`, ~14 other `src/` files, ~34 `tests/` files, `pyproject.toml` (only if a contract needs it — see §12) |
+| **Files you will touch** | `src/hellaco/core/memory*.py` (12 files), `src/hellaco/core/graph_recall.py`, `src/hellaco/core/conversation_memory.py`, ~14 other `src/` files, ~34 `tests/` files, `pyproject.toml` (only if a contract needs it — see §12) |
 
 ---
 
 ## 1. Brief
 
-Twelve memory-related modules sit flat in `src/hachi/core/` with no package
+Twelve memory-related modules sit flat in `src/hellaco/core/` with no package
 boundary — **5,838 lines**, including the 2nd- and 3rd-largest files in `core/`.
 Nothing marks them as one subsystem; nothing stops the next memory initiative from
 adding a thirteenth `memory_*.py` beside them. This task moves them into
-`src/hachi/core/memory/` and rewrites the imports. **Nothing else.** No behaviour
+`src/hellaco/core/memory/` and rewrites the imports. **Nothing else.** No behaviour
 change, no signature change, no logic edit, no reformat.
 
-When you are done, `hachi.core.memory` is a package, every import site points at the
+When you are done, `hellaco.core.memory` is a package, every import site points at the
 new path, and `uv run python scripts/preflight.py` is green with the same pass count
 as before you started.
 
@@ -55,35 +55,35 @@ rewritten import lines, you are doing a different task.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-### 3.1 The twelve modules — 5,838 lines, all flat in `src/hachi/core/`
+### 3.1 The twelve modules — 5,838 lines, all flat in `src/hellaco/core/`
 
 Verified with `wc -l`:
 
 | Module | Lines | Note |
 |---|---:|---|
-| `src/hachi/core/memory_vault.py` | 1801 | **2nd-largest file in `core/`** (only `mcp_client.py` at 1928 is bigger) |
-| `src/hachi/core/memory.py` | 1561 | 3rd-largest. `MemoryManager` + `extract_facts`. |
-| `src/hachi/core/memory_importer.py` | 352 | |
-| `src/hachi/core/memory_gardener.py` | 347 | dead surface — see [T-08](T-08-memory-gardener.md) |
-| `src/hachi/core/memory_graph.py` | 327 | `GraphNode`, `load_memory_dir`, `expand_graph` |
-| `src/hachi/core/memory_provider.py` | 304 | **may be deleted by [T-49](T-49-memory-provider-seam-decision.md)** |
-| `src/hachi/core/memory_writer.py` | 289 | `MemoryNode`, `MemoryWriter` |
-| `src/hachi/core/memory_index.py` | 247 | FTS5 index |
-| `src/hachi/core/memory_exporter.py` | 222 | |
-| `src/hachi/core/graph_recall.py` | 206 | no `memory` prefix — easy to miss |
-| `src/hachi/core/memory_guard.py` | 143 | |
-| `src/hachi/core/conversation_memory.py` | 39 | no `memory_` prefix — easy to miss |
+| `src/hellaco/core/memory_vault.py` | 1801 | **2nd-largest file in `core/`** (only `mcp_client.py` at 1928 is bigger) |
+| `src/hellaco/core/memory.py` | 1561 | 3rd-largest. `MemoryManager` + `extract_facts`. |
+| `src/hellaco/core/memory_importer.py` | 352 | |
+| `src/hellaco/core/memory_gardener.py` | 347 | dead surface — see [T-08](T-08-memory-gardener.md) |
+| `src/hellaco/core/memory_graph.py` | 327 | `GraphNode`, `load_memory_dir`, `expand_graph` |
+| `src/hellaco/core/memory_provider.py` | 304 | **may be deleted by [T-49](T-49-memory-provider-seam-decision.md)** |
+| `src/hellaco/core/memory_writer.py` | 289 | `MemoryNode`, `MemoryWriter` |
+| `src/hellaco/core/memory_index.py` | 247 | FTS5 index |
+| `src/hellaco/core/memory_exporter.py` | 222 | |
+| `src/hellaco/core/graph_recall.py` | 206 | no `memory` prefix — easy to miss |
+| `src/hellaco/core/memory_guard.py` | 143 | |
+| `src/hellaco/core/conversation_memory.py` | 39 | no `memory_` prefix — easy to miss |
 | **Total** | **5838** | |
 
 Reproduce the count:
 
 ```bash
-wc -l src/hachi/core/memory*.py src/hachi/core/graph_recall.py src/hachi/core/conversation_memory.py
+wc -l src/hellaco/core/memory*.py src/hellaco/core/graph_recall.py src/hellaco/core/conversation_memory.py
 ```
 
 ### 3.2 A thirteenth candidate the audit missed — `core/user_profile.py` (542 lines)
 
-`UserProfileStore` (`src/hachi/core/user_profile.py:226`) is a memory store by any
+`UserProfileStore` (`src/hellaco/core/user_profile.py:226`) is a memory store by any
 reasonable definition: it is a facade over the vault's `user_collection`, it is
 constructed from `tools/memory_tools.py:539`, and it reaches into `MemoryVault`
 privates at **twelve** call sites (lines 422, 423, 424, 461, 463, 464, 465, 480, 494,
@@ -98,60 +98,60 @@ It also carries `CorrectionLog` (`user_profile.py:105-133`), which opens its **o
 
 ```bash
 # 16 files in src/
-rg -l "hachi\.core\.(memory|memory_vault|memory_writer|memory_index|memory_graph|memory_gardener|memory_guard|memory_importer|memory_exporter|memory_provider|graph_recall|conversation_memory)\b" -g '*.py' src/
+rg -l "hellaco\.core\.(memory|memory_vault|memory_writer|memory_index|memory_graph|memory_gardener|memory_guard|memory_importer|memory_exporter|memory_provider|graph_recall|conversation_memory)\b" -g '*.py' src/
 
 # 34 files in tests/
-rg -l "hachi\.core\.(memory|memory_vault|memory_writer|memory_index|memory_graph|memory_gardener|memory_guard|memory_importer|memory_exporter|memory_provider|graph_recall|conversation_memory)\b" -g '*.py' tests/
+rg -l "hellaco\.core\.(memory|memory_vault|memory_writer|memory_index|memory_graph|memory_gardener|memory_guard|memory_importer|memory_exporter|memory_provider|graph_recall|conversation_memory)\b" -g '*.py' tests/
 ```
 
 The complete `src/` import inventory (verified — **every line**, sorted by file):
 
 ```
-src/hachi/cli/commands/memory.py:28       from hachi.core.memory_vault import MemoryVault
-src/hachi/cli/commands/memory.py:58       from hachi.core.memory_vault import MemoryVault
-src/hachi/cli/commands/memory.py:105      from hachi.core.memory_vault import MemoryVault
-src/hachi/cli/commands/memory.py:156      from hachi.core.memory_vault import MemoryVault
-src/hachi/cli/commands/memory.py:217      from hachi.core.memory_importer import ImportResult, ingest, parse_file
-src/hachi/cli/commands/memory.py:218      from hachi.core.memory_vault import MemoryVault
-src/hachi/cli/commands/memory.py:309      from hachi.core.memory_exporter import chroma_to_files
-src/hachi/cli/commands/memory.py:310      from hachi.core.memory_vault import MemoryVault
-src/hachi/core/graph_recall.py:28         from hachi.core.memory_graph import (GraphNode, compose_resume_pack, expand_graph, load_memory_dir)
-src/hachi/core/memory.py:41               from hachi.core.conversation_memory import IterationState      (TYPE_CHECKING)
-src/hachi/core/memory.py:233              from hachi.core.memory_writer import MemoryNode, _slugify
-src/hachi/core/memory.py:971              from hachi.core.conversation_memory import IterationState
-src/hachi/core/memory.py:1369             from hachi.core.memory_vault import _get_llm_client
-src/hachi/core/memory_importer.py:33      from hachi.core.memory_vault import MemoryVault
-src/hachi/core/memory_provider.py:135     from hachi.core.memory_vault import MemoryVault
-src/hachi/core/memory_vault.py:52         from hachi.core.memory_guard import scan as guard_scan
-src/hachi/core/memory_vault.py:1128       from hachi.core.memory_index import rrf_merge
-src/hachi/core/memory_vault.py:1734       from hachi.core.memory_guard import scan as guard_scan
-src/hachi/core/runtime/job_handlers.py:76    from hachi.core.memory_vault import get_memory_vault
-src/hachi/core/runtime/job_handlers.py:94    from hachi.core.memory_vault import _get_llm_client
-src/hachi/core/runtime/job_handlers.py:112   from hachi.core.memory_writer import MemoryWriter
-src/hachi/core/runtime/job_handlers.py:195   from hachi.core.memory import extract_facts
-src/hachi/core/sub_agent.py:48            from hachi.core.conversation_memory import IterationState   (TYPE_CHECKING)
-src/hachi/core/sub_agent.py:220           from hachi.core.conversation_memory import IterationState
-src/hachi/core/testing.py:5               from hachi.core.conversation_memory import ConversationMemory, IterationState
-src/hachi/core/untrusted_content.py:16    from hachi.core.memory_guard import scan
-src/hachi/core/user_profile.py:52         from hachi.core.memory_vault import MemoryVault             (TYPE_CHECKING)
-src/hachi/core/user_profile.py:459        from hachi.core.memory_vault import MemoryVault
-src/hachi/core/user_profile.py:475        from hachi.core.memory_vault import USER_PROFILE_MAX_ENTRIES
-src/hachi/core/user_profile.py:488        from hachi.core.memory_vault import MemoryVault
-src/hachi/gateway/orchestrator.py:41      from hachi.core.memory import MemoryManager
-src/hachi/gateway/orchestrator.py:42      from hachi.core.memory_provider import ChromaMemoryProvider, resolve_provider
-src/hachi/gateway/orchestrator.py:43      from hachi.core.memory_vault import MemoryVault
-src/hachi/gateway/orchestrator.py:751     from hachi.core.memory_gardener import GardeningResult
-src/hachi/gateway/orchestrator.py:1665    from hachi.core.graph_recall import build_graph_recall_section
-src/hachi/gateway/orchestrator.py:1845    from hachi.core.memory import build_episode_summary
-src/hachi/gateway/orchestrator.py:3043    from hachi.core.memory_provider import FTS5MemoryProvider
-src/hachi/gateway/orchestrator.py:3061    from hachi.core.memory_index import MemoryIndex
-src/hachi/gateway/orchestrator.py:3090    from hachi.core.memory_writer import MemoryWriter
-src/hachi/gateway/shared_services.py:273  from hachi.core.memory_provider import ChromaMemoryProvider, resolve_provider
-src/hachi/gateway/shared_services.py:314  from hachi.core.memory_index import MemoryIndex
-src/hachi/gateway/shared_services.py:315  from hachi.core.memory_writer import MemoryWriter
-src/hachi/integrations/google/meet.py:169 from hachi.core.memory_vault import MemoryVault
-src/hachi/og_engine/engine.py:579         from hachi.core.memory_guard import scan as _guard_scan
-src/hachi/tools/memory_tools.py:24        from hachi.core.memory_vault import MemoryVault
+src/hellaco/cli/commands/memory.py:28       from hellaco.core.memory_vault import MemoryVault
+src/hellaco/cli/commands/memory.py:58       from hellaco.core.memory_vault import MemoryVault
+src/hellaco/cli/commands/memory.py:105      from hellaco.core.memory_vault import MemoryVault
+src/hellaco/cli/commands/memory.py:156      from hellaco.core.memory_vault import MemoryVault
+src/hellaco/cli/commands/memory.py:217      from hellaco.core.memory_importer import ImportResult, ingest, parse_file
+src/hellaco/cli/commands/memory.py:218      from hellaco.core.memory_vault import MemoryVault
+src/hellaco/cli/commands/memory.py:309      from hellaco.core.memory_exporter import chroma_to_files
+src/hellaco/cli/commands/memory.py:310      from hellaco.core.memory_vault import MemoryVault
+src/hellaco/core/graph_recall.py:28         from hellaco.core.memory_graph import (GraphNode, compose_resume_pack, expand_graph, load_memory_dir)
+src/hellaco/core/memory.py:41               from hellaco.core.conversation_memory import IterationState      (TYPE_CHECKING)
+src/hellaco/core/memory.py:233              from hellaco.core.memory_writer import MemoryNode, _slugify
+src/hellaco/core/memory.py:971              from hellaco.core.conversation_memory import IterationState
+src/hellaco/core/memory.py:1369             from hellaco.core.memory_vault import _get_llm_client
+src/hellaco/core/memory_importer.py:33      from hellaco.core.memory_vault import MemoryVault
+src/hellaco/core/memory_provider.py:135     from hellaco.core.memory_vault import MemoryVault
+src/hellaco/core/memory_vault.py:52         from hellaco.core.memory_guard import scan as guard_scan
+src/hellaco/core/memory_vault.py:1128       from hellaco.core.memory_index import rrf_merge
+src/hellaco/core/memory_vault.py:1734       from hellaco.core.memory_guard import scan as guard_scan
+src/hellaco/core/runtime/job_handlers.py:76    from hellaco.core.memory_vault import get_memory_vault
+src/hellaco/core/runtime/job_handlers.py:94    from hellaco.core.memory_vault import _get_llm_client
+src/hellaco/core/runtime/job_handlers.py:112   from hellaco.core.memory_writer import MemoryWriter
+src/hellaco/core/runtime/job_handlers.py:195   from hellaco.core.memory import extract_facts
+src/hellaco/core/sub_agent.py:48            from hellaco.core.conversation_memory import IterationState   (TYPE_CHECKING)
+src/hellaco/core/sub_agent.py:220           from hellaco.core.conversation_memory import IterationState
+src/hellaco/core/testing.py:5               from hellaco.core.conversation_memory import ConversationMemory, IterationState
+src/hellaco/core/untrusted_content.py:16    from hellaco.core.memory_guard import scan
+src/hellaco/core/user_profile.py:52         from hellaco.core.memory_vault import MemoryVault             (TYPE_CHECKING)
+src/hellaco/core/user_profile.py:459        from hellaco.core.memory_vault import MemoryVault
+src/hellaco/core/user_profile.py:475        from hellaco.core.memory_vault import USER_PROFILE_MAX_ENTRIES
+src/hellaco/core/user_profile.py:488        from hellaco.core.memory_vault import MemoryVault
+src/hellaco/gateway/orchestrator.py:41      from hellaco.core.memory import MemoryManager
+src/hellaco/gateway/orchestrator.py:42      from hellaco.core.memory_provider import ChromaMemoryProvider, resolve_provider
+src/hellaco/gateway/orchestrator.py:43      from hellaco.core.memory_vault import MemoryVault
+src/hellaco/gateway/orchestrator.py:751     from hellaco.core.memory_gardener import GardeningResult
+src/hellaco/gateway/orchestrator.py:1665    from hellaco.core.graph_recall import build_graph_recall_section
+src/hellaco/gateway/orchestrator.py:1845    from hellaco.core.memory import build_episode_summary
+src/hellaco/gateway/orchestrator.py:3043    from hellaco.core.memory_provider import FTS5MemoryProvider
+src/hellaco/gateway/orchestrator.py:3061    from hellaco.core.memory_index import MemoryIndex
+src/hellaco/gateway/orchestrator.py:3090    from hellaco.core.memory_writer import MemoryWriter
+src/hellaco/gateway/shared_services.py:273  from hellaco.core.memory_provider import ChromaMemoryProvider, resolve_provider
+src/hellaco/gateway/shared_services.py:314  from hellaco.core.memory_index import MemoryIndex
+src/hellaco/gateway/shared_services.py:315  from hellaco.core.memory_writer import MemoryWriter
+src/hellaco/integrations/google/meet.py:169 from hellaco.core.memory_vault import MemoryVault
+src/hellaco/og_engine/engine.py:579         from hellaco.core.memory_guard import scan as _guard_scan
+src/hellaco/tools/memory_tools.py:24        from hellaco.core.memory_vault import MemoryVault
 ```
 
 Note the two importers that are easy to forget because they are outside the obvious
@@ -159,16 +159,16 @@ neighbourhood: **`og_engine/engine.py:579`** and **`integrations/google/meet.py:
 
 ### 3.4 The name collision you must resolve — `core/memory.py` vs `core/memory/`
 
-`hachi.core.memory` is *currently a module*. Making `core/memory/` a package means the
-dotted name `hachi.core.memory` changes meaning. Three live `src/` sites import from
+`hellaco.core.memory` is *currently a module*. Making `core/memory/` a package means the
+dotted name `hellaco.core.memory` changes meaning. Three live `src/` sites import from
 it as a module today:
 
-- `gateway/orchestrator.py:41` — `from hachi.core.memory import MemoryManager`
-- `gateway/orchestrator.py:1845` — `from hachi.core.memory import build_episode_summary`
-- `core/runtime/job_handlers.py:195` — `from hachi.core.memory import extract_facts`
+- `gateway/orchestrator.py:41` — `from hellaco.core.memory import MemoryManager`
+- `gateway/orchestrator.py:1845` — `from hellaco.core.memory import build_episode_summary`
+- `core/runtime/job_handlers.py:195` — `from hellaco.core.memory import extract_facts`
 
 Plus test imports (e.g. `tests/test_compaction_summary_applyback.py:21`
-`from hachi.core.memory import MemoryManager`).
+`from hellaco.core.memory import MemoryManager`).
 
 `core/memory.py` and `core/memory/` cannot both exist. §5 resolves this.
 
@@ -181,21 +181,21 @@ are your before/after evidence:
 
 ```bash
 # 1. The 12 modules and their line counts. Expect: 5838 total.
-wc -l src/hachi/core/memory*.py src/hachi/core/graph_recall.py src/hachi/core/conversation_memory.py
+wc -l src/hellaco/core/memory*.py src/hellaco/core/graph_recall.py src/hellaco/core/conversation_memory.py
 
 # 2. No package boundary exists. Expect: NO such directory.
-ls src/hachi/core/memory/ 2>/dev/null || echo "no core/memory/ package"
+ls src/hellaco/core/memory/ 2>/dev/null || echo "no core/memory/ package"
 
 # 3. The import blast radius. Expect: 16 files in src/, 34 in tests/.
-rg -l "hachi\.core\.(memory|memory_vault|memory_writer|memory_index|memory_graph|memory_gardener|memory_guard|memory_importer|memory_exporter|memory_provider|graph_recall|conversation_memory)\b" -g '*.py' src/ | wc -l
-rg -l "hachi\.core\.(memory|memory_vault|memory_writer|memory_index|memory_graph|memory_gardener|memory_guard|memory_importer|memory_exporter|memory_provider|graph_recall|conversation_memory)\b" -g '*.py' tests/ | wc -l
+rg -l "hellaco\.core\.(memory|memory_vault|memory_writer|memory_index|memory_graph|memory_gardener|memory_guard|memory_importer|memory_exporter|memory_provider|graph_recall|conversation_memory)\b" -g '*.py' src/ | wc -l
+rg -l "hellaco\.core\.(memory|memory_vault|memory_writer|memory_index|memory_graph|memory_gardener|memory_guard|memory_importer|memory_exporter|memory_provider|graph_recall|conversation_memory)\b" -g '*.py' tests/ | wc -l
 ```
 
 **You will see now:** 5838 lines across 12 flat modules; no `core/memory/` directory;
 16 + 34 = 50 importing files.
 
-**You should see after the fix:** `ls src/hachi/core/memory/` lists the moved modules
-plus `__init__.py`; `rg -n "from hachi\.core\.memory_vault import" src/ tests/` returns
+**You should see after the fix:** `ls src/hellaco/core/memory/` lists the moved modules
+plus `__init__.py`; `rg -n "from hellaco\.core\.memory_vault import" src/ tests/` returns
 **nothing** (all rewritten); `wc -l` totals are unchanged (a pure move changes no line
 counts); and the pytest pass count is identical to the pre-move run.
 
@@ -213,16 +213,16 @@ Two decisions are made here by the task author. Do not relitigate them mid-move.
 ### Decision 1 — `core/memory.py` becomes `core/memory/manager.py`, and `__init__.py` re-exports
 
 The package `__init__.py` preserves the three live public entry points so
-`from hachi.core.memory import MemoryManager` keeps working:
+`from hellaco.core.memory import MemoryManager` keeps working:
 
 ```python
-"""hachi.core.memory — the memory subsystem.
+"""hellaco.core.memory — the memory subsystem.
 
 Public surface (stable): MemoryManager, extract_facts, build_episode_summary.
 Everything else is internal to this package; import it from its module.
 """
 
-from hachi.core.memory.manager import (
+from hellaco.core.memory.manager import (
     MemoryManager,
     build_episode_summary,
     extract_facts,
@@ -238,7 +238,7 @@ re-export of everything would recreate the flat namespace you are removing.
 
 ### Decision 2 — `user_profile.py` does NOT move in this task
 
-Leave `src/hachi/core/user_profile.py` where it is.
+Leave `src/hellaco/core/user_profile.py` where it is.
 
 *Why:* it is not one of the twelve the finding names; moving it widens an already-wide
 diff; and its future depends on [T-49](T-49-memory-provider-seam-decision.md), which
@@ -248,7 +248,7 @@ docstring recording that it is a memory store living outside the package, and mo
 ### Target layout
 
 ```
-src/hachi/core/memory/
+src/hellaco/core/memory/
     __init__.py            (new — the three re-exports above)
     manager.py             ← core/memory.py
     vault.py               ← core/memory_vault.py
@@ -280,31 +280,31 @@ already unambiguous and it is distinct from `memory.graph`.
 
 1. Confirm T-49/T-50/T-51/T-52 have landed (§2). If they have not, **stop**.
 2. Record the baseline: `uv run pytest -q` and write down the exact pass/fail counts.
-3. `mkdir src/hachi/core/memory` and write `__init__.py` with the three re-exports
+3. `mkdir src/hellaco/core/memory` and write `__init__.py` with the three re-exports
    from §5.
 4. Move the files **with `git mv`**, one per commit-able chunk if you like, but land
    them as one commit (§9). `git mv` preserves rename detection, which is the only
    thing that will make this diff reviewable:
    ```bash
-   git mv src/hachi/core/memory.py            src/hachi/core/memory/manager.py
-   git mv src/hachi/core/memory_vault.py      src/hachi/core/memory/vault.py
-   git mv src/hachi/core/memory_provider.py   src/hachi/core/memory/provider.py
-   git mv src/hachi/core/memory_writer.py     src/hachi/core/memory/writer.py
-   git mv src/hachi/core/memory_index.py      src/hachi/core/memory/index.py
-   git mv src/hachi/core/memory_graph.py      src/hachi/core/memory/graph.py
-   git mv src/hachi/core/graph_recall.py      src/hachi/core/memory/graph_recall.py
-   git mv src/hachi/core/memory_gardener.py   src/hachi/core/memory/gardener.py
-   git mv src/hachi/core/memory_guard.py      src/hachi/core/memory/guard.py
-   git mv src/hachi/core/memory_importer.py   src/hachi/core/memory/importer.py
-   git mv src/hachi/core/memory_exporter.py   src/hachi/core/memory/exporter.py
-   git mv src/hachi/core/conversation_memory.py src/hachi/core/memory/conversation.py
+   git mv src/hellaco/core/memory.py            src/hellaco/core/memory/manager.py
+   git mv src/hellaco/core/memory_vault.py      src/hellaco/core/memory/vault.py
+   git mv src/hellaco/core/memory_provider.py   src/hellaco/core/memory/provider.py
+   git mv src/hellaco/core/memory_writer.py     src/hellaco/core/memory/writer.py
+   git mv src/hellaco/core/memory_index.py      src/hellaco/core/memory/index.py
+   git mv src/hellaco/core/memory_graph.py      src/hellaco/core/memory/graph.py
+   git mv src/hellaco/core/graph_recall.py      src/hellaco/core/memory/graph_recall.py
+   git mv src/hellaco/core/memory_gardener.py   src/hellaco/core/memory/gardener.py
+   git mv src/hellaco/core/memory_guard.py      src/hellaco/core/memory/guard.py
+   git mv src/hellaco/core/memory_importer.py   src/hellaco/core/memory/importer.py
+   git mv src/hellaco/core/memory_exporter.py   src/hellaco/core/memory/exporter.py
+   git mv src/hellaco/core/conversation_memory.py src/hellaco/core/memory/conversation.py
    ```
    `git mv` of `memory.py` → `memory/manager.py` requires the directory to exist
    first (step 3).
 5. Rewrite the **intra-package** imports first — the seven listed in §3.3 that live
    inside the moved files themselves (`graph_recall.py:28`, `memory.py:41/233/971/1369`,
    `memory_importer.py:33`, `memory_provider.py:135`, `memory_vault.py:52/1128/1734`).
-   Use the fully-qualified new path (`from hachi.core.memory.vault import MemoryVault`),
+   Use the fully-qualified new path (`from hellaco.core.memory.vault import MemoryVault`),
    not a relative import — the rest of the repo uses absolute imports and consistency
    matters more than brevity here.
 6. Rewrite the remaining `src/` imports — the ~36 lines in §3.3 outside the package.
@@ -312,9 +312,9 @@ already unambiguous and it is distinct from `memory.graph`.
 7. Rewrite the `tests/` imports across the 34 files. These are mechanical; a
    `git grep -l` driven sed is fine here **provided** you diff the result and confirm
    only import lines changed.
-8. `rg -n "hachi\.core\.memory_" src/ tests/` must return **nothing**. Same for
-   `rg -n "hachi\.core\.graph_recall" src/ tests/` and
-   `rg -n "hachi\.core\.conversation_memory" src/ tests/`.
+8. `rg -n "hellaco\.core\.memory_" src/ tests/` must return **nothing**. Same for
+   `rg -n "hellaco\.core\.graph_recall" src/ tests/` and
+   `rg -n "hellaco\.core\.conversation_memory" src/ tests/`.
 9. Run `uv run python scripts/preflight.py` (**full**). Compare the pytest counts to
    step 2 — they must be **identical**.
 10. Update the docs that name the old paths (§9 tells you which ones are in scope).
@@ -332,13 +332,13 @@ the move. Both assertions fail today.
 - **Test names:** `test_memory_package_exists_and_exports_public_surface` and
   `test_no_flat_memory_modules_remain`
 - **It must assert:** the real, observed module layout — that
-  `hachi.core.memory` is an importable **package** (has `__path__`), that the three
-  public names are importable from it, and that no `hachi.core.memory_*` module is
+  `hellaco.core.memory` is an importable **package** (has `__path__`), that the three
+  public names are importable from it, and that no `hellaco.core.memory_*` module is
   importable any more. Not a mock; these are real imports.
 - **It must FAIL before your fix** with:
-  - test 1: `AssertionError: hachi.core.memory is a module, not a package`
+  - test 1: `AssertionError: hellaco.core.memory is a module, not a package`
     (`hasattr(mod, "__path__")` is `False` today)
-  - test 2: `AssertionError: flat module still importable: hachi.core.memory_vault`
+  - test 2: `AssertionError: flat module still importable: hellaco.core.memory_vault`
 
 ```python
 # sketch — adapt to the repo's existing fixtures
@@ -348,17 +348,17 @@ import importlib.util
 import pytest
 
 _FLAT_MODULES = [
-    "hachi.core.memory_vault",
-    "hachi.core.memory_provider",
-    "hachi.core.memory_writer",
-    "hachi.core.memory_index",
-    "hachi.core.memory_graph",
-    "hachi.core.memory_gardener",
-    "hachi.core.memory_guard",
-    "hachi.core.memory_importer",
-    "hachi.core.memory_exporter",
-    "hachi.core.graph_recall",
-    "hachi.core.conversation_memory",
+    "hellaco.core.memory_vault",
+    "hellaco.core.memory_provider",
+    "hellaco.core.memory_writer",
+    "hellaco.core.memory_index",
+    "hellaco.core.memory_graph",
+    "hellaco.core.memory_gardener",
+    "hellaco.core.memory_guard",
+    "hellaco.core.memory_importer",
+    "hellaco.core.memory_exporter",
+    "hellaco.core.graph_recall",
+    "hellaco.core.conversation_memory",
 ]
 
 
@@ -368,8 +368,8 @@ def test_memory_package_exists_and_exports_public_surface() -> None:
     Locks T-48: the move must not change the public surface that
     gateway/orchestrator.py and core/runtime/job_handlers.py import.
     """
-    mod = importlib.import_module("hachi.core.memory")
-    assert hasattr(mod, "__path__"), "hachi.core.memory is a module, not a package"
+    mod = importlib.import_module("hellaco.core.memory")
+    assert hasattr(mod, "__path__"), "hellaco.core.memory is a module, not a package"
     for name in ("MemoryManager", "extract_facts", "build_episode_summary"):
         assert hasattr(mod, name), f"public name lost in the move: {name}"
 
@@ -390,9 +390,9 @@ def test_no_flat_memory_modules_remain(dotted: str) -> None:
 ## 8. Acceptance criteria
 
 - [ ] The regression test from §7 exists, and both tests failed before the fix.
-- [ ] `ls src/hachi/core/memory/` lists 12 modules + `__init__.py` (11 + `__init__.py` if T-49 deleted `provider.py`).
-- [ ] `rg -n "hachi\.core\.memory_" src/ tests/` returns **nothing**.
-- [ ] `rg -n "hachi\.core\.graph_recall|hachi\.core\.conversation_memory" src/ tests/` returns **nothing**.
+- [ ] `ls src/hellaco/core/memory/` lists 12 modules + `__init__.py` (11 + `__init__.py` if T-49 deleted `provider.py`).
+- [ ] `rg -n "hellaco\.core\.memory_" src/ tests/` returns **nothing**.
+- [ ] `rg -n "hellaco\.core\.graph_recall|hellaco\.core\.conversation_memory" src/ tests/` returns **nothing**.
 - [ ] `git log --stat` shows the moves as **renames** (you used `git mv`), not delete+add.
 - [ ] `git diff -M --stat` shows **no** moved file with substantive content change beyond its own import lines.
 - [ ] The pytest pass/fail counts are **identical** to the pre-move baseline recorded in §6 step 2.
@@ -454,12 +454,12 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ### BB-N — Memory subsystem had no package boundary; 12 flat modules in core/
 
 - **Symptom:** No runtime symptom. 5,838 lines of memory code (12 modules incl. the
-  2nd-largest file in `core/`) sat flat in `src/hachi/core/` with nothing marking them
+  2nd-largest file in `core/`) sat flat in `src/hellaco/core/` with nothing marking them
   as one subsystem, so each successive memory initiative added another
   `core/memory_*.py` beside the last.
 - **Root cause:** Successive memory initiatives (vault → index → graph → gardener →
   provider) each added a module without consolidating; no package existed to add to.
-- **Fix:** Moved all twelve into `src/hachi/core/memory/` with `git mv`, dropping the
+- **Fix:** Moved all twelve into `src/hellaco/core/memory/` with `git mv`, dropping the
   `memory_` prefix inside the package. `__init__.py` re-exports exactly the three
   public names (`MemoryManager`, `extract_facts`, `build_episode_summary`) so the
   three production import sites are zero-diff. Pure move — no behaviour change.
@@ -481,28 +481,28 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   simulates "memory module missing" by patching `sys.modules`, don't — use
   `importlib.util.find_spec` as §7 does.
 - **`core/memory.py` → `core/memory/` is a name collision, not a rename.** The
-  directory must exist before `git mv src/hachi/core/memory.py
-  src/hachi/core/memory/manager.py` will work, and `__pycache__/memory.cpython-*.pyc`
+  directory must exist before `git mv src/hellaco/core/memory.py
+  src/hellaco/core/memory/manager.py` will work, and `__pycache__/memory.cpython-*.pyc`
   can shadow the new package in a dirty tree. If you get a bizarre `ImportError` after
-  the move, delete `src/hachi/core/__pycache__/` and retry before debugging anything else.
+  the move, delete `src/hellaco/core/__pycache__/` and retry before debugging anything else.
 - **Two lazy imports live inside broad `try/except` blocks** — `gateway/orchestrator.py:1665`
   (`build_graph_recall_section`, wrapped in `except Exception` at `:1676`) and `:3061`
   (`MemoryIndex`, wrapped at `:3060`). A missed rewrite there **fails silently at
   runtime** and no import error surfaces. Grep, don't trust the type checker.
 - **Import-linter needs no change.** `pyproject.toml` `[tool.importlinter]` contracts
-  name `hachi.core` as a whole (`pyproject.toml:198-205`, `:216-222`);
-  `hachi.core.memory` is still inside `hachi.core`. But **re-run the gate anyway** —
-  `og_engine/engine.py:579` imports `hachi.core.memory_guard`, and `og_engine` is
+  name `hellaco.core` as a whole (`pyproject.toml:198-205`, `:216-222`);
+  `hellaco.core.memory` is still inside `hellaco.core`. But **re-run the gate anyway** —
+  `og_engine/engine.py:579` imports `hellaco.core.memory_guard`, and `og_engine` is
   covered by the "og_engine is pure" contract (`pyproject.toml:179-193`). That contract
   forbids gateway/cli/tui/tools/jobs/integrations, not `core`, so the move is legal —
   but verify rather than assume.
 - **`_slugify` is imported across module boundaries** — `core/memory.py:233` does
-  `from hachi.core.memory_writer import MemoryNode, _slugify`. A private name crossing
+  `from hellaco.core.memory_writer import MemoryNode, _slugify`. A private name crossing
   a module boundary is ugly, and it will now cross a *package-internal* boundary. Leave
   it exactly as it is; promoting it to public API is a behaviour-adjacent change and
   belongs to a different task.
 - **`memory_vault.py:315` mentions its own import path inside a comment**
-  (`# Before this function existed, \`from hachi.core.memory_vault import ...\``). Update
+  (`# Before this function existed, \`from hellaco.core.memory_vault import ...\``). Update
   the path in that comment — but do not delete or reword the comment
   ([CLAUDE.md](../../../../CLAUDE.md) Rule 3).
 - **34 test files is where the sed goes wrong.** After any bulk rewrite, run

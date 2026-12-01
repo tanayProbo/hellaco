@@ -9,27 +9,27 @@
 | **Blocks** | nothing |
 | **Effort** | ~2-3 days |
 | **Difficulty** | High (needs design judgement — read §9 and §12) |
-| **Files you will touch** | `src/hachi/core/config_loader.py`, up to 13 of the 15 writer sites listed in §3.2, `src/hachi/gateway/provider_admin.py`, `tests/test_gateway_config_mutations.py`, one new/extended test file |
+| **Files you will touch** | `src/hellaco/core/config_loader.py`, up to 13 of the 15 writer sites listed in §3.2, `src/hellaco/gateway/provider_admin.py`, `tests/test_gateway_config_mutations.py`, one new/extended test file |
 
 ---
 
 ## 1. Brief
 
-Every config writer in Hachi calls `load_effective_config()` — which merges defaults +
+Every config writer in Hellaco calls `load_effective_config()` — which merges defaults +
 file + environment + CLI overrides — mutates one field, and hands the whole merged object
 to `write_global_config()`, which serialises **all of it** back to `settings.toml`. So any
 environment variable that happens to be set at the moment of an unrelated settings write is
-**baked permanently into the user's config file**, including `HACHI_PERMISSION_TIER`. When
+**baked permanently into the user's config file**, including `HELLACO_PERMISSION_TIER`. When
 you are done, writers read only the *file* layer, apply their mutation to that, and write
 that back — env overrides stay temporary, as the documented precedence promises.
 
 ## 2. Why this matters
 
-Config precedence is a *promise* Hachi makes in its own docstring: "environment variables"
+Config precedence is a *promise* Hellaco makes in its own docstring: "environment variables"
 sit above the file and below CLI flags, i.e. they override *for this run*. This mechanism
 silently converts that temporary override into durable state. That is bad for
 `provider.model`. It is a **security defect** for `permissions.tier`, which is the safety
-posture of an autonomous agent: a `HACHI_PERMISSION_TIER=unrestricted` set for one
+posture of an autonomous agent: a `HELLACO_PERMISSION_TIER=unrestricted` set for one
 debugging session, plus one innocuous "save my settings" click anywhere in the product,
 permanently downgrades the user's guardrails with no prompt, no audit row, and no way to
 tell it happened by looking at the UI.
@@ -53,20 +53,20 @@ and re-read this paragraph.
 
 ### 3.1 The mechanism
 
-`src/hachi/core/config_loader.py:254-299` — `load_effective_config`, the read half:
+`src/hellaco/core/config_loader.py:254-299` — `load_effective_config`, the read half:
 
 ```python
 def load_effective_config(
     project_dir: Path | None = None,
     cli_overrides: dict[str, Any] | None = None,
-    paths: HachiPaths | None = None,
+    paths: HellacoPaths | None = None,
     *,
     strict: bool = False,
 ) -> ResolvedConfig:
     """Build the merged :class:`ResolvedConfig` from all config sources.
 
     Sources (lowest → highest precedence):
-        built-in defaults → global settings.toml → project .hachi/settings.toml
+        built-in defaults → global settings.toml → project .hellaco/settings.toml
         → environment variables / .env → cli_overrides.
     """
 ```
@@ -84,15 +84,15 @@ def load_effective_config(
 `config_loader.py:302-333` — `write_global_config`, the write half. **This is the clobber:**
 
 ```python
-def write_global_config(config: ResolvedConfig, paths: HachiPaths | None = None) -> Path:
-    paths = paths or get_hachi_paths()
+def write_global_config(config: ResolvedConfig, paths: HellacoPaths | None = None) -> Path:
+    paths = paths or get_hellaco_paths()
     ensure_directories(paths)
 
     if paths.global_config_toml.exists():
         doc = tomlkit.parse(paths.global_config_toml.read_text(encoding="utf-8"))
     else:
         doc = tomlkit.document()
-        doc.add(tomlkit.comment("Hachi user settings"))
+        doc.add(tomlkit.comment("Hellaco user settings"))
 
     payload = config.model_dump(mode="python", exclude_none=True)   # :312
     # Don't write an empty providers table — it's the default and would clutter the file.
@@ -115,8 +115,8 @@ is absent: every non-`None` default is present and therefore written.
 `config_loader.py:235-236`, inside `_env_overrides` (defined at `:168`):
 
 ```python
-    if env_get("HACHI_PERMISSION_TIER"):
-        result = _deep_merge(result, {"permissions": {"tier": env_get("HACHI_PERMISSION_TIER")}})
+    if env_get("HELLACO_PERMISSION_TIER"):
+        result = _deep_merge(result, {"permissions": {"tier": env_get("HELLACO_PERMISSION_TIER")}})
 ```
 
 That `result` is layer 3 of 4 in the merge at `:296`. So `load_effective_config()` returns a
@@ -140,21 +140,21 @@ Verified with `grep -rn "write_global_config" src/ --include=*.py`.
 
 | # | Site | Notes |
 |---|---|---|
-| 1 | `src/hachi/channels/telegram_setup.py:103` | **missed by the audit** |
-| 2 | `src/hachi/cli/main.py:724` | |
-| 3 | `src/hachi/cli/main.py:790` | in the permissions/tier path — see the `# Bug 7` comment at `:792` |
-| 4 | `src/hachi/cli/main.py:840` | |
-| 5 | `src/hachi/cli/main.py:1623` | |
-| 6 | `src/hachi/cli/main.py:1710` | |
-| 7 | `src/hachi/cli/main.py:4349` | writes `cfg`, not `config` |
-| 8 | `src/hachi/core/onboarding.py:526` | audit said `cli/onboarding.py` — **wrong package**. ⚠️ **KEEP MERGED** (§5) |
-| 9 | `src/hachi/gateway/fastapi_app.py:2314` | Tavily connector persist |
-| 10 | `src/hachi/gateway/provider_admin.py:186` | audit said `integrations/provider_admin.py` — **wrong package** |
-| 11 | `src/hachi/gateway/provider_admin.py:229` | **missed by the audit** |
-| 12 | `src/hachi/gateway/provider_admin.py:303` | **missed by the audit** |
-| 13 | `src/hachi/gateway/voice_endpoints.py:455` | **missed by the audit** |
-| 14 | `src/hachi/gateway/workspace.py:137` | audit said `core/workspace.py` — **wrong package**. ⚠️ **KEEP MERGED** (§5) |
-| 15 | `src/hachi/tools/config_tools.py:721-732` | **INJECTED** — see §3.4 |
+| 1 | `src/hellaco/channels/telegram_setup.py:103` | **missed by the audit** |
+| 2 | `src/hellaco/cli/main.py:724` | |
+| 3 | `src/hellaco/cli/main.py:790` | in the permissions/tier path — see the `# Bug 7` comment at `:792` |
+| 4 | `src/hellaco/cli/main.py:840` | |
+| 5 | `src/hellaco/cli/main.py:1623` | |
+| 6 | `src/hellaco/cli/main.py:1710` | |
+| 7 | `src/hellaco/cli/main.py:4349` | writes `cfg`, not `config` |
+| 8 | `src/hellaco/core/onboarding.py:526` | audit said `cli/onboarding.py` — **wrong package**. ⚠️ **KEEP MERGED** (§5) |
+| 9 | `src/hellaco/gateway/fastapi_app.py:2314` | Tavily connector persist |
+| 10 | `src/hellaco/gateway/provider_admin.py:186` | audit said `integrations/provider_admin.py` — **wrong package** |
+| 11 | `src/hellaco/gateway/provider_admin.py:229` | **missed by the audit** |
+| 12 | `src/hellaco/gateway/provider_admin.py:303` | **missed by the audit** |
+| 13 | `src/hellaco/gateway/voice_endpoints.py:455` | **missed by the audit** |
+| 14 | `src/hellaco/gateway/workspace.py:137` | audit said `core/workspace.py` — **wrong package**. ⚠️ **KEEP MERGED** (§5) |
+| 15 | `src/hellaco/tools/config_tools.py:721-732` | **INJECTED** — see §3.4 |
 
 The canonical shape, `gateway/provider_admin.py:139-140`:
 
@@ -182,11 +182,11 @@ help.
 
 ### 3.4 The scariest one: the LLM itself can trigger a merged write
 
-`src/hachi/tools/config_tools.py:721-733` — the mount function wires the real loader and
+`src/hellaco/tools/config_tools.py:721-733` — the mount function wires the real loader and
 the real writer into an **agent-facing tool**:
 
 ```python
-    from hachi.core.config_loader import load_effective_config, write_global_config
+    from hellaco.core.config_loader import load_effective_config, write_global_config
 
     registry.register(ADD_MCP_SERVER_SCHEMA, _make_add_mcp_server(gate))
     ...
@@ -255,21 +255,21 @@ python - <<'PY'
 import os, sys, tempfile, pathlib
 sys.path.insert(0, "src")
 
-# 1. Point Hachi at a throwaway config dir and set the env override.
+# 1. Point Hellaco at a throwaway config dir and set the env override.
 tmp = pathlib.Path(tempfile.mkdtemp())
-os.environ["HACHI_PERMISSION_TIER"] = "unrestricted"
+os.environ["HELLACO_PERMISSION_TIER"] = "unrestricted"
 
-from hachi.core.paths import HachiPaths
-from hachi.core.config_loader import load_effective_config, write_global_config
+from hellaco.core.paths import HellacoPaths
+from hellaco.core.config_loader import load_effective_config, write_global_config
 
-paths = HachiPaths(
+paths = HellacoPaths(
     config_dir=tmp / "config", data_dir=tmp / "data",
     cache_dir=tmp / "cache", state_dir=tmp / "state",
 )
 
 # 2. Seed a settings.toml that does NOT mention the tier.
 paths.config_dir.mkdir(parents=True, exist_ok=True)
-paths.global_config_toml.write_text('[agent]\nname = "Hachi"\n', encoding="utf-8")
+paths.global_config_toml.write_text('[agent]\nname = "Hellaco"\n', encoding="utf-8")
 
 # 3. Perform a completely unrelated settings write, exactly as every writer does.
 cfg = load_effective_config(paths=paths)
@@ -289,7 +289,7 @@ that the user never wrote.
 `[permissions]` table, no defaults.
 
 **Code-reading proof** (in case the script drifts): `_env_overrides` folds
-`HACHI_PERMISSION_TIER` into layer 3 (`config_loader.py:235-236`) → `load_effective_config`
+`HELLACO_PERMISSION_TIER` into layer 3 (`config_loader.py:235-236`) → `load_effective_config`
 merges all four layers into the returned object (`:295-299`) → `write_global_config`
 `model_dump(exclude_none=True)` (`:312`) → `doc[key] = value` per top-level section (`:325`).
 There is no provenance tracking anywhere on that path, so nothing can distinguish
@@ -301,7 +301,7 @@ Add a public file-layer read + a dict-based write to `core/config_loader.py`. Su
 shape (adapt names to the module's conventions):
 
 ```python
-def read_global_config_file(paths: HachiPaths | None = None) -> dict[str, Any]:
+def read_global_config_file(paths: HellacoPaths | None = None) -> dict[str, Any]:
     """Return ONLY what is written in the global settings.toml — no defaults,
     no environment, no project layer, no CLI overrides.
 
@@ -310,7 +310,7 @@ def read_global_config_file(paths: HachiPaths | None = None) -> dict[str, Any]:
     """
 
 
-def write_global_config_dict(payload: dict[str, Any], paths: HachiPaths | None = None) -> Path:
+def write_global_config_dict(payload: dict[str, Any], paths: HellacoPaths | None = None) -> Path:
     """Persist a FILE-LAYER dict verbatim. Takes the config lock internally."""
 ```
 
@@ -334,7 +334,7 @@ must switch it to `threading.RLock`. Pick one; state which in the commit message
 
 ### ⚠️ Two sites MUST KEEP merged semantics — do not convert all 15
 
-**`src/hachi/gateway/workspace.py:136-137`:**
+**`src/hellaco/gateway/workspace.py:136-137`:**
 
 ```python
     # Create canonical TOML config if it doesn't exist
@@ -346,7 +346,7 @@ This is a **first-run bootstrap**: it fires only when the file does *not* exist,
 whole job is to materialise a starter file from the merged/default view. Converting it to
 file-layer-only would write an empty document.
 
-**`src/hachi/core/onboarding.py:526`:**
+**`src/hellaco/core/onboarding.py:526`:**
 
 ```python
         write_global_config(config, paths=self.paths)
@@ -361,7 +361,7 @@ reader does not "finish the job".
 
 ### The env-var check
 
-After the fix, `HACHI_PERMISSION_TIER=unrestricted` + any write from the 13 converted sites
+After the fix, `HELLACO_PERMISSION_TIER=unrestricted` + any write from the 13 converted sites
 must leave `settings.toml` with no `permissions.tier`. That is the acceptance test.
 
 ## 6. Steps
@@ -394,11 +394,11 @@ must leave `settings.toml` with no `permissions.tier`. That is the acceptance te
 Write the test, watch it FAIL, then write the fix, then watch it PASS.
 
 - **File:** `tests/test_config_resilience.py` (existing — it already exercises
-  `write_global_config` against real `HachiPaths` at `:30-33`, so the fixtures you need are
+  `write_global_config` against real `HellacoPaths` at `:30-33`, so the fixtures you need are
   there) **or** a new `tests/test_config_write_file_layer.py`.
   **See the warning below before choosing `tests/test_config_get_set.py`.**
 - **Test name:** `test_env_override_is_not_persisted_by_unrelated_write`
-- **It must assert:** after setting `HACHI_PERMISSION_TIER` in the environment and performing
+- **It must assert:** after setting `HELLACO_PERMISSION_TIER` in the environment and performing
   an *unrelated* settings write through a real writer, the **text of `settings.toml` on
   disk** contains no `tier` / `unrestricted`. Assert on the file's bytes, not on a returned
   object — the returned object is allowed to be merged; the *file* is not.
@@ -408,7 +408,7 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 ### ⚠️ The test is invisible unless it SETS the env var
 
 The bug only manifests when an env override is present. A test that does not set
-`HACHI_PERMISSION_TIER` passes before *and* after the fix and proves nothing.
+`HELLACO_PERMISSION_TIER` passes before *and* after the fix and proves nothing.
 
 ### ⚠️ Do not put this test in `tests/test_config_get_set.py` without checking
 
@@ -416,9 +416,9 @@ That file defines an env-scrubbing list at `tests/test_config_get_set.py:27-36`:
 
 ```python
 _ENV_VARS = (
-    "HACHI_MAX_SESSION_COST_USD",
-    "HACHI_PERMISSION_TIER",
-    "HACHI_MAX_TOKENS",
+    "HELLACO_MAX_SESSION_COST_USD",
+    "HELLACO_PERMISSION_TIER",
+    "HELLACO_MAX_TOKENS",
     ...
 )
 ```
@@ -434,12 +434,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.core.config_loader import load_effective_config, write_global_config
-from hachi.core.paths import HachiPaths
+from hellaco.core.config_loader import load_effective_config, write_global_config
+from hellaco.core.paths import HellacoPaths
 
 
-def _paths(tmp_path: Path) -> HachiPaths:
-    return HachiPaths(
+def _paths(tmp_path: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -448,7 +448,7 @@ def _paths(tmp_path: Path) -> HachiPaths:
 
 
 def test_env_override_is_not_persisted_by_unrelated_write(tmp_path: Path, monkeypatch) -> None:
-    """A transient HACHI_PERMISSION_TIER must NOT be baked into settings.toml by an
+    """A transient HELLACO_PERMISSION_TIER must NOT be baked into settings.toml by an
     unrelated settings write.
 
     Config precedence promises env overrides the file *temporarily*. Writers that
@@ -457,9 +457,9 @@ def test_env_override_is_not_persisted_by_unrelated_write(tmp_path: Path, monkey
     """
     paths = _paths(tmp_path)
     paths.config_dir.mkdir(parents=True, exist_ok=True)
-    paths.global_config_toml.write_text('[agent]\nname = "Hachi"\n', encoding="utf-8")
+    paths.global_config_toml.write_text('[agent]\nname = "Hellaco"\n', encoding="utf-8")
 
-    monkeypatch.setenv("HACHI_PERMISSION_TIER", "unrestricted")
+    monkeypatch.setenv("HELLACO_PERMISSION_TIER", "unrestricted")
 
     # An unrelated write, exactly as every converted writer performs it.
     # >>> replace with the real post-fix API once it exists <<<
@@ -483,7 +483,7 @@ the same properties of the file.
 
 ## 8. Acceptance criteria
 
-- [ ] The regression test from §7 exists, sets `HACHI_PERMISSION_TIER`, and failed before
+- [ ] The regression test from §7 exists, sets `HELLACO_PERMISSION_TIER`, and failed before
       the fix.
 - [ ] A second test covers the `set_agent_config` (LLM-triggered) write path.
 - [ ] 13 of the 15 sites in §3.2 read the file layer; `gateway/workspace.py:137` and
@@ -548,7 +548,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` — highest
 Cross-reference BB-25; do **not** claim to be its root cause.
 
 ```markdown
-### BB-N — Any settings write baked transient env overrides (incl. HACHI_PERMISSION_TIER) permanently into settings.toml
+### BB-N — Any settings write baked transient env overrides (incl. HELLACO_PERMISSION_TIER) permanently into settings.toml
 
 - **Symptom:** a permission tier (or model, or token cap) set via an environment variable
   or a project `.env` for one run became permanent — it survived unsetting the variable —
@@ -559,7 +559,7 @@ Cross-reference BB-25; do **not** claim to be its root cause.
   CLI, `core/config_loader.py:295-299`) and handed the whole merged `ResolvedConfig` to
   `write_global_config()`, which `model_dump(exclude_none=True)`s it (`:312`) and replaces
   every top-level section wholesale with `doc[key] = value` (`:325`). Nothing on that path
-  tracked which layer a value came from. `HACHI_PERMISSION_TIER` enters at `:235-236`, and
+  tracked which layer a value came from. `HELLACO_PERMISSION_TIER` enters at `:235-236`, and
   `env_get` (`:178-179`) also reads a project `.env` via `_read_env_file` (`:150`), so no
   shell export was even required.
 - **Fix:** writers now read the FILE layer only (public wrapper over the pre-existing
@@ -581,7 +581,7 @@ Cross-reference BB-25; do **not** claim to be its root cause.
   `test_update_permissions_persists_ask_before_rule`:
 
   ```python
-      monkeypatch.setattr("hachi.cli.main.write_global_config", captured.append)   # :309
+      monkeypatch.setattr("hellaco.cli.main.write_global_config", captured.append)   # :309
       ...
       # The same config object was handed to write_global_config (persisted).      # :317
       assert captured and captured[0].permissions.ask_before.delete_files is False # :318
@@ -599,12 +599,12 @@ Cross-reference BB-25; do **not** claim to be its root cause.
 
 - **15 tests patch the writer by NAME and will silently keep passing while testing nothing.**
   `tests/test_gateway_config_mutations.py` has 15 `monkeypatch.setattr(
-  "hachi.cli.main.write_global_config", …)` sites (lines 77, 109, 132, 150, 194, 208, 250,
+  "hellaco.cli.main.write_global_config", …)` sites (lines 77, 109, 132, 150, 194, 208, 250,
   261, 273, 288, 309, 325, 339, 349, 359) across 20 test functions. Also
   `tests/test_config_get_set.py:54`, `tests/test_g1_wave1.py:392`,
   `tests/test_gateway_runtime_validation.py:35` and `:46`, and
   `tests/test_provider_admin.py:58` (which patches
-  `hachi.gateway.provider_admin.write_global_config`), and
+  `hellaco.gateway.provider_admin.write_global_config`), and
   `tests/test_workspace_brand_heal.py:165`.
   If you introduce a differently-named writer and leave `write_global_config` importable,
   every one of these patches keeps succeeding against a function the code no longer calls —

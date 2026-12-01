@@ -19,7 +19,7 @@ import {
   delFact as delFactRemote,
 } from '../lib/data/domains/memory'
 import { Icon } from '../components/icons/Icon'
-import { HachiMascot } from '../components/brand/HachiMascot'
+import { HellacoMascot } from '../components/brand/HellacoMascot'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
 import type { MemGroup, Fact, BlockedItem, RecallHit, Session, SkillUsage } from '../lib/data/types'
 import { PendingCard } from '../components/ui/PendingCard'
@@ -52,13 +52,13 @@ function GhostIconBtn({
   return (
     <button
       type="button"
-      className="hachi-ghost-icon-btn"
+      className="hellaco-ghost-icon-btn"
       onClick={onClick}
       aria-label={ariaLabel}
       style={{
         border: 'none',
         background: 'transparent',
-        color: 'var(--hachi-muted)',
+        color: 'var(--hellaco-muted)',
         cursor: 'pointer',
         display: 'inline-flex',
         padding: '4px',
@@ -89,7 +89,7 @@ function TextBtn({
 }) {
   return (
     <button
-      className="hachi-text-btn"
+      className="hellaco-text-btn"
       onClick={onClick}
       disabled={disabled}
       style={{
@@ -132,8 +132,8 @@ function FactCard({
   return (
     <div
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: '14px',
         padding: '15px',
         display: 'flex',
@@ -143,11 +143,11 @@ function FactCard({
     >
       {!isEditing ? (
         <>
-          <div style={{ fontSize: '14px', lineHeight: '21px' }}>{fact.text || <span style={{ color: 'var(--hachi-muted)', fontStyle: 'italic' }}>empty fact</span>}</div>
+          <div style={{ fontSize: '14px', lineHeight: '21px' }}>{fact.text || <span style={{ color: 'var(--hellaco-muted)', fontStyle: 'italic' }}>empty fact</span>}</div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '12px', color: 'var(--hachi-muted)' }}>{fact.source}</span>
+            <span style={{ fontSize: '12px', color: 'var(--hellaco-muted)' }}>{fact.source}</span>
             <div style={{ display: 'flex', gap: '2px' }}>
-              <GhostIconBtn onClick={onEdit} hoverBg="var(--hachi-cream)" hoverColor="var(--hachi-trust)" aria-label="Edit fact">
+              <GhostIconBtn onClick={onEdit} hoverBg="var(--hellaco-cream)" hoverColor="var(--hellaco-trust)" aria-label="Edit fact">
                 <Icon name="pencil" size={15} />
               </GhostIconBtn>
               <ConfirmButton
@@ -167,18 +167,18 @@ function FactCard({
             value={editingText}
             onChange={(e) => onSetEditText(e.target.value)}
             rows={2}
-            placeholder="What should Hachi remember?"
+            placeholder="What should Hellaco remember?"
             aria-label="Edit memory fact"
             style={{
               width: '100%',
               resize: 'none',
-              border: '0.5px solid var(--hachi-brand)',
+              border: '0.5px solid var(--hellaco-brand)',
               borderRadius: '8px',
-              background: 'var(--hachi-canvas)',
+              background: 'var(--hellaco-canvas)',
               font: 'inherit',
               fontSize: '14px',
               lineHeight: '21px',
-              color: 'var(--hachi-ink)',
+              color: 'var(--hellaco-ink)',
               outline: 'none',
               padding: '9px 11px',
               boxSizing: 'border-box',
@@ -193,11 +193,11 @@ function FactCard({
                 borderRadius: '8px',
                 border: 'none',
                 background: 'transparent',
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 font: '500 13px var(--font-body)',
                 cursor: 'pointer',
               }}
-              hoverStyle={{ background: 'var(--hachi-cream)' }}
+              hoverStyle={{ background: 'var(--hellaco-cream)' }}
             >
               Cancel
             </TextBtn>
@@ -208,12 +208,12 @@ function FactCard({
                 padding: '0 13px',
                 borderRadius: '8px',
                 border: '0.5px solid transparent',
-                background: 'var(--hachi-brand-hover)',
-                color: 'var(--hachi-canvas)',
+                background: 'var(--hellaco-brand-hover)',
+                color: 'var(--hellaco-canvas)',
                 font: '500 13px var(--font-body)',
                 cursor: 'pointer',
               }}
-              hoverStyle={{ background: 'var(--hachi-brand-active)' }}
+              hoverStyle={{ background: 'var(--hellaco-brand-active)' }}
             >
               Save
             </TextBtn>
@@ -240,8 +240,8 @@ function TabBar({ active, onChange }: { active: MemTab; onChange: (t: MemTab) =>
         display: 'flex',
         gap: '4px',
         padding: '4px',
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: '12px',
         width: 'fit-content',
       }}
@@ -261,8 +261,8 @@ function TabBar({ active, onChange }: { active: MemTab; onChange: (t: MemTab) =>
               padding: '0 14px',
               borderRadius: '9px',
               border: 'none',
-              background: isActive ? 'var(--hachi-canvas)' : 'transparent',
-              color: isActive ? 'var(--hachi-ink)' : 'var(--hachi-muted)',
+              background: isActive ? 'var(--hellaco-canvas)' : 'transparent',
+              color: isActive ? 'var(--hellaco-ink)' : 'var(--hellaco-muted)',
               font: `${isActive ? 500 : 400} 13px var(--font-body)`,
               cursor: 'pointer',
               boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.07)' : 'none',
@@ -379,7 +379,7 @@ function Memory() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* ---- header ---- */}
       <div
-        className="hachi-mem-header"
+        className="hellaco-mem-header"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -387,7 +387,7 @@ function Memory() {
           padding: '0 32px',
           height: '68px',
           flexShrink: 0,
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
         }}
       >
         <h1
@@ -401,8 +401,8 @@ function Memory() {
         >
           Memory
         </h1>
-        <span style={{ fontSize: '13px', color: 'var(--hachi-muted)' }}>
-          what Hachi knows about you
+        <span style={{ fontSize: '13px', color: 'var(--hellaco-muted)' }}>
+          what Hellaco knows about you
         </span>
         <div style={{ flex: 1 }} />
         {/* add a fact — only shown on Recall tab where groups are visible */}
@@ -420,13 +420,13 @@ function Memory() {
               height: '38px',
               padding: '0 14px',
               borderRadius: '10px',
-              border: '0.5px solid var(--hachi-line)',
-              background: 'var(--hachi-canvas)',
-              color: 'var(--hachi-ink)',
+              border: '0.5px solid var(--hellaco-line)',
+              background: 'var(--hellaco-canvas)',
+              color: 'var(--hellaco-ink)',
               font: '500 13px var(--font-body)',
               cursor: 'pointer',
             }}
-            hoverStyle={{ background: 'var(--hachi-cream)' }}
+            hoverStyle={{ background: 'var(--hellaco-cream)' }}
           >
             <Icon name="plus" size={15} />
             Add a fact
@@ -434,18 +434,18 @@ function Memory() {
         )}
         {/* search */}
         <div
-          className="hachi-mem-search"
+          className="hellaco-mem-search"
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
             height: '38px',
             padding: '0 12px',
-            background: 'var(--hachi-surface)',
-            border: '0.5px solid var(--hachi-line)',
+            background: 'var(--hellaco-surface)',
+            border: '0.5px solid var(--hellaco-line)',
             borderRadius: '10px',
             width: '240px',
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
           }}
         >
           <Icon name="search" size={15} />
@@ -460,7 +460,7 @@ function Memory() {
               background: 'transparent',
               font: 'inherit',
               fontSize: '13px',
-              color: 'var(--hachi-ink)',
+              color: 'var(--hellaco-ink)',
               outline: 'none',
             }}
           />
@@ -469,7 +469,7 @@ function Memory() {
 
       {/* ---- scrollable body ---- */}
       <div
-        className="hachi-scroll hachi-mem-body"
+        className="hellaco-scroll hellaco-mem-body"
         style={{ flex: 1, overflow: 'auto', padding: '24px 32px 64px' }}
       >
         <div
@@ -492,8 +492,8 @@ function Memory() {
               {/* ---- semantic recall ---- */}
               <div
                 style={{
-                  background: 'var(--hachi-surface)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-surface)',
+                  border: '0.5px solid var(--hellaco-line)',
                   borderRadius: '16px',
                   padding: '18px',
                 }}
@@ -506,7 +506,7 @@ function Memory() {
                     marginBottom: '13px',
                   }}
                 >
-                  <span style={{ color: 'var(--hachi-trust)', display: 'inline-flex' }}>
+                  <span style={{ color: 'var(--hellaco-trust)', display: 'inline-flex' }}>
                     <Icon name="sparkles" size={17} />
                   </span>
                   <span style={{ fontWeight: 500, fontSize: '15px' }}>Ask memory anything</span>
@@ -519,19 +519,19 @@ function Memory() {
                       setRecallDone(false)
                     }}
                     // LOW-006: placeholder communicates intent; no pre-filled example
-                    placeholder="What do you want Hachi to recall?"
+                    placeholder="What do you want Hellaco to recall?"
                     aria-label="Ask memory anything"
                     style={{
                       flex: 1,
                       minWidth: 0,
                       height: '40px',
                       padding: '0 13px',
-                      border: '0.5px solid var(--hachi-line)',
+                      border: '0.5px solid var(--hellaco-line)',
                       borderRadius: '10px',
-                      background: 'var(--hachi-canvas)',
+                      background: 'var(--hellaco-canvas)',
                       font: 'inherit',
                       fontSize: '14px',
-                      color: 'var(--hachi-ink)',
+                      color: 'var(--hellaco-ink)',
                       outline: 'none',
                     }}
                   />
@@ -554,12 +554,12 @@ function Memory() {
                       padding: '0 15px',
                       borderRadius: '10px',
                       border: '0.5px solid transparent',
-                      background: 'var(--hachi-brand-hover)',
-                      color: 'var(--hachi-canvas)',
+                      background: 'var(--hellaco-brand-hover)',
+                      color: 'var(--hellaco-canvas)',
                       font: '500 13px var(--font-body)',
                       cursor: recallLoading ? 'not-allowed' : 'pointer',
                     }}
-                    hoverStyle={{ background: 'var(--hachi-brand-active)' }}
+                    hoverStyle={{ background: 'var(--hellaco-brand-active)' }}
                   >
                     <Icon name={recallLoading ? 'refresh' : 'search'} size={15} />
                     {recallLoading ? 'Recalling…' : 'Recall'}
@@ -572,14 +572,14 @@ function Memory() {
                     <div
                       style={{
                         fontSize: '12px',
-                        color: 'var(--hachi-muted)',
+                        color: 'var(--hellaco-muted)',
                         margin: '14px 0 8px',
                       }}
                     >
                       Closest matches
                     </div>
                     {recall.length === 0 ? (
-                      <div style={{ fontSize: '13.5px', color: 'var(--hachi-muted)', padding: '8px 0' }}>
+                      <div style={{ fontSize: '13.5px', color: 'var(--hellaco-muted)', padding: '8px 0' }}>
                         No matches found.
                       </div>
                     ) : (
@@ -592,14 +592,14 @@ function Memory() {
                               gap: '12px',
                               alignItems: 'flex-start',
                               padding: '11px 13px',
-                              background: 'var(--hachi-canvas)',
-                              border: '0.5px solid var(--hachi-line)',
+                              background: 'var(--hellaco-canvas)',
+                              border: '0.5px solid var(--hellaco-line)',
                               borderRadius: '10px',
                             }}
                           >
                             <span
                               style={{
-                                color: 'var(--hachi-trust)',
+                                color: 'var(--hellaco-trust)',
                                 flexShrink: 0,
                                 marginTop: '1px',
                                 display: 'inline-flex',
@@ -613,7 +613,7 @@ function Memory() {
                                 style={{
                                   fontFamily: 'var(--font-mono)',
                                   fontSize: '11.5px',
-                                  color: 'var(--hachi-muted)',
+                                  color: 'var(--hellaco-muted)',
                                   marginTop: '4px',
                                 }}
                               >
@@ -624,7 +624,7 @@ function Memory() {
                               style={{
                                 fontFamily: 'var(--font-mono)',
                                 fontSize: '12px',
-                                color: 'var(--hachi-trust)',
+                                color: 'var(--hellaco-trust)',
                                 flexShrink: 0,
                               }}
                             >
@@ -642,8 +642,8 @@ function Memory() {
               {proposed && (
                 <div
                   style={{
-                    background: 'var(--hachi-surface)',
-                    border: '0.5px solid var(--hachi-brand)',
+                    background: 'var(--hellaco-surface)',
+                    border: '0.5px solid var(--hellaco-brand)',
                     borderRadius: '16px',
                     padding: '18px',
                     display: 'flex',
@@ -657,27 +657,27 @@ function Memory() {
                       width: '38px',
                       height: '38px',
                       borderRadius: '10px',
-                      background: 'var(--hachi-brand-tint)',
+                      background: 'var(--hellaco-brand-tint)',
                       display: 'grid',
                       placeItems: 'center',
-                      color: 'var(--hachi-brand)',
+                      color: 'var(--hellaco-brand)',
                     }}
                   >
                     <Icon name="sparkles" size={19} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 500, fontSize: '15px', marginBottom: '6px' }}>
-                      Hachi proposes an update
+                      Hellaco proposes an update
                     </div>
                     <div
                       style={{
                         fontSize: '14px',
-                        color: 'var(--hachi-muted)',
+                        color: 'var(--hellaco-muted)',
                         lineHeight: '22px',
                       }}
                     >
                       {proposed.from}{' '}
-                      <span style={{ color: 'var(--hachi-ink)' }}>→ {proposed.to}</span>
+                      <span style={{ color: 'var(--hellaco-ink)' }}>→ {proposed.to}</span>
                     </div>
                     <div style={{ display: 'flex', gap: '9px', marginTop: '14px' }}>
                       <TextBtn
@@ -686,13 +686,13 @@ function Memory() {
                           height: '34px',
                           padding: '0 14px',
                           borderRadius: '10px',
-                          border: '1px solid var(--hachi-trust)',
+                          border: '1px solid var(--hellaco-trust)',
                           background: 'transparent',
-                          color: 'var(--hachi-trust)',
+                          color: 'var(--hellaco-trust)',
                           font: '500 13px var(--font-body)',
                           cursor: 'pointer',
                         }}
-                        hoverStyle={{ background: 'var(--hachi-trust-tint)' }}
+                        hoverStyle={{ background: 'var(--hellaco-trust-tint)' }}
                       >
                         Reject
                       </TextBtn>
@@ -703,12 +703,12 @@ function Memory() {
                           padding: '0 14px',
                           borderRadius: '10px',
                           border: '0.5px solid transparent',
-                          background: 'var(--hachi-brand-hover)',
-                          color: 'var(--hachi-canvas)',
+                          background: 'var(--hellaco-brand-hover)',
+                          color: 'var(--hellaco-canvas)',
                           font: '500 13px var(--font-body)',
                           cursor: 'pointer',
                         }}
-                        hoverStyle={{ background: 'var(--hachi-brand-active)' }}
+                        hoverStyle={{ background: 'var(--hellaco-brand-active)' }}
                       >
                         Approve change
                       </TextBtn>
@@ -721,8 +721,8 @@ function Memory() {
               {addFormOpen && (
                 <div
                   style={{
-                    background: 'var(--hachi-surface)',
-                    border: '0.5px solid var(--hachi-brand)',
+                    background: 'var(--hellaco-surface)',
+                    border: '0.5px solid var(--hellaco-brand)',
                     borderRadius: '16px',
                     padding: '18px',
                     display: 'flex',
@@ -736,7 +736,7 @@ function Memory() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                     <label
                       htmlFor="add-fact-group"
-                      style={{ fontSize: '12px', color: 'var(--hachi-muted)', fontWeight: 500 }}
+                      style={{ fontSize: '12px', color: 'var(--hellaco-muted)', fontWeight: 500 }}
                     >
                       Collection
                     </label>
@@ -748,11 +748,11 @@ function Memory() {
                         height: '36px',
                         padding: '0 10px',
                         borderRadius: '8px',
-                        border: '0.5px solid var(--hachi-line)',
-                        background: 'var(--hachi-canvas)',
+                        border: '0.5px solid var(--hellaco-line)',
+                        background: 'var(--hellaco-canvas)',
                         font: 'inherit',
                         fontSize: '13px',
-                        color: 'var(--hachi-ink)',
+                        color: 'var(--hellaco-ink)',
                         cursor: 'pointer',
                         outline: 'none',
                       }}
@@ -769,7 +769,7 @@ function Memory() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                     <label
                       htmlFor="add-fact-text"
-                      style={{ fontSize: '12px', color: 'var(--hachi-muted)', fontWeight: 500 }}
+                      style={{ fontSize: '12px', color: 'var(--hellaco-muted)', fontWeight: 500 }}
                     >
                       Fact
                     </label>
@@ -779,17 +779,17 @@ function Memory() {
                       value={addFactText}
                       onChange={(e) => setAddFactText(e.target.value)}
                       rows={3}
-                      placeholder="What should Hachi remember?"
+                      placeholder="What should Hellaco remember?"
                       style={{
                         width: '100%',
                         resize: 'vertical',
-                        border: '0.5px solid var(--hachi-line)',
+                        border: '0.5px solid var(--hellaco-line)',
                         borderRadius: '8px',
-                        background: 'var(--hachi-canvas)',
+                        background: 'var(--hellaco-canvas)',
                         font: 'inherit',
                         fontSize: '14px',
                         lineHeight: '21px',
-                        color: 'var(--hachi-ink)',
+                        color: 'var(--hellaco-ink)',
                         outline: 'none',
                         padding: '9px 11px',
                         boxSizing: 'border-box',
@@ -810,11 +810,11 @@ function Memory() {
                         borderRadius: '8px',
                         border: 'none',
                         background: 'transparent',
-                        color: 'var(--hachi-muted)',
+                        color: 'var(--hellaco-muted)',
                         font: '500 13px var(--font-body)',
                         cursor: 'pointer',
                       }}
-                      hoverStyle={{ background: 'var(--hachi-cream)' }}
+                      hoverStyle={{ background: 'var(--hellaco-cream)' }}
                     >
                       Cancel
                     </TextBtn>
@@ -827,7 +827,7 @@ function Memory() {
                           .then(() => {
                             setAddFormOpen(false)
                             setAddFactText('')
-                            showToast('Saved — Hachi remembers it', 'success')
+                            showToast('Saved — Hellaco remembers it', 'success')
                           })
                           .catch((err: unknown) => {
                             const msg = err instanceof Error ? err.message : 'Failed to save fact'
@@ -842,12 +842,12 @@ function Memory() {
                         padding: '0 14px',
                         borderRadius: '8px',
                         border: '0.5px solid transparent',
-                        background: 'var(--hachi-brand-hover)',
-                        color: 'var(--hachi-canvas)',
+                        background: 'var(--hellaco-brand-hover)',
+                        color: 'var(--hellaco-canvas)',
                         font: '500 13px var(--font-body)',
                         cursor: addFactSaving || !addFactText.trim() ? 'not-allowed' : 'pointer',
                       }}
-                      hoverStyle={{ background: 'var(--hachi-brand-active)' }}
+                      hoverStyle={{ background: 'var(--hellaco-brand-active)' }}
                     >
                       {addFactSaving ? 'Saving…' : 'Save fact'}
                     </TextBtn>
@@ -868,13 +868,13 @@ function Memory() {
                       fontFamily: 'var(--font-display)',
                       fontWeight: 500,
                       fontSize: '15px',
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                     }}
                   >
                     {g.title}
                   </h2>
                   <div
-                    className="hachi-fact-grid"
+                    className="hellaco-fact-grid"
                     style={{
                       display: 'grid',
                       gridTemplateColumns: '1fr 1fr',
@@ -931,7 +931,7 @@ function Memory() {
                   style={{
                     textAlign: 'center',
                     padding: '40px 0',
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                   }}
                 >
                   No memories match "{memSearch}".
@@ -942,8 +942,8 @@ function Memory() {
               {vaultEmpty && !addFormOpen && (
                 <div
                   style={{
-                    background: 'var(--hachi-surface)',
-                    border: '0.5px solid var(--hachi-line)',
+                    background: 'var(--hellaco-surface)',
+                    border: '0.5px solid var(--hellaco-line)',
                     borderRadius: 16,
                     padding: '40px 24px',
                     display: 'flex',
@@ -953,8 +953,8 @@ function Memory() {
                     textAlign: 'center',
                   }}
                 >
-                  <HachiMascot state="on-watch" scale={3} decor={false} />
-                  <p style={{ margin: 0, fontSize: 15, color: 'var(--hachi-muted)' }}>
+                  <HellacoMascot state="on-watch" scale={3} decor={false} />
+                  <p style={{ margin: 0, fontSize: 15, color: 'var(--hellaco-muted)' }}>
                     Nothing remembered yet.
                   </p>
                   <button
@@ -963,7 +963,7 @@ function Memory() {
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: 6,
                       height: 36, padding: '0 16px', borderRadius: 8,
-                      background: 'var(--hachi-brand)', color: 'var(--hachi-canvas)',
+                      background: 'var(--hellaco-brand)', color: 'var(--hellaco-canvas)',
                       border: 'none', cursor: 'pointer', font: 'inherit',
                       fontSize: 14, fontWeight: 500,
                     }}
@@ -990,15 +990,15 @@ function Memory() {
                       fontFamily: 'var(--font-display)',
                       fontWeight: 500,
                       fontSize: '15px',
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                     }}
                   >
-                    Blocked — Hachi refused to store
+                    Blocked — Hellaco refused to store
                   </h2>
                   <div
                     style={{
-                      background: 'var(--hachi-surface)',
-                      border: '0.5px solid var(--hachi-line)',
+                      background: 'var(--hellaco-surface)',
+                      border: '0.5px solid var(--hellaco-line)',
                       borderRadius: '14px',
                       overflow: 'hidden',
                     }}
@@ -1013,16 +1013,16 @@ function Memory() {
                           padding: '13px 16px',
                           borderBottom:
                             i < blocked.length - 1
-                              ? '0.5px solid var(--hachi-line)'
+                              ? '0.5px solid var(--hellaco-line)'
                               : undefined,
                         }}
                       >
-                        <span style={{ color: 'var(--hachi-danger)', display: 'inline-flex' }}>
+                        <span style={{ color: 'var(--hellaco-danger)', display: 'inline-flex' }}>
                           <Icon name="shield" size={16} />
                         </span>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: '14px' }}>{b.text}</div>
-                          <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginTop: '2px' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginTop: '2px' }}>
                             {b.reason}
                           </div>
                         </div>
@@ -1032,7 +1032,7 @@ function Memory() {
                 </div>
               )}
 
-              {/* ---- skills Hachi leans on ---- */}
+              {/* ---- skills Hellaco leans on ---- */}
               {/* LOW-004: only render section when skillRows array is non-empty */}
               {skillRows.length > 0 && (
                 <div>
@@ -1042,15 +1042,15 @@ function Memory() {
                       fontFamily: 'var(--font-display)',
                       fontWeight: 500,
                       fontSize: '15px',
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                     }}
                   >
-                    Skills Hachi leans on
+                    Skills Hellaco leans on
                   </h2>
                   <div
                     style={{
-                      background: 'var(--hachi-surface)',
-                      border: '0.5px solid var(--hachi-line)',
+                      background: 'var(--hellaco-surface)',
+                      border: '0.5px solid var(--hellaco-line)',
                       borderRadius: '14px',
                       overflow: 'hidden',
                     }}
@@ -1065,7 +1065,7 @@ function Memory() {
                           padding: '12px 16px',
                           borderBottom:
                             i < skillRows.length - 1
-                              ? '0.5px solid var(--hachi-line)'
+                              ? '0.5px solid var(--hellaco-line)'
                               : undefined,
                         }}
                       >
@@ -1073,21 +1073,21 @@ function Memory() {
                           style={{
                             fontFamily: 'var(--font-mono)',
                             fontSize: '13px',
-                            color: 'var(--hachi-ink)',
+                            color: 'var(--hellaco-ink)',
                             flex: 1,
                             minWidth: 0,
                           }}
                         >
                           {k.name}
                         </span>
-                        <span style={{ fontSize: '12.5px', color: 'var(--hachi-muted)' }}>
+                        <span style={{ fontSize: '12.5px', color: 'var(--hellaco-muted)' }}>
                           {k.callsLabel}
                         </span>
                         <span
                           style={{
                             fontFamily: 'var(--font-mono)',
                             fontSize: '12.5px',
-                            color: 'var(--hachi-muted)',
+                            color: 'var(--hellaco-muted)',
                             width: '48px',
                             textAlign: 'right',
                           }}
@@ -1098,8 +1098,8 @@ function Memory() {
                           style={{
                             fontSize: '11.5px',
                             fontWeight: 500,
-                            color: 'var(--hachi-success)',
-                            background: 'var(--hachi-success-tint)',
+                            color: 'var(--hellaco-success)',
+                            background: 'var(--hellaco-success-tint)',
                             padding: '3px 9px',
                             borderRadius: '999px',
                             flexShrink: 0,
@@ -1123,15 +1123,15 @@ function Memory() {
                       fontFamily: 'var(--font-display)',
                       fontWeight: 500,
                       fontSize: '15px',
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                     }}
                   >
                     Sessions — pick up where you left off
                   </h2>
                   <div
                     style={{
-                      background: 'var(--hachi-surface)',
-                      border: '0.5px solid var(--hachi-line)',
+                      background: 'var(--hellaco-surface)',
+                      border: '0.5px solid var(--hellaco-line)',
                       borderRadius: '14px',
                       overflow: 'hidden',
                     }}
@@ -1146,11 +1146,11 @@ function Memory() {
                           padding: '13px 16px',
                           borderBottom:
                             i < sessionRows.length - 1
-                              ? '0.5px solid var(--hachi-line)'
+                              ? '0.5px solid var(--hellaco-line)'
                               : undefined,
                         }}
                       >
-                        <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+                        <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
                           <Icon name={s.icon} size={16} />
                         </span>
                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -1158,7 +1158,7 @@ function Memory() {
                           <div
                             style={{
                               fontSize: '12px',
-                              color: 'var(--hachi-muted)',
+                              color: 'var(--hellaco-muted)',
                               marginTop: '2px',
                             }}
                           >
@@ -1171,13 +1171,13 @@ function Memory() {
                             height: '32px',
                             padding: '0 13px',
                             borderRadius: '9px',
-                            border: '0.5px solid var(--hachi-line)',
-                            background: 'var(--hachi-canvas)',
-                            color: 'var(--hachi-ink)',
+                            border: '0.5px solid var(--hellaco-line)',
+                            background: 'var(--hellaco-canvas)',
+                            color: 'var(--hellaco-ink)',
                             font: '500 13px var(--font-body)',
                             cursor: 'pointer',
                           }}
-                          hoverStyle={{ background: 'var(--hachi-cream)' }}
+                          hoverStyle={{ background: 'var(--hellaco-cream)' }}
                         >
                           {s.label}
                         </TextBtn>
@@ -1193,11 +1193,11 @@ function Memory() {
                   style={{
                     textAlign: 'center',
                     padding: '60px 0',
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                     fontSize: '14px',
                   }}
                 >
-                  No audit data yet — history will appear here as Hachi works.
+                  No audit data yet — history will appear here as Hellaco works.
                 </div>
               )}
             </>

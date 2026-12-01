@@ -1,4 +1,4 @@
-"""Tests for P5-05: hachi memoir CLI command."""
+"""Tests for P5-05: hellaco memoir CLI command."""
 from __future__ import annotations
 
 import json
@@ -9,26 +9,26 @@ from typer.testing import CliRunner
 
 def test_memoir_imports_without_error() -> None:
     """The memoir command is importable from the CLI module."""
-    from hachi.cli.main import memoir  # noqa: F401 — import is the test
+    from hellaco.cli.main import memoir  # noqa: F401 — import is the test
 
     assert callable(memoir)
 
 
 def test_memoir_empty_memory_dir(tmp_path: Path, monkeypatch) -> None:
     """With an empty memory dir, memoir exits cleanly (no crash, prints message)."""
-    import hachi.cli.main as cli_main
-    from hachi.cli.main import app
-    from hachi.core.paths import HachiPaths
+    import hellaco.cli.main as cli_main
+    from hellaco.cli.main import app
+    from hellaco.core.paths import HellacoPaths
 
     # memory_dir intentionally NOT created — simulates missing dir
-    fake_paths = HachiPaths(
+    fake_paths = HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
         state_dir=tmp_path / "state",
     )
     # Patch the reference used inside cli/main.py
-    monkeypatch.setattr(cli_main, "get_hachi_paths", lambda: fake_paths)
+    monkeypatch.setattr(cli_main, "get_hellaco_paths", lambda: fake_paths)
 
     runner = CliRunner()
     result = runner.invoke(app, ["memoir", "--year", "2025"])
@@ -39,9 +39,9 @@ def test_memoir_empty_memory_dir(tmp_path: Path, monkeypatch) -> None:
 
 def test_memoir_json_output_contains_year(tmp_path: Path, monkeypatch) -> None:
     """With seeded memory dir, --json output contains the target year."""
-    import hachi.cli.main as cli_main
-    from hachi.cli.main import app
-    from hachi.core.paths import HachiPaths
+    import hellaco.cli.main as cli_main
+    from hellaco.cli.main import app
+    from hellaco.core.paths import HellacoPaths
 
     # Create memory dir with a journal file containing nodes for 2025
     memory_dir = tmp_path / "data" / "memory"
@@ -77,14 +77,14 @@ A key decision made in 2025 regarding architecture.
         encoding="utf-8",
     )
 
-    fake_paths = HachiPaths(
+    fake_paths = HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
         state_dir=tmp_path / "state",
     )
     # Patch the name used at call-site in cli/main.py
-    monkeypatch.setattr(cli_main, "get_hachi_paths", lambda: fake_paths)
+    monkeypatch.setattr(cli_main, "get_hellaco_paths", lambda: fake_paths)
 
     runner = CliRunner()
     result = runner.invoke(app, ["memoir", "--year", "2025", "--json"])
@@ -100,9 +100,9 @@ A key decision made in 2025 regarding architecture.
 
 def test_memoir_output_writes_file(tmp_path: Path, monkeypatch) -> None:
     """--output flag writes the memoir to a file."""
-    import hachi.cli.main as cli_main
-    from hachi.cli.main import app
-    from hachi.core.paths import HachiPaths
+    import hellaco.cli.main as cli_main
+    from hellaco.cli.main import app
+    from hellaco.core.paths import HellacoPaths
 
     memory_dir = tmp_path / "data" / "memory"
     memory_dir.mkdir(parents=True)
@@ -130,14 +130,14 @@ Released v1.0 in 2024.
         encoding="utf-8",
     )
 
-    fake_paths = HachiPaths(
+    fake_paths = HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
         state_dir=tmp_path / "state",
     )
     # Patch the name used at call-site in cli/main.py
-    monkeypatch.setattr(cli_main, "get_hachi_paths", lambda: fake_paths)
+    monkeypatch.setattr(cli_main, "get_hellaco_paths", lambda: fake_paths)
 
     out_file = tmp_path / "memoir_2024.txt"
     runner = CliRunner()

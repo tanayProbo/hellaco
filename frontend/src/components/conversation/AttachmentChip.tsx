@@ -31,14 +31,14 @@ export function AttachmentChip({ attachment, onRemove }: AttachmentChipProps) {
         display: 'flex',
         alignItems: 'center',
         gap: 9,
-        background: hasError ? 'var(--hachi-danger-tint)' : 'var(--hachi-surface)',
-        border: `0.5px solid ${hasError ? 'var(--hachi-danger)' : 'var(--hachi-line)'}`,
+        background: hasError ? 'var(--hellaco-danger-tint)' : 'var(--hellaco-surface)',
+        border: `0.5px solid ${hasError ? 'var(--hellaco-danger)' : 'var(--hellaco-line)'}`,
         borderRadius: 11,
         padding: '6px 8px 6px 6px',
         maxWidth: 236,
         opacity: attachment.uploading ? 0.75 : 1,
         transition: 'opacity 0.15s',
-        animation: 'hachiPop .14s ease',
+        animation: 'hellacoPop .14s ease',
       }}
     >
       {/* Thumbnail (image) or icon tile */}
@@ -60,11 +60,11 @@ export function AttachmentChip({ attachment, onRemove }: AttachmentChipProps) {
             width: 34,
             height: 34,
             borderRadius: 7,
-            background: 'var(--hachi-cream)',
+            background: 'var(--hellaco-cream)',
             display: 'grid',
             placeItems: 'center',
             flexShrink: 0,
-            color: hasError ? 'var(--hachi-danger)' : meta.tint,
+            color: hasError ? 'var(--hellaco-danger)' : meta.tint,
           }}
         >
           <Icon name={hasError ? 'circle-alert' : meta.icon} size={17} />
@@ -94,7 +94,7 @@ export function AttachmentChip({ attachment, onRemove }: AttachmentChipProps) {
           style={{
             fontSize: 12.5,
             fontWeight: 500,
-            color: hasError ? 'var(--hachi-danger)' : 'var(--hachi-ink)',
+            color: hasError ? 'var(--hellaco-danger)' : 'var(--hellaco-ink)',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -103,7 +103,7 @@ export function AttachmentChip({ attachment, onRemove }: AttachmentChipProps) {
         >
           {attachment.name}
         </span>
-        <span style={{ fontSize: 11, color: hasError ? 'var(--hachi-danger)' : 'var(--hachi-muted)' }}>
+        <span style={{ fontSize: 11, color: hasError ? 'var(--hellaco-danger)' : 'var(--hellaco-muted)' }}>
           {sub}
         </span>
       </button>
@@ -111,7 +111,7 @@ export function AttachmentChip({ attachment, onRemove }: AttachmentChipProps) {
       {/* Remove button */}
       <button
         type="button"
-        className="hachi-attachment-remove-btn"
+        className="hellaco-attachment-remove-btn"
         onClick={onRemove}
         title="Remove"
         aria-label={`Remove ${attachment.name}`}
@@ -125,7 +125,7 @@ export function AttachmentChip({ attachment, onRemove }: AttachmentChipProps) {
           background: 'transparent',
           border: 'none',
           cursor: 'pointer',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
         }}
       >
         <Icon name="x" size={13} />

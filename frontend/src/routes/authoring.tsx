@@ -27,20 +27,20 @@ function tokenise(line: string): TokenPart[] {
   let m: RegExpExecArray | null
   while ((m = re.exec(line)) !== null) {
     if (m.index > last) {
-      parts.push({ text: line.slice(last, m.index), color: 'var(--hachi-ink)' })
+      parts.push({ text: line.slice(last, m.index), color: 'var(--hellaco-ink)' })
     }
     const tok = m[0]
-    let color = 'var(--hachi-trust)'
-    if (tok[0] === '"') color = 'var(--hachi-success-fg)'
-    else if (tok[0] === '@') color = 'var(--hachi-muted)'
+    let color = 'var(--hellaco-trust)'
+    if (tok[0] === '"') color = 'var(--hellaco-success-fg)'
+    else if (tok[0] === '@') color = 'var(--hellaco-muted)'
     parts.push({ text: tok, color })
     last = m.index + tok.length
   }
   if (last < line.length) {
-    parts.push({ text: line.slice(last), color: 'var(--hachi-ink)' })
+    parts.push({ text: line.slice(last), color: 'var(--hellaco-ink)' })
   }
   if (parts.length === 0) {
-    parts.push({ text: line || ' ', color: 'var(--hachi-ink)' })
+    parts.push({ text: line || ' ', color: 'var(--hellaco-ink)' })
   }
   return parts
 }
@@ -50,18 +50,18 @@ function diffRowStyle(type: '' | 'add' | 'del', isDiff: boolean) {
   if (isDiff && type === 'add') {
     return {
       bg: 'rgba(63,157,107,0.18)',
-      gutColor: 'var(--hachi-success-fg)',
-      barColor: 'var(--hachi-success)',
+      gutColor: 'var(--hellaco-success-fg)',
+      barColor: 'var(--hellaco-success)',
     }
   }
   if (isDiff && type === 'del') {
     return {
       bg: 'rgba(192,57,43,0.18)',
-      gutColor: 'var(--hachi-danger-fg)',
-      barColor: 'var(--hachi-danger)',
+      gutColor: 'var(--hellaco-danger-fg)',
+      barColor: 'var(--hellaco-danger)',
     }
   }
-  return { bg: 'transparent', gutColor: 'var(--hachi-muted)', barColor: 'transparent' }
+  return { bg: 'transparent', gutColor: 'var(--hellaco-muted)', barColor: 'transparent' }
 }
 
 const AUTH_KIND_ICON: Record<AuthTarget['kind'], string> = {
@@ -86,7 +86,7 @@ function Authoring() {
   const rejectPatch = useStore((s) => s.rejectPatch)
 
   // Load targets list on mount (and refresh on navigate).
-  // HACHI-019: after targets arrive, if the current authSel is not in the live set,
+  // HELLACO-019: after targets arrive, if the current authSel is not in the live set,
   // switch to the first live target (or clear) so we never auto-fetch a phantom target.
   useEffect(() => {
     void loadAuthoring().then(() => {
@@ -102,7 +102,7 @@ function Authoring() {
   }, [])
 
   // When the selected target changes, fetch its source.
-  // HACHI-019: guard — only fetch when authSel is in the live targets set.
+  // HELLACO-019: guard — only fetch when authSel is in the live targets set.
   // Surface any fetch error inline instead of silently swallowing it.
   useEffect(() => {
     if (!authSel) return
@@ -124,7 +124,7 @@ function Authoring() {
   const [generateError, setGenerateError] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
 
-  // HACHI-019: inline source-fetch error (surfaces 400 / not-found errors instead of swallowing them)
+  // HELLACO-019: inline source-fetch error (surfaces 400 / not-found errors instead of swallowing them)
   const [sourceFetchError, setSourceFetchError] = useState<string | null>(null)
 
   // Reset prompt and stale patch when the selected target changes (LOW-002).
@@ -211,7 +211,7 @@ function Authoring() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Header */}
       <div
-        className="hachi-auth-header"
+        className="hellaco-auth-header"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -219,7 +219,7 @@ function Authoring() {
           padding: '0 32px',
           height: 68,
           flexShrink: 0,
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
         }}
       >
         <h1
@@ -233,14 +233,14 @@ function Authoring() {
         >
           Authoring
         </h1>
-        <span style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>
-          edit Hachi's own brain — review every change first
+        <span style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>
+          edit Hellaco's own brain — review every change first
         </span>
       </div>
 
       {/* Scrollable body */}
       <div
-        className="hachi-scroll hachi-auth-body"
+        className="hellaco-scroll hellaco-auth-body"
         style={{ flex: 1, overflow: 'auto', padding: '24px 32px 64px' }}
       >
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
@@ -256,7 +256,7 @@ function Authoring() {
           <div
             style={{
               fontSize: 14,
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               lineHeight: '22px',
               maxWidth: 740,
               marginBottom: 18,
@@ -276,26 +276,26 @@ function Authoring() {
                 justifyContent: 'center',
                 gap: 12,
                 padding: '64px 32px',
-                background: 'var(--hachi-surface)',
-                border: '0.5px solid var(--hachi-line)',
+                background: 'var(--hellaco-surface)',
+                border: '0.5px solid var(--hellaco-line)',
                 borderRadius: 16,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
               }}
             >
               <span style={{ opacity: 0.45 }}>
                 <Icon name="folder" size={32} />
               </span>
-              <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--hachi-ink)' }}>
+              <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--hellaco-ink)' }}>
                 No .og targets found
               </div>
               <div style={{ fontSize: 13, textAlign: 'center', maxWidth: 340 }}>
-                Connect to a running Hachi gateway to load your brain, skill, and config targets.
+                Connect to a running Hellaco gateway to load your brain, skill, and config targets.
               </div>
             </div>
           ) : (
             /* Two-column layout */
             <div
-              className="hachi-auth-grid"
+              className="hellaco-auth-grid"
               style={{
                 display: 'grid',
                 gridTemplateColumns: '260px minmax(0,1fr)',
@@ -306,8 +306,8 @@ function Authoring() {
               {/* ---- Left: targets list ---- */}
               <div
                 style={{
-                  background: 'var(--hachi-surface)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-surface)',
+                  border: '0.5px solid var(--hellaco-line)',
                   borderRadius: 16,
                   padding: 14,
                 }}
@@ -318,7 +318,7 @@ function Authoring() {
                     alignItems: 'center',
                     gap: 8,
                     fontSize: 13,
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                     marginBottom: 12,
                     padding: '0 2px',
                   }}
@@ -334,7 +334,7 @@ function Authoring() {
                     return (
                       <div
                         key={t.name}
-                        className="hachi-auth-target-row"
+                        className="hellaco-auth-target-row"
                         role="button"
                         tabIndex={0}
                         aria-current={isSelected ? 'true' : undefined}
@@ -347,12 +347,12 @@ function Authoring() {
                           padding: '8px 10px',
                           borderRadius: 8,
                           cursor: 'pointer',
-                          background: isSelected ? 'var(--hachi-brand-tint)' : undefined,
+                          background: isSelected ? 'var(--hellaco-brand-tint)' : undefined,
                           transition: 'background var(--dur-fast) var(--ease)',
                         }}
                       >
                         <span
-                          style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}
+                          style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}
                         >
                           <Icon name={AUTH_KIND_ICON[t.kind] ?? 'file-code'} size={13} />
                         </span>
@@ -374,7 +374,7 @@ function Authoring() {
                               width: 7,
                               height: 7,
                               borderRadius: '50%',
-                              background: 'var(--hachi-working)',
+                              background: 'var(--hellaco-working)',
                               flexShrink: 0,
                             }}
                           />
@@ -390,8 +390,8 @@ function Authoring() {
                 {/* Diff / Source viewer */}
                 <div
                   style={{
-                    background: 'var(--hachi-surface)',
-                    border: '0.5px solid var(--hachi-line)',
+                    background: 'var(--hellaco-surface)',
+                    border: '0.5px solid var(--hellaco-line)',
                     borderRadius: 16,
                     overflow: 'hidden',
                   }}
@@ -403,10 +403,10 @@ function Authoring() {
                       alignItems: 'center',
                       gap: 10,
                       padding: '13px 16px',
-                      borderBottom: '0.5px solid var(--hachi-line)',
+                      borderBottom: '0.5px solid var(--hellaco-line)',
                     }}
                   >
-                    <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+                    <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
                       <Icon name="file-code" size={15} />
                     </span>
                     <span
@@ -425,7 +425,7 @@ function Authoring() {
                     <div
                       style={{
                         display: 'inline-flex',
-                        background: 'var(--hachi-cream)',
+                        background: 'var(--hellaco-cream)',
                         borderRadius: 8,
                         padding: 2,
                       }}
@@ -440,8 +440,8 @@ function Authoring() {
                           borderRadius: 6,
                           font: '500 12px var(--font-body)',
                           cursor: 'pointer',
-                          background: isDiff ? 'var(--hachi-surface)' : 'transparent',
-                          color: isDiff ? 'var(--hachi-ink)' : 'var(--hachi-muted)',
+                          background: isDiff ? 'var(--hellaco-surface)' : 'transparent',
+                          color: isDiff ? 'var(--hellaco-ink)' : 'var(--hellaco-muted)',
                           transition: 'background var(--dur-fast) var(--ease)',
                         }}
                       >
@@ -457,8 +457,8 @@ function Authoring() {
                           borderRadius: 6,
                           font: '500 12px var(--font-body)',
                           cursor: 'pointer',
-                          background: !isDiff ? 'var(--hachi-surface)' : 'transparent',
-                          color: !isDiff ? 'var(--hachi-ink)' : 'var(--hachi-muted)',
+                          background: !isDiff ? 'var(--hellaco-surface)' : 'transparent',
+                          color: !isDiff ? 'var(--hellaco-ink)' : 'var(--hellaco-muted)',
                           transition: 'background var(--dur-fast) var(--ease)',
                         }}
                       >
@@ -471,24 +471,24 @@ function Authoring() {
                     {editMode ? (
                       <div style={{ display: 'inline-flex', gap: 6 }}>
                         <button
-                          className="hachi-ghost-icon-btn-bg"
+                          className="hellaco-ghost-icon-btn-bg"
                           onClick={cancelEditMode}
                           title="Discard edits and return to read-only view"
                           style={{
                             height: 28,
                             padding: '0 12px',
-                            border: '0.5px solid var(--hachi-line)',
+                            border: '0.5px solid var(--hellaco-line)',
                             borderRadius: 6,
                             font: '500 12px var(--font-body)',
                             cursor: 'pointer',
-                            color: 'var(--hachi-muted)',
+                            color: 'var(--hellaco-muted)',
                             transition: 'background var(--dur-fast) var(--ease)',
                           }}
                         >
                           Cancel
                         </button>
                         <button
-                          className="hachi-mcp-submit-btn"
+                          className="hellaco-mcp-submit-btn"
                           onClick={() => void handleSave()}
                           disabled={isSaving}
                           title="Save edited content to the gateway (POST /authoring/targets/{name}/source)"
@@ -510,18 +510,18 @@ function Authoring() {
                       </div>
                     ) : (
                       <button
-                        className="hachi-ghost-icon-btn-bg"
+                        className="hellaco-ghost-icon-btn-bg"
                         onClick={enterEditMode}
                         disabled={!authSel}
                         title="Switch to manual edit mode — type directly and save to the gateway"
                         style={{
                           height: 28,
                           padding: '0 12px',
-                          border: '0.5px solid var(--hachi-line)',
+                          border: '0.5px solid var(--hellaco-line)',
                           borderRadius: 6,
                           font: '500 12px var(--font-body)',
                           cursor: authSel ? 'pointer' : 'not-allowed',
-                          color: 'var(--hachi-muted)',
+                          color: 'var(--hellaco-muted)',
                           transition: 'background var(--dur-fast) var(--ease)',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -547,8 +547,8 @@ function Authoring() {
                         width: '100%',
                         minHeight: 380,
                         padding: '12px 16px',
-                        background: 'var(--hachi-canvas)',
-                        color: 'var(--hachi-ink)',
+                        background: 'var(--hellaco-canvas)',
+                        color: 'var(--hellaco-ink)',
                         fontFamily: 'var(--font-mono)',
                         fontSize: 12.5,
                         lineHeight: '22px',
@@ -560,15 +560,15 @@ function Authoring() {
                     />
                   ) : (
                   <div
-                    className="hachi-scroll"
+                    className="hellaco-scroll"
                     style={{
-                      background: 'var(--hachi-canvas)',
+                      background: 'var(--hellaco-canvas)',
                       maxHeight: 380,
                       overflow: 'auto',
                       padding: '12px 0',
                     }}
                   >
-                    {/* HACHI-019: surface source-fetch errors inline instead of swallowing them */}
+                    {/* HELLACO-019: surface source-fetch errors inline instead of swallowing them */}
                     {sourceFetchError ? (
                       <div
                         style={{
@@ -576,7 +576,7 @@ function Authoring() {
                           display: 'flex',
                           alignItems: 'flex-start',
                           gap: 8,
-                          color: 'var(--hachi-danger)',
+                          color: 'var(--hellaco-danger)',
                           fontSize: 13,
                           lineHeight: '20px',
                         }}
@@ -590,7 +590,7 @@ function Authoring() {
                           padding: '32px 24px',
                           textAlign: 'center',
                           fontSize: 12.5,
-                          color: 'var(--hachi-muted)',
+                          color: 'var(--hellaco-muted)',
                           fontFamily: 'var(--font-mono)',
                         }}
                       >
@@ -651,7 +651,7 @@ function Authoring() {
                                 fontFamily: 'var(--font-mono)',
                                 fontSize: 12.5,
                                 lineHeight: '22px',
-                                color: 'var(--hachi-ink)',
+                                color: 'var(--hellaco-ink)',
                                 whiteSpace: 'pre',
                                 overflow: 'hidden',
                               }}
@@ -679,10 +679,10 @@ function Authoring() {
                       gap: 8,
                       padding: '10px 14px',
                       background: 'rgba(192,57,43,0.10)',
-                      border: '0.5px solid var(--hachi-danger)',
+                      border: '0.5px solid var(--hellaco-danger)',
                       borderRadius: 10,
                       fontSize: 13,
-                      color: 'var(--hachi-danger)',
+                      color: 'var(--hellaco-danger)',
                     }}
                   >
                     <Icon name="x" size={14} />
@@ -694,7 +694,7 @@ function Authoring() {
                         border: 'none',
                         padding: 0,
                         cursor: 'pointer',
-                        color: 'var(--hachi-danger)',
+                        color: 'var(--hellaco-danger)',
                         display: 'inline-flex',
                         alignItems: 'center',
                       }}
@@ -707,8 +707,8 @@ function Authoring() {
                 {/* Generate patch panel */}
                 <div
                   style={{
-                    background: 'var(--hachi-surface)',
-                    border: '0.5px solid var(--hachi-line)',
+                    background: 'var(--hellaco-surface)',
+                    border: '0.5px solid var(--hellaco-line)',
                     borderRadius: 16,
                     padding: 18,
                   }}
@@ -722,7 +722,7 @@ function Authoring() {
                       marginBottom: 13,
                     }}
                   >
-                    <span style={{ color: 'var(--hachi-brand)', display: 'inline-flex' }}>
+                    <span style={{ color: 'var(--hellaco-brand)', display: 'inline-flex' }}>
                       <Icon name="sparkles" size={16} />
                     </span>
                     <span style={{ fontWeight: 500, fontSize: 14 }}>Generate patch</span>
@@ -740,18 +740,18 @@ function Authoring() {
                         minWidth: 0,
                         height: 38,
                         padding: '0 12px',
-                        border: '0.5px solid var(--hachi-line)',
+                        border: '0.5px solid var(--hellaco-line)',
                         borderRadius: 10,
-                        background: 'var(--hachi-canvas)',
+                        background: 'var(--hellaco-canvas)',
                         font: 'inherit',
                         fontSize: 13,
-                        color: 'var(--hachi-ink)',
+                        color: 'var(--hellaco-ink)',
                         outline: 'none',
                       }}
                       placeholder="Describe the change you want…"
                     />
                     <button
-                      className="hachi-mcp-submit-btn"
+                      className="hellaco-mcp-submit-btn"
                       onClick={() => void handleGenerate()}
                       disabled={isGenerating || !authSel || !prompt.trim()}
                       style={{
@@ -782,10 +782,10 @@ function Authoring() {
                         padding: '10px 14px',
                         marginBottom: 12,
                         background: 'rgba(192,57,43,0.10)',
-                        border: '0.5px solid var(--hachi-danger)',
+                        border: '0.5px solid var(--hellaco-danger)',
                         borderRadius: 10,
                         fontSize: 13,
-                        color: 'var(--hachi-danger)',
+                        color: 'var(--hellaco-danger)',
                       }}
                     >
                       <Icon name="x" size={14} />
@@ -798,7 +798,7 @@ function Authoring() {
                           border: 'none',
                           padding: 0,
                           cursor: 'pointer',
-                          color: 'var(--hachi-danger)',
+                          color: 'var(--hellaco-danger)',
                           display: 'inline-flex',
                           alignItems: 'center',
                         }}
@@ -816,8 +816,8 @@ function Authoring() {
                         alignItems: 'center',
                         gap: 12,
                         padding: '12px 14px',
-                        background: 'var(--hachi-cream)',
-                        border: '0.5px solid var(--hachi-line)',
+                        background: 'var(--hellaco-cream)',
+                        border: '0.5px solid var(--hellaco-line)',
                         borderRadius: 10,
                       }}
                     >
@@ -830,8 +830,8 @@ function Authoring() {
                             gap: 6,
                             padding: '4px 10px',
                             borderRadius: 999,
-                            background: 'var(--hachi-success-tint)',
-                            color: 'var(--hachi-success-fg)',
+                            background: 'var(--hellaco-success-tint)',
+                            color: 'var(--hellaco-success-fg)',
                             fontSize: 12,
                             fontWeight: 500,
                             flexShrink: 0,
@@ -842,7 +842,7 @@ function Authoring() {
                               width: 7,
                               height: 7,
                               borderRadius: '50%',
-                              background: 'var(--hachi-success)',
+                              background: 'var(--hellaco-success)',
                             }}
                           />
                           applied
@@ -854,7 +854,7 @@ function Authoring() {
                         style={{
                           fontFamily: 'var(--font-mono)',
                           fontSize: 13,
-                          color: 'var(--hachi-muted)',
+                          color: 'var(--hellaco-muted)',
                         }}
                       >
                         {hasDiff
@@ -867,7 +867,7 @@ function Authoring() {
                         {authApplied ? (
                           <button
                             onClick={() => { if (authSel) void revertAuthoring(authSel) }}
-                            className="hachi-ghost-icon-btn-bg"
+                            className="hellaco-ghost-icon-btn-bg"
                             style={{
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -875,9 +875,9 @@ function Authoring() {
                               height: 34,
                               padding: '0 13px',
                               borderRadius: 10,
-                              border: '0.5px solid var(--hachi-line)',
-                              background: 'var(--hachi-canvas)',
-                              color: 'var(--hachi-ink)',
+                              border: '0.5px solid var(--hellaco-line)',
+                              background: 'var(--hellaco-canvas)',
+                              color: 'var(--hellaco-ink)',
                               font: '500 13px var(--font-body)',
                               cursor: 'pointer',
                               transition: 'background var(--dur-fast) var(--ease)',
@@ -889,7 +889,7 @@ function Authoring() {
                         ) : (
                           <>
                             <button
-                              className="hachi-cancel-btn"
+                              className="hellaco-cancel-btn"
                               onClick={() => { rejectPatch(); setGeneratedDiff(null); setGenerateError(null) }}
                               style={{
                                 display: 'inline-flex',
@@ -898,8 +898,8 @@ function Authoring() {
                                 height: 34,
                                 padding: '0 13px',
                                 borderRadius: 10,
-                                border: '1px solid var(--hachi-trust)',
-                                color: 'var(--hachi-trust)',
+                                border: '1px solid var(--hellaco-trust)',
+                                color: 'var(--hellaco-trust)',
                                 font: '500 13px var(--font-body)',
                                 cursor: 'pointer',
                                 transition: 'background var(--dur-fast) var(--ease)',
@@ -909,7 +909,7 @@ function Authoring() {
                               Reject
                             </button>
                             <button
-                              className="hachi-mcp-submit-btn"
+                              className="hellaco-mcp-submit-btn"
                               onClick={() => { if (authSel) void applyAuthoring(authSel).then(() => setGeneratedDiff(null)) }}
                               style={{
                                 display: 'inline-flex',
@@ -939,14 +939,14 @@ function Authoring() {
                       style={{
                         marginTop: 11,
                         fontSize: 12.5,
-                        color: 'var(--hachi-success-fg)',
+                        color: 'var(--hellaco-success-fg)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 7,
                       }}
                     >
                       <Icon name="check" size={14} />
-                      Written to ~/.hachi/skills/{authSel} &middot; skill re-indexed
+                      Written to ~/.hellaco/skills/{authSel} &middot; skill re-indexed
                     </div>
                   )}
                 </div>

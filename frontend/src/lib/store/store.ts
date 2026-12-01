@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Zustand store
+// Hellaco Web App — Zustand store
 // Single store; persist only operator + theme.
 // Actions mirror prototype logic methods (dc.html 1800–2160).
 // ============================================================
@@ -533,7 +533,7 @@ export const useStore = create<State & Actions>()(
           ? {
               id,
               icon:
-                color === "var(--hachi-danger)" ? "x" : "circle-check",
+                color === "var(--hellaco-danger)" ? "x" : "circle-check",
               request: a.request,
               decision,
               when: "just now",
@@ -579,7 +579,7 @@ export const useStore = create<State & Actions>()(
         const finItem: FinishedTask = {
           id: rv.id,
           title: rv.title,
-          note: "Hachi is resting",
+          note: "Hellaco is resting",
           when: "just now",
           cost: s.runSpent,
           result: "Summarised 6 PRs — 2 need review. Posted to #eng.",
@@ -612,12 +612,12 @@ export const useStore = create<State & Actions>()(
           runDone: true,
           runLines: [
             ...s.runLines,
-            { text: "done — Hachi is resting" + elStr, tone: "success" },
+            { text: "done — Hellaco is resting" + elStr, tone: "success" },
           ],
           runSteps: s.runSteps.map((st) => ({ ...st, state: "done" })),
           runPack: s.runPack.map((p) => ({ ...p, status: "done" as const })),
         });
-        toast("Task complete — Hachi is resting", "success");
+        toast("Task complete — Hellaco is resting", "success");
       };
 
       const runTick = () => {
@@ -743,7 +743,7 @@ export const useStore = create<State & Actions>()(
           // edit-provider mode: step 1 is the only step; Save closes the wizard.
           if (su.mode === 'edit-provider') {
             set((s) => ({ setup: { ...s.setup, open: false } }));
-            toast("Provider updated — Hachi will use it on next restart", "success");
+            toast("Provider updated — Hellaco will use it on next restart", "success");
             return;
           }
           const step = su.step;
@@ -770,7 +770,7 @@ export const useStore = create<State & Actions>()(
                 routines: newRoutines,
               };
             });
-            toast("All set — Hachi is on watch", "success");
+            toast("All set — Hellaco is on watch", "success");
           } else {
             set((s) => ({ setup: { ...s.setup, step: s.setup.step + 1 } }));
           }
@@ -778,23 +778,23 @@ export const useStore = create<State & Actions>()(
 
         // approvals
         allowApproval: (id) => {
-          resolveApproval(id, "allowed once", "var(--hachi-success)");
-          toast("On it — Hachi is working", "working");
+          resolveApproval(id, "allowed once", "var(--hellaco-success)");
+          toast("On it — Hellaco is working", "working");
         },
         alwaysApproval: (id) => {
-          resolveApproval(id, "always allowed", "var(--hachi-success)");
-          toast("Saved — Hachi won't ask again for this", "success");
+          resolveApproval(id, "always allowed", "var(--hellaco-success)");
+          toast("Saved — Hellaco won't ask again for this", "success");
         },
         declineApproval: (id) => {
-          resolveApproval(id, "declined", "var(--hachi-danger)");
-          toast("Stayed put — Hachi is resting", "success");
+          resolveApproval(id, "declined", "var(--hellaco-danger)");
+          toast("Stayed put — Hellaco is resting", "success");
         },
         declineAll: () => {
           const ids = get().approvals.map((a) => a.id);
           ids.forEach((id) =>
-            resolveApproval(id, "declined", "var(--hachi-danger)")
+            resolveApproval(id, "declined", "var(--hellaco-danger)")
           );
-          toast("Stayed put — Hachi is resting", "success");
+          toast("Stayed put — Hellaco is resting", "success");
         },
         tickApprovals: () => {
           // Live approvals have no server-sent expiry (expiresAt=0). Only mock
@@ -815,10 +815,10 @@ export const useStore = create<State & Actions>()(
                   id: a.id,
                   icon: "clock",
                   request: a.request,
-                  decision: "timed out — Hachi stayed put",
+                  decision: "timed out — Hellaco stayed put",
                   when: "just now",
                   ts: Date.now(),
-                  color: "var(--hachi-muted)",
+                  color: "var(--hellaco-muted)",
                 })),
                 ...s.history,
               ],
@@ -835,7 +835,7 @@ export const useStore = create<State & Actions>()(
           })),
         runRoutineNow: () => {
           set({ selectedWork: null });
-          toast("Running now — Hachi is working", "working");
+          toast("Running now — Hellaco is working", "working");
         },
         cancelRun: (id) =>
           set((s) => ({ runs: s.runs.filter((r) => r.id !== id) })),
@@ -866,7 +866,7 @@ export const useStore = create<State & Actions>()(
             selectedWork: null,
             workFilter: "active",
           }));
-          toast("Retrying — Hachi is working", "working");
+          toast("Retrying — Hellaco is working", "working");
         },
         duplicateRoutine: (id) => {
           const r = get().routines.find((x) => x.id === id);
@@ -940,7 +940,7 @@ export const useStore = create<State & Actions>()(
                 : g
             ),
           }));
-          toast("Saved — Hachi remembers it", "success");
+          toast("Saved — Hellaco remembers it", "success");
         },
         delFact: (groupId, factId) => {
           set((s) => ({
@@ -950,15 +950,15 @@ export const useStore = create<State & Actions>()(
                 : g
             ),
           }));
-          toast("Forgotten — Hachi removed that fact", "success");
+          toast("Forgotten — Hellaco removed that fact", "success");
         },
         approveProposed: () => {
           set({ proposed: null });
-          toast("Updated — Hachi remembers the new version", "success");
+          toast("Updated — Hellaco remembers the new version", "success");
         },
         rejectProposed: () => {
           set({ proposed: null });
-          toast("Kept as-is — Hachi won't change it", "success");
+          toast("Kept as-is — Hellaco won't change it", "success");
         },
 
         // skills / kennel
@@ -1002,7 +1002,7 @@ export const useStore = create<State & Actions>()(
         openKennelBrowse: () => set({ kennelBrowseOpen: true, kennelConsent: null }),
         removeSkill: (id) => {
           set((s) => ({ skills: s.skills.filter((k) => k.id !== id) }));
-          toast("Removed — one fewer thing on Hachi's plate", "success");
+          toast("Removed — one fewer thing on Hellaco's plate", "success");
         },
 
         // OG explorer
@@ -1064,7 +1064,7 @@ export const useStore = create<State & Actions>()(
               };
             }),
           }));
-          toast("Connected — Hachi can reach it now", "success");
+          toast("Connected — Hellaco can reach it now", "success");
         },
         disconnectIntegration: (id) => {
           set((s) => ({
@@ -1158,7 +1158,7 @@ export const useStore = create<State & Actions>()(
           if (!trimmed && pending.length === 0) return;
           if (get().streaming) return;
           const youId = nextId();
-          const hachiId = nextId();
+          const hellacoId = nextId();
           const attachmentSnapshot = [...pending];
           // Only include attachments that finished uploading successfully.
           const attachmentIds = attachmentSnapshot
@@ -1190,8 +1190,8 @@ export const useStore = create<State & Actions>()(
                 })),
               },
               {
-                id: hachiId,
-                role: "hachi" as const,
+                id: hellacoId,
+                role: "hellaco" as const,
                 text: "",
                 cards: [],
                 routine: null,
@@ -1203,12 +1203,12 @@ export const useStore = create<State & Actions>()(
           // Live mode: delegate to chat.ts via dynamic import to avoid a
           // static circular dependency (store → chat → store).
           if (get().dataMode === "live") {
-            startTaskLive(trimmed, hachiId, attachmentIds).catch(() => {
+            startTaskLive(trimmed, hellacoId, attachmentIds).catch(() => {
               // Catch errors from the live send path: reset streaming and surface an error.
               set((s) => ({
                 streaming: false,
                 messages: s.messages.map((m) =>
-                  m.id === hachiId
+                  m.id === hellacoId
                     ? { ...m, text: m.text || "Something went wrong — please try again.", error: true }
                     : m
                 ),
@@ -1226,10 +1226,10 @@ export const useStore = create<State & Actions>()(
           if (isRoutine) {
             // routine script
             stream(
-              hachiId,
+              hellacoId,
               "Here's what I'd set up. Take a look before it goes on watch — nothing runs until you say so.",
               () => {
-                setRoutine(hachiId, {
+                setRoutine(hellacoId, {
                   title: "Morning inbox triage",
                   trigger: "Every weekday at 8:00",
                   steps: [
@@ -1248,10 +1248,10 @@ export const useStore = create<State & Actions>()(
           } else {
             // standard script
             stream(
-              hachiId,
+              hellacoId,
               "On it. Let me take a quick look at your inbox first.",
               () => {
-                addCard(hachiId, {
+                addCard(hellacoId, {
                   key: "inbox",
                   icon: "mail",
                   title: "Searched your inbox",
@@ -1264,13 +1264,13 @@ export const useStore = create<State & Actions>()(
                 });
                 setTimeout(() => {
                   stream(
-                    hachiId,
+                    hellacoId,
                     " Three look urgent — the clearest is Priya waiting on the Q3 deck. I can send her a short reply. Want me to?",
                     () => {
                       set({
                         inContext: {
-                          msgId: hachiId,
-                          request: "Hachi wants to send an email to Priya",
+                          msgId: hellacoId,
+                          request: "Hellaco wants to send an email to Priya",
                           action:
                             "gmail.send to: priya@studio.co · Re: Q3 deck feedback",
                           why: "she's been waiting two days for your reply",
@@ -1288,31 +1288,31 @@ export const useStore = create<State & Actions>()(
           // Find the last user prompt and the trailing (failed) assistant bubble.
           const msgs = get().messages;
           let youText: string | null = null;
-          let hachiId: number | null = null;
+          let hellacoId: number | null = null;
           for (let i = msgs.length - 1; i >= 0; i -= 1) {
-            if (hachiId === null && msgs[i].role === "hachi") hachiId = msgs[i].id;
+            if (hellacoId === null && msgs[i].role === "hellaco") hellacoId = msgs[i].id;
             if (msgs[i].role === "you") {
               youText = msgs[i].text;
               break;
             }
           }
-          if (!youText || hachiId === null) return;
-          const retryHachiId = hachiId;
-          // Reset the failed assistant bubble IN PLACE — appending a new you/hachi pair
+          if (!youText || hellacoId === null) return;
+          const retryHellacoId = hellacoId;
+          // Reset the failed assistant bubble IN PLACE — appending a new you/hellaco pair
           // was the source of the duplicated user message on retry.
           set((s) => ({
             streaming: true,
             inContext: null,
             messages: s.messages.map((m) =>
-              m.id === retryHachiId ? { ...m, text: "", cards: [] } : m
+              m.id === retryHellacoId ? { ...m, text: "", cards: [] } : m
             ),
           }));
           if (get().dataMode === "live") {
-            startTaskLive(youText, retryHachiId).catch(() => {
+            startTaskLive(youText, retryHellacoId).catch(() => {
               set((s) => ({
                 streaming: false,
                 messages: s.messages.map((m) =>
-                  m.id === retryHachiId
+                  m.id === retryHellacoId
                     ? { ...m, text: m.text || "Something went wrong — please try again.", error: true }
                     : m
                 ),
@@ -1332,16 +1332,16 @@ export const useStore = create<State & Actions>()(
           if (get().dataMode === "live") {
             stopStreamingLive();
             set({ streaming: false, inContext: null });
-            toast("Stopped — Hachi is resting", "success");
+            toast("Stopped — Hellaco is resting", "success");
             return;
           }
 
           // ── Mock mode: keep existing simulated implementation ──────────────
           clearIv();
-          const last = [...get().messages].reverse().find((m) => m.role === "hachi");
+          const last = [...get().messages].reverse().find((m) => m.role === "hellaco");
           set({ streaming: false, inContext: null });
           if (last) setText(last.id, getText(last.id) + " …stopped.");
-          toast("Stopped — Hachi is resting", "success");
+          toast("Stopped — Hellaco is resting", "success");
         },
 
         icAllow: () => {
@@ -1380,7 +1380,7 @@ export const useStore = create<State & Actions>()(
                   spent:
                     Math.round((s.spent + 0.02) * 100) / 100,
                 }));
-                toast("Sent — Hachi is resting", "success");
+                toast("Sent — Hellaco is resting", "success");
               }
             );
           }, 1500);
@@ -1402,7 +1402,7 @@ export const useStore = create<State & Actions>()(
                 });
                 // On success, let the live stream continue as "allow once" would
                 void allowLeashLive();
-                toast("Always allowed — Hachi won't ask again for this", "success");
+                toast("Always allowed — Hellaco won't ask again for this", "success");
               } catch {
                 // Endpoint returned an error — tell the user, don't silently proceed
                 toast("Could not save always-allow rule — please try again", "blocked");
@@ -1413,14 +1413,14 @@ export const useStore = create<State & Actions>()(
 
           // Mock mode: same visual path as icAllow + show a different toast
           get().icAllow();
-          toast("Always allowed — Hachi won't ask again for this", "success");
+          toast("Always allowed — Hellaco won't ask again for this", "success");
         },
 
         icDeny: () => {
           // Live mode: abort stream (user declined permission)
           if (get().dataMode === "live") {
             void denyLeashLive();
-            toast("Stayed put — Hachi is resting", "success");
+            toast("Stayed put — Hellaco is resting", "success");
             return;
           }
 
@@ -1434,7 +1434,7 @@ export const useStore = create<State & Actions>()(
             " No problem — I'll leave it. What else can I do?",
             () => set({ streaming: false })
           );
-          toast("Stayed put — Hachi is resting", "success");
+          toast("Stayed put — Hellaco is resting", "success");
         },
 
         toggleCard: (mid, key) => {
@@ -1541,13 +1541,13 @@ export const useStore = create<State & Actions>()(
             (runId != null && s.runs.find((x) => x.id === runId)) ||
             s.runs[0];
           if (!r) {
-            toast("Nothing live right now — Hachi is on watch", "success");
+            toast("Nothing live right now — Hellaco is on watch", "success");
             return;
           }
           set({
             runView: r,
             runLines: [
-              { text: "hachi ▸ run " + slug(r.title) + " --watch" },
+              { text: "hellaco ▸ run " + slug(r.title) + " --watch" },
               { text: "→ starting on your machine", tone: "muted" },
             ],
             runStreaming: true,
@@ -1578,7 +1578,7 @@ export const useStore = create<State & Actions>()(
             { line: { text: "✓ reader-2 done — looks clean", tone: "success" }, pack: { id: "p2", status: "done", task: "PR #485 · looks clean" }, spend: 0.01 },
             { line: { text: "→ writer drafting the summary", tone: "muted" }, pack: { id: "p3", status: "working", task: "drafting the summary" }, steps: [{ i: 1, state: "done" }, { i: 2, state: "working" }] },
             { line: { text: "✓ summary ready — 6 PRs · 2 need review", tone: "success" }, pack: { id: "p3", status: "done", task: "summary drafted" }, steps: [{ i: 2, state: "done" }], spend: 0.01 },
-            { leash: { request: "Hachi wants to post the summary", action: "slack.post #eng · \"This week: 6 PRs, 2 need review\"", why: "share the weekly PR summary with your team" }, steps: [{ i: 3, state: "working" }] },
+            { leash: { request: "Hellaco wants to post the summary", action: "slack.post #eng · \"This week: 6 PRs, 2 need review\"", why: "share the weekly PR summary with your team" }, steps: [{ i: 3, state: "working" }] },
             { line: { text: "✓ posted to #eng", tone: "success" } },
           ];
           _runStart = Date.now();
@@ -1602,7 +1602,7 @@ export const useStore = create<State & Actions>()(
               runLines: [...s.runLines, { text: "✓ allowed — continuing", tone: "success" }],
             }));
             void allowLeashLive();
-            toast("On it — Hachi is working", "working");
+            toast("On it — Hellaco is working", "working");
             return;
           }
 
@@ -1614,7 +1614,7 @@ export const useStore = create<State & Actions>()(
           }));
           clearRunIv();
           _runIv = setInterval(() => runTick(), 1100);
-          toast("On it — Hachi is working", "working");
+          toast("On it — Hellaco is working", "working");
         },
 
         runAlwaysAllow: () => {
@@ -1634,7 +1634,7 @@ export const useStore = create<State & Actions>()(
                     runLines: [...s.runLines, { text: "✓ always allowed — continuing", tone: "success" }],
                   }));
                     void allowLeashLive();
-                  toast("Saved — Hachi won't ask again for this", "success");
+                  toast("Saved — Hellaco won't ask again for this", "success");
                 } catch {
                   // Endpoint returned an error — tell the user
                   toast("Could not save always-allow rule — please try again", "blocked");
@@ -1648,7 +1648,7 @@ export const useStore = create<State & Actions>()(
                 runLines: [...s.runLines, { text: "✓ always allowed — continuing", tone: "success" }],
               }));
               void allowLeashLive();
-              toast("Saved — Hachi won't ask again for this", "success");
+              toast("Saved — Hellaco won't ask again for this", "success");
             }
             return;
           }
@@ -1662,7 +1662,7 @@ export const useStore = create<State & Actions>()(
           }));
           clearRunIv();
           _runIv = setInterval(() => runTick(), 1100);
-          toast("Saved — Hachi won't ask again for this", "success");
+          toast("Saved — Hellaco won't ask again for this", "success");
         },
 
         runDenyLeash: () => {
@@ -1675,7 +1675,7 @@ export const useStore = create<State & Actions>()(
               runDone: true,
               runLines: [
                 ...s.runLines,
-                { text: "✗ denied — Hachi is resting", tone: "danger" },
+                { text: "✗ denied — Hellaco is resting", tone: "danger" },
               ],
               runPack: s.runPack.map((p) => ({
                 ...p,
@@ -1683,7 +1683,7 @@ export const useStore = create<State & Actions>()(
               })),
             });
               void denyLeashLive();
-            toast("Stayed put — Hachi is resting", "success");
+            toast("Stayed put — Hellaco is resting", "success");
             return;
           }
 
@@ -1698,14 +1698,14 @@ export const useStore = create<State & Actions>()(
             runDone: true,
             runLines: [
               ...s.runLines,
-              { text: "✗ denied — Hachi is resting", tone: "danger" },
+              { text: "✗ denied — Hellaco is resting", tone: "danger" },
             ],
             runPack: s.runPack.map((p) => ({
               ...p,
               status: p.status === "working" ? "done" as const : p.status,
             })),
           });
-          toast("Stayed put — Hachi is resting", "success");
+          toast("Stayed put — Hellaco is resting", "success");
         },
 
         stopRun: () => {
@@ -1718,7 +1718,7 @@ export const useStore = create<State & Actions>()(
               runLeash: null,
               runLines: [
                 ...s.runLines,
-                { text: "■ stopped — Hachi is resting", tone: "muted" },
+                { text: "■ stopped — Hellaco is resting", tone: "muted" },
               ],
               runPack: s.runPack.map((p) => ({
                 ...p,
@@ -1726,7 +1726,7 @@ export const useStore = create<State & Actions>()(
               })),
             });
               stopStreamingLive();
-            toast("Stopped — Hachi is resting", "success");
+            toast("Stopped — Hellaco is resting", "success");
             return;
           }
 
@@ -1741,14 +1741,14 @@ export const useStore = create<State & Actions>()(
             runLeash: null,
             runLines: [
               ...s.runLines,
-              { text: "■ stopped — Hachi is resting", tone: "muted" },
+              { text: "■ stopped — Hellaco is resting", tone: "muted" },
             ],
             runPack: s.runPack.map((p) => ({
               ...p,
               status: p.status === "working" ? "done" as const : p.status,
             })),
           });
-          toast("Stopped — Hachi is resting", "success");
+          toast("Stopped — Hellaco is resting", "success");
         },
 
         // session switching (M8 MED-020)
@@ -1785,13 +1785,13 @@ export const useStore = create<State & Actions>()(
           if (_rc) clearTimeout(_rc);
           _rc = setTimeout(() => {
             set({ reconnecting: false });
-            toast("Reconnected — Hachi is back", "success");
+            toast("Reconnected — Hellaco is back", "success");
           }, 3800);
         },
       };
     },
     {
-      name: "hachi-store",
+      name: "hellaco-store",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         operator: state.operator,

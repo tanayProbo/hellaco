@@ -17,13 +17,13 @@ from __future__ import annotations
 
 import asyncio
 
-from hachi.tui.cockpit.data import CockpitData
-from hachi.tui.cockpit.views.agents import AgentsView
-from hachi.tui.cockpit.views.approvals import ApprovalsView
-from hachi.tui.cockpit.views.audit import AuditView
-from hachi.tui.cockpit.views.connections import ConnectionsView
-from hachi.tui.cockpit.views.table import CockpitTable
-from hachi.tui.cockpit.views.tasks import TasksView
+from hellaco.tui.cockpit.data import CockpitData
+from hellaco.tui.cockpit.views.agents import AgentsView
+from hellaco.tui.cockpit.views.approvals import ApprovalsView
+from hellaco.tui.cockpit.views.audit import AuditView
+from hellaco.tui.cockpit.views.connections import ConnectionsView
+from hellaco.tui.cockpit.views.table import CockpitTable
+from hellaco.tui.cockpit.views.tasks import TasksView
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -54,7 +54,7 @@ def test_agents_view_loads_rows() -> None:
     """populate() fills the table with rows from placeholder agents data."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -73,7 +73,7 @@ def test_agents_view_move_selection_down() -> None:
     """move_selection(+1) advances selected_index."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -96,7 +96,7 @@ def test_agents_view_move_selection_up_clamps() -> None:
     """move_selection(-1) at index 0 stays at 0."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -117,7 +117,7 @@ def test_agents_view_toggle_inspector() -> None:
     """toggle_inspector() flips the inspector visibility flag."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -139,7 +139,7 @@ def test_agents_view_inspector_title_contains_agent() -> None:
     """Inspector title includes 'agent' after populating."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -163,7 +163,7 @@ def test_tasks_view_loads_rows() -> None:
     """populate() loads at least one row on the default active tab."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -182,7 +182,7 @@ def test_tasks_view_has_six_tabs() -> None:
     """populate() produces exactly 6 lifecycle tabs, 1 active."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -204,7 +204,7 @@ def test_tasks_view_failed_tab_shows_rows() -> None:
     """Switching _active_tab to 'failed' renders failed rows."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -228,7 +228,7 @@ def test_tasks_view_move_selection() -> None:
     """move_selection changes selected_index within valid bounds."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -251,7 +251,7 @@ def test_tasks_view_toggle_inspector() -> None:
     """toggle_inspector() flips inspector visibility."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -278,7 +278,7 @@ def test_approvals_view_loads_rows() -> None:
     """populate() shows pending approvals from placeholder data."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -297,7 +297,7 @@ def test_approvals_view_countdown_set() -> None:
     """Countdown or flag footer is non-empty when approvals are pending."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -316,7 +316,7 @@ def test_approvals_view_empty_text_when_no_approvals() -> None:
     """When approval list is empty the friendly empty_text is set."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -337,7 +337,7 @@ def test_approvals_view_decide_top_refreshes() -> None:
     """decide_top('allow') calls decide_approval and re-populates without raising."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -360,7 +360,7 @@ def test_approvals_view_move_selection() -> None:
     """move_selection changes selected_index within bounds."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -381,7 +381,7 @@ def test_approvals_view_inspector_actions() -> None:
     """Inspector exposes allow / deny / always actions."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -406,7 +406,7 @@ def test_audit_view_loads_rows() -> None:
     """populate() loads 2 audit entries from placeholder data."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -425,7 +425,7 @@ def test_audit_view_seq_descending() -> None:
     """First row has the highest seq number (newest-first)."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -447,7 +447,7 @@ def test_audit_view_five_columns() -> None:
     """Table has exactly 5 columns."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -466,7 +466,7 @@ def test_audit_view_move_selection() -> None:
     """move_selection changes selected_index within bounds."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -487,7 +487,7 @@ def test_audit_view_toggle_inspector() -> None:
     """toggle_inspector flips inspector visibility."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -514,7 +514,7 @@ def test_connections_view_loads_rows() -> None:
     """populate() loads 2 capabilities + 1 MCP server = 3 rows."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -533,7 +533,7 @@ def test_connections_view_columns() -> None:
     """Table has exactly 3 columns: health · connection · tools."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -552,7 +552,7 @@ def test_connections_view_move_selection() -> None:
     """move_selection advances selected_index."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -573,7 +573,7 @@ def test_connections_view_toggle_inspector() -> None:
     """toggle_inspector flips inspector visibility."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")
@@ -595,7 +595,7 @@ def test_connections_view_inspector_enable_action() -> None:
     """Inspector contains an 'enable' action button."""
 
     async def _body() -> None:
-        from hachi.tui.cockpit.app import CockpitApp
+        from hellaco.tui.cockpit.app import CockpitApp
 
         async with CockpitApp().run_test(headless=True) as pilot:
             await pilot.press("g")

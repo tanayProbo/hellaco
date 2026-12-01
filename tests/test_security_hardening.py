@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import pytest
 
-from hachi.core.loop import ToolRegistry
-from hachi.tools.delegation_tools import BLOCKED_TOOL_NAMES
-from hachi.tools.sandbox_tools import register_sandbox_tools
+from hellaco.core.loop import ToolRegistry
+from hellaco.tools.delegation_tools import BLOCKED_TOOL_NAMES
+from hellaco.tools.sandbox_tools import register_sandbox_tools
 
 
 class _InteractiveGateLike:
@@ -29,7 +29,7 @@ class _InteractiveGateLike:
 @pytest.mark.parametrize("tier", ["sandbox", "guided"])
 def test_python_sandbox_blocked_under_interactive_gate(tier: str, monkeypatch) -> None:
     # CRIT-005a: opt the tool in so we can verify the tier-block layer still raises.
-    monkeypatch.setenv("HACHI_SANDBOX_PRODUCTION", "1")
+    monkeypatch.setenv("HELLACO_SANDBOX_PRODUCTION", "1")
     registry = ToolRegistry()
     register_sandbox_tools(registry, _InteractiveGateLike(tier))
     sandbox = registry._tools["python_sandbox"]
@@ -39,8 +39,8 @@ def test_python_sandbox_blocked_under_interactive_gate(tier: str, monkeypatch) -
 
 def test_python_sandbox_not_registered_without_production_optin(monkeypatch) -> None:
     # CRIT-005a: the sandbox tool must not be exposed at all unless the operator
-    # explicitly opts in via HACHI_SANDBOX_PRODUCTION=1.
-    monkeypatch.delenv("HACHI_SANDBOX_PRODUCTION", raising=False)
+    # explicitly opts in via HELLACO_SANDBOX_PRODUCTION=1.
+    monkeypatch.delenv("HELLACO_SANDBOX_PRODUCTION", raising=False)
     registry = ToolRegistry()
     register_sandbox_tools(registry, _InteractiveGateLike("unrestricted"))
     assert "python_sandbox" not in registry._tools

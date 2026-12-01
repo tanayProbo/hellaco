@@ -18,10 +18,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import create_gateway_app
-from hachi.integrations.connector_registry import get_connector, list_connectors
-from hachi.integrations.oauth_flow import (
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import create_gateway_app
+from hellaco.integrations.connector_registry import get_connector, list_connectors
+from hellaco.integrations.oauth_flow import (
     _apikey_vault_key,
     clear_apikey_credentials,
     get_apikey_credential,
@@ -134,7 +134,7 @@ class TestCredentialStorage:
     def test_store_and_retrieve(self) -> None:
         """Storing a credential and reading it back yields the same value."""
         vault, backing = self._make_vault()
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             store_apikey_credential("telegram", "telegram_bot_token", "123456:ABC")
             result = get_apikey_credential("telegram", "telegram_bot_token")
         assert result == "123456:ABC"
@@ -142,7 +142,7 @@ class TestCredentialStorage:
     def test_store_empty_value_raises(self) -> None:
         """Storing an empty string must raise ValueError."""
         vault, _ = self._make_vault()
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             with pytest.raises(ValueError, match="non-empty"):
                 store_apikey_credential("telegram", "telegram_bot_token", "")
 
@@ -150,7 +150,7 @@ class TestCredentialStorage:
         """Getting a key that was never stored returns None."""
         vault, _ = self._make_vault()
         vault.get_token.return_value = None
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             result = get_apikey_credential("telegram", "telegram_bot_token")
         assert result is None
 
@@ -159,14 +159,14 @@ class TestCredentialStorage:
         vault, backing = self._make_vault()
         # Pre-populate both telegram fields.
         backing[_apikey_vault_key("telegram", "telegram_bot_token")] = "abc"
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             clear_apikey_credentials("telegram")
         assert _apikey_vault_key("telegram", "telegram_bot_token") not in backing
 
     def test_clear_unknown_connector_is_noop(self) -> None:
         """clear_apikey_credentials on an unknown connector_id should not raise."""
         vault, _ = self._make_vault()
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             clear_apikey_credentials("nonexistent_connector_xyz")  # must not raise
 
 
@@ -180,7 +180,7 @@ class TestIsApikeyConnectorConfigured:
         """Returns True when all required fields are in the vault."""
         vault = MagicMock()
         vault.get_token.return_value = "some_token_value"
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             result = is_apikey_connector_configured("telegram")
         assert result is True
 
@@ -189,8 +189,8 @@ class TestIsApikeyConnectorConfigured:
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
-            patch("hachi.integrations.oauth_flow.os.environ", {}),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.os.environ", {}),
         ):
             result = is_apikey_connector_configured("telegram")
         assert result is False
@@ -200,8 +200,8 @@ class TestIsApikeyConnectorConfigured:
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
-            patch("hachi.integrations.oauth_flow.os.environ", {"TELEGRAM_BOT_TOKEN": "tok"}),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.os.environ", {"TELEGRAM_BOT_TOKEN": "tok"}),
         ):
             result = is_apikey_connector_configured("telegram")
         assert result is True
@@ -219,11 +219,11 @@ class TestIsApikeyConnectorConfigured:
 class TestConnectorStatusApikey:
     def test_configured_telegram_reports_connected(self) -> None:
         """When Telegram is configured, connector_status should return connected=True."""
-        from hachi.integrations.oauth_flow import connector_status
+        from hellaco.integrations.oauth_flow import connector_status
 
         vault = MagicMock()
         vault.get_token.return_value = "123456:ABC"
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             status = connector_status("telegram")
 
         assert status["configured"] is True
@@ -233,13 +233,13 @@ class TestConnectorStatusApikey:
 
     def test_unconfigured_telegram_reports_disconnected(self) -> None:
         """When Telegram has no credentials, connector_status should report disconnected."""
-        from hachi.integrations.oauth_flow import connector_status
+        from hellaco.integrations.oauth_flow import connector_status
 
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
-            patch("hachi.integrations.oauth_flow.os.environ", {}),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.os.environ", {}),
         ):
             status = connector_status("telegram")
 
@@ -249,11 +249,11 @@ class TestConnectorStatusApikey:
 
     def test_connector_status_includes_credential_fields(self) -> None:
         """connector_status must include credential_fields from the registry."""
-        from hachi.integrations.oauth_flow import connector_status
+        from hellaco.integrations.oauth_flow import connector_status
 
         vault = MagicMock()
         vault.get_token.return_value = None
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             status = connector_status("telegram")
 
         assert "credential_fields" in status
@@ -272,11 +272,11 @@ class TestConnectorStatusApikey:
 class TestAllConnectorStatuses:
     def test_telegram_appears_in_all_statuses(self) -> None:
         """all_connector_statuses() must include a telegram entry."""
-        from hachi.integrations.oauth_flow import all_connector_statuses
+        from hellaco.integrations.oauth_flow import all_connector_statuses
 
         vault = MagicMock()
         vault.get_token.return_value = None
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             statuses = all_connector_statuses()
 
         ids = [s["id"] for s in statuses]
@@ -284,11 +284,11 @@ class TestAllConnectorStatuses:
 
     def test_all_statuses_include_credential_fields(self) -> None:
         """Every connector status entry must have a credential_fields key."""
-        from hachi.integrations.oauth_flow import all_connector_statuses
+        from hellaco.integrations.oauth_flow import all_connector_statuses
 
         vault = MagicMock()
         vault.get_token.return_value = None
-        with patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault):
+        with patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault):
             statuses = all_connector_statuses()
 
         for s in statuses:
@@ -306,8 +306,8 @@ class TestGetIntegrationsEndpoint:
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
-            patch("hachi.integrations.oauth_flow.os.environ", {}),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.os.environ", {}),
             _make_client() as client,
         ):
             resp = client.get("/integrations")
@@ -323,8 +323,8 @@ class TestGetIntegrationsEndpoint:
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
-            patch("hachi.integrations.oauth_flow.os.environ", {}),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.os.environ", {}),
             _make_client() as client,
         ):
             resp = client.get("/integrations")
@@ -343,8 +343,8 @@ class TestGetIntegrationsEndpoint:
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
-            patch("hachi.integrations.oauth_flow.os.environ", {}),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.os.environ", {}),
             _make_client() as client,
         ):
             resp = client.get("/integrations")
@@ -372,7 +372,7 @@ class TestPostCredentials:
         vault.get_token.side_effect = lambda k: stored.get(k)
 
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
             _make_client() as client,
         ):
             resp = client.post(
@@ -401,7 +401,7 @@ class TestPostCredentials:
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
             _make_client() as client,
         ):
             resp = client.post(
@@ -415,7 +415,7 @@ class TestPostCredentials:
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
             _make_client() as client,
         ):
             resp = client.post(
@@ -439,7 +439,7 @@ class TestPostCredentials:
         vault = MagicMock()
         vault.get_token.return_value = None
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
             _make_client() as client,
         ):
             resp = client.post(
@@ -463,8 +463,8 @@ class TestDeleteCredentials:
         vault.get_token.side_effect = lambda k: stored.get(k)
 
         with (
-            patch("hachi.integrations.oauth_flow.CredentialVault", return_value=vault),
-            patch("hachi.integrations.oauth_flow.os.environ", {}),
+            patch("hellaco.integrations.oauth_flow.CredentialVault", return_value=vault),
+            patch("hellaco.integrations.oauth_flow.os.environ", {}),
             _make_client() as client,
         ):
             resp = client.delete("/integrations/telegram/credentials")

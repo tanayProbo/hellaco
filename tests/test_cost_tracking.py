@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from hachi.core.cost import CostTracker, pricing_for
-from hachi.core.llm import LLMResponse, TokenUsage
-from hachi.core.runtime_events import USAGE_UPDATED, adapt_event
+from hellaco.core.cost import CostTracker, pricing_for
+from hellaco.core.llm import LLMResponse, TokenUsage
+from hellaco.core.runtime_events import USAGE_UPDATED, adapt_event
 
 
 def test_pricing_longest_prefix_match() -> None:
@@ -79,7 +79,7 @@ def test_cost_tracker_uses_per_model_cache_multiplier_from_registry() -> None:
     # BB-28 regression: OpenAI cached input is ~50% off (0.5x), NOT Anthropic's
     # 90% off (0.1x). With a registry, record() must honor each model's
     # cache_read_mult so the OpenAI cached-token discount is priced correctly.
-    from hachi.core.routing.registry import ModelRegistry
+    from hellaco.core.routing.registry import ModelRegistry
 
     reg = ModelRegistry.build(object(), None)
     tracker = CostTracker(registry=reg)
@@ -96,8 +96,8 @@ def test_record_background_usage_writes_to_daily_ledger(tmp_path) -> None:
     # BB-31 regression: background work (fact extraction, durable titling) runs
     # outside the per-session CostTracker. Its spend must still hit the durable daily
     # ledger so /spend and the daily spend cap (which read this ledger) account for it.
-    from hachi.core.cost import record_background_usage, today_utc_str
-    from hachi.core.session_store import SessionStore
+    from hellaco.core.cost import record_background_usage, today_utc_str
+    from hellaco.core.session_store import SessionStore
 
     store = SessionStore(db_path=str(tmp_path / "sessions.db"))
     # haiku $1/M in, $5/M out: 1000 in + 100 out = $0.001 + $0.0005 = $0.0015
@@ -114,7 +114,7 @@ def test_record_background_usage_writes_to_daily_ledger(tmp_path) -> None:
 def test_extract_facts_records_background_spend(monkeypatch) -> None:
     # BB-31: extract_facts must report its LLM spend to the ledger via
     # record_background_usage (otherwise the extraction call is invisible spend).
-    import hachi.core.memory as mem
+    import hellaco.core.memory as mem
 
     captured: dict[str, object] = {}
 
@@ -123,7 +123,7 @@ def test_extract_facts_records_background_spend(monkeypatch) -> None:
         captured["input_tokens"] = usage.input_tokens
         return 0.0
 
-    monkeypatch.setattr("hachi.core.cost.record_background_usage", _fake_record)
+    monkeypatch.setattr("hellaco.core.cost.record_background_usage", _fake_record)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
     class _FakeLLM:
@@ -250,7 +250,7 @@ def test_per_feature_snapshot_cost_is_non_negative() -> None:
 
 def test_record_background_usage_accepts_feature_kwarg() -> None:
     """record_background_usage gains a feature= kwarg (Phase 4 contract)."""
-    from hachi.core.cost import record_background_usage
+    from hellaco.core.cost import record_background_usage
 
     cost = record_background_usage(
         "claude-haiku-4-5",
@@ -273,8 +273,8 @@ def test_record_background_usage_closes_fallback_store_connection(monkeypatch, t
     """
     import sqlite3
 
-    from hachi.core.cost import record_background_usage
-    from hachi.core.session_store import SessionStore
+    from hellaco.core.cost import record_background_usage
+    from hellaco.core.session_store import SessionStore
 
     created: list[SessionStore] = []
     real_init = SessionStore.__init__
@@ -302,8 +302,8 @@ def test_record_voice_usage_closes_fallback_store_connection(monkeypatch, tmp_pa
     """BB-42: same leak, but for record_voice_usage's fallback SessionStore()."""
     import sqlite3
 
-    from hachi.core.cost import record_voice_usage
-    from hachi.core.session_store import SessionStore
+    from hellaco.core.cost import record_voice_usage
+    from hellaco.core.session_store import SessionStore
 
     created: list[SessionStore] = []
     real_init = SessionStore.__init__
@@ -357,7 +357,7 @@ def test_today_utc_str_uses_utc_not_local_date(monkeypatch) -> None:
     """
     import datetime as real_datetime
 
-    from hachi.core import cost as cost_mod
+    from hellaco.core import cost as cost_mod
 
     # Simulate a host in UTC+14 (Kiribati) where it is already the next day in
     # local time but still "yesterday" in UTC.
@@ -382,9 +382,9 @@ def test_record_background_usage_keys_daily_ledger_by_utc_date(monkeypatch, tmp_
     """
     import datetime as real_datetime
 
-    from hachi.core import cost as cost_mod
-    from hachi.core.cost import record_background_usage
-    from hachi.core.session_store import SessionStore
+    from hellaco.core import cost as cost_mod
+    from hellaco.core.cost import record_background_usage
+    from hellaco.core.session_store import SessionStore
 
     fixed_utc = real_datetime.datetime(2026, 7, 4, 23, 30, tzinfo=real_datetime.UTC)
 
@@ -425,9 +425,9 @@ def test_clamp_nonnegative_cost_delta_clamps_and_logs(caplog) -> None:
     """
     import logging
 
-    from hachi.core.cost import clamp_nonnegative_cost_delta
+    from hellaco.core.cost import clamp_nonnegative_cost_delta
 
-    with caplog.at_level(logging.WARNING, logger="hachi.core.cost"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.core.cost"):
         result = clamp_nonnegative_cost_delta(-0.05, context="test-session")
 
     assert result == 0.0
@@ -436,7 +436,7 @@ def test_clamp_nonnegative_cost_delta_clamps_and_logs(caplog) -> None:
 
 def test_clamp_nonnegative_cost_delta_passes_through_positive() -> None:
     """A normal, non-negative delta is returned unchanged (no clamping, no log)."""
-    from hachi.core.cost import clamp_nonnegative_cost_delta
+    from hellaco.core.cost import clamp_nonnegative_cost_delta
 
     assert clamp_nonnegative_cost_delta(0.5, context="test-session") == 0.5
     assert clamp_nonnegative_cost_delta(0.0, context="test-session") == 0.0

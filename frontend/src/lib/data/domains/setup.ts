@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — setup / onboarding domain
+// Hellaco Web App — setup / onboarding domain
 //
 // Endpoints:
 //   GET  /setup        → { state: OnboardingState, needs_setup: boolean, environment: object }
@@ -20,7 +20,7 @@ import type { SafetyLevel } from "../types";
 
 // ---- gateway shapes (mirror Python dataclasses exactly) ----
 
-/** OnboardingState from hachi.core.onboarding */
+/** OnboardingState from hellaco.core.onboarding */
 interface GatewayOnboardingState {
   setup_version?: number;
   selected_tier?: string | null;
@@ -239,7 +239,7 @@ export type KeyValidationResult =
  *   2. If format passes, POST to /config/provider/validate for a real round-trip.
  *
  * The gateway endpoint (POST /config/provider/validate) is implemented server-side
- * in src/hachi/gateway/fastapi_app.py (post_provider_validate → control_plane.validate_provider).
+ * in src/hellaco/gateway/fastapi_app.py (post_provider_validate → control_plane.validate_provider).
  * It may return HTTP 503 if the validate_provider handler was not injected at gateway
  * startup, in which case we surface a network-error rather than claiming the key is valid.
  *
@@ -354,7 +354,7 @@ export async function applyProviderKey(input: {
 
 export type WizardTier = "lightning" | "recommended" | "enhanced" | "power";
 
-// Mirror of hachi.core.onboarding.TIER_STEP_PLANS. The gateway appends these to
+// Mirror of hellaco.core.onboarding.TIER_STEP_PLANS. The gateway appends these to
 // completed_steps and records selected_tier = tier; enhanced/power flip
 // show_integrations on so the integrations step + connectors become available.
 const TIER_STEP_PLANS: Record<WizardTier, string[]> = {
@@ -397,6 +397,6 @@ export async function setTierLive(tier: WizardTier): Promise<void> {
   } catch {
     // Roll back the optimistic tier change — a silently-failed apply must not look saved.
     store.hydrate({ setup: { ...store.setup, tier: previousTier } });
-    store.showToast("Could not update setup tier — is Hachi running?", "blocked");
+    store.showToast("Could not update setup tier — is Hellaco running?", "blocked");
   }
 }

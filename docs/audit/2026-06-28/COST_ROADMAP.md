@@ -4,7 +4,7 @@ Prioritized backlog of what was **not** done in this pass (by ROI ÷ risk), plus
 
 ## Industry benchmarks (Phase 6) — what others do for the same problems
 
-| Technique | Who | Claimed reduction | Status in Hachi |
+| Technique | Who | Claimed reduction | Status in Hellaco |
 |---|---|---|---|
 | Explicit prefix caching (`cache_control`) | Anthropic | ~90% on cached input, ~85% latency | **Done** (Anthropic path) |
 | Automatic prefix caching | OpenAI | ~50% on cached prefix | **Now visible + correctly priced + not defeated by prompt order** (this audit) |
@@ -15,7 +15,7 @@ Prioritized backlog of what was **not** done in this pass (by ROI ÷ risk), plus
 
 ## P1 — high ROI, low risk
 
-- **R1. Pre-warm / verify OpenAI auto-cache on multi-turn.** Now that the prefix is stable (BB-29) and `cached_tokens` is parsed (BB-28), measure real cache_hit_rate across a 5-turn session and confirm OpenAI returns `cached_tokens > 0` on turn 2+. If the prefix is < ~1024 tokens it won't cache — but Hachi's ~5K prefix is well above that. *Effort: measurement only.*
+- **R1. Pre-warm / verify OpenAI auto-cache on multi-turn.** Now that the prefix is stable (BB-29) and `cached_tokens` is parsed (BB-28), measure real cache_hit_rate across a 5-turn session and confirm OpenAI returns `cached_tokens > 0` on turn 2+. If the prefix is < ~1024 tokens it won't cache — but Hellaco's ~5K prefix is well above that. *Effort: measurement only.*
 - **R2. Surface `cache_metrics` + `cost.routing_warning` in the web UI spend widget.** The data now flows as runtime events; the frontend spend section should render the per-request cache hit-rate and the routing-cost warning banner. *Effort: small FE change; no backend work.*
 - **R3. Weekly cost regression test (Phase 7C).** A CI test that fails if the token count for a fixed set of ~10 standard queries grows > 10% between PRs. Guards the `_CORE_TOOL_NAMES` budget and brain.og size from silent creep (the existing `test_core_tool_set_size_guard` is a start). *Effort: small.*
 
@@ -29,7 +29,7 @@ Prioritized backlog of what was **not** done in this pass (by ROI ÷ risk), plus
 ## P3 — needs a decision / dependency
 
 - **R8. Response cache for identical (prompt → answer) within a TTL.** Deferred this pass to avoid a new dependency (e.g. Redis). A stdlib-only in-process LRU+TTL is viable for single-tenant. *Decision needed: scope + eviction; flagged, not built.*
-- **R9. Per-request cost budget with mid-turn context trimming (Phase 7A).** Hard per-turn budget that trims context to fit before calling the LLM. Hachi already has per-turn/session/daily caps that *stop* a turn; trimming-to-fit is the next step. *Risk: behaviour change.*
+- **R9. Per-request cost budget with mid-turn context trimming (Phase 7A).** Hard per-turn budget that trims context to fit before calling the LLM. Hellaco already has per-turn/session/daily caps that *stop* a turn; trimming-to-fit is the next step. *Risk: behaviour change.*
 - **R10. Cost attribution by feature/tag (Phase 7B).** Tag every LLM call with the feature that triggered it (chat / extraction / titling / compaction) for "which feature costs most" analytics. The per-model attribution already exists; add a feature dimension.
 
 ## Governance notes

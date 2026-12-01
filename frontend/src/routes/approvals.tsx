@@ -8,14 +8,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useStore } from "../lib/store/store";
 import { useCountdown } from "../lib/hooks/useCountdown";
 import { Icon } from "../components/icons/Icon";
-import { HachiMark } from "../components/brand/HachiMark";
+import { HellacoMark } from "../components/brand/HellacoMark";
 import { LeashPrompt } from "../components/brand/LeashPrompt";
 import type { Approval, HistoryItem, AuditEntry } from "../lib/data/types";
 import { fmtRelative } from "../lib/ui/format";
 import { PendingCard } from "../components/ui/PendingCard";
 
 // localStorage key for dismissing the "What is the leash?" info band
-const LEASH_INFO_KEY = "hachi.leash-info-dismissed";
+const LEASH_INFO_KEY = "hellaco.leash-info-dismissed";
 import {
   loadApprovals,
   approve,
@@ -53,15 +53,15 @@ function LeashInfoBand() {
         alignItems: "flex-start",
         gap: 12,
         padding: "13px 16px",
-        background: "var(--hachi-trust-tint)",
-        border: "0.5px solid var(--hachi-line)",
+        background: "var(--hellaco-trust-tint)",
+        border: "0.5px solid var(--hellaco-line)",
         borderRadius: 12,
         marginBottom: 4,
       }}
     >
       <span
         style={{
-          color: "var(--hachi-trust)",
+          color: "var(--hellaco-trust)",
           display: "inline-flex",
           flexShrink: 0,
           marginTop: 2,
@@ -75,16 +75,16 @@ function LeashInfoBand() {
             fontFamily: "var(--font-body)",
             fontWeight: 500,
             fontSize: 13,
-            color: "var(--hachi-ink)",
+            color: "var(--hellaco-ink)",
             marginBottom: 3,
           }}
         >
           What is the leash?
         </div>
-        <div style={{ fontSize: 13, color: "var(--hachi-muted)", lineHeight: "20px" }}>
-          The leash is how you stay in control — before Hachi runs anything risky or
+        <div style={{ fontSize: 13, color: "var(--hellaco-muted)", lineHeight: "20px" }}>
+          The leash is how you stay in control — before Hellaco runs anything risky or
           irreversible, it pauses here and asks. You decide: allow once, always allow,
-          or decline. Hachi never acts without your say-so on gated actions.
+          or decline. Hellaco never acts without your say-so on gated actions.
         </div>
       </div>
       <button
@@ -95,7 +95,7 @@ function LeashInfoBand() {
           flexShrink: 0,
           border: "none",
           background: "transparent",
-          color: "var(--hachi-muted)",
+          color: "var(--hellaco-muted)",
           cursor: "pointer",
           padding: "2px 4px",
           display: "inline-flex",
@@ -120,21 +120,21 @@ function riskMeta(r: string): {
   const map: Record<string, { label: string; fg: string; bg: string; cd: string }> = {
     low: {
       label: "low risk",
-      fg: "var(--hachi-success-fg)",
-      bg: "var(--hachi-success-tint)",
-      cd: "var(--hachi-success)",
+      fg: "var(--hellaco-success-fg)",
+      bg: "var(--hellaco-success-tint)",
+      cd: "var(--hellaco-success)",
     },
     medium: {
       label: "needs care",
-      fg: "var(--hachi-working-fg)",
-      bg: "var(--hachi-working-tint)",
-      cd: "var(--hachi-working)",
+      fg: "var(--hellaco-working-fg)",
+      bg: "var(--hellaco-working-tint)",
+      cd: "var(--hellaco-working)",
     },
     high: {
       label: "high risk",
-      fg: "var(--hachi-danger-fg)",
-      bg: "var(--hachi-danger-tint)",
-      cd: "var(--hachi-danger)",
+      fg: "var(--hellaco-danger-fg)",
+      bg: "var(--hellaco-danger-tint)",
+      cd: "var(--hellaco-danger)",
     },
   };
   return map[r] ?? map.medium;
@@ -142,10 +142,10 @@ function riskMeta(r: string): {
 
 // ---- audit decision color map ----
 const auditDColor: Record<string, string> = {
-  allowed: "var(--hachi-success)",
-  "allowed once": "var(--hachi-trust)",
-  declined: "var(--hachi-danger)",
-  automatic: "var(--hachi-muted)",
+  allowed: "var(--hellaco-success)",
+  "allowed once": "var(--hellaco-trust)",
+  declined: "var(--hellaco-danger)",
+  automatic: "var(--hellaco-muted)",
 };
 
 // ---- unchecked actions per safety level ----
@@ -240,7 +240,7 @@ function HistoryRow({ item }: { item: HistoryItem }) {
         alignItems: "center",
         gap: 12,
         padding: "13px 16px",
-        borderBottom: "0.5px solid var(--hachi-line)",
+        borderBottom: "0.5px solid var(--hellaco-line)",
       }}
     >
       <span style={{ color: item.color, display: "inline-flex" }}>
@@ -251,7 +251,7 @@ function HistoryRow({ item }: { item: HistoryItem }) {
         <div
           style={{
             fontSize: 12,
-            color: "var(--hachi-muted)",
+            color: "var(--hellaco-muted)",
             marginTop: 2,
           }}
         >
@@ -266,7 +266,7 @@ function HistoryRow({ item }: { item: HistoryItem }) {
 // AuditRow (operator-only)
 // ============================================================
 function AuditRow({ entry }: { entry: AuditEntry }) {
-  const dColor = auditDColor[entry.decision] ?? "var(--hachi-muted)";
+  const dColor = auditDColor[entry.decision] ?? "var(--hellaco-muted)";
   return (
     <div
       role="row"
@@ -275,7 +275,7 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         alignItems: "center",
         gap: 13,
         padding: "11px 16px",
-        borderBottom: "0.5px solid var(--hachi-line)",
+        borderBottom: "0.5px solid var(--hellaco-line)",
         fontSize: 13,
       }}
     >
@@ -285,7 +285,7 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         style={{
           fontFamily: "var(--font-mono)",
           fontSize: 12,
-          color: "var(--hachi-muted)",
+          color: "var(--hellaco-muted)",
           flexShrink: 0,
         }}
       >
@@ -295,7 +295,7 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         role="cell"
         aria-label={`Operation: ${entry.op}`}
         style={{
-          color: "var(--hachi-ink)",
+          color: "var(--hellaco-ink)",
           minWidth: 110,
           flexShrink: 0,
         }}
@@ -308,7 +308,7 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         style={{
           fontFamily: "var(--font-mono)",
           fontSize: 12,
-          color: "var(--hachi-muted)",
+          color: "var(--hellaco-muted)",
           flex: 1,
           minWidth: 0,
           overflow: "hidden",
@@ -323,7 +323,7 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         aria-label={`Policy: ${entry.policy}`}
         style={{
           fontSize: 12,
-          color: "var(--hachi-muted)",
+          color: "var(--hellaco-muted)",
           flexShrink: 0,
         }}
       >
@@ -399,7 +399,7 @@ function Approvals() {
     >
       {/* Header */}
       <div
-        className="hachi-approvals-header"
+        className="hellaco-approvals-header"
         style={{
           display: "flex",
           alignItems: "center",
@@ -407,7 +407,7 @@ function Approvals() {
           padding: "0 32px",
           height: 68,
           flexShrink: 0,
-          borderBottom: "0.5px solid var(--hachi-line)",
+          borderBottom: "0.5px solid var(--hellaco-line)",
         }}
       >
         <h1
@@ -423,22 +423,22 @@ function Approvals() {
         >
           The leash
         </h1>
-        <span style={{ fontSize: 13, color: "var(--hachi-muted)" }}>
+        <span style={{ fontSize: 13, color: "var(--hellaco-muted)" }}>
           you hold it · {pendingCountStr} waiting
         </span>
         <div style={{ flex: 1 }} />
         {manyPending && (
           <button
             type="button"
-            className="hachi-cancel-btn"
+            className="hellaco-cancel-btn"
             onClick={() => { void declineAllMutation(); }}
             style={{
               height: 36,
               padding: "0 14px",
               borderRadius: 10,
-              border: "1px solid var(--hachi-trust)",
+              border: "1px solid var(--hellaco-trust)",
               background: "transparent",
-              color: "var(--hachi-trust)",
+              color: "var(--hellaco-trust)",
               font: "500 13px var(--font-body)",
               cursor: "pointer",
               transition: "background var(--dur-fast) var(--ease)",
@@ -451,7 +451,7 @@ function Approvals() {
 
       {/* Scrollable content */}
       <div
-        className="hachi-scroll hachi-approvals-body"
+        className="hellaco-scroll hellaco-approvals-body"
         style={{ flex: 1, overflow: "auto", padding: "28px 32px 64px" }}
       >
         <div
@@ -493,12 +493,12 @@ function Approvals() {
                 textAlign: "center",
                 gap: 14,
                 padding: "40px 0",
-                background: "var(--hachi-surface)",
-                border: "0.5px solid var(--hachi-line)",
+                background: "var(--hellaco-surface)",
+                border: "0.5px solid var(--hellaco-line)",
                 borderRadius: 16,
               }}
             >
-              <HachiMark size={48} />
+              <HellacoMark size={48} />
               <div
                 style={{
                   fontFamily: "var(--font-display)",
@@ -508,8 +508,8 @@ function Approvals() {
               >
                 Nothing pending
               </div>
-              <div style={{ fontSize: 14, color: "var(--hachi-muted)" }}>
-                Hachi is on watch. It will ask here before doing anything risky.
+              <div style={{ fontSize: 14, color: "var(--hellaco-muted)" }}>
+                Hellaco is on watch. It will ask here before doing anything risky.
               </div>
             </div>
           ) : null}
@@ -528,18 +528,18 @@ function Approvals() {
             </h2>
             <div
               style={{
-                background: "var(--hachi-surface)",
-                border: "0.5px solid var(--hachi-line)",
+                background: "var(--hellaco-surface)",
+                border: "0.5px solid var(--hellaco-line)",
                 borderRadius: 16,
                 padding: 18,
                 fontSize: 13,
-                color: "var(--hachi-muted)",
+                color: "var(--hellaco-muted)",
               }}
             >
               <div
                 style={{
                   marginBottom: 10,
-                  color: "var(--hachi-ink)",
+                  color: "var(--hellaco-ink)",
                 }}
               >
                 Typical for the <strong>{safety}</strong> level — these run without asking.
@@ -556,7 +556,7 @@ function Approvals() {
                 >
                   <span
                     style={{
-                      color: "var(--hachi-success)",
+                      color: "var(--hellaco-success)",
                       display: "inline-flex",
                     }}
                   >
@@ -583,8 +583,8 @@ function Approvals() {
             </h2>
             <div
               style={{
-                background: "var(--hachi-surface)",
-                border: "0.5px solid var(--hachi-line)",
+                background: "var(--hellaco-surface)",
+                border: "0.5px solid var(--hellaco-line)",
                 borderRadius: 16,
                 overflow: "hidden",
               }}
@@ -598,7 +598,7 @@ function Approvals() {
                   style={{
                     padding: "24px 20px",
                     fontSize: 13.5,
-                    color: "var(--hachi-muted)",
+                    color: "var(--hellaco-muted)",
                     textAlign: "center",
                   }}
                 >
@@ -633,8 +633,8 @@ function Approvals() {
                   style={{
                     fontSize: 11,
                     fontWeight: 500,
-                    color: "var(--hachi-trust)",
-                    background: "var(--hachi-trust-tint)",
+                    color: "var(--hellaco-trust)",
+                    background: "var(--hellaco-trust-tint)",
                     padding: "3px 9px",
                     borderRadius: 999,
                   }}
@@ -646,8 +646,8 @@ function Approvals() {
                 role="table"
                 aria-label="Permission audit log"
                 style={{
-                  background: "var(--hachi-surface)",
-                  border: "0.5px solid var(--hachi-line)",
+                  background: "var(--hellaco-surface)",
+                  border: "0.5px solid var(--hellaco-line)",
                   borderRadius: 16,
                   overflow: "hidden",
                 }}
@@ -669,13 +669,13 @@ function GoSettingsLink({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className="hachi-go-settings-link"
+      className="hellaco-go-settings-link"
       onClick={onClick}
       style={{
         marginTop: 8,
         border: "none",
         background: "transparent",
-        color: "var(--hachi-trust)",
+        color: "var(--hellaco-trust)",
         font: "500 13px var(--font-body)",
         cursor: "pointer",
         padding: 0,

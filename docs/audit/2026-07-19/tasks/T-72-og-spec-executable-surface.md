@@ -111,7 +111,7 @@ The spec documents **20** distinct `::` tokens:
 `grep -n "role=" docs/reference/objectgraph-spec.md` returns exactly two hits — `:731` and
 `:736` — and both are the Python kwarg `agent_role="orchestrator"` in a code sample, not the
 `.og` node attribute. The real syntax, from a shipped skill
-(`src/hachi/default_skills/general/currency.og:11`):
+(`src/hellaco/default_skills/general/currency.og:11`):
 
 ```
 ::node[core_currency]
@@ -128,7 +128,7 @@ description=Converts fiat currency using real-time European Central Bank rates. 
 So the *entire node-role concept* is undocumented, and a fourth value —
 `role=native_integration`, recognised at `og_engine/engine.py:260`
 (`_SKILL_ROLES = frozenset({"skill", "native_integration"})`) and used throughout
-`src/hachi/default_skills/core_integrations.og` — is undocumented too.
+`src/hellaco/default_skills/core_integrations.og` — is undocumented too.
 
 **The eight bare `mcp` hits in the spec are about something else.** `:54`, `:1322`, `:1324`,
 `:1327`, `:1328`, `:1436`, `:1449`, `:1675` all concern *exporting the OG engine as an MCP
@@ -156,19 +156,19 @@ all from a format whose specification says none of that is possible.
 ### 3.5 `::api` is already load-bearing for first-party skills — 10 of 36 shipped `.og` files
 
 ```
-src/hachi/default_skills/general/currency.og:14        ::api[convert_currency]
-src/hachi/default_skills/general/dictionary.og:14      ::api[lookup_word]
-src/hachi/default_skills/general/finance.og:15         ::api[fetch_crypto_price]
-src/hachi/default_skills/general/flight_radar.og:14    ::api[fetch_local_airspace]
-src/hachi/default_skills/general/math_engine.og:14     ::api[evaluate_math]
-src/hachi/default_skills/general/network.og:14         ::api[lookup_ip]
-src/hachi/default_skills/general/translator.og:14      ::api[translate_text]
-src/hachi/default_skills/general/weather.og:14         ::api[fetch_weather]
-src/hachi/default_skills/general/wiki.og:14            ::api[fetch_wiki_summary]
-src/hachi/default_skills/technical/github.og:15        ::api[create_github_issue]
+src/hellaco/default_skills/general/currency.og:14        ::api[convert_currency]
+src/hellaco/default_skills/general/dictionary.og:14      ::api[lookup_word]
+src/hellaco/default_skills/general/finance.og:15         ::api[fetch_crypto_price]
+src/hellaco/default_skills/general/flight_radar.og:14    ::api[fetch_local_airspace]
+src/hellaco/default_skills/general/math_engine.og:14     ::api[evaluate_math]
+src/hellaco/default_skills/general/network.og:14         ::api[lookup_ip]
+src/hellaco/default_skills/general/translator.og:14      ::api[translate_text]
+src/hellaco/default_skills/general/weather.og:14         ::api[fetch_weather]
+src/hellaco/default_skills/general/wiki.og:14            ::api[fetch_wiki_summary]
+src/hellaco/default_skills/technical/github.og:15        ::api[create_github_issue]
 ```
 
-**This constrains the decision.** `::api` cannot simply be "internal": it is how Hachi's own
+**This constrains the decision.** `::api` cannot simply be "internal": it is how Hellaco's own
 bundled skills declare REST tools, and a spec that omits it is describing a different format
 from the one that ships. No shipped `.og` currently uses `role=env`, `role=integration`, or
 `role=mcp` — those three are runtime-only capabilities with no first-party example, which is
@@ -190,10 +190,10 @@ done
 grep -oE '::[a-z_]+' "$SPEC" | sort -u
 
 # What the parser actually handles.
-rg -o 'block_type == "[a-z_]+"' src/hachi/og_engine/parser.py | sed 's/.*== //' | sort -u
+rg -o 'block_type == "[a-z_]+"' src/hellaco/og_engine/parser.py | sed 's/.*== //' | sort -u
 
 # The live boot paths.
-rg -n 'get_nodes_by_role\("(mcp|env|integration)"\)' src/hachi/gateway/orchestrator.py
+rg -n 'get_nodes_by_role\("(mcp|env|integration)"\)' src/hellaco/gateway/orchestrator.py
 
 # First-party dependence on ::api.
 rg -c '::api' --glob '*.og' src/ | wc -l
@@ -204,7 +204,7 @@ present in the second set and absent from the first; three live `get_nodes_by_ro
 scans; 10 shipped skills using `::api`.
 
 **You should see after the fix:** every one of the six greps returns a non-zero count in the
-spec (option A), **or** `scripts/lint_skills.py` rejects them outside `src/hachi/default_skills/`
+spec (option A), **or** `scripts/lint_skills.py` rejects them outside `src/hellaco/default_skills/`
 and the spec says so explicitly (option B). Not silence.
 
 ## 5. What "fixed" looks like
@@ -242,15 +242,15 @@ and the spec says so explicitly (option B). Not silence.
 > Add a short spec section stating the tags exist, are **reserved for bundled skills**, and
 > are not part of the portable format. Enforce it in `scripts/lint_skills.py` (already a
 > blocking preflight step, `scripts/preflight.py:81`): reject `::api`/`::tool`/`::config` and
-> `role=env|integration|mcp` in any `.og` outside `src/hachi/default_skills/`.
+> `role=env|integration|mcp` in any `.og` outside `src/hellaco/default_skills/`.
 >
 > *For:* smallest compatibility commitment; shrinks the untrusted-pack attack surface to
 > roughly nothing; mechanically enforced rather than advisory; reversible — you can promote
 > to public later, which you cannot undo the other way.
 > *Against:* it is a real capability reduction for pack authors, and it is an awkward
-> position to publish ("Hachi's own skills use a tag yours may not"). It also does nothing for
+> position to publish ("Hellaco's own skills use a tag yours may not"). It also does nothing for
 > the 10 first-party skills' *documentation* debt — the spec still would not describe the
-> format Hachi ships.
+> format Hellaco ships.
 >
 > ---
 >
@@ -329,7 +329,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "docs" / "reference" / "objectgraph-spec.md"
-PARSER = ROOT / "src" / "hachi" / "og_engine" / "parser.py"
+PARSER = ROOT / "src" / "hellaco" / "og_engine" / "parser.py"
 
 
 def test_spec_documents_every_parser_block_type() -> None:
@@ -372,7 +372,7 @@ def test_spec_documents_every_executable_node_role() -> None:
 - [ ] Each documented tag has a worked example taken from a real shipped `.og`, not invented.
 - [ ] A security note states plainly what an installed `.og` can do at boot, anchored to `gateway/orchestrator.py:2026`, `:2822`, `:2825`.
 - [ ] It cross-links [T-56](T-56-pack-consent-every-install-path.md) and [T-58](T-58-declarative-integrations-consolidation.md).
-- [ ] If option B applies: `scripts/lint_skills.py` rejects the reserved tags outside `src/hachi/default_skills/`, **and** all 36 shipped `.og` files still lint clean.
+- [ ] If option B applies: `scripts/lint_skills.py` rejects the reserved tags outside `src/hellaco/default_skills/`, **and** all 36 shipped `.og` files still lint clean.
 - [ ] `uv run python scripts/lint_skills.py` passes.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
@@ -462,7 +462,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
   author to hit it experiences a security control as a parser bug.
 - **`scripts/lint_skills.py` is BLOCKING in preflight** (`scripts/preflight.py:81`). A new
   rule that false-positives on any of the 36 shipped `.og` files turns the gate red for
-  everyone. Run it against `src/hachi/default_skills/` and `src/hachi/packs/` before you
+  everyone. Run it against `src/hellaco/default_skills/` and `src/hellaco/packs/` before you
   commit.
 - **`tests/test_p5_01_conformance.py:19` resolves `Path(__file__).parent.parent / "spec"`** —
   the repo-root `spec/` directory, *not* `docs/reference/`. Do not assume the fixture you

@@ -1,4 +1,4 @@
-"""Tests for hachi.gateway.provider_admin — multi-provider config vertical.
+"""Tests for hellaco.gateway.provider_admin — multi-provider config vertical.
 
 Covers:
   - add/list/remove provider round-trips (monkeypatched config path)
@@ -17,8 +17,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hachi.core.settings import ProviderSettings, ResolvedConfig
-from hachi.gateway.provider_admin import (
+from hellaco.core.settings import ProviderSettings, ResolvedConfig
+from hellaco.gateway.provider_admin import (
     CAPABILITY_ORDER,
     add_or_update_provider,
     get_routing,
@@ -54,8 +54,8 @@ def _patch_config(config: ResolvedConfig):
         written.append(cfg)
         return Path("/tmp/fake-settings.toml")
 
-    ctx_load = patch("hachi.gateway.provider_admin.load_effective_config", side_effect=_fake_load)
-    ctx_write = patch("hachi.gateway.provider_admin.write_global_config", side_effect=_fake_write)
+    ctx_load = patch("hellaco.gateway.provider_admin.load_effective_config", side_effect=_fake_load)
+    ctx_write = patch("hellaco.gateway.provider_admin.write_global_config", side_effect=_fake_write)
     return ctx_load, ctx_write, written
 
 
@@ -107,8 +107,8 @@ class TestAddOrUpdateProvider:
         with (
             ctx_load,
             ctx_write,
-            patch("hachi.gateway.provider_admin.CredentialVault"),
-            patch("hachi.gateway.provider_admin.create_default_secret_store"),
+            patch("hellaco.gateway.provider_admin.CredentialVault"),
+            patch("hellaco.gateway.provider_admin.create_default_secret_store"),
         ):
             result = add_or_update_provider(
                 "my-groq",
@@ -126,8 +126,8 @@ class TestAddOrUpdateProvider:
         with (
             ctx_load,
             ctx_write,
-            patch("hachi.gateway.provider_admin.CredentialVault"),
-            patch("hachi.gateway.provider_admin.create_default_secret_store"),
+            patch("hellaco.gateway.provider_admin.CredentialVault"),
+            patch("hellaco.gateway.provider_admin.create_default_secret_store"),
         ):
             result = add_or_update_provider(
                 "or1",
@@ -139,7 +139,7 @@ class TestAddOrUpdateProvider:
         """Every ProviderKind must be accepted by add_or_update_provider."""
         from typing import get_args
 
-        from hachi.core.settings import ProviderKind
+        from hellaco.core.settings import ProviderKind
 
         for kind in get_args(ProviderKind):
             cfg = _make_config()
@@ -147,8 +147,8 @@ class TestAddOrUpdateProvider:
             with (
                 ctx_load,
                 ctx_write,
-                patch("hachi.gateway.provider_admin.CredentialVault"),
-                patch("hachi.gateway.provider_admin.create_default_secret_store"),
+                patch("hellaco.gateway.provider_admin.CredentialVault"),
+                patch("hellaco.gateway.provider_admin.create_default_secret_store"),
             ):
                 result = add_or_update_provider(
                     f"test-{kind}",
@@ -178,8 +178,8 @@ class TestAddOrUpdateProvider:
         with (
             ctx_load,
             ctx_write,
-            patch("hachi.gateway.provider_admin.CredentialVault", mock_vault_cls),
-            patch("hachi.gateway.provider_admin.create_default_secret_store"),
+            patch("hellaco.gateway.provider_admin.CredentialVault", mock_vault_cls),
+            patch("hellaco.gateway.provider_admin.create_default_secret_store"),
             patch.dict(os.environ, {}, clear=False),
         ):
             add_or_update_provider(
@@ -198,8 +198,8 @@ class TestAddOrUpdateProvider:
         with (
             ctx_load,
             ctx_write,
-            patch("hachi.gateway.provider_admin.CredentialVault"),
-            patch("hachi.gateway.provider_admin.create_default_secret_store"),
+            patch("hellaco.gateway.provider_admin.CredentialVault"),
+            patch("hellaco.gateway.provider_admin.create_default_secret_store"),
         ):
             result = add_or_update_provider(
                 "__primary__",
@@ -215,8 +215,8 @@ class TestAddOrUpdateProvider:
         with (
             ctx_load,
             ctx_write,
-            patch("hachi.gateway.provider_admin.CredentialVault"),
-            patch("hachi.gateway.provider_admin.create_default_secret_store"),
+            patch("hellaco.gateway.provider_admin.CredentialVault"),
+            patch("hellaco.gateway.provider_admin.create_default_secret_store"),
         ):
             result = add_or_update_provider(
                 "local-llm",
@@ -242,8 +242,8 @@ class TestRemoveProvider:
         with (
             ctx_load,
             ctx_write,
-            patch("hachi.gateway.provider_admin.CredentialVault"),
-            patch("hachi.gateway.provider_admin.create_default_secret_store"),
+            patch("hellaco.gateway.provider_admin.CredentialVault"),
+            patch("hellaco.gateway.provider_admin.create_default_secret_store"),
         ):
             result = remove_provider("my-ollama")
         assert result["ok"] is True
@@ -400,8 +400,8 @@ class TestProviderNameInjectionRejected:
             with (
                 ctx_load,
                 ctx_write,
-                patch("hachi.gateway.provider_admin.CredentialVault"),
-                patch("hachi.gateway.provider_admin.create_default_secret_store"),
+                patch("hellaco.gateway.provider_admin.CredentialVault"),
+                patch("hellaco.gateway.provider_admin.create_default_secret_store"),
             ):
                 result = add_or_update_provider(valid_name, {"kind": "anthropic", "model": "x"})
             assert result["name"] == valid_name
@@ -411,7 +411,7 @@ class TestHeadersMasked:
     """_mask_provider must mask header values, never echo them."""
 
     def test_header_values_masked(self) -> None:
-        from hachi.gateway.provider_admin import _mask_provider
+        from hellaco.gateway.provider_admin import _mask_provider
 
         ps = ProviderSettings(kind="openai-compatible", model="gpt-4o")
         ps.headers = {"Authorization": "Bearer sk-supersecret", "X-Custom": "my-value"}
@@ -420,7 +420,7 @@ class TestHeadersMasked:
         assert masked["headers"] == {"Authorization": "***", "X-Custom": "***"}
 
     def test_header_keys_preserved(self) -> None:
-        from hachi.gateway.provider_admin import _mask_provider
+        from hellaco.gateway.provider_admin import _mask_provider
 
         ps = ProviderSettings(kind="openai-compatible", model="gpt-4o")
         ps.headers = {"X-Key": "v"}
@@ -444,28 +444,28 @@ class TestNetGuard:
     """is_safe_outbound_url must block private/metadata addresses."""
 
     def test_metadata_endpoint_blocked(self) -> None:
-        from hachi.gateway._net_guard import is_safe_outbound_url
+        from hellaco.gateway._net_guard import is_safe_outbound_url
 
         # AWS/GCP/Azure metadata service
         assert is_safe_outbound_url("http://169.254.169.254/latest/meta-data") is False
 
     def test_localhost_blocked_by_default(self) -> None:
-        from hachi.gateway._net_guard import is_safe_outbound_url
+        from hellaco.gateway._net_guard import is_safe_outbound_url
 
         assert is_safe_outbound_url("http://localhost:11434") is False
 
     def test_localhost_allowed_when_allow_loopback(self) -> None:
-        from hachi.gateway._net_guard import is_safe_outbound_url
+        from hellaco.gateway._net_guard import is_safe_outbound_url
 
         assert is_safe_outbound_url("http://localhost:11434", allow_loopback=True) is True
 
     def test_file_scheme_blocked(self) -> None:
-        from hachi.gateway._net_guard import is_safe_outbound_url
+        from hellaco.gateway._net_guard import is_safe_outbound_url
 
         assert is_safe_outbound_url("file:///etc/passwd") is False
 
     def test_public_url_allowed(self) -> None:
-        from hachi.gateway._net_guard import is_safe_outbound_url
+        from hellaco.gateway._net_guard import is_safe_outbound_url
 
         # api.openai.com is a real public endpoint; test may need network
         # Skip gracefully if DNS is unavailable in the test environment
@@ -485,8 +485,8 @@ class TestNetGuard:
         with (
             ctx_load,
             ctx_write,
-            patch("hachi.gateway.provider_admin.CredentialVault"),
-            patch("hachi.gateway.provider_admin.create_default_secret_store"),
+            patch("hellaco.gateway.provider_admin.CredentialVault"),
+            patch("hellaco.gateway.provider_admin.create_default_secret_store"),
             patch.dict(os.environ, {}, clear=False),
         ):
             add_or_update_provider(

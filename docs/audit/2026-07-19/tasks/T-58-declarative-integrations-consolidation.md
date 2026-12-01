@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week |
 | **Difficulty** | High (needs design judgement — read §5 and §9) |
-| **Files you will touch** | `src/hachi/core/integrations.py`, `src/hachi/gateway/orchestrator.py`, `src/hachi/core/rest_adapter.py`, `tests/test_integration_runtime_credentials.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/integrations.py`, `src/hellaco/gateway/orchestrator.py`, `src/hellaco/core/rest_adapter.py`, `tests/test_integration_runtime_credentials.py` (new), `docs/bug-bank.md` |
 | **See also** | `T-72-og-spec-executable-surface.md` — `role=env` is one of the undocumented executable `.og` tags |
 
 ---
@@ -18,7 +18,7 @@
 
 Three mechanisms turn declarative `.og` content into live tools: the legacy
 `IntegrationRuntime` (`core/integrations.py`, 319 lines), the native integrations
-package (`src/hachi/integrations/`), and `UniversalRestAdapter`
+package (`src/hellaco/integrations/`), and `UniversalRestAdapter`
 (`core/rest_adapter.py`, 359 lines). All three are constructed at every session boot.
 
 The legacy one **handles credentials in plaintext**: it parses `KEY=VALUE` lines out of
@@ -59,7 +59,7 @@ reviewer could read would tell them that block is executable.
 | Mechanism | Anchor | Lines | Credentials |
 |---|---|---:|---|
 | Legacy `IntegrationRuntime` | `core/integrations.py:32` | 319 | **plaintext dict from `.og`** |
-| Native integrations | `src/hachi/integrations/` | — | `CredentialVault` / `SecretStore` |
+| Native integrations | `src/hellaco/integrations/` | — | `CredentialVault` / `SecretStore` |
 | `UniversalRestAdapter` | `core/rest_adapter.py:64` | 359 | `CredentialVault` |
 
 ### 3.2 The plaintext credential store — `core/integrations.py:39-43`
@@ -203,14 +203,14 @@ The credential handling is provable from a shell; the *consequence* needs a test
 
 ```bash
 # 1. No vault, no redaction, no secret store in the legacy runtime. Expect: no hits.
-grep -n "vault\|Vault\|secret_store\|redact" src/hachi/core/integrations.py
+grep -n "vault\|Vault\|secret_store\|redact" src/hellaco/core/integrations.py
 
 # 2. The good one has all three. Expect: many hits.
-grep -c "vault\|Vault\|redact" src/hachi/core/rest_adapter.py
+grep -c "vault\|Vault\|redact" src/hellaco/core/rest_adapter.py
 
 # 3. print() instead of logging. Expect: 5 hits, no logger.
-grep -n "print(" src/hachi/core/integrations.py
-grep -c "logging\|logger" src/hachi/core/integrations.py
+grep -n "print(" src/hellaco/core/integrations.py
+grep -c "logging\|logger" src/hellaco/core/integrations.py
 
 # 4. It is live, not dead. Expect: import + param + construction in the boot path.
 grep -rn "IntegrationRuntime" src/ --include=*.py
@@ -351,8 +351,8 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 # sketch — adapt to the repo's existing fixtures
 from __future__ import annotations
 
-from hachi.core.integrations import IntegrationRuntime
-from hachi.og_engine.parser import OGNode
+from hellaco.core.integrations import IntegrationRuntime
+from hellaco.og_engine.parser import OGNode
 
 
 def _env_node() -> OGNode:
@@ -404,17 +404,17 @@ def test_integration_runtime_emits_no_stdout(capsys) -> None:
 ## 8. Acceptance criteria
 
 - [ ] The regression test from §7 exists, and `test_role_env_node_is_not_a_credential_source` failed before the fix.
-- [ ] `grep -n "print(" src/hachi/core/integrations.py` returns **nothing**.
-- [ ] `grep -n "self._env" src/hachi/core/integrations.py` returns nothing, or only a deprecation shim that stores nothing.
+- [ ] `grep -n "print(" src/hellaco/core/integrations.py` returns **nothing**.
+- [ ] `grep -n "self._env" src/hellaco/core/integrations.py` returns nothing, or only a deprecation shim that stores nothing.
 - [ ] `_setup_smtp` resolves credentials via `CredentialVault`, and there is exactly **one** `CredentialVault(...)` construction in `gateway/orchestrator.py`.
 - [ ] A boot that encounters a `role=env` node logs an actionable migration warning naming the file — and does **not** log the values.
-- [ ] `grep -n "_setup_http" src/hachi/core/integrations.py` returns nothing (option (a)).
+- [ ] `grep -n "_setup_http" src/hellaco/core/integrations.py` returns nothing (option (a)).
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
 
 ## 9. Out of scope — do NOT
 
-- **Do not touch `src/hachi/integrations/` (the native package).** It is the third
+- **Do not touch `src/hellaco/integrations/` (the native package).** It is the third
   mechanism named in CF-14 and it is the adjacent thing you will drift into — it is
   also the *correct* one, already on the vault, and it is where the OAuth consolidation
   lands ([T-57](T-57-oauth-consolidation.md)). Two people editing that package in the
@@ -461,7 +461,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ### BB-N — `.og` files were a plaintext credential source for the legacy IntegrationRuntime
 
 - **Symptom:** A `role=env` node's `::dense` block could carry `GMAIL_APP_PASSWORD=…` in cleartext; `boot_agent` loaded every `.og` under the skills dir (including pack-installed ones) and passed the value to `smtplib.login()`. Setup failures printed to stdout, corrupting the Textual render and escaping the logging config.
-- **Root cause:** `core/integrations.py` predates the credential vault. `IntegrationRuntime.load_env_node` parsed KEY=VALUE into `self._env: dict[str, str]  # Flat key-value credential store`, `get_credential` returned it raw, and `_setup_smtp` consumed it directly. `grep -n "vault|secret_store|redact" src/hachi/core/integrations.py` returned nothing — while the sibling `UniversalRestAdapter` in the same layer resolved secrets from `CredentialVault` at request time and redacted outbound params.
+- **Root cause:** `core/integrations.py` predates the credential vault. `IntegrationRuntime.load_env_node` parsed KEY=VALUE into `self._env: dict[str, str]  # Flat key-value credential store`, `get_credential` returned it raw, and `_setup_smtp` consumed it directly. `grep -n "vault|secret_store|redact" src/hellaco/core/integrations.py` returned nothing — while the sibling `UniversalRestAdapter` in the same layer resolved secrets from `CredentialVault` at request time and redacted outbound params.
 - **Fix:** `role=env` is no longer a credential source (deprecated no-op + migration warning naming the file, never the values); SMTP credentials resolve through `CredentialVault`; `type=http` integrations route to `UniversalRestAdapter`; all five `print()` sites became logger calls.
 - **Avoid:** when a newer subsystem in the same layer already solves a cross-cutting concern (secrets, redaction, logging), an older sibling that solves it differently is a *defect*, not a style difference. Grep the old module for the new module's safety primitives before assuming parity.
 - **Locked by:** `tests/test_integration_runtime_credentials.py` — `test_role_env_node_is_not_a_credential_source`
@@ -482,9 +482,9 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   "Used by the IntegrationRuntime to find 'env' and 'integration' nodes". If you delete
   the runtime entirely, check whether anything else calls it before removing the method.
 - **Import layering:** `pyproject.toml` `[tool.importlinter]` blocks
-  `hachi.core` → `hachi.gateway`. `core/integrations.py` may import
-  `hachi.core.credential_vault` (that is how `core/rest_adapter.py:17` does it). Do not
-  reach for anything in `hachi.gateway` from inside `core/integrations.py`.
+  `hellaco.core` → `hellaco.gateway`. `core/integrations.py` may import
+  `hellaco.core.credential_vault` (that is how `core/rest_adapter.py:17` does it). Do not
+  reach for anything in `hellaco.gateway` from inside `core/integrations.py`.
 - **`capsys` and the TUI.** If `test_integration_runtime_emits_no_stdout` passes
   trivially, check you are actually reaching the `print` — `setup_integration` returns
   early on an unknown type *after* printing (`:100-104`), which is the branch the test

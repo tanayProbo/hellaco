@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("opentelemetry")
 
-import hachi.core.tracing as _tracing  # noqa: E402
+import hellaco.core.tracing as _tracing  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -46,7 +46,7 @@ def test_setup_from_config_otlp_without_sdk_logs_warning(caplog):
 
     import logging
 
-    with caplog.at_level(logging.WARNING, logger="hachi.core.tracing"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.core.tracing"):
         ok = _tracing.setup_from_config("otlp", endpoint="http://localhost:4318/v1/traces")
     assert ok is False
     assert "opentelemetry-exporter-otlp" in caplog.text
@@ -73,7 +73,7 @@ def test_setup_from_config_otlp_with_sdk(monkeypatch):
 def test_setup_from_config_unknown_kind_returns_false(caplog):
     import logging
 
-    with caplog.at_level(logging.WARNING, logger="hachi.core.tracing"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.core.tracing"):
         ok = _tracing.setup_from_config("prometheus")
     assert ok is False
     assert "prometheus" in caplog.text
@@ -114,7 +114,7 @@ def test_configure_from_env_off_by_default():
 
 
 def test_configure_from_env_enabled(monkeypatch):
-    monkeypatch.setenv("HACHI_TRACING", "true")
+    monkeypatch.setenv("HELLACO_TRACING", "true")
     result = _tracing.configure_from_env()
     assert result is True
     assert _tracing.is_active()

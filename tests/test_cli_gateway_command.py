@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from typer.testing import CliRunner
 
-from hachi.cli.main import _apply_quick_setup_if_needed, app
+from hellaco.cli.main import _apply_quick_setup_if_needed, app
 
 runner = CliRunner()
 
@@ -37,12 +37,12 @@ def test_gateway_command_starts_and_stops_server(monkeypatch) -> None:
     def _raise_interrupt() -> None:
         raise KeyboardInterrupt()
 
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._apply_quick_setup_if_needed", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._pre_flight_check", lambda: True)
-    monkeypatch.setattr("hachi.cli.main.GatewayHTTPServer", FakeServer)
-    monkeypatch.setattr("hachi.cli.main._wait_until_interrupted", _raise_interrupt)
-    monkeypatch.setenv("HACHI_GATEWAY_API_TOKEN", "test-token")
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._apply_quick_setup_if_needed", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._pre_flight_check", lambda: True)
+    monkeypatch.setattr("hellaco.cli.main.GatewayHTTPServer", FakeServer)
+    monkeypatch.setattr("hellaco.cli.main._wait_until_interrupted", _raise_interrupt)
+    monkeypatch.setenv("HELLACO_GATEWAY_API_TOKEN", "test-token")
 
     result = runner.invoke(app, ["gateway", "--host", "0.0.0.0", "--port", "9000"])
 
@@ -69,10 +69,10 @@ def test_gateway_command_returns_error_when_server_fails(monkeypatch) -> None:
         def stop(self) -> None:
             return None
 
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._apply_quick_setup_if_needed", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._pre_flight_check", lambda: True)
-    monkeypatch.setattr("hachi.cli.main.GatewayHTTPServer", FailingServer)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._apply_quick_setup_if_needed", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._pre_flight_check", lambda: True)
+    monkeypatch.setattr("hellaco.cli.main.GatewayHTTPServer", FailingServer)
 
     result = runner.invoke(app, ["gateway", "--port", "9000"])
 
@@ -81,15 +81,15 @@ def test_gateway_command_returns_error_when_server_fails(monkeypatch) -> None:
 
 
 def test_gateway_command_requires_auth_token_for_non_loopback_host(monkeypatch) -> None:
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._apply_quick_setup_if_needed", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._pre_flight_check", lambda: True)
-    monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN", raising=False)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._apply_quick_setup_if_needed", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._pre_flight_check", lambda: True)
+    monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN", raising=False)
 
     result = runner.invoke(app, ["gateway", "--host", "0.0.0.0", "--port", "9000"])
 
     assert result.exit_code == 1
-    assert "HACHI_GATEWAY_API_TOKEN_FILE" in result.stdout
+    assert "HELLACO_GATEWAY_API_TOKEN_FILE" in result.stdout
 
 
 def test_gateway_command_reads_auth_token_from_file(monkeypatch, tmp_path: Path) -> None:
@@ -114,13 +114,13 @@ def test_gateway_command_reads_auth_token_from_file(monkeypatch, tmp_path: Path)
     def _raise_interrupt() -> None:
         raise KeyboardInterrupt()
 
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._apply_quick_setup_if_needed", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._pre_flight_check", lambda: True)
-    monkeypatch.setattr("hachi.cli.main.GatewayHTTPServer", FakeServer)
-    monkeypatch.setattr("hachi.cli.main._wait_until_interrupted", _raise_interrupt)
-    monkeypatch.delenv("HACHI_GATEWAY_API_TOKEN", raising=False)
-    monkeypatch.setenv("HACHI_GATEWAY_API_TOKEN_FILE", str(token_file))
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._apply_quick_setup_if_needed", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._pre_flight_check", lambda: True)
+    monkeypatch.setattr("hellaco.cli.main.GatewayHTTPServer", FakeServer)
+    monkeypatch.setattr("hellaco.cli.main._wait_until_interrupted", _raise_interrupt)
+    monkeypatch.delenv("HELLACO_GATEWAY_API_TOKEN", raising=False)
+    monkeypatch.setenv("HELLACO_GATEWAY_API_TOKEN_FILE", str(token_file))
 
     result = runner.invoke(app, ["gateway", "--host", "0.0.0.0", "--port", "9000"])
 
@@ -136,7 +136,7 @@ def test_gateway_command_passes_runtime_flag(monkeypatch) -> None:
         captured["port"] = port
         captured["attach_runtime"] = attach_runtime
 
-    monkeypatch.setattr("hachi.cli.main._run_gateway_http_server", _fake_run_gateway_http_server)
+    monkeypatch.setattr("hellaco.cli.main._run_gateway_http_server", _fake_run_gateway_http_server)
 
     result = runner.invoke(app, ["gateway", "--port", "8999", "--no-runtime"])
 
@@ -154,11 +154,11 @@ def test_run_command_launches_tui_in_local_mode(monkeypatch) -> None:
     def _fake_launch_cockpit(**kwargs) -> None:  # noqa: ANN003
         state["cockpit_launched"] = True
 
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._apply_quick_setup_if_needed", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._pre_flight_check", lambda: True)
-    monkeypatch.setattr("hachi.cli.main.ensure_device_permissions", lambda _console: None)
-    monkeypatch.setattr("hachi.cli.main._launch_cockpit", _fake_launch_cockpit)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._apply_quick_setup_if_needed", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._pre_flight_check", lambda: True)
+    monkeypatch.setattr("hellaco.cli.main.ensure_device_permissions", lambda _console: None)
+    monkeypatch.setattr("hellaco.cli.main._launch_cockpit", _fake_launch_cockpit)
 
     result = runner.invoke(app, ["run"])
 
@@ -172,11 +172,11 @@ def test_bare_invocation_launches_tui(monkeypatch) -> None:
     def _fake_launch_cockpit(**kwargs) -> None:  # noqa: ANN003
         state["cockpit_launched"] = True
 
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._apply_quick_setup_if_needed", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._pre_flight_check", lambda: True)
-    monkeypatch.setattr("hachi.cli.main.ensure_device_permissions", lambda _console: None)
-    monkeypatch.setattr("hachi.cli.main._launch_cockpit", _fake_launch_cockpit)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._apply_quick_setup_if_needed", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._pre_flight_check", lambda: True)
+    monkeypatch.setattr("hellaco.cli.main.ensure_device_permissions", lambda _console: None)
+    monkeypatch.setattr("hellaco.cli.main._launch_cockpit", _fake_launch_cockpit)
 
     result = runner.invoke(app, [])
 
@@ -201,12 +201,12 @@ def test_run_repl_skips_gateway_bootstrap(monkeypatch) -> None:
         state["gateway_started"] = True
         raise AssertionError("gateway should not start for --repl")
 
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._apply_quick_setup_if_needed", lambda: None)
-    monkeypatch.setattr("hachi.cli.main._pre_flight_check", lambda: True)
-    monkeypatch.setattr("hachi.cli.main.ensure_device_permissions", lambda _console: None)
-    monkeypatch.setattr("hachi.cli.main._run_repl", _fake_run_repl)
-    monkeypatch.setattr("hachi.cli.main._start_gateway_server", _fake_start_gateway_server)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._apply_quick_setup_if_needed", lambda: None)
+    monkeypatch.setattr("hellaco.cli.main._pre_flight_check", lambda: True)
+    monkeypatch.setattr("hellaco.cli.main.ensure_device_permissions", lambda _console: None)
+    monkeypatch.setattr("hellaco.cli.main._run_repl", _fake_run_repl)
+    monkeypatch.setattr("hellaco.cli.main._start_gateway_server", _fake_start_gateway_server)
 
     result = runner.invoke(app, ["run", "--repl"])
 
@@ -247,7 +247,7 @@ def test_apply_quick_setup_runs_only_when_needed(monkeypatch) -> None:
             state["apply"] += 1
             assert plan["tier"] == "lightning"
 
-    monkeypatch.setattr("hachi.cli.main.OnboardingService", FakeOnboardingService)
+    monkeypatch.setattr("hellaco.cli.main.OnboardingService", FakeOnboardingService)
     _apply_quick_setup_if_needed()
 
     assert state == {"best_provider": 1, "build": 1, "apply": 1}
@@ -275,7 +275,7 @@ def test_apply_quick_setup_skips_when_already_configured(monkeypatch) -> None:
         def apply_setup(self, plan: dict) -> None:
             state["apply"] += 1
 
-    monkeypatch.setattr("hachi.cli.main.OnboardingService", FakeOnboardingService)
+    monkeypatch.setattr("hellaco.cli.main.OnboardingService", FakeOnboardingService)
     _apply_quick_setup_if_needed()
 
     assert state == {"detect": 0, "build": 0, "apply": 0}
@@ -320,17 +320,17 @@ def test_doctor_command_reports_environment(monkeypatch, tmp_path: Path) -> None
         def healthcheck(self) -> dict[str, str]:
             return {"backend": "memory", "status": "ok"}
 
-    monkeypatch.setattr("hachi.cli.main.get_hachi_paths", lambda: fake_paths)
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_config)
-    monkeypatch.setattr("hachi.cli.main.OnboardingService", FakeOnboardingService)
+    monkeypatch.setattr("hellaco.cli.main.get_hellaco_paths", lambda: fake_paths)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_config)
+    monkeypatch.setattr("hellaco.cli.main.OnboardingService", FakeOnboardingService)
     monkeypatch.setattr(
-        "hachi.cli.main.create_default_secret_store",
+        "hellaco.cli.main.create_default_secret_store",
         lambda paths=None: FakeSecretStore(),
     )
     # Exercise the safety/limits surfacing deterministically.
-    monkeypatch.setenv("HACHI_MAX_SESSION_COST_USD", "5.0")
-    monkeypatch.setenv("HACHI_ALLOW_OUTBOUND_SECRETS", "true")
-    monkeypatch.delenv("HACHI_MAX_SESSION_TOKENS", raising=False)
+    monkeypatch.setenv("HELLACO_MAX_SESSION_COST_USD", "5.0")
+    monkeypatch.setenv("HELLACO_ALLOW_OUTBOUND_SECRETS", "true")
+    monkeypatch.delenv("HELLACO_MAX_SESSION_TOKENS", raising=False)
 
     result = runner.invoke(app, ["doctor"])
 
@@ -388,11 +388,11 @@ def test_doctor_json_is_parseable(monkeypatch, tmp_path: Path) -> None:
         def healthcheck(self) -> dict[str, str]:
             return {"backend": "memory", "status": "ok"}
 
-    monkeypatch.setattr("hachi.cli.main.get_hachi_paths", lambda: fake_paths)
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_config)
-    monkeypatch.setattr("hachi.cli.main.OnboardingService", FakeOnboardingService)
+    monkeypatch.setattr("hellaco.cli.main.get_hellaco_paths", lambda: fake_paths)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_config)
+    monkeypatch.setattr("hellaco.cli.main.OnboardingService", FakeOnboardingService)
     monkeypatch.setattr(
-        "hachi.cli.main.create_default_secret_store", lambda paths=None: FakeSecretStore()
+        "hellaco.cli.main.create_default_secret_store", lambda paths=None: FakeSecretStore()
     )
 
     # Narrow console: --json must emit via plain print() so the payload is NOT
@@ -422,13 +422,13 @@ def test_security_audit_json_reports_findings_and_exit_code(monkeypatch, tmp_pat
         def __init__(self, _permissions_file: Path) -> None:
             self._term = SimpleNamespace(allow_all=True)
 
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_config)
-    monkeypatch.setattr("hachi.cli.main.get_permissions_file", lambda: permissions_file)
-    monkeypatch.setattr("hachi.cli.main.PermissionGate", FakePermissionGate)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_config)
+    monkeypatch.setattr("hellaco.cli.main.get_permissions_file", lambda: permissions_file)
+    monkeypatch.setattr("hellaco.cli.main.PermissionGate", FakePermissionGate)
     monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
     monkeypatch.delenv("GOOGLE_CLIENT_SECRET", raising=False)
-    monkeypatch.delenv("HACHI_REST_ALLOWLIST", raising=False)
-    monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", "false")
+    monkeypatch.delenv("HELLACO_REST_ALLOWLIST", raising=False)
+    monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", "false")
 
     # Force a narrow console: --json must emit via plain print() so the payload
     # is NOT soft-wrapped to the terminal width (which would break json.loads).
@@ -465,17 +465,17 @@ def _security_audit_fixture(monkeypatch, tmp_path: Path) -> None:
         def __init__(self, _permissions_file: Path) -> None:
             self._term = SimpleNamespace(allow_all=True)
 
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_config)
-    monkeypatch.setattr("hachi.cli.main.get_permissions_file", lambda: permissions_file)
-    monkeypatch.setattr("hachi.cli.main.PermissionGate", FakePermissionGate)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_config)
+    monkeypatch.setattr("hellaco.cli.main.get_permissions_file", lambda: permissions_file)
+    monkeypatch.setattr("hellaco.cli.main.PermissionGate", FakePermissionGate)
     monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
     monkeypatch.delenv("GOOGLE_CLIENT_SECRET", raising=False)
-    monkeypatch.delenv("HACHI_REST_ALLOWLIST", raising=False)
-    # A developer machine with HACHI_SANDBOX_BACKEND=container and no Docker
+    monkeypatch.delenv("HELLACO_REST_ALLOWLIST", raising=False)
+    # A developer machine with HELLACO_SANDBOX_BACKEND=container and no Docker
     # flips the sandbox finding to `sandbox.container_unavailable`, which would
     # make the ignore-checks tests depend on the host's setup.
-    monkeypatch.delenv("HACHI_SANDBOX_BACKEND", raising=False)
-    monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", "false")
+    monkeypatch.delenv("HELLACO_SANDBOX_BACKEND", raising=False)
+    monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", "false")
 
 
 def test_security_audit_ignore_checks_excludes_findings(monkeypatch, tmp_path: Path) -> None:

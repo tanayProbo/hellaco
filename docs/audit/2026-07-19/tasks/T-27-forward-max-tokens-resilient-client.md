@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 hour |
 | **Difficulty** | Low (mechanical) — one line of fix, the test is the work |
-| **Files you will touch** | `src/hachi/core/resilience.py`, `tests/test_loop_backstop_cancel.py` |
+| **Files you will touch** | `src/hellaco/core/resilience.py`, `tests/test_loop_backstop_cancel.py` |
 | **Batch with** | [T-05-routing-cost-warnings-arity.md](T-05-routing-cost-warnings-arity.md) and [T-26-routing-boot-failure-visible.md](T-26-routing-boot-failure-visible.md) — three ~1-hour fixes, one commit each, one preflight run |
 
 ---
@@ -44,7 +44,7 @@ the runaway case the pre-flight check exists for.
 
 ### 3.1 The read
 
-`src/hachi/core/loop.py:732-763` — `_safety_ceiling_exceeded`. The docstring states the
+`src/hellaco/core/loop.py:732-763` — `_safety_ceiling_exceeded`. The docstring states the
 design; `:754-756` is where it fails:
 
 ```python
@@ -82,7 +82,7 @@ routed path hits it every turn.
 
 ### 3.2 The gap
 
-`src/hachi/core/resilience.py:335-347` — `ResilientClient.__init__` forwards **only** `model`:
+`src/hellaco/core/resilience.py:335-347` — `ResilientClient.__init__` forwards **only** `model`:
 
 ```python
     def __init__(
@@ -103,7 +103,7 @@ routed path hits it every turn.
 Proof that nothing else provides it:
 
 ```
-$ grep -n "max_tokens\|__getattr__" src/hachi/core/resilience.py
+$ grep -n "max_tokens\|__getattr__" src/hellaco/core/resilience.py
 (no output)
 ```
 
@@ -113,7 +113,7 @@ pre-flight check is exactly the post-hoc check.
 
 ### 3.3 Scope — this ONLY bites when the router is active
 
-`src/hachi/core/loop.py:857-863`:
+`src/hellaco/core/loop.py:857-863`:
 
 ```python
         # P1-2: Classify the turn and resolve a (possibly tiered) client via the router.
@@ -142,8 +142,8 @@ Fully reproducible, no network, no boot:
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
 python - <<'PY'
 import sys; sys.path.insert(0, "src")
-from hachi.core.llm import BaseLLMClient, LLMResponse
-from hachi.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
+from hellaco.core.llm import BaseLLMClient, LLMResponse
+from hellaco.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
 
 
 class _Fake(BaseLLMClient):
@@ -258,9 +258,9 @@ wrap the fake:
 # sketch — adapt to the repo's existing fixtures (see the sibling test at :268)
 from __future__ import annotations
 
-from hachi.core.cost import CostTracker
-from hachi.core.loop import ExecutionLoop
-from hachi.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
+from hellaco.core.cost import CostTracker
+from hellaco.core.loop import ExecutionLoop
+from hellaco.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
 
 
 def test_token_safety_ceiling_is_preflight_through_a_resilient_client(monkeypatch) -> None:
@@ -309,7 +309,7 @@ def test_token_safety_ceiling_is_preflight_through_a_resilient_client(monkeypatc
       the fix.
 - [ ] The §4 reproduction script prints `8192` on both lines.
 - [ ] `ResilientClient` gained **`max_tokens` only** — `grep -n "__getattr__"
-      src/hachi/core/resilience.py` still returns nothing.
+      src/hellaco/core/resilience.py` still returns nothing.
 - [ ] The existing `test_token_safety_ceiling_is_preflight_not_post_hoc` still passes,
       unmodified.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).

@@ -1,14 +1,14 @@
 import React from "react";
 
 /**
- * Toast — a pill notification in Hachi's voice. Default tone "success" with a check.
- * e.g. "Task complete — Hachi is resting".
+ * Toast — a pill notification in Hellaco's voice. Default tone "success" with a check.
+ * e.g. "Task complete — Hellaco is resting".
  */
-export function Toast({ message = "Task complete — Hachi is resting", tone = "success", style = {} }) {
+export function Toast({ message = "Task complete — Hellaco is resting", tone = "success", style = {} }) {
   const tones = {
-    success: { dot: "var(--hachi-success)", glyph: "✓" },
-    working: { dot: "var(--hachi-working)", glyph: "•" },
-    blocked: { dot: "var(--hachi-danger)", glyph: "!" },
+    success: { dot: "var(--hellaco-success)", glyph: "✓" },
+    working: { dot: "var(--hellaco-working)", glyph: "•" },
+    blocked: { dot: "var(--hellaco-danger)", glyph: "!" },
   };
   const t = tones[tone] || tones.success;
   return (
@@ -17,7 +17,7 @@ export function Toast({ message = "Task complete — Hachi is resting", tone = "
       alignItems: "center",
       gap: 10,
       background: "var(--surface-card)",
-      border: "0.5px solid var(--hachi-line)",
+      border: "0.5px solid var(--hellaco-line)",
       borderRadius: "var(--radius-pill)",
       padding: "10px 18px 10px 12px",
       boxShadow: "0 4px 16px rgba(28,26,32,0.08)",

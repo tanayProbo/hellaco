@@ -54,8 +54,8 @@ class TestRegisterGoogleToolsNoCredentials:
         # Force "not configured" deterministically: the resolver also reads a project
         # .env, so clearing only os.environ is no longer sufficient in a repo that ships one.
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
-        monkeypatch.setattr("hachi.core.oauth._google_client_id", lambda: None)
-        from hachi.tools.google_tools import register_google_tools
+        monkeypatch.setattr("hellaco.core.oauth._google_client_id", lambda: None)
+        from hellaco.tools.google_tools import register_google_tools
 
         registry = _FakeRegistry()
         result = register_google_tools(registry)
@@ -65,8 +65,8 @@ class TestRegisterGoogleToolsNoCredentials:
         # Force "not configured" deterministically: the resolver also reads a project
         # .env, so clearing only os.environ is no longer sufficient in a repo that ships one.
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
-        monkeypatch.setattr("hachi.core.oauth._google_client_id", lambda: None)
-        from hachi.tools.google_tools import register_google_tools
+        monkeypatch.setattr("hellaco.core.oauth._google_client_id", lambda: None)
+        from hellaco.tools.google_tools import register_google_tools
 
         registry = _FakeRegistry()
         register_google_tools(registry)
@@ -76,8 +76,8 @@ class TestRegisterGoogleToolsNoCredentials:
         # Force "not configured" deterministically: the resolver also reads a project
         # .env, so clearing only os.environ is no longer sufficient in a repo that ships one.
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
-        monkeypatch.setattr("hachi.core.oauth._google_client_id", lambda: None)
-        from hachi.tools.google_tools import register_google_tools
+        monkeypatch.setattr("hellaco.core.oauth._google_client_id", lambda: None)
+        from hellaco.tools.google_tools import register_google_tools
 
         registry = _FakeRegistry()
         register_google_tools(registry)
@@ -87,8 +87,8 @@ class TestRegisterGoogleToolsNoCredentials:
         # Force "not configured" deterministically: the resolver also reads a project
         # .env, so clearing only os.environ is no longer sufficient in a repo that ships one.
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
-        monkeypatch.setattr("hachi.core.oauth._google_client_id", lambda: None)
-        from hachi.tools.google_tools import register_google_tools
+        monkeypatch.setattr("hellaco.core.oauth._google_client_id", lambda: None)
+        from hellaco.tools.google_tools import register_google_tools
 
         registry = _FakeRegistry()
         register_google_tools(registry)
@@ -101,8 +101,8 @@ class TestRegisterGoogleToolsWithCredentials:
     def test_returns_true_when_client_id_set(self, monkeypatch) -> None:
         monkeypatch.setenv("GOOGLE_CLIENT_ID", "fake-client-id")
         fake_hub = _make_fake_hub(["google_send_email", "google_list_emails"])
-        with patch("hachi.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
-            from hachi.tools import google_tools
+        with patch("hellaco.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
+            from hellaco.tools import google_tools
 
             registry = _FakeRegistry()
             result = google_tools.register_google_tools(registry)
@@ -110,14 +110,14 @@ class TestRegisterGoogleToolsWithCredentials:
 
     def test_mounts_hub_when_client_id_only_in_dotenv(self, monkeypatch, tmp_path) -> None:
         # config_dir/.env scenario: GOOGLE_CLIENT_ID is NOT in os.environ but IS in a project
-        # .env (e.g. written by `hachi setup`). Registration must still mount the real hub —
+        # .env (e.g. written by `hellaco setup`). Registration must still mount the real hub —
         # the regression fix: it now resolves the same lazy way the OAuth flow does.
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
         (tmp_path / ".env").write_text("GOOGLE_CLIENT_ID=dotenv-only-id\n", encoding="utf-8")
         monkeypatch.chdir(tmp_path)
         fake_hub = _make_fake_hub(["google_send_email"])
-        with patch("hachi.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
-            from hachi.tools import google_tools
+        with patch("hellaco.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
+            from hellaco.tools import google_tools
 
             registry = _FakeRegistry()
             result = google_tools.register_google_tools(registry)
@@ -128,8 +128,8 @@ class TestRegisterGoogleToolsWithCredentials:
         monkeypatch.setenv("GOOGLE_CLIENT_ID", "fake-client-id")
         tool_names = ["google_send_email", "google_list_emails", "google_create_event"]
         fake_hub = _make_fake_hub(tool_names)
-        with patch("hachi.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
-            from hachi.tools import google_tools
+        with patch("hellaco.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
+            from hellaco.tools import google_tools
 
             registry = _FakeRegistry()
             google_tools.register_google_tools(registry)
@@ -140,8 +140,8 @@ class TestRegisterGoogleToolsWithCredentials:
         monkeypatch.setenv("GOOGLE_CLIENT_ID", "fake-client-id")
         tool_names = ["google_send_email"]
         fake_hub = _make_fake_hub(tool_names)
-        with patch("hachi.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
-            from hachi.tools import google_tools
+        with patch("hellaco.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
+            from hellaco.tools import google_tools
 
             registry = _FakeRegistry()
             google_tools.register_google_tools(registry)
@@ -152,8 +152,8 @@ class TestRegisterGoogleToolsWithCredentials:
     def test_hub_register_tools_called_once(self, monkeypatch) -> None:
         monkeypatch.setenv("GOOGLE_CLIENT_ID", "fake-client-id")
         fake_hub = _make_fake_hub([])
-        with patch("hachi.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
-            from hachi.tools import google_tools
+        with patch("hellaco.integrations.google.GoogleIntegrationHub", return_value=fake_hub):
+            from hellaco.tools import google_tools
 
             registry = _FakeRegistry()
             google_tools.register_google_tools(registry)
@@ -166,14 +166,14 @@ class TestRegisterGoogleToolsWithCredentials:
 
 
 def test_google_tool_names_are_all_strings() -> None:
-    from hachi.tools.google_tools import GOOGLE_TOOL_NAMES
+    from hellaco.tools.google_tools import GOOGLE_TOOL_NAMES
 
     assert all(isinstance(n, str) for n in GOOGLE_TOOL_NAMES)
     assert len(GOOGLE_TOOL_NAMES) > 0
 
 
 def test_google_tool_names_all_prefixed_google() -> None:
-    from hachi.tools.google_tools import GOOGLE_TOOL_NAMES
+    from hellaco.tools.google_tools import GOOGLE_TOOL_NAMES
 
     assert all(n.startswith("google_") for n in GOOGLE_TOOL_NAMES)
 
@@ -185,8 +185,8 @@ def test_google_tool_names_all_prefixed_google() -> None:
 
 def test_orchestrator_group_dict_includes_google_tools() -> None:
     """_GROUP_BY_TOOL_NAME must map every GOOGLE_TOOL_NAMES entry to 'google'."""
-    from hachi.gateway.orchestrator import _GROUP_BY_TOOL_NAME
-    from hachi.tools.google_tools import GOOGLE_TOOL_NAMES
+    from hellaco.gateway.orchestrator import _GROUP_BY_TOOL_NAME
+    from hellaco.tools.google_tools import GOOGLE_TOOL_NAMES
 
     for name in GOOGLE_TOOL_NAMES:
         assert name in _GROUP_BY_TOOL_NAME, f"{name!r} missing from _GROUP_BY_TOOL_NAME"

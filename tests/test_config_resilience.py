@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.core.config_loader import load_effective_config, write_global_config
-from hachi.core.paths import HachiPaths
+from hellaco.core.config_loader import load_effective_config, write_global_config
+from hellaco.core.paths import HellacoPaths
 
 
-def _paths(tmp_path: Path) -> HachiPaths:
-    return HachiPaths(
+def _paths(tmp_path: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",

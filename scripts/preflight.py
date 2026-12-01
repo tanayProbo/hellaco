@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Hachi preflight — the single local gate that everything ships through.
+"""Hellaco preflight — the single local gate that everything ships through.
 
 Run it before proposing a push:
 
@@ -11,7 +11,7 @@ Exit code is 0 **only** if every blocking check passes. "Looks done" is not done
 a change the gate can't verify is a change that doesn't land (see CLAUDE.md).
 
 Design notes for this repo specifically:
-- There is deliberately **no global `ruff format --check`** step: Hachi is not
+- There is deliberately **no global `ruff format --check`** step: Hellaco is not
   fully ruff-formatted (a repo-wide reformat reflows ~100 files and is forbidden by
   CLAUDE.md Rule 3). Formatting is kept clean *per touched file* by the
   PostToolUse auto-format hook instead — see .claude/hooks/auto_format.py.
@@ -88,7 +88,7 @@ STEPS: list[Step] = [
     # credentials (PRODUCT-AUDIT P-30), not just the environment/config posture.
     Step(
         "security audit (high)",
-        [["uv", "run", "hachi", "security-audit", "--json", "--fail-on-high", "--scan-tree"]],
+        [["uv", "run", "hellaco", "security-audit", "--json", "--fail-on-high", "--scan-tree"]],
         blocking=False,
     ),
     # Advisory rails (Guardrails Phase 2): surfaced every run, never block. Ratchet each to
@@ -116,7 +116,7 @@ STEPS: list[Step] = [
     # indexed (no orphans, NNNN-kebab names, required sections). Baseline is clean, so this can
     # ratchet to blocking; kept advisory for one cycle like the other rails. See scripts/check_adrs.py.
     Step("adr-lint (docs)", [["uv", "run", "python", "scripts/check_adrs.py"]], blocking=False),
-    Step("eval regression", [["uv", "run", "hachi", "eval", "run"]]),
+    Step("eval regression", [["uv", "run", "hellaco", "eval", "run"]]),
     # CI parity. `.github/workflows/ci.yml` has a blocking `benchmark` job; it was
     # missing from this gate, so `preflight.py` could report a clean run while CI came
     # back red — the contributor had no local evidence of the failure and no way to
@@ -129,7 +129,7 @@ STEPS: list[Step] = [
     # pass) for the shipped corpus. A gate whose verdict changes with local state is not
     # a gate. See BB-99.
     #
-    # Full mode only: it is redundant with `hachi eval run` for the fast inner loop and
+    # Full mode only: it is redundant with `hellaco eval run` for the fast inner loop and
     # adds ~1s + a skill-index build, and --quick is the tight edit/test cycle.
     Step(
         "skill benchmark (M1 + token savings)",
@@ -137,7 +137,7 @@ STEPS: list[Step] = [
             [
                 "uv",
                 "run",
-                "hachi",
+                "hellaco",
                 "skill",
                 "benchmark",
                 "--suite",
@@ -145,7 +145,7 @@ STEPS: list[Step] = [
                 "--threshold",
                 "0.80",
                 "--dir",
-                "src/hachi/default_skills",
+                "src/hellaco/default_skills",
             ]
         ],
         # DEFERRED (2026-11-21): advisory to match CI. See docs/DECISIONS.md,
@@ -163,7 +163,7 @@ STEPS: list[Step] = [
     Step(
         "openapi <-> frontend contract",
         [
-            ["uv", "run", "hachi", "gateway-openapi", "--output", "openapi/hachi-openapi.json"],
+            ["uv", "run", "hellaco", "gateway-openapi", "--output", "openapi/hellaco-openapi.json"],
             ["npm", "run", "--prefix", "frontend", "check:api"],
         ],
         needs_frontend=True,
@@ -229,7 +229,7 @@ def run_step(step: Step) -> Result:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Hachi preflight gate")
+    parser = argparse.ArgumentParser(description="Hellaco preflight gate")
     parser.add_argument(
         "--quick", action="store_true", help="skip the slow steps (full pytest, FE build)"
     )
@@ -237,7 +237,7 @@ def main() -> int:
     args = parser.parse_args()
 
     frontend_ready = (FRONTEND / "node_modules").is_dir()
-    print(BOLD("\nHachi preflight") + DIM(f"  ({'quick' if args.quick else 'full'} mode)\n"))
+    print(BOLD("\nHellaco preflight") + DIM(f"  ({'quick' if args.quick else 'full'} mode)\n"))
 
     results: list[Result] = []
     for step in STEPS:

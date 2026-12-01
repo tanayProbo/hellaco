@@ -42,7 +42,7 @@ def _fake_server(tool_names: list[str]) -> MagicMock:
 
 class TestToolRegistryUnregister:
     def test_unregister_removes_tool_schema_and_group(self) -> None:
-        from hachi.core.loop import ToolRegistry
+        from hellaco.core.loop import ToolRegistry
 
         reg = ToolRegistry()
         reg.register({"name": "gmail_send"}, lambda: "x", group="mcp")
@@ -60,7 +60,7 @@ class TestToolRegistryUnregister:
         assert "gmail_send" not in reg._groups
 
     def test_unregister_unknown_is_noop(self) -> None:
-        from hachi.core.loop import ToolRegistry
+        from hellaco.core.loop import ToolRegistry
 
         reg = ToolRegistry()
         reg.register({"name": "keep_me"}, lambda: "z")
@@ -76,8 +76,8 @@ class TestToolRegistryUnregister:
 
 class TestMCPManagerLifecycle:
     def test_remove_server_stops_and_unregisters(self) -> None:
-        from hachi.core.loop import ToolRegistry
-        from hachi.core.mcp_client import MCPManager
+        from hellaco.core.loop import ToolRegistry
+        from hellaco.core.mcp_client import MCPManager
 
         mgr = MCPManager()
         reg = ToolRegistry()
@@ -97,13 +97,13 @@ class TestMCPManagerLifecycle:
         assert mgr.get_inventory() == []
 
     def test_remove_unknown_server_returns_false(self) -> None:
-        from hachi.core.mcp_client import MCPManager
+        from hellaco.core.mcp_client import MCPManager
 
         assert MCPManager().remove_server("ghost") is False
 
     def test_unregister_then_reregister_no_duplicate_schemas(self) -> None:
-        from hachi.core.loop import ToolRegistry
-        from hachi.core.mcp_client import MCPManager
+        from hellaco.core.loop import ToolRegistry
+        from hellaco.core.mcp_client import MCPManager
 
         mgr = MCPManager()
         reg = ToolRegistry()
@@ -126,8 +126,8 @@ class TestMCPManagerLifecycle:
 
 
 def _agent_with(mgr) -> object:
-    from hachi.core.loop import ToolRegistry
-    from hachi.gateway.orchestrator import AgentSession
+    from hellaco.core.loop import ToolRegistry
+    from hellaco.gateway.orchestrator import AgentSession
 
     agent = AgentSession.__new__(AgentSession)
     agent.mcp_manager = mgr
@@ -139,7 +139,7 @@ def _agent_with(mgr) -> object:
 
 class TestAgentSessionLive:
     def test_remove_mcp_server_live(self) -> None:
-        from hachi.core.mcp_client import MCPManager
+        from hellaco.core.mcp_client import MCPManager
 
         mgr = MCPManager()
         mgr._servers["x"] = _fake_server(["t"])
@@ -153,7 +153,7 @@ class TestAgentSessionLive:
         assert "x_t" not in agent.loop.registry._tools
 
     def test_set_mcp_tools_active_toggles_registration(self) -> None:
-        from hachi.core.mcp_client import MCPManager
+        from hellaco.core.mcp_client import MCPManager
 
         mgr = MCPManager()
         mgr._servers["x"] = _fake_server(["t"])
@@ -171,7 +171,7 @@ class TestAgentSessionLive:
         assert "x_t" in agent.loop.registry._tools
 
     def test_set_active_not_live_is_noop(self) -> None:
-        from hachi.core.mcp_client import MCPManager
+        from hellaco.core.mcp_client import MCPManager
 
         agent = _agent_with(MCPManager())
         res = agent.set_mcp_tools_active("ghost", True)
@@ -185,8 +185,8 @@ class TestAgentSessionLive:
 
 @pytest.fixture()
 def runtime_with_paths(tmp_path):
-    """A runtime plus a HachiPaths mock pointing settings.toml + skills at tmp."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    """A runtime plus a HellacoPaths mock pointing settings.toml + skills at tmp."""
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
     paths = MagicMock()
@@ -197,7 +197,7 @@ def runtime_with_paths(tmp_path):
 
 
 def _attach_live_server(runtime, name, tool_names, og_node_names=()):
-    from hachi.core.mcp_client import MCPManager
+    from hellaco.core.mcp_client import MCPManager
 
     mgr = MCPManager()
     mgr._servers[name] = _fake_server(list(tool_names))
@@ -221,8 +221,8 @@ class TestRuntimeDelete:
             encoding="utf-8",
         )
 
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths), patch(
-            "hachi.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths), patch(
+            "hellaco.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
         ):
             first = runtime.delete_mcp_server("slack")
             second = runtime.delete_mcp_server("slack")  # the reported 404 path
@@ -241,8 +241,8 @@ class TestRuntimeDelete:
         runtime, paths, _ = runtime_with_paths
         agent = _attach_live_server(runtime, "weather", ["forecast"])
 
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths), patch(
-            "hachi.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths), patch(
+            "hellaco.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
         ):
             res = runtime.delete_mcp_server("weather")
 
@@ -256,8 +256,8 @@ class TestRuntimeDelete:
         # Live + declared as an .og node, but NOT in settings.toml and no mcp-*.og file.
         _attach_live_server(runtime, "gmail", ["send"], og_node_names=["gmail"])
 
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths), patch(
-            "hachi.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths), patch(
+            "hellaco.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
         ):
             res = runtime.delete_mcp_server("gmail")
 
@@ -266,8 +266,8 @@ class TestRuntimeDelete:
         assert doc["mcp_servers"]["gmail"]["enabled"] is False
 
         # A second delete keeps the tombstone (so the bundled server stays gone).
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths), patch(
-            "hachi.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths), patch(
+            "hellaco.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
         ):
             again = runtime.delete_mcp_server("gmail")
         assert again["ok"] is True
@@ -279,8 +279,8 @@ class TestRuntimeDelete:
         og_file = paths.skills_dir / "mcp-custom.og"
         og_file.write_text("::index\ncustom\n", encoding="utf-8")
 
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths), patch(
-            "hachi.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths), patch(
+            "hellaco.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
         ):
             res = runtime.delete_mcp_server("custom")
 
@@ -289,8 +289,8 @@ class TestRuntimeDelete:
 
     def test_delete_unknown_is_idempotent_not_404(self, runtime_with_paths) -> None:
         runtime, paths, _ = runtime_with_paths
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths), patch(
-            "hachi.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths), patch(
+            "hellaco.gateway.workspace.get_skills_dir", return_value=paths.skills_dir
         ):
             res = runtime.delete_mcp_server("does-not-exist")
         assert res["ok"] is True
@@ -304,7 +304,7 @@ class TestRuntimeSetEnabled:
         runtime, paths, _ = runtime_with_paths
         agent = _attach_live_server(runtime, "gmail", ["send"], og_node_names=["gmail"])
 
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths):
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths):
             res = runtime.set_mcp_enabled("gmail", False)
 
         assert res["enabled"] is False
@@ -320,7 +320,7 @@ class TestRuntimeSetEnabled:
         runtime, paths, _ = runtime_with_paths
         agent = _attach_live_server(runtime, "gmail", ["send"], og_node_names=["gmail"])
 
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths):
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths):
             runtime.set_mcp_enabled("gmail", False)
             res = runtime.set_mcp_enabled("gmail", True)
 
@@ -333,7 +333,7 @@ class TestRuntimeSetEnabled:
         from fastapi import HTTPException
 
         runtime, paths, _ = runtime_with_paths
-        with patch("hachi.core.paths.get_hachi_paths", return_value=paths):
+        with patch("hellaco.core.paths.get_hellaco_paths", return_value=paths):
             with pytest.raises(HTTPException) as exc:
                 runtime.set_mcp_enabled("ghost", False)
         assert exc.value.status_code == 404
@@ -346,7 +346,7 @@ class TestRuntimeSetEnabled:
 
 class TestBootHonoursDisabled:
     def _run(self, tmp_path, enabled_flag):
-        from hachi.gateway.orchestrator import _configure_mcp_servers
+        from hellaco.gateway.orchestrator import _configure_mcp_servers
 
         node = SimpleNamespace(
             name="weather",
@@ -367,7 +367,7 @@ class TestBootHonoursDisabled:
 
         paths = MagicMock()
         paths.skills_dir = tmp_path
-        with patch("hachi.gateway.orchestrator.get_hachi_paths", return_value=paths):
+        with patch("hellaco.gateway.orchestrator.get_hellaco_paths", return_value=paths):
             _configure_mcp_servers(skill_engine, mcp_manager, gate, lambda *_a: None, config)
         return mcp_manager
 

@@ -44,57 +44,57 @@ interface StatusMeta {
 
 const intMeta: Record<string, StatusMeta> = {
   connected: {
-    bg: 'var(--hachi-success-tint)',
-    fg: 'var(--hachi-success-fg)',
-    dot: 'var(--hachi-success)',
+    bg: 'var(--hellaco-success-tint)',
+    fg: 'var(--hellaco-success-fg)',
+    dot: 'var(--hellaco-success)',
     text: 'connected',
   },
   degraded: {
-    bg: 'var(--hachi-working-tint)',
-    fg: 'var(--hachi-working-fg)',
-    dot: 'var(--hachi-working)',
+    bg: 'var(--hellaco-working-tint)',
+    fg: 'var(--hellaco-working-fg)',
+    dot: 'var(--hellaco-working)',
     text: 'degraded',
   },
   none: {
-    bg: 'var(--hachi-cream)',
-    fg: 'var(--hachi-muted)',
-    dot: 'var(--hachi-muted)',
+    bg: 'var(--hellaco-cream)',
+    fg: 'var(--hellaco-muted)',
+    dot: 'var(--hellaco-muted)',
     text: 'not connected',
   },
 }
 
 const mcpMeta: Record<string, StatusMeta> = {
   connected: {
-    bg: 'var(--hachi-success-tint)',
-    fg: 'var(--hachi-success-fg)',
-    dot: 'var(--hachi-success)',
+    bg: 'var(--hellaco-success-tint)',
+    fg: 'var(--hellaco-success-fg)',
+    dot: 'var(--hellaco-success)',
     text: 'connected',
   },
   loading: {
-    bg: 'var(--hachi-trust-tint)',
-    fg: 'var(--hachi-trust)',
-    dot: 'var(--hachi-trust)',
+    bg: 'var(--hellaco-trust-tint)',
+    fg: 'var(--hellaco-trust)',
+    dot: 'var(--hellaco-trust)',
     text: 'loading',
   },
   starting: {
-    bg: 'var(--hachi-working-tint)',
-    fg: 'var(--hachi-working-fg)',
-    dot: 'var(--hachi-working)',
+    bg: 'var(--hellaco-working-tint)',
+    fg: 'var(--hellaco-working-fg)',
+    dot: 'var(--hellaco-working)',
     text: 'starting',
   },
   // BB-16: registered but not connected this session (e.g. a TOML server before
   // the first conversation, or a stopped server). Distinct from "starting" so it
   // doesn't read as a boot that never finishes.
   pending: {
-    bg: 'var(--hachi-muted-tint, rgba(120,120,130,.12))',
-    fg: 'var(--hachi-muted)',
-    dot: 'var(--hachi-muted)',
+    bg: 'var(--hellaco-muted-tint, rgba(120,120,130,.12))',
+    fg: 'var(--hellaco-muted)',
+    dot: 'var(--hellaco-muted)',
     text: 'needs restart',
   },
   blocked: {
-    bg: 'var(--hachi-danger-tint)',
-    fg: 'var(--hachi-danger-fg)',
-    dot: 'var(--hachi-danger)',
+    bg: 'var(--hellaco-danger-tint)',
+    fg: 'var(--hellaco-danger-fg)',
+    dot: 'var(--hellaco-danger)',
     text: "can't reach",
   },
 }
@@ -251,16 +251,16 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
   }
 
   const fieldWrapStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 5 }
-  const labelStyle: CSSProperties = { fontSize: 12, fontWeight: 500, color: 'var(--hachi-muted)' }
+  const labelStyle: CSSProperties = { fontSize: 12, fontWeight: 500, color: 'var(--hellaco-muted)' }
 
   function inputStyle(hasError: boolean): CSSProperties {
     return {
       height: 36,
       padding: '0 10px',
       borderRadius: 8,
-      border: hasError ? '0.5px solid var(--hachi-danger)' : '0.5px solid var(--hachi-line)',
-      background: 'var(--hachi-canvas)',
-      color: 'var(--hachi-ink)',
+      border: hasError ? '0.5px solid var(--hellaco-danger)' : '0.5px solid var(--hellaco-line)',
+      background: 'var(--hellaco-canvas)',
+      color: 'var(--hellaco-ink)',
       font: '13px var(--font-body)',
       width: '100%',
       boxSizing: 'border-box' as CSSProperties['boxSizing'],
@@ -281,7 +281,7 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
             <div id="cred-dialog-title" style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: 18 }}>
               Configure {connectorName}
             </div>
-            <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginTop: 2 }}>
               Enter your credentials to enable this integration.
             </div>
           </div>
@@ -292,7 +292,7 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
             aria-label="Close dialog"
             style={{
               width: 30, height: 30, borderRadius: 8, border: 'none',
-              background: 'transparent', color: 'var(--hachi-muted)',
+              background: 'transparent', color: 'var(--hellaco-muted)',
               cursor: submitting ? 'not-allowed' : 'pointer',
               display: 'grid', placeItems: 'center', flexShrink: 0,
             }}
@@ -310,7 +310,7 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
               <div
                 style={{
                   display: 'flex', alignItems: 'center', gap: 7, fontSize: 12,
-                  color: 'var(--hachi-success-fg)', background: 'var(--hachi-success-tint)',
+                  color: 'var(--hellaco-success-fg)', background: 'var(--hellaco-success-tint)',
                   padding: '7px 10px', borderRadius: 8,
                 }}
               >
@@ -322,7 +322,7 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
               <div
                 style={{
                   display: 'flex', alignItems: 'center', gap: 7, fontSize: 12,
-                  color: 'var(--hachi-trust)', background: 'var(--hachi-trust-tint)',
+                  color: 'var(--hellaco-trust)', background: 'var(--hellaco-trust-tint)',
                   padding: '7px 10px', borderRadius: 8,
                 }}
               >
@@ -342,16 +342,16 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
                   <label htmlFor={`cred-${field.key}`} style={labelStyle}>
                     {field.label}
                     {!field.optional && (
-                      <span aria-hidden="true" style={{ color: 'var(--hachi-danger)', marginLeft: 3 }}>*</span>
+                      <span aria-hidden="true" style={{ color: 'var(--hellaco-danger)', marginLeft: 3 }}>*</span>
                     )}
                     {field.optional && (
-                      <span style={{ color: 'var(--hachi-muted)', fontWeight: 400, marginLeft: 4 }}>(optional)</span>
+                      <span style={{ color: 'var(--hellaco-muted)', fontWeight: 400, marginLeft: 4 }}>(optional)</span>
                     )}
                     {connectorSource === 'env' && (
                       <span
                         style={{
                           marginLeft: 6, fontSize: 10, fontWeight: 500,
-                          color: 'var(--hachi-trust)', background: 'var(--hachi-trust-tint)',
+                          color: 'var(--hellaco-trust)', background: 'var(--hellaco-trust-tint)',
                           padding: '1px 6px', borderRadius: 999,
                         }}
                       >
@@ -383,7 +383,7 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
                         aria-label={showPlain ? 'Hide value' : 'Show value'}
                         style={{
                           position: 'absolute', right: 8, border: 'none',
-                          background: 'transparent', color: 'var(--hachi-muted)',
+                          background: 'transparent', color: 'var(--hellaco-muted)',
                           cursor: 'pointer', padding: '2px 4px', borderRadius: 4, lineHeight: 1,
                         }}
                       >
@@ -392,12 +392,12 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
                     )}
                   </div>
                   {hasError && (
-                    <span id={`cred-err-${field.key}`} style={{ fontSize: 11.5, color: 'var(--hachi-danger)' }} role="alert">
+                    <span id={`cred-err-${field.key}`} style={{ fontSize: 11.5, color: 'var(--hellaco-danger)' }} role="alert">
                       {fieldErrors[field.key]}
                     </span>
                   )}
                   {field.help_text && (
-                    <span style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>{field.help_text}</span>
+                    <span style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>{field.help_text}</span>
                   )}
                 </div>
               )
@@ -414,8 +414,8 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
                     alignSelf: 'flex-start',
                     display: 'inline-flex', alignItems: 'center', gap: 6,
                     height: 32, padding: '0 12px', borderRadius: 8,
-                    border: '0.5px solid var(--hachi-line)',
-                    background: 'var(--hachi-canvas)', color: 'var(--hachi-ink)',
+                    border: '0.5px solid var(--hellaco-line)',
+                    background: 'var(--hellaco-canvas)', color: 'var(--hellaco-ink)',
                     font: '500 12.5px var(--font-body)',
                     cursor: submitting || testResult === 'testing' ? 'not-allowed' : 'pointer',
                     opacity: submitting || testResult === 'testing' ? 0.65 : 1,
@@ -428,8 +428,8 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
                   <div
                     style={{
                       display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 12,
-                      color: testResult.ok ? 'var(--hachi-success-fg)' : 'var(--hachi-danger-fg)',
-                      background: testResult.ok ? 'var(--hachi-success-tint)' : 'var(--hachi-danger-tint)',
+                      color: testResult.ok ? 'var(--hellaco-success-fg)' : 'var(--hellaco-danger-fg)',
+                      background: testResult.ok ? 'var(--hellaco-success-tint)' : 'var(--hellaco-danger-tint)',
                       padding: '7px 10px', borderRadius: 8,
                     }}
                     role="status"
@@ -449,7 +449,7 @@ function CredentialDialog({ connectorId, connectorName, fields, connectorSource,
               <div
                 style={{
                   display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5,
-                  color: 'var(--hachi-danger-fg)', background: 'var(--hachi-danger-tint)',
+                  color: 'var(--hellaco-danger-fg)', background: 'var(--hellaco-danger-tint)',
                   padding: '10px 12px', borderRadius: 8,
                 }}
                 role="alert"
@@ -530,21 +530,21 @@ function IntCard({
 
   const primaryFg =
     isUnconfigured
-      ? 'var(--hachi-muted)'
+      ? 'var(--hellaco-muted)'
       : connectError
-      ? 'var(--hachi-danger)'
+      ? 'var(--hellaco-danger)'
       : i.status === 'none'
-      ? 'var(--hachi-trust)'
+      ? 'var(--hellaco-trust)'
       : hasCredentialFields && !connected
-      ? 'var(--hachi-trust)'
-      : 'var(--hachi-ink)'
+      ? 'var(--hellaco-trust)'
+      : 'var(--hellaco-ink)'
 
 
   return (
     <div
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 14,
         padding: 18,
         display: 'flex',
@@ -559,7 +559,7 @@ function IntCard({
             width: 40,
             height: 40,
             borderRadius: 10,
-            background: 'var(--hachi-cream)',
+            background: 'var(--hellaco-cream)',
             display: 'grid',
             placeItems: 'center',
             flexShrink: 0,
@@ -578,11 +578,11 @@ function IntCard({
                 tabIndex={0}
                 style={{ lineHeight: 0, display: 'inline-flex', cursor: 'default' }}
               >
-                <Icon name="circle-check" size={14} style={{ color: 'var(--hachi-success)', flexShrink: 0 }} />
+                <Icon name="circle-check" size={14} style={{ color: 'var(--hellaco-success)', flexShrink: 0 }} />
               </span>
             )}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginTop: 1 }}>
+          <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginTop: 1 }}>
             {i.can}
           </div>
         </div>
@@ -605,8 +605,8 @@ function IntCard({
             alignItems: 'flex-start',
             gap: 7,
             fontSize: 12,
-            color: 'var(--hachi-muted)',
-            background: 'var(--hachi-cream)',
+            color: 'var(--hellaco-muted)',
+            background: 'var(--hellaco-cream)',
             padding: '7px 10px',
             borderRadius: 8,
           }}
@@ -625,8 +625,8 @@ function IntCard({
             alignItems: 'flex-start',
             gap: 7,
             fontSize: 12,
-            color: 'var(--hachi-muted)',
-            background: 'var(--hachi-cream)',
+            color: 'var(--hellaco-muted)',
+            background: 'var(--hellaco-cream)',
             padding: '7px 10px',
             borderRadius: 8,
           }}
@@ -644,8 +644,8 @@ function IntCard({
             alignItems: 'center',
             gap: 7,
             fontSize: 12,
-            color: 'var(--hachi-danger-fg)',
-            background: 'var(--hachi-danger-tint)',
+            color: 'var(--hellaco-danger-fg)',
+            background: 'var(--hellaco-danger-tint)',
             padding: '7px 10px',
             borderRadius: 8,
           }}
@@ -663,8 +663,8 @@ function IntCard({
             alignItems: 'center',
             gap: 7,
             fontSize: 12,
-            color: 'var(--hachi-danger-fg)',
-            background: 'var(--hachi-danger-tint)',
+            color: 'var(--hellaco-danger-fg)',
+            background: 'var(--hellaco-danger-tint)',
             padding: '7px 10px',
             borderRadius: 8,
           }}
@@ -685,8 +685,8 @@ function IntCard({
             alignItems: 'center',
             gap: 7,
             fontSize: 12,
-            color: 'var(--hachi-danger-fg)',
-            background: 'var(--hachi-danger-tint)',
+            color: 'var(--hellaco-danger-fg)',
+            background: 'var(--hellaco-danger-tint)',
             padding: '7px 10px',
             borderRadius: 8,
           }}
@@ -700,7 +700,7 @@ function IntCard({
       {/* action buttons */}
       <div style={{ display: 'flex', gap: 8 }}>
         <button
-          className="hachi-int-primary-btn"
+          className="hellaco-int-primary-btn"
           onClick={isUnconfigured ? undefined : onConnect}
           disabled={isUnconfigured || connectLoading || disconnectLoading}
           aria-busy={connectLoading}
@@ -710,11 +710,11 @@ function IntCard({
             height: 34,
             borderRadius: 10,
             border: connectError
-              ? '0.5px solid var(--hachi-danger)'
+              ? '0.5px solid var(--hellaco-danger)'
               : hasCredentialFields && !connected
-              ? '0.5px solid var(--hachi-trust)'
-              : '0.5px solid var(--hachi-line)',
-            background: 'var(--hachi-canvas)',
+              ? '0.5px solid var(--hellaco-trust)'
+              : '0.5px solid var(--hellaco-line)',
+            background: 'var(--hellaco-canvas)',
             color: primaryFg,
             font: '500 13px var(--font-body)',
             cursor: connectLoading || disconnectLoading || isUnconfigured ? 'not-allowed' : 'pointer',
@@ -727,7 +727,7 @@ function IntCard({
         {/* Show "Clear / Disconnect" button when connected or for apikey when configured */}
         {(connected || (hasCredentialFields && configured)) && (
           disconnectLoading ? (
-            <span style={{ fontSize: 13, color: 'var(--hachi-muted)', padding: '0 4px' }}>
+            <span style={{ fontSize: 13, color: 'var(--hellaco-muted)', padding: '0 4px' }}>
               Clearing…
             </span>
           ) : (
@@ -818,13 +818,13 @@ function McpServerRow({ server: s, isLast }: McpServerRowProps) {
 
   return (
     <div
-      className="hachi-mcp-server-row"
+      className="hellaco-mcp-server-row"
       style={{
         display: 'flex',
         alignItems: 'center',
         gap: 13,
         padding: '12px 16px',
-        borderBottom: isLast ? 'none' : '0.5px solid var(--hachi-line)',
+        borderBottom: isLast ? 'none' : '0.5px solid var(--hellaco-line)',
         opacity: enabled ? 1 : 0.55,
         transition: 'opacity var(--dur-fast) var(--ease)',
       }}
@@ -835,7 +835,7 @@ function McpServerRow({ server: s, isLast }: McpServerRowProps) {
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 13,
-            color: 'var(--hachi-ink)',
+            color: 'var(--hellaco-ink)',
           }}
         >
           {s.name}
@@ -845,7 +845,7 @@ function McpServerRow({ server: s, isLast }: McpServerRowProps) {
             style={{
               fontFamily: 'var(--font-mono)',
               fontSize: 11.5,
-              color: 'var(--hachi-danger)',
+              color: 'var(--hellaco-danger)',
               marginTop: 2,
             }}
           >
@@ -875,7 +875,7 @@ function McpServerRow({ server: s, isLast }: McpServerRowProps) {
           textAlign: 'right',
           fontFamily: 'var(--font-mono)',
           fontSize: 12.5,
-          color: 'var(--hachi-ink)',
+          color: 'var(--hellaco-ink)',
           fontVariantNumeric: 'tabular-nums',
         }}
       >
@@ -889,7 +889,7 @@ function McpServerRow({ server: s, isLast }: McpServerRowProps) {
           flexShrink: 0,
           fontFamily: 'var(--font-mono)',
           fontSize: 12,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
         }}
       >
         {s.transport}
@@ -903,7 +903,7 @@ function McpServerRow({ server: s, isLast }: McpServerRowProps) {
           textAlign: 'right',
           fontFamily: 'var(--font-mono)',
           fontSize: 12,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
         }}
       >
         {s.uptime}
@@ -927,7 +927,7 @@ function McpServerRow({ server: s, isLast }: McpServerRowProps) {
       {/* delete button — single click shows confirm label, second click fires */}
       <button
         type="button"
-        className="hachi-mcp-delete-btn"
+        className="hellaco-mcp-delete-btn"
         data-confirm={String(confirmDelete)}
         onClick={handleDelete}
         onBlur={handleDeleteBlur}
@@ -975,7 +975,7 @@ function McpToolRow({ tool: t, isLast }: McpToolRowProps) {
     <div
       style={{
         padding: '13px 0',
-        borderBottom: isLast ? 'none' : '0.5px solid var(--hachi-line)',
+        borderBottom: isLast ? 'none' : '0.5px solid var(--hellaco-line)',
       }}
     >
       {/* name + server badge */}
@@ -991,7 +991,7 @@ function McpToolRow({ tool: t, isLast }: McpToolRowProps) {
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 13,
-            color: 'var(--hachi-ink)',
+            color: 'var(--hellaco-ink)',
           }}
         >
           {t.name}
@@ -999,8 +999,8 @@ function McpToolRow({ tool: t, isLast }: McpToolRowProps) {
         <span
           style={{
             fontSize: 11,
-            color: 'var(--hachi-muted)',
-            background: 'var(--hachi-cream)',
+            color: 'var(--hellaco-muted)',
+            background: 'var(--hellaco-cream)',
             padding: '2px 8px',
             borderRadius: 999,
           }}
@@ -1018,14 +1018,14 @@ function McpToolRow({ tool: t, isLast }: McpToolRowProps) {
               style={{
                 fontFamily: 'var(--font-mono)',
                 fontSize: 11.5,
-                color: 'var(--hachi-muted)',
-                background: 'var(--hachi-canvas)',
-                border: '0.5px solid var(--hachi-line)',
+                color: 'var(--hellaco-muted)',
+                background: 'var(--hellaco-canvas)',
+                border: '0.5px solid var(--hellaco-line)',
                 padding: '3px 8px',
                 borderRadius: 6,
               }}
             >
-              <span style={{ color: 'var(--hachi-ink)' }}>{arg.k}</span>: {arg.ty}
+              <span style={{ color: 'var(--hellaco-ink)' }}>{arg.k}</span>: {arg.ty}
             </span>
           ))}
         </div>
@@ -1047,15 +1047,15 @@ function NoIntegrations() {
         gap: 12,
         padding: '48px 24px',
         textAlign: 'center',
-        color: 'var(--hachi-muted)',
+        color: 'var(--hellaco-muted)',
       }}
     >
       <Icon name="plug" size={32} style={{ opacity: 0.35 }} />
-      <div style={{ fontSize: 15, fontWeight: 500, color: 'var(--hachi-ink)' }}>
+      <div style={{ fontSize: 15, fontWeight: 500, color: 'var(--hellaco-ink)' }}>
         No accounts connected yet
       </div>
       <div style={{ fontSize: 13 }}>
-        Connect an account to let Hachi reach your tools.
+        Connect an account to let Hellaco reach your tools.
       </div>
     </div>
   )
@@ -1067,7 +1067,7 @@ function NoMcpServers() {
       style={{
         padding: '32px 16px',
         textAlign: 'center',
-        color: 'var(--hachi-muted)',
+        color: 'var(--hellaco-muted)',
         fontSize: 13,
       }}
     >
@@ -1264,7 +1264,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
   const labelStyle: CSSProperties = {
     fontSize: 12,
     fontWeight: 500,
-    color: 'var(--hachi-muted)',
+    color: 'var(--hellaco-muted)',
   }
 
   function fieldInputStyle(hasError: boolean): CSSProperties {
@@ -1273,10 +1273,10 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
       padding: '0 10px',
       borderRadius: 8,
       border: hasError
-        ? '0.5px solid var(--hachi-danger)'
-        : '0.5px solid var(--hachi-line)',
-      background: 'var(--hachi-canvas)',
-      color: 'var(--hachi-ink)',
+        ? '0.5px solid var(--hellaco-danger)'
+        : '0.5px solid var(--hellaco-line)',
+      background: 'var(--hellaco-canvas)',
+      color: 'var(--hellaco-ink)',
       font: '13px var(--font-body)',
       width: '100%',
       boxSizing: 'border-box' as CSSProperties['boxSizing'],
@@ -1285,7 +1285,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
 
   const errorTextStyle: CSSProperties = {
     fontSize: 11.5,
-    color: 'var(--hachi-danger)',
+    color: 'var(--hellaco-danger)',
     marginTop: 2,
   }
 
@@ -1320,8 +1320,8 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
             >
               Add MCP server
             </div>
-            <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginTop: 2 }}>
-              Register a new Model Context Protocol server for Hachi to call.
+            <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginTop: 2 }}>
+              Register a new Model Context Protocol server for Hellaco to call.
             </div>
           </div>
           <button
@@ -1335,7 +1335,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
               borderRadius: 8,
               border: 'none',
               background: 'transparent',
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               cursor: state.submitting ? 'not-allowed' : 'pointer',
               display: 'grid',
               placeItems: 'center',
@@ -1353,7 +1353,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
             {/* Server name */}
             <div style={fieldWrapStyle}>
               <label htmlFor="mcp-name" style={labelStyle}>
-                Server name <span aria-hidden="true" style={{ color: 'var(--hachi-danger)' }}>*</span>
+                Server name <span aria-hidden="true" style={{ color: 'var(--hellaco-danger)' }}>*</span>
               </label>
               <input
                 id="mcp-name"
@@ -1373,7 +1373,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                   {state.fieldErrors.name}
                 </span>
               )}
-              <span style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>
+              <span style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>
                 Letters, digits, hyphens, underscores only.
               </span>
             </div>
@@ -1381,7 +1381,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
             {/* Transport selector */}
             <div style={fieldWrapStyle}>
               <span style={labelStyle}>
-                Transport <span aria-hidden="true" style={{ color: 'var(--hachi-danger)' }}>*</span>
+                Transport <span aria-hidden="true" style={{ color: 'var(--hellaco-danger)' }}>*</span>
               </span>
               <div style={{ display: 'flex', gap: 8 }}>
                 {(['stdio', 'sse', 'http'] as McpTransport[]).map((t) => {
@@ -1397,10 +1397,10 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                         height: 34,
                         borderRadius: 8,
                         border: active
-                          ? '1.5px solid var(--hachi-trust)'
-                          : '0.5px solid var(--hachi-line)',
-                        background: active ? 'var(--hachi-trust-tint)' : 'var(--hachi-canvas)',
-                        color: active ? 'var(--hachi-trust)' : 'var(--hachi-muted)',
+                          ? '1.5px solid var(--hellaco-trust)'
+                          : '0.5px solid var(--hellaco-line)',
+                        background: active ? 'var(--hellaco-trust-tint)' : 'var(--hellaco-canvas)',
+                        color: active ? 'var(--hellaco-trust)' : 'var(--hellaco-muted)',
                         font: `${active ? 600 : 400} 13px var(--font-mono)`,
                         cursor: state.submitting ? 'not-allowed' : 'pointer',
                         transition: 'all var(--dur-fast) var(--ease)',
@@ -1411,7 +1411,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                   )
                 })}
               </div>
-              <span style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>
+              <span style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>
                 {isStdio
                   ? 'stdio — launches a local process via command + args.'
                   : state.transport === 'sse'
@@ -1426,7 +1426,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                 {/* Command */}
                 <div style={fieldWrapStyle}>
                   <label htmlFor="mcp-command" style={labelStyle}>
-                    Command <span aria-hidden="true" style={{ color: 'var(--hachi-danger)' }}>*</span>
+                    Command <span aria-hidden="true" style={{ color: 'var(--hellaco-danger)' }}>*</span>
                   </label>
                   <select
                     id="mcp-command"
@@ -1447,7 +1447,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                       </option>
                     ))}
                   </select>
-                  <span style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>
+                  <span style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>
                     Launcher executable. Only these commands are permitted for security.
                   </span>
                 </div>
@@ -1455,7 +1455,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                 {/* Args */}
                 <div style={fieldWrapStyle}>
                   <label htmlFor="mcp-args" style={labelStyle}>
-                    Args <span aria-hidden="true" style={{ color: 'var(--hachi-danger)' }}>*</span>
+                    Args <span aria-hidden="true" style={{ color: 'var(--hellaco-danger)' }}>*</span>
                   </label>
                   <input
                     id="mcp-args"
@@ -1479,7 +1479,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                       {state.fieldErrors.args}
                     </span>
                   )}
-                  <span style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>
+                  <span style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>
                     Shell metacharacters are not allowed.
                   </span>
                 </div>
@@ -1487,7 +1487,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                 {/* Env vars (optional) */}
                 <div style={fieldWrapStyle}>
                   <span style={labelStyle}>Environment variables (optional)</span>
-                  <span style={{ fontSize: 11, color: 'var(--hachi-muted)', marginTop: -4 }}>
+                  <span style={{ fontSize: 11, color: 'var(--hellaco-muted)', marginTop: -4 }}>
                     Plain config only — secret/token/key/auth names are rejected. Use SecretStore for credentials.
                   </span>
 
@@ -1497,8 +1497,8 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 4,
-                        background: 'var(--hachi-canvas)',
-                        border: '0.5px solid var(--hachi-line)',
+                        background: 'var(--hellaco-canvas)',
+                        border: '0.5px solid var(--hellaco-line)',
                         borderRadius: 8,
                         padding: '6px 10px',
                       }}
@@ -1514,7 +1514,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                             fontFamily: 'var(--font-mono)',
                           }}
                         >
-                          <span style={{ flex: 1, color: 'var(--hachi-ink)' }}>
+                          <span style={{ flex: 1, color: 'var(--hellaco-ink)' }}>
                             {k}={v}
                           </span>
                           <button
@@ -1525,7 +1525,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                             style={{
                               border: 'none',
                               background: 'transparent',
-                              color: 'var(--hachi-muted)',
+                              color: 'var(--hellaco-muted)',
                               cursor: 'pointer',
                               padding: '2px 4px',
                               borderRadius: 4,
@@ -1618,9 +1618,9 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                         height: 36,
                         padding: '0 12px',
                         borderRadius: 8,
-                        border: '0.5px solid var(--hachi-line)',
-                        background: 'var(--hachi-canvas)',
-                        color: 'var(--hachi-trust)',
+                        border: '0.5px solid var(--hellaco-line)',
+                        background: 'var(--hellaco-canvas)',
+                        color: 'var(--hellaco-trust)',
                         font: '500 12px var(--font-body)',
                         cursor: state.submitting || !state.envKey.trim() ? 'not-allowed' : 'pointer',
                         opacity: !state.envKey.trim() ? 0.5 : 1,
@@ -1640,7 +1640,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                 {/* URL */}
                 <div style={fieldWrapStyle}>
                   <label htmlFor="mcp-url" style={labelStyle}>
-                    URL <span aria-hidden="true" style={{ color: 'var(--hachi-danger)' }}>*</span>
+                    URL <span aria-hidden="true" style={{ color: 'var(--hellaco-danger)' }}>*</span>
                   </label>
                   <input
                     id="mcp-url"
@@ -1673,7 +1673,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                 {/* Optional headers */}
                 <div style={fieldWrapStyle}>
                   <span style={labelStyle}>Request headers (optional)</span>
-                  <span style={{ fontSize: 11, color: 'var(--hachi-muted)', marginTop: -4 }}>
+                  <span style={{ fontSize: 11, color: 'var(--hellaco-muted)', marginTop: -4 }}>
                     e.g. Authorization header for private endpoints.
                   </span>
 
@@ -1683,8 +1683,8 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 4,
-                        background: 'var(--hachi-canvas)',
-                        border: '0.5px solid var(--hachi-line)',
+                        background: 'var(--hellaco-canvas)',
+                        border: '0.5px solid var(--hellaco-line)',
                         borderRadius: 8,
                         padding: '6px 10px',
                       }}
@@ -1700,7 +1700,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                             fontFamily: 'var(--font-mono)',
                           }}
                         >
-                          <span style={{ flex: 1, color: 'var(--hachi-ink)' }}>
+                          <span style={{ flex: 1, color: 'var(--hellaco-ink)' }}>
                             {k}: {v}
                           </span>
                           <button
@@ -1711,7 +1711,7 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                             style={{
                               border: 'none',
                               background: 'transparent',
-                              color: 'var(--hachi-muted)',
+                              color: 'var(--hellaco-muted)',
                               cursor: 'pointer',
                               padding: '2px 4px',
                               borderRadius: 4,
@@ -1768,9 +1768,9 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                         height: 36,
                         padding: '0 12px',
                         borderRadius: 8,
-                        border: '0.5px solid var(--hachi-line)',
-                        background: 'var(--hachi-canvas)',
-                        color: 'var(--hachi-trust)',
+                        border: '0.5px solid var(--hellaco-line)',
+                        background: 'var(--hellaco-canvas)',
+                        color: 'var(--hellaco-trust)',
                         font: '500 12px var(--font-body)',
                         cursor: state.submitting || !state.headerKey.trim() ? 'not-allowed' : 'pointer',
                         opacity: !state.headerKey.trim() ? 0.5 : 1,
@@ -1792,8 +1792,8 @@ function AddMcpDialog({ onClose }: AddMcpDialogProps) {
                   alignItems: 'flex-start',
                   gap: 8,
                   fontSize: 12.5,
-                  color: 'var(--hachi-danger-fg)',
-                  background: 'var(--hachi-danger-tint)',
+                  color: 'var(--hellaco-danger-fg)',
+                  background: 'var(--hellaco-danger-tint)',
                   padding: '10px 12px',
                   borderRadius: 8,
                 }}
@@ -1835,7 +1835,7 @@ function AddMcpRow({ onAdd }: AddMcpRowProps) {
   return (
     <button
       type="button"
-      className="hachi-ghost-icon-btn-bg"
+      className="hellaco-ghost-icon-btn-bg"
       onClick={onAdd}
       aria-label="Add MCP server"
       style={{
@@ -1845,16 +1845,16 @@ function AddMcpRow({ onAdd }: AddMcpRowProps) {
         padding: '11px 16px',
         borderWidth: '0.5px 0 0 0',
         borderStyle: 'solid',
-        borderColor: 'var(--hachi-line)',
+        borderColor: 'var(--hellaco-line)',
         cursor: 'pointer',
         transition: 'background var(--dur-fast) var(--ease)',
-        color: 'var(--hachi-trust)',
+        color: 'var(--hellaco-trust)',
         width: '100%',
         textAlign: 'left',
         font: '500 13px var(--font-body)',
       }}
     >
-      <Icon name="plus" size={15} style={{ color: 'var(--hachi-trust)' }} />
+      <Icon name="plus" size={15} style={{ color: 'var(--hellaco-trust)' }} />
       Add MCP server
     </button>
   )
@@ -1940,7 +1940,7 @@ function Integrations() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* page header */}
       <div
-        className="hachi-int-header"
+        className="hellaco-int-header"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -1948,7 +1948,7 @@ function Integrations() {
           padding: '0 32px',
           height: 68,
           flexShrink: 0,
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
         }}
       >
         <h1
@@ -1962,14 +1962,14 @@ function Integrations() {
         >
           Integrations
         </h1>
-        <span style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>
-          what Hachi can reach
+        <span style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>
+          what Hellaco can reach
         </span>
       </div>
 
       {/* scrollable body */}
       <div
-        className="hachi-scroll hachi-int-body"
+        className="hellaco-scroll hellaco-int-body"
         style={{ flex: 1, overflow: 'auto', padding: '24px 32px 64px' }}
       >
         <div
@@ -1990,10 +1990,10 @@ function Integrations() {
                 gap: 8,
                 padding: '10px 14px',
                 borderRadius: 10,
-                background: 'var(--hachi-working-tint)',
-                border: '0.5px solid var(--hachi-working)',
+                background: 'var(--hellaco-working-tint)',
+                border: '0.5px solid var(--hellaco-working)',
                 fontSize: 13,
-                color: 'var(--hachi-working-fg)',
+                color: 'var(--hellaco-working-fg)',
               }}
               role="status"
             >
@@ -2010,7 +2010,7 @@ function Integrations() {
                 fontFamily: 'var(--font-display)',
                 fontWeight: 500,
                 fontSize: 15,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
               }}
             >
               Your accounts
@@ -2020,8 +2020,8 @@ function Integrations() {
             ) : integrations.length === 0 ? (
               <div
                 style={{
-                  background: 'var(--hachi-surface)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-surface)',
+                  border: '0.5px solid var(--hellaco-line)',
                   borderRadius: 16,
                 }}
               >
@@ -2029,7 +2029,7 @@ function Integrations() {
               </div>
             ) : (
               <div
-                className="hachi-int-grid"
+                className="hellaco-int-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '1fr 1fr',
@@ -2051,30 +2051,30 @@ function Integrations() {
                 fontFamily: 'var(--font-display)',
                 fontWeight: 500,
                 fontSize: 15,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
               }}
             >
-              MCP servers — tools Hachi can call
+              MCP servers — tools Hellaco can call
             </h2>
             <div
               style={{
-                background: 'var(--hachi-surface)',
-                border: '0.5px solid var(--hachi-line)',
+                background: 'var(--hellaco-surface)',
+                border: '0.5px solid var(--hellaco-line)',
                 borderRadius: 16,
                 overflow: 'hidden',
               }}
             >
               {/* table header */}
               <div
-                className="hachi-mcp-table-header"
+                className="hellaco-mcp-table-header"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: 13,
                   padding: '11px 16px',
-                  borderBottom: '0.5px solid var(--hachi-line)',
+                  borderBottom: '0.5px solid var(--hellaco-line)',
                   fontSize: 11.5,
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                 }}
               >
                 <span style={{ flex: 1, minWidth: 0 }}>Server</span>
@@ -2124,7 +2124,7 @@ function Integrations() {
                     fontFamily: 'var(--font-display)',
                     fontWeight: 500,
                     fontSize: 15,
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                   }}
                 >
                   Tool inventory
@@ -2133,8 +2133,8 @@ function Integrations() {
                   style={{
                     fontSize: 11,
                     fontWeight: 500,
-                    color: 'var(--hachi-trust)',
-                    background: 'var(--hachi-trust-tint)',
+                    color: 'var(--hellaco-trust)',
+                    background: 'var(--hellaco-trust-tint)',
                     padding: '3px 9px',
                     borderRadius: 999,
                   }}
@@ -2144,8 +2144,8 @@ function Integrations() {
               </div>
               <div
                 style={{
-                  background: 'var(--hachi-surface)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-surface)',
+                  border: '0.5px solid var(--hellaco-line)',
                   borderRadius: 16,
                   padding: '6px 18px',
                 }}
@@ -2155,7 +2155,7 @@ function Integrations() {
                     style={{
                       padding: '24px 0',
                       fontSize: 13,
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                       textAlign: 'center',
                     }}
                   >

@@ -175,7 +175,7 @@ export const ConversationComposer = memo(function ConversationComposer({
   }
 
   // ── Voice menu ────────────────────────────────────────────────
-  // Close the "Talk to Hachi" menu on outside click / Escape.
+  // Close the "Talk to Hellaco" menu on outside click / Escape.
   useEffect(() => {
     if (!voiceMenuOpen) return
     function onDown(e: MouseEvent) {
@@ -378,11 +378,11 @@ export const ConversationComposer = memo(function ConversationComposer({
 
   return (
     <div
-      className="hachi-composer-wrap"
+      className="hellaco-composer-wrap"
       style={{
         flexShrink: 0,
-        borderTop: '0.5px solid var(--hachi-line)',
-        background: 'var(--hachi-canvas)',
+        borderTop: '0.5px solid var(--hellaco-line)',
+        background: 'var(--hellaco-canvas)',
         padding: '16px 32px 22px',
       }}
     >
@@ -398,14 +398,14 @@ export const ConversationComposer = memo(function ConversationComposer({
       >
         {menuVisible && (
           <div
-            id="hachi-slash-listbox"
+            id="hellaco-slash-listbox"
             style={{
               position: 'absolute',
               bottom: 'calc(100% + 8px)',
               left: 0,
               right: 0,
-              background: 'var(--hachi-surface)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-surface)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 12,
               overflow: 'hidden',
               boxShadow: '0 8px 24px rgba(28,26,32,.08)',
@@ -450,35 +450,35 @@ export const ConversationComposer = memo(function ConversationComposer({
           </div>
         )}
 
-        {/* Talk-to-Hachi voice menu */}
+        {/* Talk-to-Hellaco voice menu */}
         {voiceMenuOpen && (
           <div
             ref={voiceMenuRef}
             role="menu"
-            aria-label="Talk to Hachi"
+            aria-label="Talk to Hellaco"
             style={{
               position: 'absolute',
               bottom: 'calc(100% + 8px)',
               right: 0,
               width: 308,
-              background: 'var(--hachi-surface)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-surface)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 14,
               overflow: 'hidden',
               boxShadow: '0 8px 28px rgba(28,26,32,.12)',
               zIndex: 11,
-              animation: 'hachiPop .14s ease',
+              animation: 'hellacoPop .14s ease',
             }}
           >
             <div
               style={{
                 padding: '11px 14px 9px',
                 fontSize: 12,
-                color: 'var(--hachi-muted)',
-                borderBottom: '0.5px solid var(--hachi-line)',
+                color: 'var(--hellaco-muted)',
+                borderBottom: '0.5px solid var(--hellaco-line)',
               }}
             >
-              Talk to Hachi
+              Talk to Hellaco
             </div>
             <VoiceOption
               icon="mic"
@@ -518,8 +518,8 @@ export const ConversationComposer = memo(function ConversationComposer({
               display: 'flex',
               gap: 6,
               alignItems: 'flex-end',
-              background: 'var(--hachi-surface)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-surface)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 14,
               padding: '7px 8px',
             }}
@@ -527,7 +527,7 @@ export const ConversationComposer = memo(function ConversationComposer({
             {/* File attach */}
             <button
               type="button"
-              className="hachi-composer-attach-btn"
+              className="hellaco-composer-attach-btn"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading || streaming}
               title="Attach a file"
@@ -538,7 +538,7 @@ export const ConversationComposer = memo(function ConversationComposer({
                 borderRadius: 10,
                 border: 'none',
                 background: 'transparent',
-                color: uploading ? 'var(--hachi-brand)' : 'var(--hachi-muted)',
+                color: uploading ? 'var(--hellaco-brand)' : 'var(--hellaco-muted)',
                 display: 'grid',
                 placeItems: 'center',
                 cursor: uploading || streaming ? 'default' : 'pointer',
@@ -554,10 +554,10 @@ export const ConversationComposer = memo(function ConversationComposer({
               onChange={handleInput}
               onKeyDown={handleKeyDown}
               rows={1}
-              placeholder="Message Hachi…  /  for commands"
-              aria-label="Message Hachi"
+              placeholder="Message Hellaco…  /  for commands"
+              aria-label="Message Hellaco"
               aria-autocomplete="list"
-              aria-controls="hachi-slash-listbox"
+              aria-controls="hellaco-slash-listbox"
               aria-activedescendant={menuVisible && slashIdx >= 0 ? `slash-item-${slashIdx}` : undefined}
               style={{
                 flex: 1,
@@ -567,7 +567,7 @@ export const ConversationComposer = memo(function ConversationComposer({
                 font: 'inherit',
                 fontSize: 15,
                 lineHeight: '24px',
-                color: 'var(--hachi-ink)',
+                color: 'var(--hellaco-ink)',
                 outline: 'none',
                 padding: '9px 4px',
                 maxHeight: 140,
@@ -575,7 +575,7 @@ export const ConversationComposer = memo(function ConversationComposer({
               }}
             />
 
-            {/* Dictating indicator + stop, OR the Talk-to-Hachi mic */}
+            {/* Dictating indicator + stop, OR the Talk-to-Hellaco mic */}
             {dictating ? (
               <>
                 <div
@@ -587,8 +587,8 @@ export const ConversationComposer = memo(function ConversationComposer({
                     padding: '0 6px 0 2px',
                   }}
                 >
-                  <VoiceWave height={20} color="var(--hachi-brand)" />
-                  <span style={{ fontSize: 12.5, color: 'var(--hachi-muted)', whiteSpace: 'nowrap' }}>
+                  <VoiceWave height={20} color="var(--hellaco-brand)" />
+                  <span style={{ fontSize: 12.5, color: 'var(--hellaco-muted)', whiteSpace: 'nowrap' }}>
                     Dictating…
                   </span>
                 </div>
@@ -603,8 +603,8 @@ export const ConversationComposer = memo(function ConversationComposer({
                     height: 42,
                     borderRadius: 10,
                     border: 'none',
-                    background: 'var(--hachi-brand)',
-                    color: 'var(--hachi-canvas)',
+                    background: 'var(--hellaco-brand)',
+                    color: 'var(--hellaco-canvas)',
                     display: 'grid',
                     placeItems: 'center',
                     cursor: 'pointer',
@@ -617,19 +617,19 @@ export const ConversationComposer = memo(function ConversationComposer({
               <button
                 ref={voiceBtnRef}
                 type="button"
-                className="hachi-composer-voice-btn"
+                className="hellaco-composer-voice-btn"
                 onClick={() => setVoiceMenuOpen((v) => !v)}
                 aria-haspopup="menu"
                 aria-expanded={voiceMenuOpen}
-                title="Talk to Hachi"
+                title="Talk to Hellaco"
                 style={{
                   flexShrink: 0,
                   width: 42,
                   height: 42,
                   borderRadius: 10,
                   border: 'none',
-                  background: voiceMenuOpen ? 'var(--hachi-cream)' : undefined,
-                  color: voiceMenuOpen ? 'var(--hachi-ink)' : undefined,
+                  background: voiceMenuOpen ? 'var(--hellaco-cream)' : undefined,
+                  color: voiceMenuOpen ? 'var(--hellaco-ink)' : undefined,
                   display: 'grid',
                   placeItems: 'center',
                   cursor: 'pointer',
@@ -642,7 +642,7 @@ export const ConversationComposer = memo(function ConversationComposer({
             {streaming && (
               <button
                 type="button"
-                className="hachi-cancel-btn"
+                className="hellaco-cancel-btn"
                 aria-label="Stop generating"
                 onClick={stopStreaming}
                 style={{
@@ -650,9 +650,9 @@ export const ConversationComposer = memo(function ConversationComposer({
                   width: 42,
                   height: 42,
                   borderRadius: 10,
-                  border: '1px solid var(--hachi-trust)',
+                  border: '1px solid var(--hellaco-trust)',
                   background: 'transparent',
-                  color: 'var(--hachi-trust)',
+                  color: 'var(--hellaco-trust)',
                   display: 'grid',
                   placeItems: 'center',
                   cursor: 'pointer',
@@ -664,7 +664,7 @@ export const ConversationComposer = memo(function ConversationComposer({
 
             <button
               type="button"
-              className="hachi-mcp-submit-btn"
+              className="hellaco-mcp-submit-btn"
               aria-label="Send message"
               onClick={handleSend}
               disabled={!canSend}
@@ -690,15 +690,15 @@ export const ConversationComposer = memo(function ConversationComposer({
               display: 'flex',
               gap: 10,
               alignItems: 'center',
-              background: 'var(--hachi-surface)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-surface)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 14,
               padding: 8,
             }}
           >
             <button
               type="button"
-              className="hachi-composer-attach-btn"
+              className="hellaco-composer-attach-btn"
               onClick={exitVoice}
               title="Leave voice"
               aria-label="Leave voice"
@@ -709,7 +709,7 @@ export const ConversationComposer = memo(function ConversationComposer({
                 borderRadius: 10,
                 border: 'none',
                 background: 'transparent',
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 display: 'grid',
                 placeItems: 'center',
                 cursor: 'pointer',
@@ -735,9 +735,9 @@ export const ConversationComposer = memo(function ConversationComposer({
                 flex: 1,
                 height: 48,
                 borderRadius: 11,
-                border: `0.5px solid ${pushRecording ? 'transparent' : 'var(--hachi-line)'}`,
-                background: pushRecording ? 'var(--hachi-brand)' : 'var(--hachi-cream)',
-                color: pushRecording ? 'var(--hachi-canvas)' : 'var(--hachi-ink)',
+                border: `0.5px solid ${pushRecording ? 'transparent' : 'var(--hellaco-line)'}`,
+                background: pushRecording ? 'var(--hellaco-brand)' : 'var(--hellaco-cream)',
+                color: pushRecording ? 'var(--hellaco-canvas)' : 'var(--hellaco-ink)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -765,12 +765,12 @@ export const ConversationComposer = memo(function ConversationComposer({
         <div
           style={{
             fontSize: 12,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             marginTop: 8,
             textAlign: 'center',
           }}
         >
-          Hachi runs on your machine · it asks before anything risky · you can stop anytime
+          Hellaco runs on your machine · it asks before anything risky · you can stop anytime
         </div>
       </div>
     </div>

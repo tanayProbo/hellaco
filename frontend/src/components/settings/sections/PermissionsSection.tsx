@@ -23,17 +23,17 @@ const SAFETY_LEVELS: { k: SafetyLevel; name: string; desc: string }[] = [
   {
     k: 'guarded',
     name: 'Guarded',
-    desc: "Hachi asks before almost everything. Best while you're getting to know it.",
+    desc: "Hellaco asks before almost everything. Best while you're getting to know it.",
   },
   {
     k: 'standard',
     name: 'Standard',
-    desc: 'Hachi handles routine, safe work on its own and asks before anything that leaves your machine or deletes things.',
+    desc: 'Hellaco handles routine, safe work on its own and asks before anything that leaves your machine or deletes things.',
   },
   {
     k: 'open',
     name: 'Open',
-    desc: 'Hachi acts without asking. For trusted, sandboxed work only.',
+    desc: 'Hellaco acts without asking. For trusted, sandboxed work only.',
   },
 ];
 
@@ -75,11 +75,11 @@ function InlineInput({ placeholder, onConfirm, onCancel }: InlineInputProps) {
           height: 30,
           padding: '0 10px',
           borderRadius: 8,
-          border: '0.5px solid var(--hachi-trust)',
-          background: 'var(--hachi-canvas)',
+          border: '0.5px solid var(--hellaco-trust)',
+          background: 'var(--hellaco-canvas)',
           fontFamily: 'var(--font-mono)',
           fontSize: 12,
-          color: 'var(--hachi-ink)',
+          color: 'var(--hellaco-ink)',
           outline: 'none',
           width: 160,
         }}
@@ -95,7 +95,7 @@ function InlineInput({ placeholder, onConfirm, onCancel }: InlineInputProps) {
           padding: '0 10px',
           borderRadius: 8,
           border: 'none',
-          background: 'var(--hachi-trust)',
+          background: 'var(--hellaco-trust)',
           color: '#fff',
           font: '500 12px var(--font-body)',
           cursor: value.trim() ? 'pointer' : 'default',
@@ -111,9 +111,9 @@ function InlineInput({ placeholder, onConfirm, onCancel }: InlineInputProps) {
           height: 30,
           padding: '0 8px',
           borderRadius: 8,
-          border: '0.5px solid var(--hachi-line)',
+          border: '0.5px solid var(--hellaco-line)',
           background: 'transparent',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           font: '500 12px var(--font-body)',
           cursor: 'pointer',
         }}
@@ -139,20 +139,20 @@ function Chip({
         gap: 7,
         padding: '6px 10px',
         borderRadius: 8,
-        background: 'var(--hachi-cream)',
+        background: 'var(--hellaco-cream)',
         fontFamily: 'var(--font-mono)',
         fontSize: 12,
-        color: 'var(--hachi-ink)',
+        color: 'var(--hellaco-ink)',
       }}
     >
       {value}
       <button
-        className="hachi-chip-remove-btn"
+        className="hellaco-chip-remove-btn"
         onClick={() => onRemove(value)}
         style={{
           border: 'none',
           background: 'transparent',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           cursor: 'pointer',
           display: 'inline-flex',
           padding: 0,
@@ -176,9 +176,9 @@ function AddChipButton({ label, onClick }: { label: string; onClick: () => void 
         gap: 5,
         padding: '6px 10px',
         borderRadius: 8,
-        border: '0.5px dashed var(--hachi-line)',
+        border: '0.5px dashed var(--hellaco-line)',
         background: 'transparent',
-        color: 'var(--hachi-trust)',
+        color: 'var(--hellaco-trust)',
         font: '500 12px var(--font-body)',
         cursor: 'pointer',
       }}
@@ -227,18 +227,18 @@ export default function PermissionsSection() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <PanelHeader title="Permissions" subtitle="How much Hachi can do before it asks you." />
+      <PanelHeader title="Permissions" subtitle="How much Hellaco can do before it asks you." />
 
       {/* The leash */}
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 6 }}>
-          <span style={{ color: 'var(--hachi-brand)', display: 'inline-flex' }}>
+          <span style={{ color: 'var(--hellaco-brand)', display: 'inline-flex' }}>
             <Icon name="leash" size={18} />
           </span>
           <h3 style={sectionHeadingStyle}>Permissions &amp; safety — the leash</h3>
         </div>
-        <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginBottom: 16 }}>
-          How much Hachi can do before it asks you.
+        <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginBottom: 16 }}>
+          How much Hellaco can do before it asks you.
         </div>
 
         {!configLoaded ? (
@@ -248,11 +248,11 @@ export default function PermissionsSection() {
               alignItems: 'center',
               gap: 8,
               fontSize: 13,
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               padding: 14,
               borderRadius: 12,
-              border: '0.5px solid var(--hachi-line)',
-              background: 'var(--hachi-canvas)',
+              border: '0.5px solid var(--hellaco-line)',
+              background: 'var(--hellaco-canvas)',
             }}
           >
             <Icon name="clock" size={14} />
@@ -313,13 +313,13 @@ export default function PermissionsSection() {
                     padding: 14,
                     borderRadius: 12,
                     border: committed
-                      ? '1px solid var(--hachi-brand)'
-                      : '0.5px solid var(--hachi-line)',
+                      ? '1px solid var(--hellaco-brand)'
+                      : '0.5px solid var(--hellaco-line)',
                     background: committed
-                      ? 'var(--hachi-brand-tint)'
+                      ? 'var(--hellaco-brand-tint)'
                       : isFocused
-                      ? 'var(--hachi-cream)'
-                      : 'var(--hachi-canvas)',
+                      ? 'var(--hellaco-cream)'
+                      : 'var(--hellaco-canvas)',
                     cursor: 'pointer',
                     font: 'inherit',
                   }}
@@ -331,14 +331,14 @@ export default function PermissionsSection() {
                       width: 18,
                       height: 18,
                       borderRadius: '50%',
-                      border: `2px solid ${committed ? 'var(--hachi-brand)' : 'var(--hachi-line)'}`,
-                      background: committed ? 'var(--hachi-brand)' : 'transparent',
+                      border: `2px solid ${committed ? 'var(--hellaco-brand)' : 'var(--hellaco-line)'}`,
+                      background: committed ? 'var(--hellaco-brand)' : 'transparent',
                       marginTop: 2,
                     }}
                   />
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 500, fontSize: 14 }}>{lvl.name}</div>
-                    <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginTop: 2 }}>
+                    <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 2 }}>
                       {lvl.desc}
                     </div>
                   </div>
@@ -355,15 +355,15 @@ export default function PermissionsSection() {
               alignItems: 'center',
               gap: 8,
               fontSize: 13,
-              color: 'var(--hachi-danger)',
-              background: 'var(--hachi-danger-tint)',
+              color: 'var(--hellaco-danger)',
+              background: 'var(--hellaco-danger-tint)',
               padding: '10px 12px',
               borderRadius: 10,
               marginTop: 12,
             }}
           >
             <Icon name="alert" size={15} />
-            Open lets Hachi act without asking. Reserve it for trusted, sandboxed work.
+            Open lets Hellaco act without asking. Reserve it for trusted, sandboxed work.
           </div>
         )}
 
@@ -373,12 +373,12 @@ export default function PermissionsSection() {
             alignItems: 'center',
             gap: 8,
             fontSize: 12,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             marginTop: 14,
           }}
         >
           <Icon name="clock" size={13} />
-          Some changes apply next time Hachi starts.
+          Some changes apply next time Hellaco starts.
         </div>
       </div>
 
@@ -386,7 +386,7 @@ export default function PermissionsSection() {
       <div style={cardStyle}>
         <h3 style={{ ...sectionHeadingStyle, marginBottom: 16 }}>Ask before…</h3>
         {askRules.length === 0 ? (
-          <div style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>No rules loaded.</div>
+          <div style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>No rules loaded.</div>
         ) : (
           askRules.map((rule, idx) => (
             <div
@@ -397,7 +397,7 @@ export default function PermissionsSection() {
                 gap: 14,
                 padding: '11px 0',
                 borderBottom:
-                  idx < askRules.length - 1 ? '0.5px solid var(--hachi-line)' : 'none',
+                  idx < askRules.length - 1 ? '0.5px solid var(--hellaco-line)' : 'none',
               }}
             >
               <div style={{ flex: 1 }}>
@@ -417,7 +417,7 @@ export default function PermissionsSection() {
       {operator && (
         <div style={cardStyle}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 6 }}>
-            <span style={{ color: 'var(--hachi-trust)', display: 'inline-flex' }}>
+            <span style={{ color: 'var(--hellaco-trust)', display: 'inline-flex' }}>
               <Icon name="cpu" size={18} />
             </span>
             <h3 style={sectionHeadingStyle}>Folders, commands &amp; tools</h3>
@@ -425,8 +425,8 @@ export default function PermissionsSection() {
               style={{
                 fontSize: 11,
                 fontWeight: 500,
-                color: 'var(--hachi-trust)',
-                background: 'var(--hachi-trust-tint)',
+                color: 'var(--hellaco-trust)',
+                background: 'var(--hellaco-trust-tint)',
                 padding: '3px 9px',
                 borderRadius: 999,
               }}
@@ -434,12 +434,12 @@ export default function PermissionsSection() {
               operator
             </span>
           </div>
-          <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginBottom: 16 }}>
-            The exact reach you've granted Hachi. Narrow it any time.
+          <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginBottom: 16 }}>
+            The exact reach you've granted Hellaco. Narrow it any time.
           </div>
 
-          <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 8 }}>
-            Folders Hachi may use
+          <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 8 }}>
+            Folders Hellaco may use
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
             {allowedFolders.map((folder) => (
@@ -456,7 +456,7 @@ export default function PermissionsSection() {
             )}
           </div>
 
-          <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 8 }}>
+          <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 8 }}>
             Commands allowed
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
@@ -474,7 +474,7 @@ export default function PermissionsSection() {
             )}
           </div>
 
-          <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 4 }}>Tools</div>
+          <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 4 }}>Tools</div>
           {opTools.map((tool, idx) => (
             <div
               key={tool.id}
@@ -484,7 +484,7 @@ export default function PermissionsSection() {
                 gap: 14,
                 padding: '11px 0',
                 borderBottom:
-                  idx < opTools.length - 1 ? '0.5px solid var(--hachi-line)' : 'none',
+                  idx < opTools.length - 1 ? '0.5px solid var(--hellaco-line)' : 'none',
               }}
             >
               <div style={{ flex: 1 }}>
@@ -492,7 +492,7 @@ export default function PermissionsSection() {
                 <div
                   style={{
                     fontSize: 12,
-                    color: 'var(--hachi-muted)',
+                    color: 'var(--hellaco-muted)',
                     fontFamily: 'var(--font-mono)',
                     marginTop: 1,
                   }}

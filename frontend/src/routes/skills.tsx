@@ -32,8 +32,8 @@ function SkillCard({ sk, operator }: { sk: Skill; operator: boolean }) {
   return (
     <div
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 14,
         padding: 16,
         display: 'flex',
@@ -43,21 +43,21 @@ function SkillCard({ sk, operator }: { sk: Skill; operator: boolean }) {
     >
       {/* header row */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ color: 'var(--hachi-ink)', display: 'inline-flex' }}>
+        <span style={{ color: 'var(--hellaco-ink)', display: 'inline-flex' }}>
           <Icon name={sk.icon} size={18} />
         </span>
         <span style={{ fontWeight: 500, fontSize: 15, flex: 1 }}>{sk.name}</span>
         {operator && (
           <button
             type="button"
-            className="hachi-ghost-icon-btn-bg"
+            className="hellaco-ghost-icon-btn-bg"
             disabled
             aria-disabled="true"
             title="Skill editing is coming soon"
             style={{
               border: 'none',
               background: 'transparent',
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               cursor: 'not-allowed',
               opacity: 0.5,
               display: 'inline-flex',
@@ -73,7 +73,7 @@ function SkillCard({ sk, operator }: { sk: Skill; operator: boolean }) {
       </div>
 
       {/* description */}
-      <div style={{ fontSize: 13, color: 'var(--hachi-muted)', lineHeight: '20px' }}>
+      <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', lineHeight: '20px' }}>
         {sk.desc}
       </div>
 
@@ -84,7 +84,7 @@ function SkillCard({ sk, operator }: { sk: Skill; operator: boolean }) {
           alignItems: 'center',
           justifyContent: 'space-between',
           fontSize: 12,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           marginTop: 2,
         }}
       >
@@ -94,7 +94,7 @@ function SkillCard({ sk, operator }: { sk: Skill; operator: boolean }) {
         {sk.stale && (
           <button
             type="button"
-            className="hachi-underline-on-hover"
+            className="hellaco-underline-on-hover"
             onClick={handleRemoveClick}
             onBlur={() => setConfirmRemove(false)}
             onKeyDown={(e) => {
@@ -108,7 +108,7 @@ function SkillCard({ sk, operator }: { sk: Skill; operator: boolean }) {
             style={{
               border: 'none',
               background: 'transparent',
-              color: 'var(--hachi-danger)',
+              color: 'var(--hellaco-danger)',
               font: '500 12px var(--font-body)',
               cursor: 'pointer',
               padding: 0,
@@ -130,8 +130,8 @@ function KennelCard({ k }: { k: KennelItem }) {
   return (
     <div
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 14,
         padding: 16,
         display: 'flex',
@@ -141,7 +141,7 @@ function KennelCard({ k }: { k: KennelItem }) {
     >
       {/* header row */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-        <span style={{ color: 'var(--hachi-trust)', display: 'inline-flex' }}>
+        <span style={{ color: 'var(--hellaco-trust)', display: 'inline-flex' }}>
           <Icon name={k.icon} size={17} />
         </span>
         <span style={{ fontWeight: 500, fontSize: 14 }}>{k.name}</span>
@@ -151,7 +151,7 @@ function KennelCard({ k }: { k: KennelItem }) {
       <div
         style={{
           fontSize: 12,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           lineHeight: '19px',
           flex: 1,
         }}
@@ -161,13 +161,13 @@ function KennelCard({ k }: { k: KennelItem }) {
 
       {/* add button */}
       <button
-        className="hachi-kennel-add-btn"
+        className="hellaco-kennel-add-btn"
         onClick={() => addSkill(k.id)}
         style={{
           height: 32,
           borderRadius: 10,
-          border: '0.5px solid var(--hachi-line)',
-          color: 'var(--hachi-ink)',
+          border: '0.5px solid var(--hellaco-line)',
+          color: 'var(--hellaco-ink)',
           font: '500 13px var(--font-body)',
           cursor: 'pointer',
           transition: 'background var(--dur-fast) var(--ease)',
@@ -191,7 +191,7 @@ function Skills() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* ---- top bar ---- */}
       <div
-        className="hachi-skills-header"
+        className="hellaco-skills-header"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -199,7 +199,7 @@ function Skills() {
           padding: '0 32px',
           height: 68,
           flexShrink: 0,
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
         }}
       >
         <h1
@@ -213,13 +213,13 @@ function Skills() {
         >
           The library
         </h1>
-        <span style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>
-          what Hachi can do
+        <span style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>
+          what Hellaco can do
         </span>
         <div style={{ flex: 1 }} />
         {/* CRIT-003: Browse the kennel — wired to openKennelBrowse */}
         <button
-          className="hachi-browse-kennel-btn"
+          className="hellaco-browse-kennel-btn"
           onClick={openKennelBrowse}
           style={{
             display: 'inline-flex',
@@ -228,8 +228,8 @@ function Skills() {
             height: 38,
             padding: '0 14px',
             borderRadius: 10,
-            border: '1px solid var(--hachi-trust)',
-            color: 'var(--hachi-trust)',
+            border: '1px solid var(--hellaco-trust)',
+            color: 'var(--hellaco-trust)',
             font: '500 13px var(--font-body)',
             cursor: 'pointer',
             transition: 'background var(--dur-fast) var(--ease)',
@@ -243,7 +243,7 @@ function Skills() {
 
       {/* ---- scrollable body ---- */}
       <div
-        className="hachi-scroll hachi-skills-body"
+        className="hellaco-scroll hellaco-skills-body"
         style={{ flex: 1, overflow: 'auto', padding: '24px 32px 64px' }}
       >
         <div
@@ -258,7 +258,7 @@ function Skills() {
           {/* E6-T1: .og explainer panel (dismissible, localStorage) */}
           <OgExplainer
             headline="What is a .og skill file?"
-            body={<>Skills are stored as <code style={{ fontFamily: 'var(--font-mono)', background: 'var(--hachi-cream)', padding: '1px 5px', borderRadius: 4 }}>.og</code> (ObjectGraph) files. Hachi reads them in three passes — first a short routing index, then summaries, then full content only when needed — so it uses far fewer tokens than loading a whole document. You can browse, add, and remove skills from the kennel below.</>}
+            body={<>Skills are stored as <code style={{ fontFamily: 'var(--font-mono)', background: 'var(--hellaco-cream)', padding: '1px 5px', borderRadius: 4 }}>.og</code> (ObjectGraph) files. Hellaco reads them in three passes — first a short routing index, then summaries, then full content only when needed — so it uses far fewer tokens than loading a whole document. You can browse, add, and remove skills from the kennel below.</>}
           />
 
           {/* ---- Installed section ---- */}
@@ -269,7 +269,7 @@ function Skills() {
                 fontFamily: 'var(--font-display)',
                 fontWeight: 500,
                 fontSize: 15,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
               }}
             >
               Installed
@@ -279,12 +279,12 @@ function Skills() {
               /* empty state */
               <div
                 style={{
-                  background: 'var(--hachi-surface)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-surface)',
+                  border: '0.5px solid var(--hellaco-line)',
                   borderRadius: 14,
                   padding: '32px 24px',
                   textAlign: 'center',
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                   fontSize: 14,
                   display: 'flex',
                   flexDirection: 'column',
@@ -295,12 +295,12 @@ function Skills() {
                 <span>No skills installed yet.</span>
                 <button
                   type="button"
-                  className="hachi-browse-kennel-btn"
+                  className="hellaco-browse-kennel-btn"
                   onClick={openKennelBrowse}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6,
                     height: 36, padding: '0 16px', borderRadius: 8,
-                    background: 'var(--hachi-brand)', color: 'var(--hachi-canvas)',
+                    background: 'var(--hellaco-brand)', color: 'var(--hellaco-canvas)',
                     border: 'none', cursor: 'pointer', font: 'inherit',
                     fontSize: 14, fontWeight: 500,
                   }}
@@ -310,7 +310,7 @@ function Skills() {
               </div>
             ) : (
               <div
-                className="hachi-skills-installed-grid"
+                className="hellaco-skills-installed-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '1fr 1fr',
@@ -333,13 +333,13 @@ function Skills() {
                   fontFamily: 'var(--font-display)',
                   fontWeight: 500,
                   fontSize: 15,
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                 }}
               >
                 From the kennel
               </h2>
               <div
-                className="hachi-skills-kennel-grid"
+                className="hellaco-skills-kennel-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '1fr 1fr 1fr',

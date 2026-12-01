@@ -17,9 +17,9 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from hachi.core.llm import Message
-from hachi.core.memory import MemoryManager
-from hachi.jobs.queue import InMemoryJobQueue, JobWorker
+from hellaco.core.llm import Message
+from hellaco.core.memory import MemoryManager
+from hellaco.jobs.queue import InMemoryJobQueue, JobWorker
 
 # ---------------------------------------------------------------------------
 # Helpers

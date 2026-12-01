@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""SessionStart hook — inject Hachi's regression memory + repo state into context.
+"""SessionStart hook — inject Hellaco's regression memory + repo state into context.
 
 So a fresh agent never starts cold: the gate command, the current branch, and the
 top bug-bank "Avoid:" rules are loaded before planning begins. Never blocks — on any
@@ -77,7 +77,7 @@ def main() -> int:
         avoids = _top_avoids(root)
 
         lines = [
-            "Hachi guardrails — session warm-up:",
+            "Hellaco guardrails — session warm-up:",
             "• Gate: run `uv run python scripts/preflight.py` and get it GREEN before proposing any push.",
             f"• Branch: {branch} · {len(dirty)} uncommitted file(s). Never push to main without the user's explicit OK.",
             "• Map: ARCHITECTURE.md · Decisions/ADRs: docs/DECISIONS.md · .og spec: docs/reference/objectgraph-spec.md",

@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~2 weeks |
 | **Difficulty** | High (needs design judgement — read §9) |
-| **Files you will touch** | `src/hachi/gateway/orchestrator.py`, `src/hachi/gateway/boot/` (new package), `tests/test_boot_agent_stages.py` (new), several existing boot tests |
+| **Files you will touch** | `src/hellaco/gateway/orchestrator.py`, `src/hellaco/gateway/boot/` (new package), `tests/test_boot_agent_stages.py` (new), several existing boot tests |
 
 ---
 
@@ -47,7 +47,7 @@ configured settings" without booting the whole agent.
 
 ### 3.1 The function
 
-`src/hachi/gateway/orchestrator.py:2557-3694` — **1,138 lines**, the tail of a 3,694-line
+`src/hellaco/gateway/orchestrator.py:2557-3694` — **1,138 lines**, the tail of a 3,694-line
 module. The signature, `:2557-2561`:
 
 ```python
@@ -90,7 +90,7 @@ Verbatim, in **physical file order**:
 11 integer steps (0–10) plus three sub-steps (6b, 8b, 5.5). Regenerate:
 
 ```bash
-awk 'NR>=2557 && NR<=3694' src/hachi/gateway/orchestrator.py \
+awk 'NR>=2557 && NR<=3694' src/hellaco/gateway/orchestrator.py \
   | grep -n "^    # [0-9]" | awk -F: '{print $1+2556": "$2}'
 ```
 
@@ -137,7 +137,7 @@ off the comments:
 ```bash
 # For each local bound in boot_agent, find its assignment and all its reads.
 # Anything read ABOVE its own number, or bound BELOW a later number, is a lie in the comments.
-awk 'NR>=2557 && NR<=3694' src/hachi/gateway/orchestrator.py \
+awk 'NR>=2557 && NR<=3694' src/hellaco/gateway/orchestrator.py \
   | grep -nE "^    [a-z_][a-z_0-9]* = " | awk -F'[: ]' '{print $1+2556, $2}'
 ```
 
@@ -184,17 +184,17 @@ user-visible symptom. Do not invent one. Here is how to see the problem:
 
 ```bash
 # 1. One function, 1,138 lines.
-awk 'NR>=2557 && NR<=3694' src/hachi/gateway/orchestrator.py | wc -l
+awk 'NR>=2557 && NR<=3694' src/hellaco/gateway/orchestrator.py | wc -l
 
 # 2. Three parameters. Everything else is closure state.
-sed -n '2557,2561p' src/hachi/gateway/orchestrator.py
+sed -n '2557,2561p' src/hellaco/gateway/orchestrator.py
 
 # 3. The numbering lies: 5.5 sits AFTER 8b.
-awk 'NR>=2557 && NR<=3694' src/hachi/gateway/orchestrator.py \
+awk 'NR>=2557 && NR<=3694' src/hellaco/gateway/orchestrator.py \
   | grep -n "^    # [0-9]" | awk -F: '{print $1+2556": "$2}'
 
 # 4. The same name is two different functions.
-grep -n "def emit_runtime_event\|noqa: F811" src/hachi/gateway/orchestrator.py
+grep -n "def emit_runtime_event\|noqa: F811" src/hellaco/gateway/orchestrator.py
 ```
 
 **You will see now:** step 3 prints `# 5.5 …` at line 3379, between `# 8b …` (3111) and
@@ -209,11 +209,11 @@ A `boot` package of stage functions, each with a typed input and a typed result,
 `boot_agent` that reads as a sequence.
 
 ```python
-# src/hachi/gateway/boot/__init__.py (new package)
+# src/hellaco/gateway/boot/__init__.py (new package)
 ```
 
 ```python
-# src/hachi/gateway/boot/stages.py
+# src/hellaco/gateway/boot/stages.py
 """Staged builders for agent boot.
 
 Each stage takes an explicit input and returns a frozen result. The stage
@@ -238,7 +238,7 @@ class PermissionsStage:
 class ConfigStage:
     config: ResolvedConfig
     brain_prompt: str
-    paths: HachiPaths
+    paths: HellacoPaths
 
 
 @dataclass(frozen=True, slots=True)
@@ -286,7 +286,7 @@ def boot_agent(
 2. **Stage order follows the REAL graph** you derived in §3.3, not the comment numbering.
    `build_prompt` comes after `register_tools`. **This is non-negotiable and is the point of
    the task.**
-3. **New package `src/hachi/gateway/boot/`**, not more top-level functions in
+3. **New package `src/hellaco/gateway/boot/`**, not more top-level functions in
    `orchestrator.py`. The module is already 3,694 lines.
 4. **Stages take explicit inputs.** A stage that reaches for a module global, or that takes
    `**kwargs`, has reproduced the closure problem in a new file. If a stage needs 9 inputs,
@@ -314,7 +314,7 @@ throughout.**
 
 ### Commit 2 — the package and the boundary types
 
-4. Create `src/hachi/gateway/boot/` with `stages.py` holding only the frozen result
+4. Create `src/hellaco/gateway/boot/` with `stages.py` holding only the frozen result
    dataclasses. Nothing imports it yet. This commit adds no behaviour.
 
 ### Commits 3–9 — extract stages, leaves first
@@ -427,13 +427,13 @@ to check the constructor, not `hasattr`. Coordinate rather than duplicating.
 - [ ] **The dependency-graph table from §6 step 1 is attached to the PR.** A reviewer must be
       able to check your stage order against it without re-deriving it.
 - [ ] The `boot_agent` body is under ~80 lines and reads as a sequence of named stage calls.
-- [ ] `src/hachi/gateway/boot/` exists; every stage takes explicit parameters and returns a
+- [ ] `src/hellaco/gateway/boot/` exists; every stage takes explicit parameters and returns a
       frozen dataclass. **No stage reads a module global; no stage takes `**kwargs`.**
 - [ ] `build_prompt` takes the tool-registration result as an input, and this is visible in
       its signature.
-- [ ] `grep -n "^    # [0-9]" src/hachi/gateway/orchestrator.py` returns nothing inside the
+- [ ] `grep -n "^    # [0-9]" src/hellaco/gateway/orchestrator.py` returns nothing inside the
       former `boot_agent` range — the misleading numbering is gone, not just moved.
-- [ ] `grep -n "noqa: F811" src/hachi/gateway/orchestrator.py` returns nothing in the boot
+- [ ] `grep -n "noqa: F811" src/hellaco/gateway/orchestrator.py` returns nothing in the boot
       path (T-40 should have removed it; confirm it did not come back).
 - [ ] Nine or more commits, each green on its own.
 - [ ] Boot event sequence is byte-identical to the recorded baseline.

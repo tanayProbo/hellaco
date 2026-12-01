@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Skills domain loader
+// Hellaco Web App — Skills domain loader
 // Endpoints:
 //   GET  /skills          → GatewaySkill[]  → Skill[]
 //   GET  /skills/kennel   → GatewayKennelItem[] → KennelItem[]

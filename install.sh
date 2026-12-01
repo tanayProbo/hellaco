@@ -1,38 +1,38 @@
 #!/usr/bin/env bash
 #
-# Hachi one-liner installer (macOS / Linux)
+# Hellaco one-liner installer (macOS / Linux)
 #
-#   curl -fsSL https://raw.githubusercontent.com/OpenGigantic/hachi/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/OpenGigantic/hellaco/main/install.sh | bash
 #
-# Bootstraps uv (which manages Python 3.11+), installs Hachi (via PyPI when
-# published or from source as an automatic fallback), puts `hachi` on PATH, and
-# launches the interactive inline guided setup (`hachi quickstart`).
+# Bootstraps uv (which manages Python 3.11+), installs Hellaco (via PyPI when
+# published or from source as an automatic fallback), puts `hellaco` on PATH, and
+# launches the interactive inline guided setup (`hellaco quickstart`).
 #
 # Environment overrides:
-#   HACHI_REPO        Source git repo URL (default: https://github.com/OpenGigantic/hachi)
-#   HACHI_REF         Git branch/tag to pin for source installs (e.g. v0.1.0)
-#   HACHI_VERSION     PyPI version to pin (e.g. 0.1.0)
-#   HACHI_HOME        Source checkout directory (default: ~/.hachi-src)
-#   HACHI_FROM_SOURCE Set to 1 to force a source install instead of PyPI
-#   HACHI_NO_SETUP    Set to 1 to skip launching the interactive setup wizard
+#   HELLACO_REPO        Source git repo URL (default: https://github.com/OpenGigantic/hellaco)
+#   HELLACO_REF         Git branch/tag to pin for source installs (e.g. v0.1.0)
+#   HELLACO_VERSION     PyPI version to pin (e.g. 0.1.0)
+#   HELLACO_HOME        Source checkout directory (default: ~/.hellaco-src)
+#   HELLACO_FROM_SOURCE Set to 1 to force a source install instead of PyPI
+#   HELLACO_NO_SETUP    Set to 1 to skip launching the interactive setup wizard
 set -euo pipefail
 
-REPO_URL="${HACHI_REPO:-https://github.com/OpenGigantic/hachi}"
+REPO_URL="${HELLACO_REPO:-https://github.com/OpenGigantic/hellaco}"
 # Pin what you install. Empty means "the default branch", so re-running this
 # installer later silently upgrades to whatever main is at that moment. Set
-# HACHI_REF=v0.1.0 for a reproducible install.
-HACHI_REF="${HACHI_REF:-}"
-HACHI_VERSION="${HACHI_VERSION:-}"
-HACHI_FROM_SOURCE="${HACHI_FROM_SOURCE:-0}"
-HACHI_NO_SETUP="${HACHI_NO_SETUP:-0}"
-INSTALL_DIR="${HACHI_HOME:-$HOME/.hachi-src}"
+# HELLACO_REF=v0.1.0 for a reproducible install.
+HELLACO_REF="${HELLACO_REF:-}"
+HELLACO_VERSION="${HELLACO_VERSION:-}"
+HELLACO_FROM_SOURCE="${HELLACO_FROM_SOURCE:-0}"
+HELLACO_NO_SETUP="${HELLACO_NO_SETUP:-0}"
+INSTALL_DIR="${HELLACO_HOME:-$HOME/.hellaco-src}"
 BIN_DIR="$HOME/.local/bin"
 
 # PATH exactly as this shell inherited it, captured before any step below
 # exports into it. Step 4 must decide on THIS, not on the PATH our own install
 # may have extended: a PyPI `uv tool install` prepends $BIN_DIR to PATH for the
 # rest of the script, which made step 4 conclude "already on PATH" and skip the
-# shell-profile write on machines where new shells still had no `hachi`.
+# shell-profile write on machines where new shells still had no `hellaco`.
 PATH_AT_START="$PATH"
 
 # Never let git block on a credential prompt. Under `curl … | bash` this
@@ -71,7 +71,7 @@ fi
 
 printf "\n"
 printf "${C_CYAN}┌──────────────────────────────────────────────────────┐${C_RESET}\n"
-printf "${C_CYAN}│${C_RESET}  ${C_BOLD}Hachi Installer${C_RESET}  ${C_DIM}— Autonomous Agent Engine (.og)${C_RESET}    ${C_CYAN}│${C_RESET}\n"
+printf "${C_CYAN}│${C_RESET}  ${C_BOLD}Hellaco Installer${C_RESET}  ${C_DIM}— Autonomous Agent Engine (.og)${C_RESET}    ${C_CYAN}│${C_RESET}\n"
 printf "${C_CYAN}└──────────────────────────────────────────────────────┘${C_RESET}\n\n"
 
 # 1. Preconditions first — no point bootstrapping a Python toolchain only to
@@ -102,24 +102,24 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 ok "uv ready ($(uv --version))"
 
-# 3. Install Hachi — prefer published PyPI wheel via `uv tool install` unless
-#    the user pinned a git ref, custom repo, or HACHI_FROM_SOURCE=1.
+# 3. Install Hellaco — prefer published PyPI wheel via `uv tool install` unless
+#    the user pinned a git ref, custom repo, or HELLACO_FROM_SOURCE=1.
 #    Automatically fall back to a git source checkout if the PyPI package isn't
 #    reachable yet.
-step 3 "Installing Hachi"
+step 3 "Installing Hellaco"
 INSTALLED_VIA="source"
-HACHI_BIN="$BIN_DIR/hachi"
+HELLACO_BIN="$BIN_DIR/hellaco"
 
 install_from_pypi() {
-  local pkg_spec="hachi-og"
-  if [ -n "$HACHI_VERSION" ]; then
-    pkg_spec="hachi-og==${HACHI_VERSION}"
+  local pkg_spec="hellaco-og"
+  if [ -n "$HELLACO_VERSION" ]; then
+    pkg_spec="hellaco-og==${HELLACO_VERSION}"
   fi
   info "Installing ${pkg_spec} from PyPI via uv tool..."
   if uv tool install --upgrade --python ">=3.11" "$pkg_spec" </dev/null; then
     export PATH="$HOME/.local/bin:$PATH"
-    if command -v hachi >/dev/null 2>&1; then
-      HACHI_BIN="$(command -v hachi)"
+    if command -v hellaco >/dev/null 2>&1; then
+      HELLACO_BIN="$(command -v hellaco)"
       INSTALLED_VIA="pypi"
       return 0
     fi
@@ -134,17 +134,17 @@ install_from_source() {
   # credential prompt forever. With GIT_TERMINAL_PROMPT=0 that hang becomes a
   # clean, reportable failure instead.
   if [ -d "$INSTALL_DIR/.git" ]; then
-    info "Updating Hachi in $INSTALL_DIR..."
+    info "Updating Hellaco in $INSTALL_DIR..."
     if ! git -C "$INSTALL_DIR" pull --ff-only </dev/null; then
       err "Could not update $INSTALL_DIR (local changes, detached HEAD, or a rewritten history)."
-      err "Remove that directory and re-run, or set HACHI_HOME to a fresh path."
+      err "Remove that directory and re-run, or set HELLACO_HOME to a fresh path."
       exit 1
     fi
   else
-    info "Cloning Hachi into $INSTALL_DIR..."
+    info "Cloning Hellaco into $INSTALL_DIR..."
     clone_args=(--depth 1)
-    if [ -n "$HACHI_REF" ]; then
-      clone_args+=(--branch "$HACHI_REF")
+    if [ -n "$HELLACO_REF" ]; then
+      clone_args+=(--branch "$HELLACO_REF")
     fi
     if ! git clone "${clone_args[@]}" "$REPO_URL" "$INSTALL_DIR" </dev/null; then
       err "git clone failed. If the repository is private, this installer cannot fetch it."
@@ -162,16 +162,16 @@ install_from_source() {
   fi
 
   mkdir -p "$BIN_DIR"
-  cat >"$BIN_DIR/hachi" <<EOF
+  cat >"$BIN_DIR/hellaco" <<EOF
 #!/usr/bin/env bash
-exec uv run --project "$INSTALL_DIR" hachi "\$@"
+exec uv run --project "$INSTALL_DIR" hellaco "\$@"
 EOF
-  chmod +x "$BIN_DIR/hachi"
-  HACHI_BIN="$BIN_DIR/hachi"
+  chmod +x "$BIN_DIR/hellaco"
+  HELLACO_BIN="$BIN_DIR/hellaco"
   INSTALLED_VIA="source"
 }
 
-if [ "$HACHI_FROM_SOURCE" != "1" ] && [ -z "$HACHI_REF" ] && [ -z "${HACHI_REPO:-}" ]; then
+if [ "$HELLACO_FROM_SOURCE" != "1" ] && [ -z "$HELLACO_REF" ] && [ -z "${HELLACO_REPO:-}" ]; then
   if ! install_from_pypi; then
     warn "PyPI release unavailable — falling back to source install."
     install_from_source
@@ -179,9 +179,9 @@ if [ "$HACHI_FROM_SOURCE" != "1" ] && [ -z "$HACHI_REF" ] && [ -z "${HACHI_REPO:
 else
   install_from_source
 fi
-ok "Hachi installed (${INSTALLED_VIA}) at ${HACHI_BIN}"
+ok "Hellaco installed (${INSTALLED_VIA}) at ${HELLACO_BIN}"
 
-# 4. Wire PATH so `hachi` works in new shells without manual guesswork.
+# 4. Wire PATH so `hellaco` works in new shells without manual guesswork.
 step 4 "Configuring shell PATH"
 PATH_UPDATED=0
 PROFILE_FILE=""
@@ -208,9 +208,9 @@ else
     if [[ -z "$REPLY" || "$REPLY" =~ ^[Yy]$ ]]; then
       mkdir -p "$(dirname "$PROFILE_FILE")"
       if [ "$(basename "${SHELL:-}")" = "fish" ]; then
-        printf '\n# Added by Hachi installer\nfish_add_path %s\n' "$BIN_DIR" >>"$PROFILE_FILE"
+        printf '\n# Added by Hellaco installer\nfish_add_path %s\n' "$BIN_DIR" >>"$PROFILE_FILE"
       else
-        printf '\n# Added by Hachi installer\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >>"$PROFILE_FILE"
+        printf '\n# Added by Hellaco installer\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >>"$PROFILE_FILE"
       fi
       PATH_UPDATED=1
       ok "Updated $PROFILE_FILE (run 'source $PROFILE_FILE' or open a new terminal)"
@@ -226,31 +226,31 @@ fi
 #    Test stdout, not stdin. Under `curl … | bash` — the only advertised
 #    invocation — fd0 IS the pipe, so `-t 0` is always false. Reattach the real
 #    terminal from /dev/tty instead, and fall back to skipping when there is
-#    genuinely no terminal (CI, Docker, cron) or HACHI_NO_SETUP=1.
-if [ "$HACHI_NO_SETUP" = "1" ]; then
-  info "Skipping guided setup (HACHI_NO_SETUP=1). Run 'hachi quickstart' when ready."
+#    genuinely no terminal (CI, Docker, cron) or HELLACO_NO_SETUP=1.
+if [ "$HELLACO_NO_SETUP" = "1" ]; then
+  info "Skipping guided setup (HELLACO_NO_SETUP=1). Run 'hellaco quickstart' when ready."
 elif [ "$HAS_TTY" -eq 1 ]; then
   printf "\n"
   info "Launching interactive setup guide..."
-  "$HACHI_BIN" quickstart </dev/tty \
-    || info "Setup exited early — run 'hachi quickstart' whenever you're ready."
+  "$HELLACO_BIN" quickstart </dev/tty \
+    || info "Setup exited early — run 'hellaco quickstart' whenever you're ready."
 else
-  info "Installed (no terminal — skipping guided setup; run 'hachi quickstart' later)."
+  info "Installed (no terminal — skipping guided setup; run 'hellaco quickstart' later)."
 fi
 
 printf "\n"
 printf "────────────────────────────────────────────────────────\n"
-printf "Hachi is installed!\n"
+printf "Hellaco is installed!\n"
 if [ "$PATH_UPDATED" -eq 1 ] && [ -n "$PROFILE_FILE" ]; then
-  printf "\nReload your shell so 'hachi' is available everywhere:\n"
+  printf "\nReload your shell so 'hellaco' is available everywhere:\n"
   printf "  source %s\n" "$PROFILE_FILE"
 elif [[ ":$PATH_AT_START:" != *":$BIN_DIR:"* ]]; then
-  printf "\nIf 'hachi' isn't found, add this to your shell profile:\n"
+  printf "\nIf 'hellaco' isn't found, add this to your shell profile:\n"
   printf '  export PATH="$HOME/.local/bin:$PATH"\n'
 fi
 printf "\nQuick commands:\n"
-printf "  hachi                  Start the terminal chat TUI\n"
-printf "  hachi quickstart       Re-run the interactive setup guide\n"
-printf "  hachi serve            Launch gateway + web UI\n"
-printf "  hachi doctor           Run environment diagnostics\n"
+printf "  hellaco                  Start the terminal chat TUI\n"
+printf "  hellaco quickstart       Re-run the interactive setup guide\n"
+printf "  hellaco serve            Launch gateway + web UI\n"
+printf "  hellaco doctor           Run environment diagnostics\n"
 printf "────────────────────────────────────────────────────────\n"

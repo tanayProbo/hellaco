@@ -12,9 +12,9 @@ interface PostureMeta { label: string; dot: string; fg: string }
 
 function postureMeta(level: SafetyLevel): PostureMeta {
   const map: Record<SafetyLevel, PostureMeta> = {
-    guarded:  { label: "guarded",  dot: "var(--hachi-success)", fg: "var(--hachi-success)" },
-    standard: { label: "standard", dot: "var(--hachi-trust)",   fg: "var(--hachi-trust)"   },
-    open:     { label: "open",     dot: "var(--hachi-working)", fg: "var(--hachi-working)"  },
+    guarded:  { label: "guarded",  dot: "var(--hellaco-success)", fg: "var(--hellaco-success)" },
+    standard: { label: "standard", dot: "var(--hellaco-trust)",   fg: "var(--hellaco-trust)"   },
+    open:     { label: "open",     dot: "var(--hellaco-working)", fg: "var(--hellaco-working)"  },
   };
   return map[level] ?? map.standard;
 }
@@ -39,12 +39,12 @@ export function GovernanceBar() {
 
   return (
     <div
-      className="hachi-governance-bar"
+      className="hellaco-governance-bar"
       style={{
-        flexShrink: 0, height: "28px", background: "var(--hachi-canvas)",
-        borderTop: "0.5px solid var(--hachi-line)", display: "flex",
+        flexShrink: 0, height: "28px", background: "var(--hellaco-canvas)",
+        borderTop: "0.5px solid var(--hellaco-line)", display: "flex",
         alignItems: "center", gap: "16px", padding: "0 16px",
-        fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--hachi-muted)",
+        fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--hellaco-muted)",
         userSelect: "none",
       }}
     >
@@ -54,7 +54,7 @@ export function GovernanceBar() {
         <span style={{ color: pm.fg, fontWeight: 500 }}>{pm.label}</span>
       </span>
 
-      <span style={{ width: "1px", height: "12px", background: "var(--hachi-line)", flexShrink: 0 }} />
+      <span style={{ width: "1px", height: "12px", background: "var(--hellaco-line)", flexShrink: 0 }} />
 
       {/* Live cost readout — spent-first, links to Work→Spend */}
       <button
@@ -70,7 +70,7 @@ export function GovernanceBar() {
       >
         <span
           style={{
-            color: overBudget ? "var(--hachi-danger)" : "var(--hachi-ink)",
+            color: overBudget ? "var(--hellaco-danger)" : "var(--hellaco-ink)",
             fontWeight: 500,
             userSelect: "text",
             fontVariantNumeric: "tabular-nums",
@@ -80,7 +80,7 @@ export function GovernanceBar() {
         </span>
         {budget > 0 && (
           <>
-            <span style={{ color: "var(--hachi-muted)" }}>/ {fmtUSD(budget)} today</span>
+            <span style={{ color: "var(--hellaco-muted)" }}>/ {fmtUSD(budget)} today</span>
             <span
               role="progressbar"
               aria-valuemin={0}
@@ -89,14 +89,14 @@ export function GovernanceBar() {
               aria-label={`Budget: ${pct.toFixed(0)}% used`}
               style={{
                 display: "inline-block", width: "48px", height: "3px",
-                borderRadius: "999px", background: "var(--hachi-line)",
+                borderRadius: "999px", background: "var(--hellaco-line)",
                 overflow: "hidden", flexShrink: 0,
               }}
             >
               <span
                 style={{
                   display: "block", width: `${pct}%`, height: "100%",
-                  background: overBudget ? "var(--hachi-danger)" : "var(--hachi-brand)",
+                  background: overBudget ? "var(--hellaco-danger)" : "var(--hellaco-brand)",
                   borderRadius: "999px", transition: "width 0.3s ease",
                 }}
               />
@@ -107,8 +107,8 @@ export function GovernanceBar() {
 
       {operator && (
         <>
-          <span style={{ width: "1px", height: "12px", background: "var(--hachi-line)", flexShrink: 0 }} />
-          <span style={{ color: "var(--hachi-muted)", flexShrink: 0 }}>operator</span>
+          <span style={{ width: "1px", height: "12px", background: "var(--hellaco-line)", flexShrink: 0 }} />
+          <span style={{ color: "var(--hellaco-muted)", flexShrink: 0 }}>operator</span>
         </>
       )}
 
@@ -118,12 +118,12 @@ export function GovernanceBar() {
       <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", flexShrink: 0 }}>
         {reconnecting ? (
           <>
-            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--hachi-working)", flexShrink: 0, animation: "hachi-pulse 1.2s ease-in-out infinite" }} />
-            <span style={{ color: "var(--hachi-working)" }}>reconnecting</span>
+            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--hellaco-working)", flexShrink: 0, animation: "hellaco-pulse 1.2s ease-in-out infinite" }} />
+            <span style={{ color: "var(--hellaco-working)" }}>reconnecting</span>
           </>
         ) : (
           <>
-            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--hachi-success)", flexShrink: 0 }} />
+            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--hellaco-success)", flexShrink: 0 }} />
             <span>connected</span>
           </>
         )}

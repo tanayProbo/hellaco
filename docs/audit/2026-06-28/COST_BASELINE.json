@@ -8,7 +8,7 @@
     "effective_chat_model_before_fix": "gpt-4o",
     "effective_chat_model_after_fix": "gpt-4o-mini",
     "root_cause_config_line": "routing.capabilities.reasoning = [\"gpt-4o\"]",
-    "prompt_caching_on_this_path": "none \u2014 Hachi's cache_control is Anthropic-only; OpenAI auto-cache was invisible (cached_tokens unparsed) and partly defeated by the time header in the system message"
+    "prompt_caching_on_this_path": "none \u2014 Hellaco's cache_control is Anthropic-only; OpenAI auto-cache was invisible (cached_tokens unparsed) and partly defeated by the time header in the system message"
   },
   "tokenizer": "o200k_base (gpt-4o family, via tiktoken)",
   "fixed_context_breakdown_trivial_turn": {

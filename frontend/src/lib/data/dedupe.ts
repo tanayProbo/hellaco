@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — in-flight request deduplication
+// Hellaco Web App — in-flight request deduplication
 //
 // Wraps an async factory function so that concurrent callers share
 // one in-flight Promise instead of firing duplicate network requests.

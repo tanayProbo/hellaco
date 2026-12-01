@@ -1,4 +1,4 @@
-/* Hachi · base reset & element defaults
+/* Hellaco · base reset & element defaults
  * Sets the warm canvas, body type, link color, selection, focus ring. */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -30,13 +30,13 @@ code, kbd, pre, samp {
 }
 
 ::selection {
-  background: var(--hachi-brand-tint);
+  background: var(--hellaco-brand-tint);
   color: var(--text-default);
 }
 
 /* Functional focus ring — the only allowed "glow". */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--hachi-brand);
+  outline: 2px solid var(--hellaco-brand);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }

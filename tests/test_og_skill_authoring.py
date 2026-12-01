@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.og_engine.engine import DENSE_TOKEN_BUDGET, SkillEngine
-from hachi.og_engine.parser import parse_og_file
+from hellaco.og_engine.engine import DENSE_TOKEN_BUDGET, SkillEngine
+from hellaco.og_engine.parser import parse_og_file
 
 
 def _engine(tmp_path: Path) -> SkillEngine:

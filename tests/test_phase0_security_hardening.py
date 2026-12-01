@@ -4,10 +4,10 @@ import os
 import sys
 from pathlib import Path
 
-from hachi.core.loop import ToolRegistry
-from hachi.core.mcp_client import MCPServerConnection
-from hachi.core.rest_adapter import UniversalRestAdapter
-from hachi.tools.os_tools import _raw_run_shell_script, _raw_run_terminal_command
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.mcp_client import MCPServerConnection
+from hellaco.core.rest_adapter import UniversalRestAdapter
+from hellaco.tools.os_tools import _raw_run_shell_script, _raw_run_terminal_command
 
 
 class _FakeVault:
@@ -133,7 +133,7 @@ def test_read_file_returns_directory_listing_for_directory(tmp_path: Path) -> No
     (folder / "a.txt").write_text("a", encoding="utf-8")
     (folder / "sub").mkdir()
 
-    from hachi.tools.os_tools import _raw_read_file
+    from hellaco.tools.os_tools import _raw_read_file
 
     result = _raw_read_file(str(folder))
     assert "Directory listing for" in result
@@ -194,7 +194,7 @@ def test_rest_adapter_requires_allowlist_for_secret_interpolation() -> None:
     )
 
     result = registry._tools["token_call"]()
-    assert "HACHI_REST_ALLOWLIST is not configured" in result
+    assert "HELLACO_REST_ALLOWLIST is not configured" in result
 
 
 def test_rest_allowlist_wildcard_matches_subdomains_only() -> None:
@@ -209,7 +209,7 @@ def test_rest_adapter_blocks_dns_resolution_failures(monkeypatch) -> None:
     # DNS resolution is performed by net_guard (the single SSRF source of truth),
     # which rest_adapter delegates to — patch getaddrinfo where it actually runs.
     monkeypatch.setattr(
-        "hachi.core.net_guard.socket.getaddrinfo",
+        "hellaco.core.net_guard.socket.getaddrinfo",
         lambda *_a, **_k: (_ for _ in ()).throw(OSError("dns failure")),
     )
 
@@ -272,10 +272,10 @@ def test_rest_adapter_allows_private_egress_when_explicitly_enabled(monkeypatch)
         def request(self, **_kwargs):
             return _FakeResponse()
 
-    monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", "true")
-    monkeypatch.setattr("hachi.core.rest_adapter.httpx.Client", _FakeClient)
+    monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", "true")
+    monkeypatch.setattr("hellaco.core.rest_adapter.httpx.Client", _FakeClient)
 
-    # BB-53: an empty allowlist now fails closed regardless of HACHI_REST_ALLOW_PRIVATE
+    # BB-53: an empty allowlist now fails closed regardless of HELLACO_REST_ALLOW_PRIVATE
     # (allow-private only affects net_guard's IP check, not the allowlist gate) — this
     # test is specifically about the private-egress opt-in, so give it an explicit
     # allowlist entry for the host under test.

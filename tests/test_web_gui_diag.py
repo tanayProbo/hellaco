@@ -20,9 +20,9 @@ from pathlib import Path
 
 
 def _make_paths(tmp_path: Path):
-    from hachi.core.paths import HachiPaths
+    from hellaco.core.paths import HellacoPaths
 
-    paths = HachiPaths(
+    paths = HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -37,18 +37,18 @@ class TestRecentSessionsNoAgent:
     def test_returns_persisted_sessions_when_no_agent_booted(
         self, tmp_path: Path, monkeypatch
     ) -> None:
-        from hachi.core.session_store import SessionStore
+        from hellaco.core.session_store import SessionStore
 
         paths = _make_paths(tmp_path)
         # Point the runtime at our temp sessions.db and seed one real session.
-        monkeypatch.setattr("hachi.cli.main.get_hachi_paths", lambda: paths)
+        monkeypatch.setattr("hellaco.cli.main.get_hellaco_paths", lambda: paths)
 
         store = SessionStore(db_path=str(paths.sessions_db))
         session_id = store.start_session(model="test-model")
         store.log_message(session_id, "user", "hello there")
         store.shutdown()
 
-        from hachi.cli.main import _InProcessGatewayRuntime
+        from hellaco.cli.main import _InProcessGatewayRuntime
 
         runtime = _InProcessGatewayRuntime()  # no agents booted
         assert runtime._agents == {}
@@ -59,9 +59,9 @@ class TestRecentSessionsNoAgent:
 
     def test_empty_store_returns_empty_list(self, tmp_path: Path, monkeypatch) -> None:
         paths = _make_paths(tmp_path)
-        monkeypatch.setattr("hachi.cli.main.get_hachi_paths", lambda: paths)
+        monkeypatch.setattr("hellaco.cli.main.get_hellaco_paths", lambda: paths)
 
-        from hachi.cli.main import _InProcessGatewayRuntime
+        from hellaco.cli.main import _InProcessGatewayRuntime
 
         runtime = _InProcessGatewayRuntime()
         assert runtime.recent_sessions(10) == []
@@ -82,34 +82,34 @@ class _FakeStore:
 
 class TestTavilyKeyResolution:
     def test_resolves_namespaced_apikey_scheme(self, monkeypatch) -> None:
-        from hachi.core.providers import tavily_provider
+        from hellaco.core.providers import tavily_provider
 
         monkeypatch.delenv("TAVILY_API_KEY", raising=False)
         store = _FakeStore({"apikey.tavily.tavily_api_key": "tvly-from-ui"})
         assert tavily_provider._resolve_api_key(store) == "tvly-from-ui"
 
     def test_resolves_bare_key(self, monkeypatch) -> None:
-        from hachi.core.providers import tavily_provider
+        from hellaco.core.providers import tavily_provider
 
         monkeypatch.delenv("TAVILY_API_KEY", raising=False)
         store = _FakeStore({"tavily_api_key": "tvly-bare"})
         assert tavily_provider._resolve_api_key(store) == "tvly-bare"
 
     def test_namespaced_key_takes_precedence_over_env(self, monkeypatch) -> None:
-        from hachi.core.providers import tavily_provider
+        from hellaco.core.providers import tavily_provider
 
         monkeypatch.setenv("TAVILY_API_KEY", "tvly-env")
         store = _FakeStore({"apikey.tavily.tavily_api_key": "tvly-from-ui"})
         assert tavily_provider._resolve_api_key(store) == "tvly-from-ui"
 
     def test_env_fallback_when_store_empty(self, monkeypatch) -> None:
-        from hachi.core.providers import tavily_provider
+        from hellaco.core.providers import tavily_provider
 
         monkeypatch.setenv("TAVILY_API_KEY", "tvly-env")
         assert tavily_provider._resolve_api_key(_FakeStore({})) == "tvly-env"
 
     def test_returns_none_when_nothing_set(self, monkeypatch) -> None:
-        from hachi.core.providers import tavily_provider
+        from hellaco.core.providers import tavily_provider
 
         monkeypatch.delenv("TAVILY_API_KEY", raising=False)
         assert tavily_provider._resolve_api_key(_FakeStore({})) is None
@@ -123,8 +123,8 @@ class TestTavilyTestConnectionEndpoint:
 
         from fastapi.testclient import TestClient
 
-        from hachi.gateway.control_plane import GatewayControlPlane
-        from hachi.gateway.fastapi_app import create_gateway_app
+        from hellaco.gateway.control_plane import GatewayControlPlane
+        from hellaco.gateway.fastapi_app import create_gateway_app
 
         # In-memory vault holding the key under the namespaced scheme only.
         vault = MagicMock()
@@ -133,7 +133,7 @@ class TestTavilyTestConnectionEndpoint:
         )
         # _resolve_secret imports CredentialVault lazily from its source module.
         monkeypatch.setattr(
-            "hachi.core.credential_vault.CredentialVault",
+            "hellaco.core.credential_vault.CredentialVault",
             lambda *a, **k: vault,
             raising=False,
         )

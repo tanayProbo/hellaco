@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week |
 | **Difficulty** | High — the SQLite mechanics are mechanical (§5 gives you the exact pattern to copy); the judgement is in **which** events to persist (§5.4) and in not letting scope grow into a full event-sourcing rewrite (§9) |
-| **Files you will touch** | `src/hachi/core/events/store.py` *(new)*, `src/hachi/core/runtime_read_models.py`, `src/hachi/core/paths.py`, `src/hachi/gateway/orchestrator.py`, `src/hachi/gateway/control_plane.py`, `tests/test_event_store_durability.py` *(new)*, `docs/architecture/12-event-architecture.md`, `docs/architecture/adr/0006-durable-event-log.md` *(new)* |
+| **Files you will touch** | `src/hellaco/core/events/store.py` *(new)*, `src/hellaco/core/runtime_read_models.py`, `src/hellaco/core/paths.py`, `src/hellaco/gateway/orchestrator.py`, `src/hellaco/gateway/control_plane.py`, `tests/test_event_store_durability.py` *(new)*, `docs/architecture/12-event-architecture.md`, `docs/architecture/adr/0006-durable-event-log.md` *(new)* |
 
 ---
 
@@ -64,7 +64,7 @@ at creation time and is expensive to retrofit.
 
 ### 3.1 Live events are an in-memory list, trimmed to 2,000
 
-`RuntimeReadModelStore.append_event`, `src/hachi/core/runtime_read_models.py:240-251`:
+`RuntimeReadModelStore.append_event`, `src/hellaco/core/runtime_read_models.py:240-251`:
 
 ```python
     def append_event(self, event: RuntimeEvent) -> None:
@@ -86,7 +86,7 @@ Python list. There is no persistence anywhere in this class.
 
 ### 3.2 A reconnecting stale client is silently clamped, with no gap signal
 
-`RuntimeReadModelStore.read_events_since`, `src/hachi/core/runtime_read_models.py:426-440`:
+`RuntimeReadModelStore.read_events_since`, `src/hellaco/core/runtime_read_models.py:426-440`:
 
 ```python
     def read_events_since(self, after: int, limit: int = 100) -> tuple[RuntimeEventSnapshot, ...]:
@@ -111,7 +111,7 @@ in it indicating that events between its cursor and `base` are gone.
 
 ### 3.3 History replay is *synthesized*, at message granularity, in a second sequence space
 
-`GatewayControlPlane._synthesize_history_events`, `src/hachi/gateway/control_plane.py:588-649`.
+`GatewayControlPlane._synthesize_history_events`, `src/hellaco/gateway/control_plane.py:588-649`.
 The docstring at `:591-596` states the reconstruction plainly:
 
 ```python
@@ -146,7 +146,7 @@ cannot represent**, which is why this matters more for this product than for a g
 
 ### 3.4 Restart amnesia — the store takes no arguments and starts at zero
 
-`src/hachi/core/runtime_read_models.py:220-238`:
+`src/hellaco/core/runtime_read_models.py:220-238`:
 
 ```python
 class RuntimeReadModelStore:
@@ -163,7 +163,7 @@ class RuntimeReadModelStore:
 ```
 
 No `session_id`, no db path, no writer — **no constructor arguments at all**. One store is created per
-booted agent at `src/hachi/gateway/orchestrator.py:2585` (`read_models = RuntimeReadModelStore()`) and
+booted agent at `src/hellaco/gateway/orchestrator.py:2585` (`read_models = RuntimeReadModelStore()`) and
 one as a fallback at `:543` (`self._read_models = read_models or RuntimeReadModelStore()`).
 
 Consequence: a gateway restart produces a store whose `_sequence` is `0`, so the next event is
@@ -174,7 +174,7 @@ another event, because nothing will ever be `> 4000` again in that process.
 
 They are unrelated, both named `_sequence`, and they diverge.
 
-**`EventBus.publish`, `src/hachi/core/event_bus.py:139-141`:**
+**`EventBus.publish`, `src/hellaco/core/event_bus.py:139-141`:**
 
 ```python
         with self._lock:
@@ -182,7 +182,7 @@ They are unrelated, both named `_sequence`, and they diverge.
             seq = self._sequence
 ```
 
-**`RuntimeReadModelStore.append_event`, `src/hachi/core/runtime_read_models.py:242`:**
+**`RuntimeReadModelStore.append_event`, `src/hellaco/core/runtime_read_models.py:242`:**
 
 ```python
             self._sequence += 1
@@ -217,9 +217,9 @@ and `docs/architecture/adr/0004-durable-run-state-on-sqlite-job-substrate.md`.
 
 ### 3.7 There is no `schema_version` table anywhere, and no `events` table
 
-Verified by grep across `src/hachi/`:
+Verified by grep across `src/hellaco/`:
 
-- `schema_version` appears **only** in `src/hachi/core/obs/envelope.py` (`:88`, `:113`, `:167`) as a
+- `schema_version` appears **only** in `src/hellaco/core/obs/envelope.py` (`:88`, `:113`, `:167`) as a
   field on the telemetry envelope. **No SQLite store has a `schema_version` table.** This is T-54's
   premise, and it is why T-54 is a dependency.
 - No `CREATE TABLE ... events` exists anywhere.
@@ -228,12 +228,12 @@ Verified by grep across `src/hachi/`:
 
 | File | Declared at |
 |---|---|
-| `sessions.db` | `src/hachi/core/paths.py:41` |
-| `tui_state.db` | `src/hachi/core/paths.py:49` |
-| `memory_index.db` | `src/hachi/core/paths.py:83` |
-| `files.db` | `src/hachi/core/paths.py:93` |
-| `runs.db` | `src/hachi/core/runtime/store.py:53` (**not** in `paths.py`) |
-| `jobs.db` | `src/hachi/jobs/queue.py:582` **and** `src/hachi/cli/commands/jobs.py:26` (two sites — this is [T-53](T-53-jobs-db-path-unification.md)) |
+| `sessions.db` | `src/hellaco/core/paths.py:41` |
+| `tui_state.db` | `src/hellaco/core/paths.py:49` |
+| `memory_index.db` | `src/hellaco/core/paths.py:83` |
+| `files.db` | `src/hellaco/core/paths.py:93` |
+| `runs.db` | `src/hellaco/core/runtime/store.py:53` (**not** in `paths.py`) |
+| `jobs.db` | `src/hellaco/jobs/queue.py:582` **and** `src/hellaco/cli/commands/jobs.py:26` (two sites — this is [T-53](T-53-jobs-db-path-unification.md)) |
 
 Declare your path in `paths.py` (§5.2). Do not repeat the `runs.db`/`jobs.db` mistake of hiding a
 database path inside the module that happens to use it.
@@ -248,19 +248,19 @@ measurable. Run it and paste the numbers into your ADR.
 
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
-cd D:/OpenGigantic/hachi
+cd D:/OpenGigantic/hellaco
 
 # 1. No events table exists.
-grep -rniE "CREATE TABLE.*events" --include=*.py src/hachi/ ; echo "exit=$?  (1 = no matches = confirmed)"
+grep -rniE "CREATE TABLE.*events" --include=*.py src/hellaco/ ; echo "exit=$?  (1 = no matches = confirmed)"
 
 # 2. No schema_version table exists in ANY store (T-54's premise).
-grep -rn "schema_version" --include=*.py src/hachi/ | grep -v "obs/envelope"
+grep -rn "schema_version" --include=*.py src/hellaco/ | grep -v "obs/envelope"
 
 # 3. The event log is a Python list.
-grep -n "_events: list" src/hachi/core/runtime_read_models.py
+grep -n "_events: list" src/hellaco/core/runtime_read_models.py
 
 # 4. Only TWO production call sites use the shared migration helper.
-grep -rn "apply_migrations" --include=*.py src/hachi/ | grep -v "core/migrations.py"
+grep -rn "apply_migrations" --include=*.py src/hellaco/ | grep -v "core/migrations.py"
 ```
 
 **You will see now:** (1) no matches; (2) no matches outside the telemetry envelope; (3)
@@ -273,8 +273,8 @@ The store takes no arguments and holds no path, so "restart" is exactly "constru
 
 ```bash
 uv run python -c "
-from hachi.core.runtime_read_models import RuntimeReadModelStore
-from hachi.core.runtime_events import RuntimeEvent
+from hellaco.core.runtime_read_models import RuntimeReadModelStore
+from hellaco.core.runtime_events import RuntimeEvent
 
 store = RuntimeReadModelStore()
 for i in range(2100):
@@ -302,7 +302,7 @@ same database file, sequence numbering continuing from 2,101, and a stale cursor
 disk instead of being clamped.
 
 > Confirm `RuntimeEvent`'s import path before running — it is defined in
-> `src/hachi/core/runtime_events.py:93-98` (`name`, `payload`, `timestamp`) and re-exported elsewhere.
+> `src/hellaco/core/runtime_events.py:93-98` (`name`, `payload`, `timestamp`) and re-exported elsewhere.
 > If the constructor differs, adapt; the point is the six printed lines, not the import.
 
 ### 4.3 Prove replay fidelity ≠ live fidelity by reading
@@ -310,7 +310,7 @@ disk instead of being clamped.
 Not runnable from a shell — this one is a code-reading proof. Compare:
 
 - **Live:** `control_plane.py:554-573` returns whatever the ring holds — every event name in the
-  taxonomy at `src/hachi/core/runtime_events.py:16-60` (`boot.*`, `session.*`, `tool.*`,
+  taxonomy at `src/hellaco/core/runtime_events.py:16-60` (`boot.*`, `session.*`, `tool.*`,
   `permission.*`, `subagent.*`, `job.*`, `mcp.*`, `file.*`).
 - **History:** `control_plane.py:602-647` emits **exactly four** event types, derived only from
   message rows: `session.turn.started`, `text.stream.delta`, `session.chat.completed`,
@@ -349,7 +349,7 @@ reads them from a request thread.
 > `jobs/queue.py:630`. `FileMetaStore` has none. The discipline is real but not uniform, which is
 > precisely why §5.1 names the file to copy rather than saying "follow repo convention."
 
-The full skeleton, from `src/hachi/core/runtime/store.py:24-94`:
+The full skeleton, from `src/hellaco/core/runtime/store.py:24-94`:
 
 ```python
 _INITIAL_SCHEMA = """
@@ -370,9 +370,9 @@ _MIGRATIONS: list[tuple[str, str]] = [
 
 
 def _default_db_path() -> Path:
-    from hachi.core.paths import get_hachi_paths
+    from hellaco.core.paths import get_hellaco_paths
 
-    paths = get_hachi_paths()
+    paths = get_hellaco_paths()
     data_dir: Path = paths.data_dir
     return data_dir / "runs.db"
 
@@ -408,7 +408,7 @@ class RunStateStore:
             apply_migrations(self._conn, "runs", _MIGRATIONS)
 ```
 
-The migration helper it calls is `src/hachi/core/migrations.py:22-56`, `apply_migrations(conn, table,
+The migration helper it calls is `src/hellaco/core/migrations.py:22-56`, `apply_migrations(conn, table,
 migrations)` — **additive columns only**, idempotent, safe at every boot. It does *not* manage a
 version counter (that is T-54). Its contract, from the docstring at `:34-36`: *"The caller retains
 ownership; this function does NOT commit or close."*
@@ -419,7 +419,7 @@ Assuming [T-54](T-54-schema-version-tables.md) has landed, register this table's
 whatever mechanism T-54 established — **do not hand-roll a second one**.
 
 ```python
-# src/hachi/core/events/store.py
+# src/hellaco/core/events/store.py
 _EVENTS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
     seq         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -433,7 +433,7 @@ CREATE INDEX IF NOT EXISTS idx_events_name        ON events (name);
 """
 ```
 
-Add `events_db` to `HachiPaths` in `src/hachi/core/paths.py` next to the existing accessors
+Add `events_db` to `HellacoPaths` in `src/hellaco/core/paths.py` next to the existing accessors
 (`sessions.db` at `:41`, `files.db` at `:93`) rather than hiding the filename in the store module
 (§3.8).
 
@@ -446,9 +446,9 @@ value the store issued, seeded from `SELECT MAX(seq)` at construction, not an in
 ### 5.3 Where to hook the write — `append_event`, not `publish`
 
 The architecture doc suggests *"persist in `publish`"* (§3.6). **Do not do that.** Verified reason:
-`[events] bus_funnel` is a real config toggle (`src/hachi/core/settings.py:175-193`, defaulting to
+`[events] bus_funnel` is a real config toggle (`src/hellaco/core/settings.py:175-193`, defaulting to
 `True` at `:193`) and the legacy direct-call path still exists at
-`src/hachi/gateway/orchestrator.py:2601-2615`:
+`src/hellaco/gateway/orchestrator.py:2601-2615`:
 
 ```python
     def emit_runtime_event(name: str, payload: dict[str, Any] | None = None) -> None:
@@ -462,7 +462,7 @@ and the bus path at `:2727-2744` funnels into the *same* call:
 
 ```python
     if _events_cfg.bus_funnel:
-        from hachi.core.event_bus import EventBus
+        from hellaco.core.event_bus import EventBus
 
         _event_bus = EventBus(job_queue=job_queue)
 
@@ -484,9 +484,9 @@ that reports success, which is the exact CF-1 pattern this audit exists to stop.
 ```
 
 When `event_store is None`, behaviour is byte-identical to today. Wire the real one at
-`src/hachi/gateway/orchestrator.py:2585`.
+`src/hellaco/gateway/orchestrator.py:2585`.
 
-> `RuntimeEvent` carries **no `session_id`** (`src/hachi/core/runtime_events.py:93-98`: just `name`,
+> `RuntimeEvent` carries **no `session_id`** (`src/hellaco/core/runtime_events.py:93-98`: just `name`,
 > `payload`, `timestamp`). The session id must come from the store instance, which is per-session.
 > Do not try to add it to `RuntimeEvent` — that ripples through every emit site.
 
@@ -495,7 +495,7 @@ When `event_store is None`, behaviour is byte-identical to today. Wire the real 
 The review names the tradeoff: durable events add write volume, so gate by category if needed. **Here
 is the concrete call. Persist everything except the streaming firehose.**
 
-Verified event taxonomy from `src/hachi/core/runtime_events.py:16-60` plus emit-site counts:
+Verified event taxonomy from `src/hellaco/core/runtime_events.py:16-60` plus emit-site counts:
 
 | Category | Volume | Persist? |
 |---|---|---|
@@ -508,12 +508,12 @@ Verified event taxonomy from `src/hachi/core/runtime_events.py:16-60` plus emit-
 | `thinking.step`, `usage.updated` | per chunk / per turn | `thinking.step` **no**, `usage.updated` **yes** |
 
 `text.stream.delta` is the only real volume problem, and it is verified per-chunk — see the comment at
-`src/hachi/core/loop.py:1115-1121`, which explains that delta listeners *"accumulate `text.stream.delta`
+`src/hellaco/core/loop.py:1115-1121`, which explains that delta listeners *"accumulate `text.stream.delta`
 events"*. It is also the **least** valuable to persist: the assistant's final text is already durably
 stored as a message row by `SessionStore`, which is what §3.3's synthesis reads back.
 
 Implement the filter as a module-level `frozenset` of **excluded** names — deny-list, not allow-list —
-mirroring `_SPAN_EVENTS` at `src/hachi/core/obs/sink.py:37-49`. A deny-list fails *safe*: a newly added
+mirroring `_SPAN_EVENTS` at `src/hellaco/core/obs/sink.py:37-49`. A deny-list fails *safe*: a newly added
 event name is persisted by default. An allow-list fails *silent*, which is CF-1 again.
 
 ```python
@@ -539,8 +539,8 @@ sessions recorded before this table existed — deleting it loses replay for eve
 1. **Confirm [T-54](T-54-schema-version-tables.md) has landed.** If it has not, stop and schedule it
    first (§2). Do not proceed and "add versioning later."
 2. Write the failing durability test from §7 first. Watch it fail.
-3. Add `events_db` to `HachiPaths` (`src/hachi/core/paths.py`, next to `files.db` at `:93`).
-4. Create `src/hachi/core/events/store.py` with `EventStore`, copying `RunStateStore`'s skeleton
+3. Add `events_db` to `HellacoPaths` (`src/hellaco/core/paths.py`, next to `files.db` at `:93`).
+4. Create `src/hellaco/core/events/store.py` with `EventStore`, copying `RunStateStore`'s skeleton
    verbatim (§5.1): `_EVENTS_SCHEMA`, `_MIGRATIONS`, `_default_db_path()`, persistent connection +
    `RLock` + the three PRAGMAs, `_db()` contextmanager, `_init_schema()` calling `apply_migrations`.
 5. Give it three methods: `append(session_id, name, payload, timestamp) -> int` (returns the assigned
@@ -553,7 +553,7 @@ sessions recorded before this table existed — deleting it loses replay for eve
 9. Write through in `append_event` (`:240`) — inside the existing `with self._lock:` block, after the
    ring append, so ring and table cannot disagree about ordering.
 10. Read through in `read_events_since` (`:426`) when a store is attached.
-11. Wire the real `EventStore` at `src/hachi/gateway/orchestrator.py:2585` where
+11. Wire the real `EventStore` at `src/hellaco/gateway/orchestrator.py:2585` where
     `RuntimeReadModelStore()` is constructed, passing the session id.
 12. Point the history branch of `GatewayControlPlane.read_session_events`
     (`control_plane.py:575-586`) at the durable store, keeping `_synthesize_history_events` as the
@@ -748,7 +748,7 @@ warranted. Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` 
   which is scope creep and reads as test-weakening.
 - **Secret redaction is NOT applied on the `emit_runtime_event` path.** Verified: `redact_structure`
   and `redact_secrets` are called only inside `adapt_event`, at
-  `src/hachi/core/runtime_events.py:251` and `:270`, and only for the `tool_call` / `tool_result`
+  `src/hellaco/core/runtime_events.py:251` and `:270`, and only for the `tool_call` / `tool_result`
   event types. The comment at `:246-250` says redaction protects *"the event stream, TUI transcript,
   gateway SSE, or persisted SQLite"* — but events emitted directly through `emit_runtime_event`
   (rather than `relay_event` → `adapt_event`) never pass through it. **Persisting raw payloads turns a
@@ -757,7 +757,7 @@ warranted. Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` 
 - **BB-51 (torn writes):** the atomicity you need comes from SQLite's WAL transaction, not from a
   hand-rolled write. Use the `_db()` contextmanager pattern (rollback on exception) — do not add a
   `Path.write_text` anywhere near this.
-- **`apply_migrations` is additive-columns-only.** `src/hachi/core/migrations.py:44-56` only issues
+- **`apply_migrations` is additive-columns-only.** `src/hellaco/core/migrations.py:44-56` only issues
   `ALTER TABLE ... ADD COLUMN`. It cannot rename, drop, or re-type. Get the column set right at
   creation; you do not get a cheap second chance.
 - **`apply_migrations` does not commit or close** — the caller owns the connection

@@ -1,5 +1,5 @@
 // TtsButton — "Listen" / "Stop" read-aloud control under a completed
-// Hachi message, backed by the browser's SpeechSynthesis API.
+// Hellaco message, backed by the browser's SpeechSynthesis API.
 
 import { useState } from 'react'
 import { Icon } from '../icons/Icon'
@@ -33,7 +33,7 @@ export function TtsButton({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className="hachi-ghost-icon-btn-bg"
+      className="hellaco-ghost-icon-btn-bg"
       onClick={handleSpeak}
       title={speaking ? 'Stop speaking' : 'Read aloud'}
       style={{
@@ -43,8 +43,8 @@ export function TtsButton({ text }: { text: string }) {
         gap: 5,
         padding: '3px 9px',
         borderRadius: 8,
-        border: '0.5px solid var(--hachi-line)',
-        color: speaking ? 'var(--hachi-brand)' : 'var(--hachi-muted)',
+        border: '0.5px solid var(--hellaco-line)',
+        color: speaking ? 'var(--hellaco-brand)' : 'var(--hellaco-muted)',
         font: '500 12px var(--font-body)',
         cursor: 'pointer',
       }}

@@ -92,7 +92,7 @@ def _make_vault(
     core_memory_max_entries: int = 1000,
 ) -> object:
     """Return a MemoryVault with ChromaDB fully stubbed out."""
-    from hachi.core.memory_vault import MemoryVault
+    from hellaco.core.memory_vault import MemoryVault
 
     vault = MemoryVault.__new__(MemoryVault)
 
@@ -280,7 +280,7 @@ class TestGetRecentFacts:
             "metadata": {"category": "ws", "timestamp": "2026-01-01T00:00:00"},
         }
 
-        with caplog.at_level(logging.WARNING, logger="hachi.core.memory_vault"):
+        with caplog.at_level(logging.WARNING, logger="hellaco.core.memory_vault"):
             result = vault.get_recent_facts(collection="nonexistent_collection", limit=5)
 
         assert "nonexistent_collection" in caplog.text
@@ -299,11 +299,11 @@ class TestSmartUpsertNoBareWriteFallback:
         """Register memory tools with a capturing queue and return the captured job fn/args.
 
         AnthropicClient is imported inside the _smart_upsert closure as
-        ``from hachi.core.llm import AnthropicClient``, so we patch it at its
-        canonical location (``hachi.core.llm.AnthropicClient``).
+        ``from hellaco.core.llm import AnthropicClient``, so we patch it at its
+        canonical location (``hellaco.core.llm.AnthropicClient``).
         """
-        from hachi.core.loop import ToolRegistry
-        from hachi.tools.memory_tools import register_memory_tools
+        from hellaco.core.loop import ToolRegistry
+        from hellaco.tools.memory_tools import register_memory_tools
 
         class _CapturingQueue:
             def __init__(self):
@@ -318,7 +318,7 @@ class TestSmartUpsertNoBareWriteFallback:
         cq = _CapturingQueue()
         registry = ToolRegistry()
 
-        with patch("hachi.core.llm.AnthropicClient") as mock_cls:
+        with patch("hellaco.core.llm.AnthropicClient") as mock_cls:
             if fail_generate:
                 mock_cls.return_value.generate.side_effect = RuntimeError("LLM down")
             register_memory_tools(registry, vault, job_queue=cq)
@@ -350,9 +350,9 @@ class TestSmartUpsertNoBareWriteFallback:
         # deterministically fails regardless of test ordering (a shared AnthropicClient
         # created by an earlier test must not leak into this execution).
         assert cq.func and cq.args
-        with patch("hachi.core.llm.AnthropicClient") as mock_cls:
+        with patch("hellaco.core.llm.AnthropicClient") as mock_cls:
             mock_cls.return_value.generate.side_effect = RuntimeError("LLM down")
-            with caplog.at_level(logging.WARNING, logger="hachi.tools.memory_tools"):
+            with caplog.at_level(logging.WARNING, logger="hellaco.tools.memory_tools"):
                 cq.func(*cq.args)
 
         # The bare write fallback was removed, so upsert_fact must NOT have been
@@ -380,9 +380,9 @@ class TestSmartUpsertNoBareWriteFallback:
         # Execute the captured job under an active patch so the consolidation LLM call
         # deterministically fails regardless of test ordering.
         assert cq.func and cq.args
-        with patch("hachi.core.llm.AnthropicClient") as mock_cls:
+        with patch("hellaco.core.llm.AnthropicClient") as mock_cls:
             mock_cls.return_value.generate.side_effect = RuntimeError("LLM down")
-            with caplog.at_level(logging.WARNING, logger="hachi.tools.memory_tools"):
+            with caplog.at_level(logging.WARNING, logger="hellaco.tools.memory_tools"):
                 cq.func(*cq.args)
 
         assert any(
@@ -404,7 +404,7 @@ class TestWriteQualityGate:
     """FIX 4: _is_substantive_fact filters trivial strings before vault writes."""
 
     def test_is_substantive_fact_rejects_short_strings(self) -> None:
-        from hachi.core.memory import _is_substantive_fact
+        from hellaco.core.memory import _is_substantive_fact
 
         assert not _is_substantive_fact("")
         assert not _is_substantive_fact("ok")
@@ -412,13 +412,13 @@ class TestWriteQualityGate:
         assert not _is_substantive_fact("   ok   ")
 
     def test_is_substantive_fact_rejects_trivial_patterns(self) -> None:
-        from hachi.core.memory import _is_substantive_fact
+        from hellaco.core.memory import _is_substantive_fact
 
         for trivial in ("ok", "okay", "sure", "got it", "thanks", "done"):
             assert not _is_substantive_fact(trivial), f"Expected {trivial!r} to be rejected"
 
     def test_is_substantive_fact_accepts_real_facts(self) -> None:
-        from hachi.core.memory import _is_substantive_fact
+        from hellaco.core.memory import _is_substantive_fact
 
         assert _is_substantive_fact("User prefers TypeScript over JavaScript")
         assert _is_substantive_fact("Project root is /home/user/myapp")
@@ -426,7 +426,7 @@ class TestWriteQualityGate:
 
     def test_trivial_turn_produces_no_writes(self) -> None:
         """A very short exchange (< 30 chars) must not reach vault.upsert_fact."""
-        from hachi.core.memory import MemoryManager
+        from hellaco.core.memory import MemoryManager
 
         write_calls: list[str] = []
 
@@ -459,7 +459,7 @@ class TestWriteQualityGate:
         import io
         import logging as _logging
 
-        from hachi.core.memory import MemoryManager
+        from hellaco.core.memory import MemoryManager
 
         class _TrackingVault:
             pass  # vault exists — sync_turn won't return early on vault-None check
@@ -470,7 +470,7 @@ class TestWriteQualityGate:
         # Capture warnings from the memory module.
         buf = io.StringIO()
         handler = _logging.StreamHandler(buf)
-        mem_logger = _logging.getLogger("hachi.core.memory")
+        mem_logger = _logging.getLogger("hellaco.core.memory")
         mem_logger.addHandler(handler)
         try:
             manager.sync_turn(
@@ -628,7 +628,7 @@ class TestCoreMemoryLRU:
     """issue10: core_memory eviction is least-recently-used."""
 
     def test_recency_key_prefers_later_of_timestamp_and_last_accessed(self) -> None:
-        from hachi.core.memory_vault import _core_recency_key
+        from hellaco.core.memory_vault import _core_recency_key
 
         assert _core_recency_key(None) == ""
         assert _core_recency_key({}) == ""

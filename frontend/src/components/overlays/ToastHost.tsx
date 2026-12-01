@@ -4,7 +4,7 @@
 // so the live region is in the DOM BEFORE content changes — many screen
 // readers won't announce a region that appears with text already inside it.
 // Auto-dismiss runs here (not in the store) so it can pause while hovered.
-// Prototype markup: Hachi Web App.dc.html lines 1461–1466
+// Prototype markup: Hellaco Web App.dc.html lines 1461–1466
 // ============================================================
 
 import React, { CSSProperties, useEffect, useState } from 'react';

@@ -4,9 +4,9 @@ build-backend = "hatchling.build"
 
 
 [project]
-name = "hachi-og"
+name = "hellaco-og"
 version = "0.1.0"
-description = "Hachi - The Autonomous Agent Engine powered by ObjectGraph (.og)"
+description = "Hellaco - The Autonomous Agent Engine powered by ObjectGraph (.og)"
 readme = "README.md"
 requires-python = ">=3.11"
 # Apache-2.0 rather than MIT: the express patent grant (§3) and the explicit
@@ -55,7 +55,7 @@ dependencies = [
     # optional-extra treatment rather than a further bump (see SECURITY.md).
     #
     # aiohttp is transitive (chromadb -> kubernetes, which allows <4.0.0), so it is
-    # held at >=3.14.5 by uv.lock only. Hachi never imports aiohttp; if chromadb moves
+    # held at >=3.14.5 by uv.lock only. Hellaco never imports aiohttp; if chromadb moves
     # to an optional extra, this constraint moves with it.
     "chromadb>=1.5.9",
     "platformdirs>=4.3.0",
@@ -112,7 +112,7 @@ tracing = [
     "opentelemetry-sdk>=1.27.0",
 ]
 # Full observability stack — OTLP exporter + Langfuse support.
-# Install: pip install 'hachi-og[observability]'
+# Install: pip install 'hellaco-og[observability]'
 observability = [
     "opentelemetry-api>=1.27.0",
     "opentelemetry-sdk>=1.27.0",
@@ -122,8 +122,8 @@ presentations = [
     "python-pptx>=1.0.0",
 ]
 # Opt-in for providers that use reverse-engineered web APIs (potential ToS risk).
-# Install with: pip install hachi-og[unofficial]
-# Then set HACHI_UNOFFICIAL=1 to actually enable the provider.
+# Install with: pip install hellaco-og[unofficial]
+# Then set HELLACO_UNOFFICIAL=1 to actually enable the provider.
 unofficial = []
 # Security-scanning tools — used by CI (security job) and local audits.
 # Install with: uv sync --extra security
@@ -133,12 +133,12 @@ security = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/OpenGigantic/hachi"
-Repository = "https://github.com/OpenGigantic/hachi"
-Issues = "https://github.com/OpenGigantic/hachi/issues"
+Homepage = "https://github.com/OpenGigantic/hellaco"
+Repository = "https://github.com/OpenGigantic/hellaco"
+Issues = "https://github.com/OpenGigantic/hellaco/issues"
 
 [project.scripts]
-hachi = "hachi.cli.main:app"
+hellaco = "hellaco.cli.main:app"
 
 [tool.uv]
 package = true
@@ -194,11 +194,11 @@ exclude = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/hachi"]
+packages = ["src/hellaco"]
 
 # ---------------------------------------------------------------------------
 # import-linter — the architectural rail (Guardrails Phase 2).
-# Enforces Hachi's layering so the domain can't silently grow a dependency on
+# Enforces Hellaco's layering so the domain can't silently grow a dependency on
 # its delivery edges (the "architectural drift" pain). Run by scripts/preflight.py
 # and CI via `uv run lint-imports`.
 #
@@ -213,55 +213,55 @@ packages = ["src/hachi"]
 # saying why the seam exists and how it should eventually be removed.
 # ---------------------------------------------------------------------------
 [tool.importlinter]
-root_package = "hachi"
+root_package = "hellaco"
 # Only check first-party imports; external packages are irrelevant to layering.
 include_external_packages = false
 
 [[tool.importlinter.contracts]]
 name = "og_engine is pure (the .og moat depends on nothing but core)"
 type = "forbidden"
-source_modules = ["hachi.og_engine"]
+source_modules = ["hellaco.og_engine"]
 forbidden_modules = [
-    "hachi.gateway",
-    "hachi.client",
-    "hachi.sdk",
-    "hachi.cli",
-    "hachi.tui",
-    "hachi.channels",
-    "hachi.tools",
-    "hachi.jobs",
-    "hachi.integrations",
+    "hellaco.gateway",
+    "hellaco.client",
+    "hellaco.sdk",
+    "hellaco.cli",
+    "hellaco.tui",
+    "hellaco.channels",
+    "hellaco.tools",
+    "hellaco.jobs",
+    "hellaco.integrations",
 ]
 
 [[tool.importlinter.contracts]]
 name = "the engine must not import the UI/entry edges (cli, tui)"
 type = "forbidden"
 source_modules = [
-    "hachi.core",
-    "hachi.og_engine",
-    "hachi.tools",
-    "hachi.jobs",
-    "hachi.integrations",
+    "hellaco.core",
+    "hellaco.og_engine",
+    "hellaco.tools",
+    "hellaco.jobs",
+    "hellaco.integrations",
 ]
-forbidden_modules = ["hachi.cli", "hachi.tui"]
+forbidden_modules = ["hellaco.cli", "hellaco.tui"]
 ignore_imports = [
     # SEAM: cold-start resume needs the CLI's Typer app to rebuild a session's
     # command context. Lazy import inside resume(); should move behind a control-plane
     # protocol so core no longer names the CLI. Tracked as an honest seam in memory.
-    "hachi.core.runtime.resume -> hachi.cli.main",
+    "hellaco.core.runtime.resume -> hellaco.cli.main",
 ]
 
 [[tool.importlinter.contracts]]
 name = "the engine must not import the gateway service (freeze known seams)"
 type = "forbidden"
 source_modules = [
-    "hachi.core",
-    "hachi.og_engine",
-    "hachi.tools",
-    "hachi.jobs",
-    "hachi.integrations",
+    "hellaco.core",
+    "hellaco.og_engine",
+    "hellaco.tools",
+    "hellaco.jobs",
+    "hellaco.integrations",
 ]
-forbidden_modules = ["hachi.gateway"]
+forbidden_modules = ["hellaco.gateway"]
 # Check DIRECT engine->gateway edges only. The one indirect path (core -> cli.main ->
 # gateway.workspace) is the cli seam already frozen by the contract above; cli importing
 # the gateway is correct edge->service layering, not a new domain coupling.
@@ -270,11 +270,11 @@ ignore_imports = [
     # SEAMS: these reach up into the gateway for shared-session/workspace services
     # that have no engine-level home yet. All lazy except onboarding. Burn down by
     # introducing a GatewayControlPlane protocol owned by core.
-    "hachi.core.onboarding -> hachi.gateway.workspace",
-    "hachi.core.cost -> hachi.gateway.shared_services",
-    "hachi.core.runtime.job_handlers -> hachi.gateway.orchestrator",
-    "hachi.core.runtime.resume -> hachi.gateway.shared_services",
-    "hachi.tools.config_tools -> hachi.gateway.workspace",
+    "hellaco.core.onboarding -> hellaco.gateway.workspace",
+    "hellaco.core.cost -> hellaco.gateway.shared_services",
+    "hellaco.core.runtime.job_handlers -> hellaco.gateway.orchestrator",
+    "hellaco.core.runtime.resume -> hellaco.gateway.shared_services",
+    "hellaco.tools.config_tools -> hellaco.gateway.workspace",
 ]
 
 # ---------------------------------------------------------------------------
@@ -282,7 +282,7 @@ ignore_imports = [
 # declared-but-unused (bloat) or imported-but-undeclared (a broken extra that
 # ModuleNotFunds in production). Run by scripts/preflight.py and CI on `src/`.
 #
-# Hachi's runtime is intentionally thin; almost everything optional lives behind a
+# Hellaco's runtime is intentionally thin; almost everything optional lives behind a
 # `[project.optional-dependencies]` extra and is imported lazily. deptry must be
 # told the truth about that shape or it cries wolf on every extra. Each entry below
 # is a fact about the architecture, not a suppression of a real problem.
@@ -324,7 +324,7 @@ ignore_names = ["visit_*", "on_*", "test_*", "exc_type", "exc_val", "exc_tb"]
 #   tavily-python    — loaded via importlib.import_module("tavily") in core/providers/
 #                      tavily_provider.py; a dynamic import static analysis cannot see.
 #   python-multipart — provides the `multipart` module Starlette imports to parse form/file
-#                      uploads; a runtime dep of the gateway, never imported by Hachi directly.
+#                      uploads; a runtime dep of the gateway, never imported by Hellaco directly.
 DEP002 = ["tzdata", "tavily-python", "python-multipart"]
 # DEP003 (transitive): anyio is used directly but supplied transitively by
 # fastapi/anthropic; a top-level pin buys nothing.

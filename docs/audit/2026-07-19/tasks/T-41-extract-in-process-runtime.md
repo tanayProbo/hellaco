@@ -1,4 +1,4 @@
-# T-41 · Extract `_InProcessGatewayRuntime` out of the CLI into `hachi.gateway`
+# T-41 · Extract `_InProcessGatewayRuntime` out of the CLI into `hellaco.gateway`
 
 |  |  |
 |---|---|
@@ -9,16 +9,16 @@
 | **Blocks** | [T-42](T-42-retire-core-cli-seam.md), [T-43](T-43-collapse-control-plane-interfaces.md) |
 | **Effort** | ~1 week |
 | **Difficulty** | Medium (large diff, near-zero design judgement — read §5 and §9) |
-| **Files you will touch** | `src/hachi/gateway/in_process_runtime.py` (new), `src/hachi/cli/main.py`, `src/hachi/gateway/control_plane.py` (docstring only), ~20 files under `tests/` |
+| **Files you will touch** | `src/hellaco/gateway/in_process_runtime.py` (new), `src/hellaco/cli/main.py`, `src/hellaco/gateway/control_plane.py` (docstring only), ~20 files under `tests/` |
 
 ---
 
 ## 1. Brief
 
 `_InProcessGatewayRuntime` — the entire in-process gateway backend, **2,356 lines and 79
-methods** — lives inside `src/hachi/cli/main.py`. Every web-UI, TUI, and `hachi serve`
+methods** — lives inside `src/hellaco/cli/main.py`. Every web-UI, TUI, and `hellaco serve`
 request transits the CLI module to reach it. Move the class **verbatim** to
-`src/hachi/gateway/in_process_runtime.py`, rewriting only import paths, so the gateway
+`src/hellaco/gateway/in_process_runtime.py`, rewriting only import paths, so the gateway
 backend lives in the gateway package and `cli/main.py` becomes a CLI again.
 
 **This is the keystone Wave-2 task. Feature-freeze the affected files while it is in flight.**
@@ -26,7 +26,7 @@ backend lives in the gateway package and `cli/main.py` becomes a CLI again.
 ## 2. Why this matters
 
 Layering is inverted in spirit while green in letter. A standalone gateway is impossible
-today: `hachi serve`, the web UI, and the TUI all import the Typer module to get a backend.
+today: `hellaco serve`, the web UI, and the TUI all import the Typer module to get a backend.
 `cli/main.py` is 5,524 lines and the highest-churn file in the repo (~93 touches since
 April), so every backend feature — regardless of domain — collides in the same file. Adding
 one endpoint currently touches four places (runtime method, control-plane parameter,
@@ -45,7 +45,7 @@ unreviewable and will be rejected.
 
 ### 3.1 The class
 
-`src/hachi/cli/main.py:244` — class opens:
+`src/hellaco/cli/main.py:244` — class opens:
 
 ```python
 class _InProcessGatewayRuntime:
@@ -72,19 +72,19 @@ module-level definition is `_gateway_readiness_probe` at `:2603`.
 CF-2 frames this as a risky mega-move. It is not, and you should know that before you start:
 
 **(a) Not one dependency is CLI-owned.** All 17 first-party symbols the class consumes
-already live under `hachi.core.*` or `hachi.gateway.*`. The class imports *nothing* that
-belongs to `hachi.cli`. The move is therefore a pure relocation, not an untangling.
+already live under `hellaco.core.*` or `hellaco.gateway.*`. The class imports *nothing* that
+belongs to `hellaco.cli`. The move is therefore a pure relocation, not an untangling.
 
 **(b) There is no circular-import risk.** `gateway/orchestrator.py` — the source of
 `AgentSession` and `boot_agent`, the class's heaviest dependency — **does not import
-`hachi.cli` at all.** Confirm:
+`hellaco.cli` at all.** Confirm:
 
 ```bash
-grep -n "hachi\.cli" src/hachi/gateway/orchestrator.py    # → no import lines
+grep -n "hellaco\.cli" src/hellaco/gateway/orchestrator.py    # → no import lines
 ```
 
 The single hit anywhere in `gateway/` is a **docstring cross-reference** at
-`gateway/control_plane.py:1156` (`:meth:`~hachi.cli.main._InProcessGatewayRuntime.session_messages``),
+`gateway/control_plane.py:1156` (`:meth:`~hellaco.cli.main._InProcessGatewayRuntime.session_messages``),
 which is stale documentation, not code. Fix it as part of this task.
 
 ### 3.3 `_ACTIVE_RUNTIME` is NOT a dependency of the class
@@ -103,7 +103,7 @@ Every write is from a **module-level function**, never from the class:
 - `cli/main.py:3974-3975` — inside the `gateway` command
 
 ```bash
-grep -n "_ACTIVE_RUNTIME" src/hachi/cli/main.py
+grep -n "_ACTIVE_RUNTIME" src/hellaco/cli/main.py
 # 2710 (definition), 2931/2932, 3974/3975 — all outside 244–2599
 ```
 
@@ -138,7 +138,7 @@ it, and 2,420 lines after the `global` statement that binds it.** Python tolerat
 a file split does not. You must either move the slot into the new module alongside the class,
 or invert it into injected state. See §5 for the decision (it is already made for you).
 
-⚠️ **Eight tests patch `"hachi.cli.main._GATEWAY_RESIDENT_WORKER"` by name.** They will
+⚠️ **Eight tests patch `"hellaco.cli.main._GATEWAY_RESIDENT_WORKER"` by name.** They will
 break loudly (good) or silently (bad) depending on which option you take. §7 covers it.
 
 ### 3.5 Dependency fan-in — the extraction order
@@ -151,7 +151,7 @@ import block in the new module.
 | `GatewayProtocolError` | 21 |
 | `load_effective_config` | 11 |
 | `asdict` (stdlib `dataclasses`) | 8 |
-| `get_hachi_paths` | 5 |
+| `get_hellaco_paths` | 5 |
 | `get_permissions_file` | 5 |
 | `write_global_config` | 5 |
 | `AgentSession` | 4 |
@@ -175,7 +175,7 @@ inside the class.** They stay in `cli/main.py`.
 | `models` | `@app.command()` `def models(json_output: bool = ...)` | `cli/main.py:4438` |
 | `permissions` | `@app.command()` `def permissions(reset: bool = ...)` | `cli/main.py:3444` |
 
-Moving or importing any of these would drag the Typer app into `hachi.gateway` and create
+Moving or importing any of these would drag the Typer app into `hellaco.gateway` and create
 the exact inversion this task exists to remove.
 
 ### 3.7 The 13 method groups
@@ -205,30 +205,30 @@ group 1 owns the mutable state and comes LAST.**
 Regenerate this list any time with:
 
 ```bash
-awk 'NR>=244 && NR<=2599' src/hachi/cli/main.py \
+awk 'NR>=244 && NR<=2599' src/hellaco/cli/main.py \
   | grep -n "^    def " | awk -F'[:(]' '{print $1+243": "$2}' | sed 's/    def //'
 ```
 
-### 3.8 ⚠️ The test suite patches `hachi.cli.main.*` **by name**, ~200 times
+### 3.8 ⚠️ The test suite patches `hellaco.cli.main.*` **by name**, ~200 times
 
 This is the largest silent-failure risk in the task, and it is bigger than CF-2 suggests.
 `unittest.mock.patch` resolves the string at call time against the *named module*. Once
-the class lives in `hachi.gateway.in_process_runtime`, its methods resolve
-`load_effective_config`, `write_global_config`, `get_hachi_paths`, etc. in the **new**
+the class lives in `hellaco.gateway.in_process_runtime`, its methods resolve
+`load_effective_config`, `write_global_config`, `get_hellaco_paths`, etc. in the **new**
 module's namespace. Patching the old path then does nothing — and the test **still passes**,
 because it now exercises the real function against a tmp path that happens to work.
 
 Patch-target census across `tests/`:
 
 ```
- 51  "hachi.cli.main.load_effective_config"
- 37  "hachi.cli.main.get_hachi_paths"
- 19  "hachi.cli.main.write_global_config"
- 17  "hachi.cli.main.create_default_secret_store"
- 13  "hachi.cli.main.boot_agent"
- 10  "hachi.cli.main.OnboardingService"
-  8  "hachi.cli.main._GATEWAY_RESIDENT_WORKER"
-  4  "hachi.cli.main.get_permissions_file"
+ 51  "hellaco.cli.main.load_effective_config"
+ 37  "hellaco.cli.main.get_hellaco_paths"
+ 19  "hellaco.cli.main.write_global_config"
+ 17  "hellaco.cli.main.create_default_secret_store"
+ 13  "hellaco.cli.main.boot_agent"
+ 10  "hellaco.cli.main.OnboardingService"
+  8  "hellaco.cli.main._GATEWAY_RESIDENT_WORKER"
+  4  "hellaco.cli.main.get_permissions_file"
   ... plus 15 lower-count CLI-only targets
 ```
 
@@ -258,14 +258,14 @@ tests/test_google_auth_cmd.py                 1
 ```
 
 **Not all of these move.** A patch belongs to the new module only if the code under test is
-a `_InProcessGatewayRuntime` method. Patches that target CLI *commands* (`hachi config`,
-`hachi models`, onboarding, backup/restore) keep `hachi.cli.main.*`. §6 gives the mechanical
+a `_InProcessGatewayRuntime` method. Patches that target CLI *commands* (`hellaco config`,
+`hellaco models`, onboarding, backup/restore) keep `hellaco.cli.main.*`. §6 gives the mechanical
 way to tell them apart.
 
 Reproduce the census:
 
 ```bash
-grep -rhoE '"hachi\.cli\.main\.[a-zA-Z_]+"' tests/ | sort | uniq -c | sort -rn
+grep -rhoE '"hellaco\.cli\.main\.[a-zA-Z_]+"' tests/ | sort | uniq -c | sort -rn
 ```
 
 ## 4. Reproduce the failure — there is none. Read the code instead.
@@ -276,17 +276,17 @@ work — the defect is structural. Here is how to *see* it:
 
 ```bash
 # 1. The CLI module is a backend, by size.
-wc -l src/hachi/cli/main.py                    # 5524
-awk 'NR>=244 && NR<=2599' src/hachi/cli/main.py | wc -l   # 2356 → 42.6% of the file
+wc -l src/hellaco/cli/main.py                    # 5524
+awk 'NR>=244 && NR<=2599' src/hellaco/cli/main.py | wc -l   # 2356 → 42.6% of the file
 
 # 2. That backend has 79 methods spanning 13 unrelated domains.
-awk 'NR>=244 && NR<=2599' src/hachi/cli/main.py | grep -c "^    def "   # 79
+awk 'NR>=244 && NR<=2599' src/hellaco/cli/main.py | grep -c "^    def "   # 79
 
 # 3. The gateway does NOT depend on the CLI — so nothing justifies the placement.
-grep -n "hachi\.cli" src/hachi/gateway/orchestrator.py     # → nothing (docstring only elsewhere)
+grep -n "hellaco\.cli" src/hellaco/gateway/orchestrator.py     # → nothing (docstring only elsewhere)
 
 # 4. But the ENGINE does, because of where the class sits.
-grep -n "import hachi.cli.main" src/hachi/core/runtime/resume.py   # :124
+grep -n "import hellaco.cli.main" src/hellaco/core/runtime/resume.py   # :124
 
 # 5. And the linter has a standing exemption for exactly that.
 sed -n '195,211p' pyproject.toml
@@ -295,17 +295,17 @@ sed -n '195,211p' pyproject.toml
 **You will see now:** a 5,524-line Typer module that contains the entire gateway backend,
 and an engine-layer file importing it.
 **You should see after the fix:** `cli/main.py` around 3,150 lines and no gateway backend in
-it; `src/hachi/gateway/in_process_runtime.py` holding the class;
-`grep -c "^    def " src/hachi/gateway/in_process_runtime.py` → 79.
+it; `src/hellaco/gateway/in_process_runtime.py` holding the class;
+`grep -c "^    def " src/hellaco/gateway/in_process_runtime.py` → 79.
 
 ## 5. What "fixed" looks like
 
-**New file:** `src/hachi/gateway/in_process_runtime.py`
+**New file:** `src/hellaco/gateway/in_process_runtime.py`
 
 ```python
 """In-process bridge from gateway API calls to the AgentSession runtime.
 
-Extracted verbatim from ``hachi.cli.main`` (T-41). Behaviour is unchanged;
+Extracted verbatim from ``hellaco.cli.main`` (T-41). Behaviour is unchanged;
 only import paths were rewritten.
 """
 
@@ -318,7 +318,7 @@ from datetime import date as _date
 from pathlib import Path
 from typing import Any
 
-from hachi.core.config_loader import load_effective_config, write_global_config
+from hellaco.core.config_loader import load_effective_config, write_global_config
 # … the remaining 16 first-party imports from §3.5 …
 
 _logger = logging.getLogger(__name__)
@@ -344,11 +344,11 @@ class _InProcessGatewayRuntime:
    working:
    ```python
    # cli/main.py — after the import
-   from hachi.gateway.in_process_runtime import _InProcessGatewayRuntime
+   from hellaco.gateway.in_process_runtime import _InProcessGatewayRuntime
    ```
    and `_gateway_readiness_probe` reads it through the module object, not a `from` import:
    ```python
-   from hachi.gateway import in_process_runtime as _runtime_mod
+   from hellaco.gateway import in_process_runtime as _runtime_mod
    worker = _runtime_mod._GATEWAY_RESIDENT_WORKER
    ```
    A `from … import _GATEWAY_RESIDENT_WORKER` would snapshot `None` at import time and
@@ -378,7 +378,7 @@ reviewable and each green.**
 
 ### Commit 2 — the verbatim move
 
-3. Create `src/hachi/gateway/in_process_runtime.py` with the module docstring and
+3. Create `src/hellaco/gateway/in_process_runtime.py` with the module docstring and
    `from __future__ import annotations`.
 4. **Cut** `cli/main.py:244–2599` and paste it into the new file. Do not retype it. Do not
    reformat it. `git diff` should show a delete-block and an add-block of equal length.
@@ -388,7 +388,7 @@ reviewable and each green.**
 6. Add `_logger = logging.getLogger(__name__)`.
 7. **Move** `_GATEWAY_RESIDENT_WORKER` (`cli/main.py:2703`, with its comment) into the new
    module, placed **above** the class.
-8. In `cli/main.py`: add `from hachi.gateway.in_process_runtime import _InProcessGatewayRuntime`.
+8. In `cli/main.py`: add `from hellaco.gateway.in_process_runtime import _InProcessGatewayRuntime`.
 9. In `cli/main.py`: rewrite `_gateway_readiness_probe` to read `_GATEWAY_RESIDENT_WORKER`
    **through the module object** (§5 decision 2). This is the only logic edit in the whole
    commit — call it out in the commit message.
@@ -399,11 +399,11 @@ reviewable and each green.**
     under test is a runtime method.**
     ```bash
     # find every patch string, then classify by what the test calls
-    grep -rn '"hachi\.cli\.main\.\(load_effective_config\|write_global_config\|get_hachi_paths\|create_default_secret_store\|boot_agent\|OnboardingService\|get_permissions_file\)"' tests/
+    grep -rn '"hellaco\.cli\.main\.\(load_effective_config\|write_global_config\|get_hellaco_paths\|create_default_secret_store\|boot_agent\|OnboardingService\|get_permissions_file\)"' tests/
     ```
     For each hit, read the test body: if it constructs `_InProcessGatewayRuntime()` or drives
     the gateway control plane, change the string to
-    `"hachi.gateway.in_process_runtime.<name>"`. If it invokes a Typer command via
+    `"hellaco.gateway.in_process_runtime.<name>"`. If it invokes a Typer command via
     `CliRunner`, leave it alone.
     ⚠️ **A wrong answer here does not fail — it passes while testing nothing.** After
     re-pointing, sanity-check one test per file by breaking the patched function's real
@@ -436,7 +436,7 @@ legitimate case where a green-before test is correct.
   read — not a mock's return value.
 - **It will PASS before the move** (it characterizes today's behaviour) **and must still
   pass after.** The second test is the exception: it **must FAIL before** the move with
-  `ModuleNotFoundError: No module named 'hachi.gateway.in_process_runtime'`.
+  `ModuleNotFoundError: No module named 'hellaco.gateway.in_process_runtime'`.
 
 ```python
 # sketch — adapt to the repo's existing fixtures
@@ -451,7 +451,7 @@ EXPECTED_METHODS = {
 
 def test_runtime_exposes_the_full_method_surface() -> None:
     """Lock the 79-method surface so the move cannot silently drop one."""
-    from hachi.gateway.in_process_runtime import _InProcessGatewayRuntime
+    from hellaco.gateway.in_process_runtime import _InProcessGatewayRuntime
 
     actual = {n for n in vars(_InProcessGatewayRuntime) if callable(getattr(_InProcessGatewayRuntime, n))}
     assert EXPECTED_METHODS <= actual, f"methods lost in the move: {EXPECTED_METHODS - actual}"
@@ -463,11 +463,11 @@ def test_runtime_is_importable_from_gateway_without_cli() -> None:
 
     FAILS before T-41 with ModuleNotFoundError.
     """
-    for mod in [m for m in sys.modules if m.startswith("hachi.cli")]:
+    for mod in [m for m in sys.modules if m.startswith("hellaco.cli")]:
         del sys.modules[mod]
-    import hachi.gateway.in_process_runtime  # noqa: F401
+    import hellaco.gateway.in_process_runtime  # noqa: F401
 
-    assert "hachi.cli.main" not in sys.modules
+    assert "hellaco.cli.main" not in sys.modules
 
 
 def test_resident_worker_slot_is_visible_to_readiness_probe(monkeypatch) -> None:
@@ -476,10 +476,10 @@ def test_resident_worker_slot_is_visible_to_readiness_probe(monkeypatch) -> None
     Guards §5 decision 2: a `from … import _GATEWAY_RESIDENT_WORKER` in cli/main
     would snapshot None and this test would fail.
     """
-    from hachi.gateway import in_process_runtime as runtime_mod
+    from hellaco.gateway import in_process_runtime as runtime_mod
 
     monkeypatch.setattr(runtime_mod, "_GATEWAY_RESIDENT_WORKER", object(), raising=False)
-    from hachi.cli.main import _gateway_readiness_probe
+    from hellaco.cli.main import _gateway_readiness_probe
 
     ok, blockers, detail = _gateway_readiness_probe()
     assert "resident worker" not in " ".join(blockers).lower()
@@ -495,19 +495,19 @@ the existing suite, which already covers it across the 20 files in §3.8.
 
 - [ ] The characterization tests from §7 exist; `test_runtime_is_importable_from_gateway_without_cli`
       failed before the move with `ModuleNotFoundError`.
-- [ ] `src/hachi/gateway/in_process_runtime.py` exists and
-      `grep -c "^    def " src/hachi/gateway/in_process_runtime.py` → **79**.
-- [ ] `awk 'NR>=244 && NR<=2599' src/hachi/cli/main.py | grep -c "class _InProcessGatewayRuntime"` → **0**;
-      `wc -l src/hachi/cli/main.py` is ~3,150.
+- [ ] `src/hellaco/gateway/in_process_runtime.py` exists and
+      `grep -c "^    def " src/hellaco/gateway/in_process_runtime.py` → **79**.
+- [ ] `awk 'NR>=244 && NR<=2599' src/hellaco/cli/main.py | grep -c "class _InProcessGatewayRuntime"` → **0**;
+      `wc -l src/hellaco/cli/main.py` is ~3,150.
 - [ ] `git diff --stat` for commit 2 shows a near-symmetric ~2,356-line move. **If the
       added block is materially larger than the removed block, you rewrote code — revert
       and redo it as a cut-and-paste.**
-- [ ] `grep -rn '"hachi\.cli\.main\.' tests/` returns only CLI-command patch targets; every
-      runtime-method patch target now reads `"hachi.gateway.in_process_runtime.…"`.
+- [ ] `grep -rn '"hellaco\.cli\.main\.' tests/` returns only CLI-command patch targets; every
+      runtime-method patch target now reads `"hellaco.gateway.in_process_runtime.…"`.
 - [ ] For at least one re-pointed patch per touched test file, you temporarily broke the real
       function and confirmed the test went red (the anti-silent-pass check from §6 step 12).
 - [ ] `uv run lint-imports` is green and no new `ignore_imports` entry was added.
-- [ ] `grep -n "hachi.cli.main" src/hachi/gateway/control_plane.py` → nothing.
+- [ ] `grep -n "hellaco.cli.main" src/hellaco/gateway/control_plane.py` → nothing.
 - [ ] Full-suite pass/fail counts are **identical** to the commit-1 baseline. Report both.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
@@ -550,10 +550,10 @@ baseline. "Looks done" is not done.
 Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N`):
 
 ```markdown
-### BB-N — `mock.patch("hachi.cli.main.X")` silently tests nothing after a class moves modules
+### BB-N — `mock.patch("hellaco.cli.main.X")` silently tests nothing after a class moves modules
 
 - **Symptom:** After extracting `_InProcessGatewayRuntime` from `cli/main.py` to
-  `gateway/in_process_runtime.py`, ~200 `patch("hachi.cli.main.…")` sites across 20 test
+  `gateway/in_process_runtime.py`, ~200 `patch("hellaco.cli.main.…")` sites across 20 test
   files kept passing while patching a name the code under test no longer resolves.
 - **Root cause:** `unittest.mock.patch` binds a *string* to a *module namespace* at call
   time. Moving the consumer to a new module leaves the old patch a no-op; the real
@@ -579,8 +579,8 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N`):
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
 - **BB-3:** never `patch.dict(sys.modules)` over `chromadb`. Note that
-  `test_runtime_is_importable_from_gateway_without_cli` deletes `hachi.cli*` entries from
-  `sys.modules` — scope it to the `hachi.cli` prefix and never touch `chromadb`.
+  `test_runtime_is_importable_from_gateway_without_cli` deletes `hellaco.cli*` entries from
+  `sys.modules` — scope it to the `hellaco.cli` prefix and never touch `chromadb`.
 - **BB-5:** `paths.workspace_dir` does not exist — use `paths.skills_dir`. Several moved
   methods take `paths`; do not "fix" them to `workspace_dir` on the way past.
 - **BB-6:** `ProcessSharedServices` is `None` before a session boots. Several moved methods

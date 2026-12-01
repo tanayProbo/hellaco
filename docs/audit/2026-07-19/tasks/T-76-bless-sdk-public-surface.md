@@ -1,4 +1,4 @@
-# T-76 · Bless `hachi.sdk` as a supported public surface
+# T-76 · Bless `hellaco.sdk` as a supported public surface
 
 |  |  |
 |---|---|
@@ -9,13 +9,13 @@
 | **Blocks** | nothing |
 | **Effort** | ~3 days |
 | **Difficulty** | Medium — almost no new code; the work is writing a stability policy you are willing to honour, and a two-directional contract test. The risk is scope creep into the OpenAPI question (§9) |
-| **Files you will touch** | `src/hachi/sdk/__init__.py`, `src/hachi/sdk/py.typed` *(new)*, `pyproject.toml`, `tests/test_p3_06_sdk_v0.py`, `docs/guides/sdk.md` *(new)*, `docs/architecture/adr/00NN-sdk-public-surface.md` *(new)*, `docs/architecture/adr/README.md`, `README.md` |
+| **Files you will touch** | `src/hellaco/sdk/__init__.py`, `src/hellaco/sdk/py.typed` *(new)*, `pyproject.toml`, `tests/test_p3_06_sdk_v0.py`, `docs/guides/sdk.md` *(new)*, `docs/architecture/adr/00NN-sdk-public-surface.md` *(new)*, `docs/architecture/adr/README.md`, `README.md` |
 
 ---
 
 ## 1. Brief
 
-`src/hachi/sdk/` is a 113-line re-export facade that *claims* to be a semver'd public API for
+`src/hellaco/sdk/` is a 113-line re-export facade that *claims* to be a semver'd public API for
 third-party pack authors. Verification found the claim is currently unbacked: there is no `py.typed`
 marker anywhere in the repo, the extra its own docstring tells authors to install does not exist, the
 version constant has no mechanical link to anything, no document outside two planning files mentions
@@ -42,7 +42,7 @@ unglamorous half — the typing marker, the packaging extra, the docs, and a tes
 someone widens the surface by accident.
 
 There is a second, sharper reason, and it is the one that should decide priority *within* Wave 2. The
-docstring at `src/hachi/sdk/__init__.py:1-18` makes four concrete promises to third-party authors.
+docstring at `src/hellaco/sdk/__init__.py:1-18` makes four concrete promises to third-party authors.
 **Three of them are currently false** (§3.2). A public surface that documents a `pip install`
 incantation that does not work is worse than no public surface, because it converts "we have not
 shipped an SDK yet" into "their SDK is broken." Given a product whose central problem in this audit is
@@ -61,20 +61,20 @@ the promise instead of widening the prose.
 
 ### 3.1 What the facade actually is
 
-`src/hachi/sdk/` contains **exactly one source file**: `__init__.py`, **113 lines**. There are no other
+`src/hellaco/sdk/` contains **exactly one source file**: `__init__.py`, **113 lines**. There are no other
 modules. It contains no original implementation — every symbol is a re-export.
 
-`src/hachi/sdk/__init__.py:1-18` — the full docstring, the source of every promise in this task:
+`src/hellaco/sdk/__init__.py:1-18` — the full docstring, the source of every promise in this task:
 
 ```python
-"""hachi.sdk — stable public surface for third-party pack authors.
+"""hellaco.sdk — stable public surface for third-party pack authors.
 
 This namespace re-exports the interfaces that external code may safely import
-and depend on.  Everything else inside ``hachi`` is internal and subject
+and depend on.  Everything else inside ``hellaco`` is internal and subject
 to change without notice.
 
 Independently semver'd: the SDK minor version increments independently of the
-app release so pack authors can pin ``hachi-og[sdk]`` without pulling in new
+app release so pack authors can pin ``hellaco-og[sdk]`` without pulling in new
 app features.
 
 Stable surface (v0):
@@ -87,7 +87,7 @@ Stable surface (v0):
 """
 ```
 
-**`__all__` — `src/hachi/sdk/__init__.py:22-40`, 12 symbols:**
+**`__all__` — `src/hellaco/sdk/__init__.py:22-40`, 12 symbols:**
 
 ```python
 __all__ = [
@@ -111,7 +111,7 @@ __all__ = [
 ]
 ```
 
-**Version — `src/hachi/sdk/__init__.py:81-85`:**
+**Version — `src/hellaco/sdk/__init__.py:81-85`:**
 
 ```python
 SDK_VERSION: str = "0.1.0"
@@ -121,14 +121,14 @@ to the stable surface, independently of the app release."""
 _MIN_APP_VERSION: str = "0.1.0"
 ```
 
-Every re-export is at `:49-75`. Eight come from `hachi.core`; **one comes from `hachi.gateway`** —
-`src/hachi/sdk/__init__.py:75`:
+Every re-export is at `:49-75`. Eight come from `hellaco.core`; **one comes from `hellaco.gateway`** —
+`src/hellaco/sdk/__init__.py:75`:
 
 ```python
-from hachi.gateway.tool_registration import ToolSpec as ToolSpec
+from hellaco.gateway.tool_registration import ToolSpec as ToolSpec
 ```
 
-So `import hachi.sdk` transitively imports the FastAPI gateway package. Worth knowing before you
+So `import hellaco.sdk` transitively imports the FastAPI gateway package. Worth knowing before you
 promise a lightweight author-facing dependency.
 
 ### 3.2 Three of the docstring's promises are false
@@ -138,7 +138,7 @@ Each verified independently:
 | Promise | Location | Verdict |
 |---|---|---|
 | "stable public surface" | `:1` | **Unenforced** — the contract test is one-directional (§3.4); no import-linter contract constrains `sdk/` (§3.5) |
-| "pack authors can pin `hachi-og[sdk]`" | `:8` | **FALSE — there is no `sdk` extra.** `pyproject.toml`'s `[project.optional-dependencies]` (`:55`) defines exactly: `dev`, `memory`, `local-models`, `search`, `browser`, `files`, `tracing`, `observability`, `presentations`, `unofficial`, `security`. `pip install hachi-og[sdk]` warns about an unknown extra and installs nothing |
+| "pack authors can pin `hellaco-og[sdk]`" | `:8` | **FALSE — there is no `sdk` extra.** `pyproject.toml`'s `[project.optional-dependencies]` (`:55`) defines exactly: `dev`, `memory`, `local-models`, `search`, `browser`, `files`, `tracing`, `observability`, `presentations`, `unofficial`, `security`. `pip install hellaco-og[sdk]` warns about an unknown extra and installs nothing |
 | "Independently semver'd" | `:7` | **Unenforced.** `SDK_VERSION` is a bare literal with no reference to package metadata — no `importlib.metadata.version()`, no import. It and `pyproject.toml:8` (`version = "0.1.0"`) are two independent strings that currently coincide by accident. No test asserts a bump when the surface changes |
 
 Two more defects in the same file:
@@ -163,19 +163,19 @@ Two more defects in the same file:
 
 ### 3.3 There is no `py.typed` anywhere in the repository
 
-Verified: `find src -name "py.typed"` returns nothing. Not under `src/hachi/`, not under
-`src/hachi/sdk/`.
+Verified: `find src -name "py.typed"` returns nothing. Not under `src/hellaco/`, not under
+`src/hellaco/sdk/`.
 
 `pyproject.toml:155-156` is the only packaging directive, and it is a whole-tree include:
 
 ```toml
 [tool.hatch.build.targets.wheel]
-packages = ["src/hachi"]
+packages = ["src/hellaco"]
 ```
 
-Consequence: `hachi.sdk` is fully annotated (`from __future__ import annotations`, typed signatures
+Consequence: `hellaco.sdk` is fully annotated (`from __future__ import annotations`, typed signatures
 throughout) but **PEP 561-invisible**. A pack author running mypy or pyright against it gets
-`Skipping analyzing "hachi.sdk": module is installed, but missing library stubs or py.typed marker`.
+`Skipping analyzing "hellaco.sdk": module is installed, but missing library stubs or py.typed marker`.
 The repo's own `[tool.mypy]` config (`pyproject.toml:143`) applies in-tree only and does nothing for
 consumers. **This is the single highest-value line in the whole task** — one empty file converts an
 untyped dependency into a typed one for every downstream user.
@@ -188,7 +188,7 @@ untyped dependency into a typed one for every downstream user.
 """P3-06: SDK v0 contract tests.
 
 Validates that:
-1. All documented symbols are importable from ``hachi.sdk``.
+1. All documented symbols are importable from ``hellaco.sdk``.
 2. The SDK version is a valid semver string.
 3. ``is_compatible()`` correctly compares versions.
 4. ``events`` module exposes the expected event-name constants.
@@ -201,17 +201,17 @@ and check membership *in* `sdk` — never the reverse. `tests/test_p3_06_sdk_v0.
 
 ```python
 def test_sdk_exports_all_stable_symbols() -> None:
-    import hachi.sdk as sdk
+    import hellaco.sdk as sdk
 
     missing = [sym for sym in _STABLE_SYMBOLS if not hasattr(sdk, sym)]
-    assert not missing, f"Missing from hachi.sdk: {missing}"
+    assert not missing, f"Missing from hellaco.sdk: {missing}"
 
 
 def test_sdk_all_list_matches_stable_symbols() -> None:
-    import hachi.sdk as sdk
+    import hellaco.sdk as sdk
 
     for sym in _STABLE_SYMBOLS:
-        assert sym in sdk.__all__, f"{sym!r} not in hachi.sdk.__all__"
+        assert sym in sdk.__all__, f"{sym!r} not in hellaco.sdk.__all__"
 ```
 
 There is no `assert set(sdk.__all__) == set(_STABLE_SYMBOLS)`. **Adding a symbol to `__all__` —
@@ -222,7 +222,7 @@ The version test (`:56-60`) asserts *shape only*:
 
 ```python
 def test_sdk_version_is_valid_semver() -> None:
-    from hachi.sdk import SDK_VERSION, sdk_version
+    from hellaco.sdk import SDK_VERSION, sdk_version
 
     assert _SEMVER_RE.match(SDK_VERSION), f"SDK_VERSION {SDK_VERSION!r} is not semver"
     assert sdk_version() == SDK_VERSION
@@ -242,29 +242,29 @@ Nothing ties `SDK_VERSION` to `pyproject.toml`, and nothing detects a surface ch
 
 `pyproject.toml:166` is the only place in the repo that assigns `sdk` and `client` to a layer, and it
 is not enforced. There are exactly **three** contracts (at `:179`, `:195`, `:213`), all
-`type = "forbidden"`, and **all three guard the engine layer**. `hachi.sdk` and `hachi.client` appear
+`type = "forbidden"`, and **all three guard the engine layer**. `hellaco.sdk` and `hellaco.client` appear
 only as `forbidden_modules` in the first (`:185-186`) — never as `source_modules`.
 
-Concretely: **`hachi.sdk` importing `hachi.cli` or `hachi.tui` would pass `lint-imports` today**, even
+Concretely: **`hellaco.sdk` importing `hellaco.cli` or `hellaco.tui` would pass `lint-imports` today**, even
 though the stated layering forbids it. Nothing mechanically stops the "stable surface" from growing a
 dependency on the CLI.
 
 ### 3.6 Documentation: two planning files, and nothing else
 
-Repo-wide, `hachi.sdk` appears outside its own source and test in exactly four places:
+Repo-wide, `hellaco.sdk` appears outside its own source and test in exactly four places:
 
 | `path:line` | What it is |
 |---|---|
 | `pyproject.toml:186` | a `forbidden_modules` entry (§3.5) |
-| `docs/strategy/07-future-and-growth.md:134` | *"Proposal: a `hachi.sdk` namespace re-exporting the stable surface…"* — a **proposal**, in a strategy doc |
+| `docs/strategy/07-future-and-growth.md:134` | *"Proposal: a `hellaco.sdk` namespace re-exporting the stable surface…"* — a **proposal**, in a strategy doc |
 | `docs/strategy/07-future-and-growth.md:167` | a roadmap effort estimate |
 | `docs/strategy/09-execution-plan.md:466` | roadmap row `P3-06 ✅`, marked complete |
 
 Verified absent:
 
-- **`README.md`** (32,899 bytes) — zero matches for `hachi.sdk`, `SDK`, `public API`, or `programmatic`.
+- **`README.md`** (32,899 bytes) — zero matches for `hellaco.sdk`, `SDK`, `public API`, or `programmatic`.
 - **`ARCHITECTURE.md`** — zero matches.
-- **`docs/DECISIONS.md`** — zero matches for `hachi.sdk`, `SDK v0`, or `P3-06`. **No ADR or decision
+- **`docs/DECISIONS.md`** — zero matches for `hellaco.sdk`, `SDK v0`, or `P3-06`. **No ADR or decision
   record exists for the SDK at all.**
 - **`docs/architecture/adr/`** — no ADR mentions it.
 
@@ -272,7 +272,7 @@ So: a "public surface for third-party pack authors" that no author-facing docume
 
 > **Related unshipped deliverable, NOT in scope:** `docs/strategy/09-execution-plan.md:466` marks
 > P3-06 complete *including* `doctor --plugin`. Grep for `--plugin` / `plugin_pkg` / `def plugin`
-> across `src/hachi/` finds **nothing** — it was never built. That is a CF-1-shaped roadmap-honesty
+> across `src/hellaco/` finds **nothing** — it was never built. That is a CF-1-shaped roadmap-honesty
 > defect, not part of this task. Note it in §11 and leave it.
 
 ### 3.7 `client/` is a different thing, deliberately — do not merge them
@@ -284,8 +284,8 @@ duplication and are not.
 |---|---|---|
 | Size | 113 lines, 1 file | 2,488 lines, 5 files (`__init__` 140, `gaps` 521, `gateway` 591, `models` 988, `sse` 248) |
 | What it is | in-process re-export facade for **pack authors** | synchronous **REST + SSE consumer** for the Textual TUI |
-| Talks to | `hachi.core` / `hachi.gateway` by import | the gateway over HTTP (`httpx` at `client/gateway.py:27`, `client/sse.py:35`) |
-| Imports from `hachi.*` | 9 (§3.1) | **zero** — only relative imports, stdlib, and `httpx` |
+| Talks to | `hellaco.core` / `hellaco.gateway` by import | the gateway over HTTP (`httpx` at `client/gateway.py:27`, `client/sse.py:35`) |
+| Imports from `hellaco.*` | 9 (§3.1) | **zero** — only relative imports, stdlib, and `httpx` |
 | Versioned | `SDK_VERSION` | **no version constant at all** |
 | Stability claim | yes (`:1`) | none — `client/__init__.py:4` says "Public surface … used by the Textual TUI" |
 | Tests | 11 | 164 across 7 files |
@@ -296,8 +296,8 @@ They share no code and answer different questions.
 
 Two incidental findings about `client/`, recorded so you do not rediscover them: `client/models.py:353`
 defines `BlockedItem`, which is **not** in `client/__init__.py`'s `__all__`; and **no consumer in
-`src/` imports the `hachi.client` package surface at all** — all 14 call sites in `tui/cockpit/`
-import submodules directly (`hachi.client.models`, `hachi.client.gateway`), so the carefully-declared
+`src/` imports the `hellaco.client` package surface at all** — all 14 call sites in `tui/cockpit/`
+import submodules directly (`hellaco.client.models`, `hellaco.client.gateway`), so the carefully-declared
 61-entry `__all__` at `client/__init__.py:75-140` has zero users. Neither is in scope here.
 
 ### 3.8 The `client/` → OpenAPI question is a separate, larger decision — flagged, not scoped
@@ -305,11 +305,11 @@ import submodules directly (`hachi.client.models`, `hachi.client.gateway`), so t
 The review's second half — *"routing the Python `client/` types through generated OpenAPI models"* —
 is **out of scope for this task**, and this section exists so you can see why rather than wonder.
 
-`src/hachi/client/models.py:1-8`:
+`src/hellaco/client/models.py:1-8`:
 
 ```python
 """
-Hachi Cockpit — display models.
+Hellaco Cockpit — display models.
 
 Frozen dataclasses mirroring ``frontend/src/lib/data/types.ts``.
 Every class exposes a ``from_api(d: dict[str, Any]) -> Self`` classmethod that
@@ -338,9 +338,9 @@ unbacked. Run it; the output is your ADR's Context section.
 
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
-cd D:/OpenGigantic/hachi
+cd D:/OpenGigantic/hellaco
 
-# Promise: "pack authors can pin hachi-og[sdk]"  (sdk/__init__.py:8)
+# Promise: "pack authors can pin hellaco-og[sdk]"  (sdk/__init__.py:8)
 grep -n "^\[project.optional-dependencies\]" -A 60 pyproject.toml | grep -E "^\s*[0-9]+[-:][a-z-]+ = \["
 
 # Promise: a typed, PEP 561 surface
@@ -350,7 +350,7 @@ find src -name "py.typed" ; echo "exit=$?  (no output = no marker = untyped for 
 grep -rn "SDK_VERSION" --include=*.py src/ tests/
 
 # Promise: "stable public surface"  — who documents it?
-grep -rn "hachi\.sdk" README.md ARCHITECTURE.md docs/DECISIONS.md docs/architecture/adr/ 2>/dev/null
+grep -rn "hellaco\.sdk" README.md ARCHITECTURE.md docs/DECISIONS.md docs/architecture/adr/ 2>/dev/null
 echo "exit=$?  (1 = documented nowhere a consumer would look)"
 
 # Dead constant
@@ -369,7 +369,7 @@ mechanically checked against the surface, and at least one author-facing documen
 ### 4.2 Prove the contract test does not catch a widened surface
 
 This is the strongest single demonstration, and it takes 30 seconds. **Make a temporary edit you will
-revert:** add one internal symbol to `__all__` in `src/hachi/sdk/__init__.py:22-40` — e.g. append
+revert:** add one internal symbol to `__all__` in `src/hellaco/sdk/__init__.py:22-40` — e.g. append
 `"_MIN_APP_VERSION"` — then:
 
 ```bash
@@ -390,10 +390,10 @@ Nothing is left as prose.
 
 Decided here so you do not have to decide:
 
-1. **PEP 561 typed.** An empty `src/hachi/sdk/py.typed` exists and ships in the wheel.
-2. **Installable as advertised.** `pyproject.toml` gains an `sdk` extra so `pip install hachi-og[sdk]`
-   resolves — or, if there is nothing extra to install, the docstring's `hachi-og[sdk]` claim is
-   **deleted** and replaced with the honest `pip install hachi-og`. **Either is acceptable. What is
+1. **PEP 561 typed.** An empty `src/hellaco/sdk/py.typed` exists and ships in the wheel.
+2. **Installable as advertised.** `pyproject.toml` gains an `sdk` extra so `pip install hellaco-og[sdk]`
+   resolves — or, if there is nothing extra to install, the docstring's `hellaco-og[sdk]` claim is
+   **deleted** and replaced with the honest `pip install hellaco-og`. **Either is acceptable. What is
    not acceptable is leaving the false instruction in place.** Prefer the extra only if it actually
    carries something; an empty extra that exists to make a docstring true is theatre.
 3. **The surface is pinned in both directions.** A test asserts `set(sdk.__all__) == set(_STABLE_SYMBOLS)`,
@@ -407,9 +407,9 @@ Decided here so you do not have to decide:
 
 Put this in `docs/guides/sdk.md` and reference it from the ADR:
 
-> **`hachi.sdk` stability policy (v0)**
+> **`hellaco.sdk` stability policy (v0)**
 >
-> - Symbols in `hachi.sdk.__all__` are the supported surface. Everything else in `hachi` is internal
+> - Symbols in `hellaco.sdk.__all__` are the supported surface. Everything else in `hellaco` is internal
 >   and may change in any release without notice.
 > - **v0 caveat, stated plainly:** while `SDK_VERSION` is `0.x`, the surface may still change in a
 >   minor release. Removals will be announced one minor version ahead. This is a real caveat, not
@@ -462,7 +462,7 @@ constant in a file about version discipline is its own small joke.
 different risk; this is the first. If you believe a symbol is missing, file it — the whole point of
 item 3 in §5.1 is that changing the surface should be deliberate and visible from now on.
 
-The `hachi.gateway` import at `:75` also stays (§3.1). Moving `ToolSpec` into `core` to decouple the
+The `hellaco.gateway` import at `:75` also stays (§3.1). Moving `ToolSpec` into `core` to decouple the
 SDK from the gateway is a real improvement and a real refactor with its own blast radius. Note it;
 leave it.
 
@@ -470,11 +470,11 @@ leave it.
 
 1. Write the two failing tests from §7 first. Watch them fail — §4.2 shows you exactly how the current
    suite lets a widened surface through.
-2. Create `src/hachi/sdk/py.typed` (empty file). Confirm `[tool.hatch.build.targets.wheel]`
+2. Create `src/hellaco/sdk/py.typed` (empty file). Confirm `[tool.hatch.build.targets.wheel]`
    (`pyproject.toml:155-156`) already includes it — it is a whole-tree include, so it should, but
    verify with a built wheel (§10) rather than assuming.
 3. Decide the extra (§5.1 item 2). Either add `sdk = [...]` to `[project.optional-dependencies]`
-   (`pyproject.toml:55`) or correct the docstring at `src/hachi/sdk/__init__.py:8`. **Do one.**
+   (`pyproject.toml:55`) or correct the docstring at `src/hellaco/sdk/__init__.py:8`. **Do one.**
 4. Add the bidirectional `__all__` assertion to `tests/test_p3_06_sdk_v0.py` (§7a).
 5. Add the surface-fingerprint / version test (§7b).
 6. Fix `is_compatible` per §5.3 and delete `_MIN_APP_VERSION`.
@@ -508,7 +508,7 @@ mock.
   1. Add `"_MIN_APP_VERSION"` to `__all__` (the §4.2 edit).
   2. Confirm the **existing** 11 tests still pass — this is the hole.
   3. Add your new test; confirm it **fails** with
-     `AssertionError: hachi.sdk.__all__ has extra symbols: {'_MIN_APP_VERSION'}`.
+     `AssertionError: hellaco.sdk.__all__ has extra symbols: {'_MIN_APP_VERSION'}`.
   4. Revert the temporary edit; confirm the new test passes.
   5. **Say all four steps happened in the commit message.** A reviewer cannot otherwise distinguish
      this from a test that never failed.
@@ -522,13 +522,13 @@ def test_sdk_all_contains_nothing_beyond_stable_symbols() -> None:
     Nothing stopped an internal symbol being added to __all__ — which is the
     one thing a 'stable public surface' must not allow.
     """
-    import hachi.sdk as sdk
+    import hellaco.sdk as sdk
 
     extra = set(sdk.__all__) - set(_STABLE_SYMBOLS)
-    assert not extra, f"hachi.sdk.__all__ has extra symbols: {extra}"
+    assert not extra, f"hellaco.sdk.__all__ has extra symbols: {extra}"
 
     missing = set(_STABLE_SYMBOLS) - set(sdk.__all__)
-    assert not missing, f"hachi.sdk.__all__ is missing: {missing}"
+    assert not missing, f"hellaco.sdk.__all__ is missing: {missing}"
 ```
 
 ### 7b. The version-discipline lock
@@ -549,7 +549,7 @@ _SURFACE_BY_VERSION: dict[str, tuple[str, ...]] = {
 
 
 def test_sdk_version_matches_recorded_surface() -> None:
-    import hachi.sdk as sdk
+    import hellaco.sdk as sdk
 
     recorded = _SURFACE_BY_VERSION.get(sdk.SDK_VERSION)
     assert recorded is not None, (
@@ -562,7 +562,7 @@ def test_sdk_version_matches_recorded_surface() -> None:
 ### 7c. The typing-marker check
 
 - **Test name:** `test_sdk_ships_py_typed_marker`
-- **It must assert:** `importlib.resources` / `Path(hachi.sdk.__file__).parent / "py.typed"` exists —
+- **It must assert:** `importlib.resources` / `Path(hellaco.sdk.__file__).parent / "py.typed"` exists —
   asserting the **installed** package, not the source tree.
 - **It must FAIL before your fix** with `AssertionError` (§3.3: the file does not exist anywhere).
 
@@ -576,10 +576,10 @@ def test_sdk_version_matches_recorded_surface() -> None:
 
 - [ ] The regression test from §7a exists and demonstrably failed against a widened `__all__` (the
       five-step procedure, recounted in the commit message).
-- [ ] **Typed:** `src/hachi/sdk/py.typed` exists and is present in a built wheel — verified by
+- [ ] **Typed:** `src/hellaco/sdk/py.typed` exists and is present in a built wheel — verified by
       inspecting the wheel (§10), not by assuming the whole-tree include covers it.
-- [ ] **Installable as documented:** either `pip install hachi-og[sdk]` resolves, or the
-      `hachi-og[sdk]` string no longer appears in `src/hachi/sdk/__init__.py`. No false install
+- [ ] **Installable as documented:** either `pip install hellaco-og[sdk]` resolves, or the
+      `hellaco-og[sdk]` string no longer appears in `src/hellaco/sdk/__init__.py`. No false install
       instruction survives.
 - [ ] **Surface pinned bidirectionally:** adding *or* removing a symbol from `__all__` fails the
       suite.
@@ -608,7 +608,7 @@ def test_sdk_version_matches_recorded_surface() -> None:
   for the TUI. The separation is deliberate.
 - **Do not change the 12 symbols** (§5.4) — no additions, no removals, no renames. Blessing and
   redesigning are separate tasks.
-- **Do not move `ToolSpec` out of `hachi.gateway`** to decouple the SDK (§3.1, `:75`). It is a real
+- **Do not move `ToolSpec` out of `hellaco.gateway`** to decouple the SDK (§3.1, `:75`). It is a real
   improvement with a real blast radius. Note it; leave it.
 - **Do not add import-linter contracts for `sdk`/`client`** (§3.5). Making the commented layer model
   enforceable is [T-68](T-68-import-linter-exemption-burndown.md)'s territory, and a new blocking
@@ -637,11 +637,11 @@ import zipfile, glob
 whl = sorted(glob.glob('dist/*.whl'))[-1]
 names = zipfile.ZipFile(whl).namelist()
 print('wheel:', whl)
-print('py.typed present:', any(n.endswith('hachi/sdk/py.typed') for n in names))
+print('py.typed present:', any(n.endswith('hellaco/sdk/py.typed') for n in names))
 "
 
 # If you added the extra, prove it resolves.
-uv run python -c "import hachi.sdk as s; print(s.SDK_VERSION, len(s.__all__))"
+uv run python -c "import hellaco.sdk as s; print(s.SDK_VERSION, len(s.__all__))"
 
 uv run python scripts/check_adrs.py          # this task adds an ADR
 uv run python scripts/preflight.py --quick   # inner loop
@@ -664,16 +664,16 @@ the file.
 `docs/architecture/adr/README.md` or `scripts/check_adrs.py` fails.**
 
 ```markdown
-# NNNN. hachi.sdk is the supported public surface
+# NNNN. hellaco.sdk is the supported public surface
 
 - Status: Accepted
 - Date: <YYYY-MM-DD>
 
 ## Context
 
-`src/hachi/sdk/__init__.py` (113 lines, one file) re-exported 12 symbols and claimed to be a
+`src/hellaco/sdk/__init__.py` (113 lines, one file) re-exported 12 symbols and claimed to be a
 "stable public surface for third-party pack authors", "independently semver'd", pinnable as
-`hachi-og[sdk]`. Verification found: no `sdk` extra existed in `pyproject.toml`; no `py.typed`
+`hellaco-og[sdk]`. Verification found: no `sdk` extra existed in `pyproject.toml`; no `py.typed`
 marker existed anywhere in the repo, so the surface was PEP 561-invisible to consumers;
 `SDK_VERSION` had no mechanical link to package metadata or to the surface; the contract test
 (`tests/test_p3_06_sdk_v0.py`) checked only that stable symbols were PRESENT, never that
@@ -688,21 +688,21 @@ tie `SDK_VERSION` to a recorded surface fingerprint; document the surface and it
 policy in `docs/guides/sdk.md`. Correct `is_compatible` to implement the major-match +
 minor-GTE rule its docstring describes.
 
-`hachi.sdk` and `hachi.client` remain SEPARATE and are not to be merged: `sdk/` is an
+`hellaco.sdk` and `hellaco.client` remain SEPARATE and are not to be merged: `sdk/` is an
 in-process re-export facade for pack authors; `client/` (2,488 lines) is a synchronous REST +
-SSE consumer for the Textual TUI that imports nothing from `hachi` and talks to the gateway
+SSE consumer for the Textual TUI that imports nothing from `hellaco` and talks to the gateway
 over HTTP.
 
 ## Consequences
 
 - The surface can no longer widen silently; adding a symbol requires a version bump and a
   test update in the same commit.
-- Downstream pack authors get type checking against `hachi.sdk`.
+- Downstream pack authors get type checking against `hellaco.sdk`.
 - Deliberately NOT decided here: whether `client/models.py` (which mirrors
   `frontend/src/lib/data/types.ts`, not the gateway) should be generated from the OpenAPI
   schema. That is a four-layer contract problem tracked with the OpenAPI work (CF-5).
 - Also noted, NOT fixed: `docs/strategy/09-execution-plan.md:466` marks `doctor --plugin`
-  complete; it does not exist in `src/hachi/`.
+  complete; it does not exist in `src/hellaco/`.
 ```
 
 ## 12. Known traps
@@ -718,8 +718,8 @@ over HTTP.
 - **Adding an extra to `pyproject.toml` can perturb `deptry`.** `pyproject.toml:66` runs `deptry` as
   an advisory rail; a new extra with no packages, or with packages nothing imports, may produce new
   advisory output. Read it before assuming you broke something.
-- **`import hachi.sdk` pulls in the gateway.** `sdk/__init__.py:75` imports
-  `hachi.gateway.tool_registration`, so any test or doc example that imports the SDK imports FastAPI
+- **`import hellaco.sdk` pulls in the gateway.** `sdk/__init__.py:75` imports
+  `hellaco.gateway.tool_registration`, so any test or doc example that imports the SDK imports FastAPI
   transitively. If an example feels inexplicably slow to start, that is why.
 - **`scripts/check_adrs.py` requires the ADR to be *linked from* `adr/README.md`.** An orphan ADR
   fails the lint even when the file itself is perfect — see `scripts/check_adrs.py:6-8`.

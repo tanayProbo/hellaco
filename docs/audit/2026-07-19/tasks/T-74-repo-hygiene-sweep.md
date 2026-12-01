@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~2 days |
 | **Difficulty** | Low mechanically · **High in judgement** — several items are irreversible deletions of the user's design source material. Read §9 before you delete anything. |
-| **Files you will touch** | `.gitignore`, `pyproject.toml`, root `hachi` / `hachi.bat`, `docs/DECISIONS.md`, `tests/`, `docs/bug-bank.md` |
+| **Files you will touch** | `.gitignore`, `pyproject.toml`, root `hellaco` / `hellaco.bat`, `docs/DECISIONS.md`, `tests/`, `docs/bug-bank.md` |
 
 ---
 
@@ -67,7 +67,7 @@ not build output.
 .ds-sync/          46,304,767      .gitignore:92   node_modules/
 ds-bundle/          3,354,765      .gitignore:59   *.html
 .design-bundle/     1,041,223      .gitignore:82   .design-bundle/      <- the only by-name rule
-Hachi Web UI/         898,120      .gitignore:59   *.html  (+ :55 *.png)
+Hellaco Web UI/         898,120      .gitignore:59   *.html  (+ :55 *.png)
 .stitch-review/       457,243      .gitignore:55   *.png
 design-system/        392,995      TRACKED (65 files)
 .design-sync/         149,268      .design-sync/.cache/.gitignore:1   *
@@ -95,7 +95,7 @@ Note the mechanism precisely: **the directories themselves are not ignored.** `g
 
 ```
 # ==========================================
-# Hachi Runtime (user-generated, not source)
+# Hellaco Runtime (user-generated, not source)
 # ==========================================
 *.png
 *.jpg
@@ -107,15 +107,15 @@ Note the mechanism precisely: **the directories themselves are not ignored.** `g
 
 **`:60` is the only negation line in the entire file** (`grep -n '^!' .gitignore` → one hit).
 Note the globals also silently swallow `*.jpg` / `*.jpeg` / `*.gif`, which the review does not
-mention. And they explain only **3 of the 7** trees (`ds-bundle/`, `Hachi Web UI/`,
+mention. And they explain only **3 of the 7** trees (`ds-bundle/`, `Hellaco Web UI/`,
 `.stitch-review/`) — **narrowing them is necessary but not sufficient.**
 
-Other relevant anchors: `:10` `dist/` · `:79` `.hachi/` · `:82` `.design-bundle/` ·
+Other relevant anchors: `:10` `dist/` · `:79` `.hellaco/` · `:82` `.design-bundle/` ·
 `:83-89` seven `.claude/skills/*` entries · `:92` `node_modules/` · `:93` `frontend/.vite/`.
 
 ### 3.4 `design-system/` — tracked, and it is the stale copy
 
-**65 tracked files.** Structure: `components/{core,feedback,hachi}`, `tokens/`, `assets/`,
+**65 tracked files.** Structure: `components/{core,feedback,hellaco}`, `tokens/`, `assets/`,
 `templates/leash-prompt/`, `ui_kits/{cli,tui,webapp}/`, `uploads/`. Each component ships as
 `.jsx` + `.d.ts` + `.prompt.md`.
 
@@ -132,7 +132,7 @@ Other relevant anchors: `:10` `dist/` · `:79` `.hachi/` · `:82` `.design-bundl
 | `Toast` | 35 | 117 | yes |
 | **total** | **300** | **752** | **7 / 7 differ** |
 
-Two more pair with `frontend/src/components/brand/`: `HachiMark`, `LeashPrompt`.
+Two more pair with `frontend/src/components/brand/`: `HellacoMark`, `LeashPrompt`.
 Three have no frontend counterpart at all: `Badge`, `Card`, `RunCard`.
 
 Last commits: `design-system/` → **2026-06-27** (`cf83213` *"chore(structure): consolidate
@@ -145,8 +145,8 @@ design-system has **0**.
 ### 3.5 `dist/` — stale, and the ratio is a real signal
 
 ```
-dist/hachi_og-0.1.0.tar.gz            32,324,009 B   (30.83 MiB)   2026-06-20
-dist/hachi_og-0.1.0-py3-none-any.whl     718,903 B                 2026-06-20
+dist/hellaco_og-0.1.0.tar.gz            32,324,009 B   (30.83 MiB)   2026-06-20
+dist/hellaco_og-0.1.0-py3-none-any.whl     718,903 B                 2026-06-20
 dist/.gitignore                                1 B   (a single `*`)
 ```
 
@@ -158,7 +158,7 @@ sdist's 10,664 files by uncompressed size:
 
 ```
 113,687,731  .claude/worktrees      <- 97% of the archive's content
-  2,336,300  src/hachi
+  2,336,300  src/hellaco
     867,141  frontend/src
     845,882  uv.lock
     805,495  docs/audit
@@ -188,12 +188,12 @@ and `git check-ignore -v frontend/.tanstack` reports *not ignored*. The moment T
 Router writes a cache file there, it lands in `git status`. **Valid to fix; do not describe
 it as a current problem.**
 
-### 3.7 Root `hachi` shim — broken twice over on POSIX
+### 3.7 Root `hellaco` shim — broken twice over on POSIX
 
 ```bash
 #!/bin/bash
-# Hachi CLI wrapper - delegates to the installed script in .venv
-exec "$(dirname "$0")/.venv/Scripts/hachi" "$@"
+# Hellaco CLI wrapper - delegates to the installed script in .venv
+exec "$(dirname "$0")/.venv/Scripts/hellaco" "$@"
 ```
 
 Two independent failures:
@@ -204,12 +204,12 @@ Two independent failures:
    named `/bin/bash\r`, so POSIX fails with `bad interpreter: No such file or directory`
    **before line 3 is ever reached.**
 
-`hachi.bat` is Windows-only by design:
+`hellaco.bat` is Windows-only by design:
 
 ```bat
 @echo off
-REM Hachi CLI wrapper - delegates to the installed script in .venv
-"%~dp0.venv\Scripts\hachi.exe" %*
+REM Hellaco CLI wrapper - delegates to the installed script in .venv
+"%~dp0.venv\Scripts\hellaco.exe" %*
 ```
 
 **There is no working POSIX entry point at the repo root.**
@@ -266,17 +266,17 @@ Every number above is reproducible. Run from the repo root.
 
 ```bash
 # 1. The trees are IGNORED, not untracked — none of these appears in status.
-git status --porcelain --untracked-files=all | grep -E 'ds-sync|ds-bundle|design|stitch|Hachi Web UI'
+git status --porcelain --untracked-files=all | grep -E 'ds-sync|ds-bundle|design|stitch|Hellaco Web UI'
 echo "^ empty means invisible to git"
 
 # 2. Sizes.
-for d in .ds-sync ds-bundle .design-bundle "Hachi Web UI" .stitch-review design-system .design-sync; do
+for d in .ds-sync ds-bundle .design-bundle "Hellaco Web UI" .stitch-review design-system .design-sync; do
   printf '%-18s %s\n' "$d" "$(du -sb "$d" 2>/dev/null | cut -f1)"
 done
-du -sbc .ds-sync ds-bundle .design-bundle "Hachi Web UI" .stitch-review design-system .design-sync | tail -1
+du -sbc .ds-sync ds-bundle .design-bundle "Hellaco Web UI" .stitch-review design-system .design-sync | tail -1
 
 # 3. WHICH rule hides each one — check a real file inside, not the directory.
-for d in .ds-sync ds-bundle .design-bundle "Hachi Web UI" .stitch-review .design-sync; do
+for d in .ds-sync ds-bundle .design-bundle "Hellaco Web UI" .stitch-review .design-sync; do
   f=$(find "$d" -type f 2>/dev/null | head -1)
   printf '%-16s ' "$d"; git check-ignore -v "$f" || echo "NOT IGNORED"
 done
@@ -301,7 +301,7 @@ done
 ls -la dist/
 python - <<'PY'
 import tarfile, collections
-t = tarfile.open("dist/hachi_og-0.1.0.tar.gz")
+t = tarfile.open("dist/hellaco_og-0.1.0.tar.gz")
 agg = collections.Counter(); n = 0
 for m in t:
     if not m.isfile(): continue
@@ -317,7 +317,7 @@ find frontend/.tanstack; du -sb frontend/.tanstack
 git check-ignore -v frontend/.tanstack || echo "NOT IGNORED"
 
 # 9. The root shim is CRLF — ^M on every line.
-cat -A hachi
+cat -A hellaco
 
 # 10. The extras.
 python - <<'PY'
@@ -366,7 +366,7 @@ ds-bundle/
 .design-bundle/
 .design-sync/
 .stitch-review/
-/Hachi Web UI/
+/Hellaco Web UI/
 ```
 
 Then add the one genuinely missing runtime path:
@@ -383,7 +383,7 @@ frontend/.tanstack/
 # Generated/runtime assets. Scoped: a blanket *.png / *.html silently swallows
 # tracked fixtures and docs images with NO signal (git add succeeds, the file
 # never lands). !frontend/index.html was the fossil of exactly that.
-/.hachi/**/*.png
+/.hellaco/**/*.png
 docs/**/*.html
 ```
 
@@ -418,7 +418,7 @@ permission. It is regenerable with `uv build`.
 **Then flag the packaging bug as its own piece of work** (§3.5): rebuild and measure.
 
 ```bash
-rm dist/hachi_og-0.1.0.tar.gz dist/hachi_og-0.1.0-py3-none-any.whl
+rm dist/hellaco_og-0.1.0.tar.gz dist/hellaco_og-0.1.0-py3-none-any.whl
 uv build
 ls -la dist/    # if the sdist is still ~45x the wheel, the leak is live
 ```
@@ -429,12 +429,12 @@ already fixed, say so and stop.
 
 ### (e) The root shims — 🔷 DECIDE, then do it properly
 
-The `hachi` shim is broken on every POSIX platform (§3.7). Two honest options:
+The `hellaco` shim is broken on every POSIX platform (§3.7). Two honest options:
 
 - **Fix it:** convert to LF endings, and detect the layout —
-  `[ -x "$D/.venv/bin/hachi" ] && exec "$D/.venv/bin/hachi" "$@" || exec "$D/.venv/Scripts/hachi" "$@"`.
-  Add `hachi text eol=lf` to `.gitattributes` so it cannot regress.
-- **Delete both shims.** `uv run hachi` and an activated venv both already work; the shims
+  `[ -x "$D/.venv/bin/hellaco" ] && exec "$D/.venv/bin/hellaco" "$@" || exec "$D/.venv/Scripts/hellaco" "$@"`.
+  Add `hellaco text eol=lf` to `.gitattributes` so it cannot regress.
+- **Delete both shims.** `uv run hellaco` and an activated venv both already work; the shims
   exist for convenience only.
 
 **Recommendation: fix it.** A broken entry point at the repo root is a first-impression bug,
@@ -445,11 +445,11 @@ the file survives — CRLF will come back otherwise.
 
 `memory` and `local-models` are complete no-ops (§3.8). Two coherent positions:
 
-- **Delete the two no-op extras.** `pip install hachi-og[memory]` currently promises
+- **Delete the two no-op extras.** `pip install hellaco-og[memory]` currently promises
   something base already provides. Smallest change, honest install surface.
 - **Make them real** — move `chromadb` and `httpx` out of base into their extras. Honest
   modularity, but it is a **breaking install change** for anyone relying on
-  `pip install hachi-og` giving them memory, and `httpx` is used far beyond local models.
+  `pip install hellaco-og` giving them memory, and `httpx` is used far beyond local models.
 
 **Recommendation: delete the two no-op extras**, and add a comment to `observability`
 (`:92-96`) noting it is a strict superset of `tracing` (`:86-89`). Leave `unofficial = []`
@@ -561,17 +561,17 @@ def test_no_no_op_optional_dependencies() -> None:
 - [ ] `git status --porcelain --untracked-files=all | wc -l` did **not** grow by more than a handful — paste before and after.
 - [ ] `frontend/.tanstack/` is ignored.
 - [ ] `dist/`'s two artifacts are deleted, and the post-`uv build` sdist:wheel ratio is **reported** (leak fixed, or filed as its own task with the measured number).
-- [ ] The root `hachi` shim either works on POSIX (LF endings + layout detection + `.gitattributes`) or is deleted along with `hachi.bat`.
+- [ ] The root `hellaco` shim either works on POSIX (LF endings + layout detection + `.gitattributes`) or is deleted along with `hellaco.bat`.
 - [ ] `memory` and `local-models` are gone from `[project.optional-dependencies]`; `unofficial = []` is untouched.
 - [ ] `uv sync --extra dev` still succeeds after the pyproject edit.
-- [ ] **Nothing under `design-system/`, `Hachi Web UI/`, `.ds-*` or `.design-*` was deleted without the user answering §5(c).**
+- [ ] **Nothing under `design-system/`, `Hellaco Web UI/`, `.ds-*` or `.design-*` was deleted without the user answering §5(c).**
 - [ ] Decisions for (c), (e), (f) and the audit-retention proposal are recorded in `docs/DECISIONS.md`.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
 
 ## 9. Out of scope — do NOT
 
-- **⚠️ DO NOT DELETE ANYTHING UNDER `design-system/`, `Hachi Web UI/`, `.ds-sync/`,
+- **⚠️ DO NOT DELETE ANYTHING UNDER `design-system/`, `Hellaco Web UI/`, `.ds-sync/`,
   `ds-bundle/`, `.design-bundle/`, `.design-sync/`, OR `.stitch-review/` WITHOUT ASKING THE
   USER FIRST.** This is the single most important line in this document. Those trees are
   **design source material, not build output** — Claude Design / DesignSync / Stitch exports
@@ -594,7 +594,7 @@ def test_no_no_op_optional_dependencies() -> None:
   fresh `uv build` first (§5d). The leak may already be fixed by
   `.claude/.gitignore:4`, in which case adding config is unnecessary churn.
 - **Do not touch `.gitignore:83-89`** (the seven `.claude/skills/*` entries) or `:79`
-  (`.hachi/` — it holds the gateway token secret) or `:65-70` (secrets).
+  (`.hellaco/` — it holds the gateway token secret) or `:65-70` (secrets).
 - Do not weaken, skip, or delete an existing test to go green — fix the code ([CLAUDE.md](../../../../CLAUDE.md) Rule 2).
 - Do not run a repo-wide `ruff format` ([CLAUDE.md](../../../../CLAUDE.md) Rule 3).
 - Do not add a runtime dependency without asking.
@@ -629,7 +629,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
 
 - **Symptom:** seven design-tool trees totalling 52,598,381 B sat at the repo root and
   appeared in NO git output — not `git status`, not `git status -uall`, not `git clean`.
-  Separately, `pip install hachi-og[memory]` and `[local-models]` installed nothing, and the
+  Separately, `pip install hellaco-og[memory]` and `[local-models]` installed nothing, and the
   built sdist was 45x its own wheel.
 - **Root cause:** `.gitignore` carried unanchored `*.png`/`*.jpg`/`*.jpeg`/`*.gif`/`*.html`
   rules plus `node_modules/`. The DIRECTORIES were never ignored — every FILE inside matched
@@ -661,7 +661,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
   telling the truth: the directory is not ignored, its contents are. Always check a real file
   inside (§4 command 3), or you will conclude the trees are untracked and go looking for a
   bug that is not there.
-- **BB-7 — the directory junction.** `D:\OpenGigantic\hachi` and a sibling `tokoboros` path
+- **BB-7 — the directory junction.** `D:\OpenGigantic\hellaco` and a sibling `tokoboros` path
   are the same files. A `du`/`find` sweep can double-count or follow the junction into
   itself. Do not add `-L` to any `find` in this task.
 - **`du -sb .claude/worktrees` takes minutes** (15 full repo copies, each with a `.venv`). It
@@ -672,8 +672,8 @@ today, and sibling tasks in this pack also append — re-check before you write)
 - **`ls`/`find`/`glob` walk into `.claude/worktrees/`; `git` and `rg` do not.** A cleanup
   script written with `Path.rglob` from the repo root will happily process 15 stale copies of
   the repo. Anchor every path explicitly.
-- **`hachi` and `hachi.bat` are the repo-root shims, not the installed entry point.** The
-  real console script is `pyproject.toml:117` — `hachi = "hachi.cli.main:app"`. Deleting the
-  shims does not affect `uv run hachi` or an installed `hachi`.
+- **`hellaco` and `hellaco.bat` are the repo-root shims, not the installed entry point.** The
+  real console script is `pyproject.toml:117` — `hellaco = "hellaco.cli.main:app"`. Deleting the
+  shims does not affect `uv run hellaco` or an installed `hellaco`.
 - **`dist/.gitignore` contains a single `*` with no newline.** If you delete `dist/`'s
   contents, leave that file — it is what keeps a regenerated `dist/` self-ignoring.

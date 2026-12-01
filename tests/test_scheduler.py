@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hachi.jobs.scheduler import (
+from hellaco.jobs.scheduler import (
     Schedule,
     ScheduleKind,
     Scheduler,
@@ -312,7 +312,7 @@ def test_get_or_create_shared_scheduler_returns_the_same_instance(tmp_path: Path
     over the same schedules_file — a private per-call instance would double-fire
     due schedules and let each session's writes clobber the other's.
     """
-    from hachi.gateway.orchestrator import _get_or_create_shared_scheduler
+    from hellaco.gateway.orchestrator import _get_or_create_shared_scheduler
 
     shared = _FakeShared()
     store_path = tmp_path / "schedules.json"
@@ -332,7 +332,7 @@ def test_get_or_create_shared_scheduler_writes_are_visible_across_callers(
     are truly the same in-memory object, not two independent copies of the
     same on-disk file that would silently clobber each other's writes.
     """
-    from hachi.gateway.orchestrator import _get_or_create_shared_scheduler
+    from hellaco.gateway.orchestrator import _get_or_create_shared_scheduler
 
     shared = _FakeShared()
     store_path = tmp_path / "schedules.json"

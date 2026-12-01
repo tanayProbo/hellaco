@@ -1,7 +1,7 @@
 import React from "react";
 
 /**
- * Hachi Button — sentence case, radius 10, flat. Torii red used only for `primary`.
+ * Hellaco Button — sentence case, radius 10, flat. Torii red used only for `primary`.
  */
 export function Button({
   variant = "primary",
@@ -21,14 +21,14 @@ export function Button({
 
   const variants = {
     primary: {
-      background: "var(--hachi-brand)",
+      background: "var(--hellaco-brand)",
       color: "var(--text-on-brand)",
       border: "0.5px solid transparent",
     },
     secondary: {
       background: "transparent",
-      color: "var(--hachi-trust)",
-      border: "1px solid var(--hachi-trust)",
+      color: "var(--hellaco-trust)",
+      border: "1px solid var(--hellaco-trust)",
     },
     ghost: {
       background: "transparent",
@@ -36,7 +36,7 @@ export function Button({
       border: "0.5px solid transparent",
     },
     danger: {
-      background: "var(--hachi-danger)",
+      background: "var(--hellaco-danger)",
       color: "#FBF7EF",
       border: "0.5px solid transparent",
     },
@@ -61,9 +61,9 @@ export function Button({
   };
 
   const hoverBg = {
-    primary: "var(--hachi-brand-hover)",
-    secondary: "var(--hachi-trust-tint)",
-    ghost: "var(--hachi-cream)",
+    primary: "var(--hellaco-brand-hover)",
+    secondary: "var(--hellaco-trust-tint)",
+    ghost: "var(--hellaco-cream)",
     danger: "#A93226",
   }[variant];
 

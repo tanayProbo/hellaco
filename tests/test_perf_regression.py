@@ -7,13 +7,13 @@ guards are sufficient and sufficient is better than noisy.
 
 Seams guarded
 -------------
-Compaction (src/hachi/core/memory.py):
+Compaction (src/hellaco/core/memory.py):
   - _MAX_COMPACT_PASSES = 3 (local constant inside _sliding_window_compact, line ~1013)
     The loop ``for _pass in range(_MAX_COMPACT_PASSES):`` at line ~1029 bounds retries.
   - add_message() → _sliding_window_compact() at lines ~659-665.
   - estimate_token_count() at lines ~797-810 (O(N) bounded by active window).
 
-Recall (src/hachi/core/memory_vault.py):
+Recall (src/hellaco/core/memory_vault.py):
   - _query_collection() calls collection.query(n_results=top_k) at line ~774.
     ``top_k`` flows in from semantic_search(top_k=5) and search_user_profile(top_k=10).
   - Lazy vault: _chroma_client is None at __init__ (line ~335), _collections are all
@@ -30,8 +30,8 @@ import threading
 from typing import Any
 from unittest.mock import MagicMock, patch  # noqa: F401
 
-from hachi.core.llm import Message
-from hachi.core.memory import MemoryManager
+from hellaco.core.llm import Message
+from hellaco.core.memory import MemoryManager
 
 # ---------------------------------------------------------------------------
 # Helpers shared across compaction tests
@@ -126,7 +126,7 @@ def _make_stubbed_vault(
     manually sets all required attributes to match the real __init__.
     This is the same pattern used in test_memory_fixes.py.
     """
-    from hachi.core.memory_vault import MemoryVault
+    from hellaco.core.memory_vault import MemoryVault
 
     vault = MemoryVault.__new__(MemoryVault)
     vault._vault_lock = threading.RLock()
@@ -470,7 +470,7 @@ class TestVaultLazyInit:
         with patch.dict(
             sys.modules, {"chromadb": mock_chroma, "chromadb.config": mock_settings_mod}
         ):
-            from hachi.core import memory_vault as _mv
+            from hellaco.core import memory_vault as _mv
 
             vault = _mv.MemoryVault(brain_dir=str(tmp_path))
 
@@ -495,7 +495,7 @@ class TestVaultLazyInit:
         with patch.dict(
             sys.modules, {"chromadb": mock_chroma, "chromadb.config": mock_settings_mod}
         ):
-            from hachi.core import memory_vault as _mv
+            from hellaco.core import memory_vault as _mv
 
             vault = _mv.MemoryVault(brain_dir=str(tmp_path))
 
@@ -518,7 +518,7 @@ class TestVaultLazyInit:
         with patch.dict(
             sys.modules, {"chromadb": mock_chroma, "chromadb.config": mock_settings_mod}
         ):
-            from hachi.core import memory_vault as _mv
+            from hellaco.core import memory_vault as _mv
 
             _mv.MemoryVault(brain_dir=str(tmp_path)).close()
 

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.core.checkpoints import CheckpointManager
-from hachi.core.loop import ToolRegistry
-from hachi.tools.os_tools import register_os_tools
+from hellaco.core.checkpoints import CheckpointManager
+from hellaco.core.loop import ToolRegistry
+from hellaco.tools.os_tools import register_os_tools
 
 
 def _mgr(tmp_path: Path) -> CheckpointManager:

@@ -158,8 +158,8 @@ export interface paths {
          *
          *     Validates the CSRF state, exchanges the code for tokens, stores them,
          *     then returns a small HTML page that:
-         *     - postMessages ``{type: "hachi_oauth_done", id: "<id>", ok: true/false}``
-         *       to the opener (the Hachi frontend).
+         *     - postMessages ``{type: "hellaco_oauth_done", id: "<id>", ok: true/false}``
+         *       to the opener (the Hellaco frontend).
          *     - Closes the popup window.
          *
          *     This route is intentionally NOT protected by the Bearer auth dependency
@@ -187,7 +187,7 @@ export interface paths {
          * @description Stable home for the service descriptor.
          *
          *     Added because "/" now belongs to the SPA whenever a frontend is mounted —
-         *     the URL `hachi serve` prints is the web UI, and users pointing a browser
+         *     the URL `hellaco serve` prints is the web UI, and users pointing a browser
          *     at it must not get raw JSON.
          */
         get: operations["get_status_status_get"];
@@ -1827,7 +1827,7 @@ export interface paths {
          * Synthesize text via TTS provider
          * @description Synthesize text to audio via the configured TTS backend.
          *
-         *     Uses :func:`~hachi.gateway.voice_endpoints.speak_stream` to pipe bytes
+         *     Uses :func:`~hellaco.gateway.voice_endpoints.speak_stream` to pipe bytes
          *     through a generator so the first bytes reach the client before the full
          *     clip is produced (FIX P1).  Falls back to the buffered path automatically
          *     for providers that don't support streaming.

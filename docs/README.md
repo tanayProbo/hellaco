@@ -1,4 +1,4 @@
-# Hachi Documentation
+# Hellaco Documentation
 
 The map of `docs/`. Canonical project files (`README.md`, `ARCHITECTURE.md`, `CLAUDE.md`,
 `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`) stay at the repository root by
@@ -7,11 +7,11 @@ convention; everything else lives here.
 **Naming convention:** canonical running logs keep UPPERCASE names (`DECISIONS.md`,
 `AUDIT.md`, `bug-bank.md`); topic guides and reference docs use kebab-case.
 
-## Guides — how to use & operate Hachi
+## Guides — how to use & operate Hellaco
 
 - [guides/configuration.md](guides/configuration.md) — `settings.toml` keys, the authority model, every environment variable, Windows secret-setting, and the background daemon
 - [guides/cookbook.md](guides/cookbook.md) — copy-paste recipes for common tasks
-- [guides/memory.md](guides/memory.md) — how Hachi remembers across turns and sessions
+- [guides/memory.md](guides/memory.md) — how Hellaco remembers across turns and sessions
 - [guides/git-sync.md](guides/git-sync.md) — keep the memory graph in sync across devices
 - [guides/releasing.md](guides/releasing.md) — cut and publish a release
 
@@ -42,5 +42,5 @@ convention; everything else lives here.
 
 ## Brand & history
 
-- [brand/](brand/) — marks, app icon, and design tokens (`hachi-token.css`)
+- [brand/](brand/) — marks, app icon, and design tokens (`hellaco-token.css`)
 - [history/](history/) — archived pre-rename documents (roadmap + TUI product brief)

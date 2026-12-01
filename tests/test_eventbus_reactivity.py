@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from hachi.core.event_bus import EventBus
-from hachi.core.runtime_events import (
+from hellaco.core.event_bus import EventBus
+from hellaco.core.runtime_events import (
     BUDGET_EXCEEDED,
     FILE_UPLOADED,
     JOB_RETRY,
@@ -22,7 +22,7 @@ from hachi.core.runtime_events import (
     RuntimeEvent,
     now_iso,
 )
-from hachi.core.settings import EventsSettings
+from hellaco.core.settings import EventsSettings
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -84,13 +84,13 @@ class TestPromotedConstants:
         import pathlib
 
         loop_src = (
-            pathlib.Path(__file__).parent.parent / "src" / "hachi" / "core" / "loop.py"
+            pathlib.Path(__file__).parent.parent / "src" / "hellaco" / "core" / "loop.py"
         ).read_text(encoding="utf-8")
         tree = ast.parse(loop_src)
 
         imported_names: set[str] = set()
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module == "hachi.core.runtime_events":
+            if isinstance(node, ast.ImportFrom) and node.module == "hellaco.core.runtime_events":
                 for alias in node.names:
                     imported_names.add(alias.name)
 
@@ -103,13 +103,13 @@ class TestPromotedConstants:
         import pathlib
 
         queue_src = (
-            pathlib.Path(__file__).parent.parent / "src" / "hachi" / "jobs" / "queue.py"
+            pathlib.Path(__file__).parent.parent / "src" / "hellaco" / "jobs" / "queue.py"
         ).read_text(encoding="utf-8")
         tree = ast.parse(queue_src)
 
         imported_names: set[str] = set()
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module == "hachi.core.runtime_events":
+            if isinstance(node, ast.ImportFrom) and node.module == "hellaco.core.runtime_events":
                 for alias in node.names:
                     imported_names.add(alias.name)
 
@@ -120,7 +120,7 @@ class TestPromotedConstants:
         import pathlib
 
         loop_src = (
-            pathlib.Path(__file__).parent.parent / "src" / "hachi" / "core" / "loop.py"
+            pathlib.Path(__file__).parent.parent / "src" / "hellaco" / "core" / "loop.py"
         ).read_text(encoding="utf-8")
 
         for bad in ('"llm_retry"', '"budget_exceeded"', '"session_time_limit"'):
@@ -131,7 +131,7 @@ class TestPromotedConstants:
         import pathlib
 
         queue_src = (
-            pathlib.Path(__file__).parent.parent / "src" / "hachi" / "jobs" / "queue.py"
+            pathlib.Path(__file__).parent.parent / "src" / "hellaco" / "jobs" / "queue.py"
         ).read_text(encoding="utf-8")
 
         assert '"job.retry"' not in queue_src, "queue.py still contains raw literal 'job.retry'"
@@ -144,9 +144,9 @@ class TestPromotedConstants:
         """
         from unittest.mock import MagicMock
 
-        from hachi.core.cost import CostSnapshot, CostTracker
-        from hachi.core.loop import ExecutionLoop, ToolRegistry
-        from hachi.core.sub_agent import SubAgentMemory
+        from hellaco.core.cost import CostSnapshot, CostTracker
+        from hellaco.core.loop import ExecutionLoop, ToolRegistry
+        from hellaco.core.sub_agent import SubAgentMemory
 
         events: list[tuple[str, dict[str, Any]]] = []
         registry = ToolRegistry()
@@ -195,7 +195,7 @@ class TestObservabilitySinkSubscribed:
 
     def test_sink_subscribed_to_bus(self) -> None:
         """Build a bus and add subscriptions as orchestrator.py does; confirm 'observability'."""
-        from hachi.core.obs.sink import ObservabilitySink
+        from hellaco.core.obs.sink import ObservabilitySink
 
         bus = EventBus()
 
@@ -214,7 +214,7 @@ class TestObservabilitySinkSubscribed:
 
     def test_sink_handle_noops_without_tracing(self) -> None:
         """ObservabilitySink.handle is a cheap no-op when tracing is inactive."""
-        from hachi.core.obs.sink import ObservabilitySink
+        from hellaco.core.obs.sink import ObservabilitySink
 
         sink = ObservabilitySink()
         evt = _event("tool.call.started", {"tool_name": "read_file"})
@@ -231,7 +231,7 @@ class TestObservabilitySinkSubscribed:
         import pathlib
 
         orch_src = (
-            pathlib.Path(__file__).parent.parent / "src" / "hachi" / "gateway" / "orchestrator.py"
+            pathlib.Path(__file__).parent.parent / "src" / "hellaco" / "gateway" / "orchestrator.py"
         ).read_text(encoding="utf-8")
 
         # Check the import is present.
@@ -331,7 +331,7 @@ class TestReactiveAutoExtract:
 
     def test_handle_auto_extract_degrades_without_file_id(self) -> None:
         """handle_auto_extract returns 'skipped: missing file_id' when payload is empty."""
-        from hachi.core.runtime.job_handlers import handle_auto_extract
+        from hellaco.core.runtime.job_handlers import handle_auto_extract
 
         result = handle_auto_extract(event_name=FILE_UPLOADED, event_payload={})
         assert result.startswith("skipped"), f"Expected 'skipped:...' but got {result!r}"

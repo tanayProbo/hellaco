@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for the Hachi test suite.
+"""Shared pytest fixtures for the Hellaco test suite.
 
 Autouse fixtures here reset process-level singletons between tests so that
 tests that boot an in-process gateway (test_cockpit_gaps.py,
@@ -39,28 +39,28 @@ import tempfile
 
 import pytest
 
-# Test hermeticity: hachi.cli.main merges <cwd>/.env and the config-dir .env into
+# Test hermeticity: hellaco.cli.main merges <cwd>/.env and the config-dir .env into
 # os.environ at IMPORT time. During a full pytest run that pulls the developer's
 # real provider keys (ANTHROPIC_API_KEY, etc.) into the process, which flips
 # import-time skipif guards on live-gateway tests (flaky, order-dependent
 # failures) and leaks real secrets into the test process. Disable the autoload
-# before any test module imports hachi.cli.main. Export
-# HACHI_DISABLE_DOTENV_AUTOLOAD=0 to opt back in for a local debugging run.
-os.environ.setdefault("HACHI_DISABLE_DOTENV_AUTOLOAD", "1")
+# before any test module imports hellaco.cli.main. Export
+# HELLACO_DISABLE_DOTENV_AUTOLOAD=0 to opt back in for a local debugging run.
+os.environ.setdefault("HELLACO_DISABLE_DOTENV_AUTOLOAD", "1")
 
-# Test hermeticity: no test may write to the developer's REAL Hachi config dir.
-# Several tests reach get_hachi_paths() / ensure_workspace() without passing
+# Test hermeticity: no test may write to the developer's REAL Hellaco config dir.
+# Several tests reach get_hellaco_paths() / ensure_workspace() without passing
 # explicit paths, so a plain `uv run pytest` used to create and mutate
-# ~/Library/Application Support/hachi (settings.toml, sessions.db,
+# ~/Library/Application Support/hellaco (settings.toml, sessions.db,
 # device-permissions.og) — meaning running the suite silently overwrote the
-# config of a Hachi the developer had actually installed and set up. Redirect
+# config of a Hellaco the developer had actually installed and set up. Redirect
 # HOME (and the XDG dirs platformdirs consults on Linux) to a throwaway tree
-# before any hachi module is imported, because module-level constants such as
+# before any hellaco module is imported, because module-level constants such as
 # permissions._HOME are captured at import time.
-# Set HACHI_PYTEST_REAL_HOME=1 to opt out (e.g. to debug against real state).
+# Set HELLACO_PYTEST_REAL_HOME=1 to opt out (e.g. to debug against real state).
 _REAL_HOME = os.environ.get("HOME", "")
-if os.environ.get("HACHI_PYTEST_REAL_HOME") != "1":
-    _HERMETIC_HOME = tempfile.mkdtemp(prefix="hachi-pytest-home-")
+if os.environ.get("HELLACO_PYTEST_REAL_HOME") != "1":
+    _HERMETIC_HOME = tempfile.mkdtemp(prefix="hellaco-pytest-home-")
     for _var, _sub in (
         ("HOME", None),
         ("XDG_CONFIG_HOME", ".config"),
@@ -73,7 +73,7 @@ if os.environ.get("HACHI_PYTEST_REAL_HOME") != "1":
         os.environ[_var] = _target
     # Keep the real home reachable for the regression guard below. atexit runs
     # after pytest's own shutdown, so open vault handles are already closed.
-    os.environ["HACHI_PYTEST_REAL_HOME"] = _REAL_HOME
+    os.environ["HELLACO_PYTEST_REAL_HOME"] = _REAL_HOME
     atexit.register(shutil.rmtree, _HERMETIC_HOME, True)
 
 # Cockpit/live-gateway tests boot a real in-process uvicorn + orchestrator and POST
@@ -83,7 +83,7 @@ if os.environ.get("HACHI_PYTEST_REAL_HOME") != "1":
 # raise a transport timeout — the deterministic-looking "cockpit flakiness". Grant a
 # generous client timeout for the test process so session creation reliably
 # completes. Production keeps the 15s default (this only sets the env override).
-os.environ.setdefault("HACHI_GATEWAY_CLIENT_TIMEOUT", "90")
+os.environ.setdefault("HELLACO_GATEWAY_CLIENT_TIMEOUT", "90")
 
 # Warm the chromadb native (Rust/PyO3) extension once at session start. chromadb's
 # native module CANNOT be re-initialized once unloaded — CPython raises
@@ -128,7 +128,7 @@ def _reset_process_shared_services() -> None:  # type: ignore[return]
     or to the session-level atexit handler registered by shared_services.py.
     """
     try:
-        from hachi.gateway.shared_services import ProcessSharedServices
+        from hellaco.gateway.shared_services import ProcessSharedServices
 
         ProcessSharedServices.clear()
     except ImportError:
@@ -143,9 +143,9 @@ def _restore_os_environ():  # type: ignore[no-untyped-def]
     """Snapshot os.environ before each test and restore it after.
 
     Tests occasionally mutate os.environ directly (or trigger production code
-    that does — e.g. the tokoboros→hachi rename shim writes HACHI_* vars), and
+    that does — e.g. the tokoboros→hellaco rename shim writes HELLACO_* vars), and
     pytest's monkeypatch only undoes vars IT set. Without this, a leaked var
-    (e.g. HACHI_SMTP_PORT='value-for-...') pollutes later tests and makes the
+    (e.g. HELLACO_SMTP_PORT='value-for-...') pollutes later tests and makes the
     full-suite gate order-dependent. Diff-based restore (no clear()) avoids a
     window where concurrent in-process-gateway threads observe an empty env.
     """
@@ -173,7 +173,7 @@ def _flush_shared_services_at_session_end() -> None:  # type: ignore[return]
     """
     yield  # run all tests first
     try:
-        from hachi.gateway.shared_services import ProcessSharedServices
+        from hellaco.gateway.shared_services import ProcessSharedServices
 
         ProcessSharedServices.shutdown_all()
     except Exception:

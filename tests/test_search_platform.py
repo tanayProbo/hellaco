@@ -21,12 +21,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hachi.core.providers.search import ExtractResult, SearchProvider, SearchResult
-from hachi.core.providers.tavily_provider import TavilySearchProvider
-from hachi.core.rate_limit import OutboundRateLimiter
-from hachi.core.search_cache import SearchCache
-from hachi.core.untrusted_content import guard_untrusted
-from hachi.tools.search_tools import register_search_tools
+from hellaco.core.providers.search import ExtractResult, SearchProvider, SearchResult
+from hellaco.core.providers.tavily_provider import TavilySearchProvider
+from hellaco.core.rate_limit import OutboundRateLimiter
+from hellaco.core.search_cache import SearchCache
+from hellaco.core.untrusted_content import guard_untrusted
+from hellaco.tools.search_tools import register_search_tools
 
 # ---------------------------------------------------------------------------
 # Helpers / Fakes
@@ -74,7 +74,7 @@ class _FakeSearchProvider:
         self.extract_call_count = 0
 
     def capabilities(self) -> set[Any]:
-        from hachi.core.routing.capability import Capability
+        from hellaco.core.routing.capability import Capability
 
         return {Capability.WEB_SEARCH}
 
@@ -143,7 +143,7 @@ class TestSearchInjectionGate:
         register_search_tools(registry, provider, cache=cache, limiter=limiter)
 
         # Use a public URL so SSRF check passes.
-        with patch("hachi.tools.search_tools.validate_outbound_url") as mock_validate:
+        with patch("hellaco.tools.search_tools.validate_outbound_url") as mock_validate:
             mock_validate.return_value = MagicMock(ok=True, reason="ok")
             result = registry.call("extract_url", url="http://example.com")
 
@@ -305,7 +305,7 @@ class TestSearchResilience:
 
     def test_transient_error_is_retried_via_resilient_call(self) -> None:
         """A transient Timeout causes retry; success on 2nd attempt surfaces a result."""
-        from hachi.core.resilience import HealthRecorder, RetryPolicy, resilient_call
+        from hellaco.core.resilience import HealthRecorder, RetryPolicy, resilient_call
 
         call_count = 0
 
@@ -323,7 +323,7 @@ class TestSearchResilience:
         recorder = HealthRecorder("test", policy)
 
         # Patch _is_transient to treat _TimeoutError as transient.
-        with patch("hachi.core.resilience._is_transient", return_value=True):
+        with patch("hellaco.core.resilience._is_transient", return_value=True):
             results = resilient_call(_flaky, policy, recorder)
 
         assert len(results) == 1
@@ -392,10 +392,10 @@ class TestGracefulDegradation:
         mock_tavily = MagicMock()
 
         with patch(
-            "hachi.core.providers.tavily_provider._try_import_tavily",
+            "hellaco.core.providers.tavily_provider._try_import_tavily",
             return_value=mock_tavily,
         ):
-            with patch("hachi.core.providers.tavily_provider._resolve_api_key", return_value=None):
+            with patch("hellaco.core.providers.tavily_provider._resolve_api_key", return_value=None):
                 with pytest.raises(RuntimeError, match="not configured"):
                     provider.search("test query")
 
@@ -403,7 +403,7 @@ class TestGracefulDegradation:
         """TavilySearchProvider with no SDK raises RuntimeError on first call."""
         provider = TavilySearchProvider(secret_store=None)
 
-        with patch("hachi.core.providers.tavily_provider._try_import_tavily", return_value=None):
+        with patch("hellaco.core.providers.tavily_provider._try_import_tavily", return_value=None):
             with pytest.raises(RuntimeError, match="not available"):
                 provider.search("test query")
 
@@ -439,7 +439,7 @@ class TestTavilySearchProvider:
     """Unit tests for TavilySearchProvider with mocked HTTP."""
 
     def test_capabilities_returns_web_search_only(self) -> None:
-        from hachi.core.routing.capability import Capability
+        from hellaco.core.routing.capability import Capability
 
         provider = TavilySearchProvider()
         caps = provider.capabilities()
@@ -467,8 +467,8 @@ class TestTavilySearchProvider:
         provider = TavilySearchProvider()
 
         with (
-            patch("hachi.core.providers.tavily_provider._try_import_tavily") as mock_import,
-            patch("hachi.core.providers.tavily_provider._resolve_api_key", return_value="fake-key"),
+            patch("hellaco.core.providers.tavily_provider._try_import_tavily") as mock_import,
+            patch("hellaco.core.providers.tavily_provider._resolve_api_key", return_value="fake-key"),
         ):
             mock_tavily = MagicMock()
             mock_tavily.TavilyClient.return_value = mock_client
@@ -498,8 +498,8 @@ class TestTavilySearchProvider:
         provider = TavilySearchProvider()
 
         with (
-            patch("hachi.core.providers.tavily_provider._try_import_tavily") as mock_import,
-            patch("hachi.core.providers.tavily_provider._resolve_api_key", return_value="fake-key"),
+            patch("hellaco.core.providers.tavily_provider._try_import_tavily") as mock_import,
+            patch("hellaco.core.providers.tavily_provider._resolve_api_key", return_value="fake-key"),
         ):
             mock_tavily = MagicMock()
             mock_tavily.TavilyClient.return_value = mock_client
@@ -518,8 +518,8 @@ class TestTavilySearchProvider:
         provider = TavilySearchProvider()
 
         with (
-            patch("hachi.core.providers.tavily_provider._try_import_tavily") as mock_import,
-            patch("hachi.core.providers.tavily_provider._resolve_api_key", return_value="fake-key"),
+            patch("hellaco.core.providers.tavily_provider._try_import_tavily") as mock_import,
+            patch("hellaco.core.providers.tavily_provider._resolve_api_key", return_value="fake-key"),
         ):
             mock_tavily = MagicMock()
             mock_tavily.TavilyClient.return_value = mock_client
@@ -675,7 +675,7 @@ class TestTavilyLiveReload:
         """Build a minimal AgentSession stub for reload testing."""
         from unittest.mock import MagicMock
 
-        from hachi.core.secret_store import EncryptedFileSecretStore, _MetadataStore
+        from hellaco.core.secret_store import EncryptedFileSecretStore, _MetadataStore
 
         meta = _MetadataStore(tmp_path / "meta.json")
         store = EncryptedFileSecretStore(
@@ -689,7 +689,7 @@ class TestTavilyLiveReload:
         loop.registry = registry
 
         # Build a minimal AgentSession without calling boot_agent.
-        from hachi.gateway.orchestrator import AgentSession
+        from hellaco.gateway.orchestrator import AgentSession
 
         session = AgentSession.__new__(AgentSession)
         session.loop = loop
@@ -714,10 +714,10 @@ class TestTavilyLiveReload:
 
         with (
             __import__("unittest.mock", fromlist=["patch"]).patch(
-                "hachi.core.providers.registry.ProviderRegistry"
+                "hellaco.core.providers.registry.ProviderRegistry"
             ) as MockReg,
             __import__("unittest.mock", fromlist=["patch"]).patch(
-                "hachi.gateway.orchestrator._register_search_tools_for"
+                "hellaco.gateway.orchestrator._register_search_tools_for"
             ) as mock_register,
         ):
             MockReg.from_config.return_value = fake_registry
@@ -736,10 +736,10 @@ class TestTavilyLiveReload:
 
         with (
             __import__("unittest.mock", fromlist=["patch"]).patch(
-                "hachi.core.providers.registry.ProviderRegistry"
+                "hellaco.core.providers.registry.ProviderRegistry"
             ) as MockReg,
             __import__("unittest.mock", fromlist=["patch"]).patch(
-                "hachi.gateway.orchestrator._register_search_tools_for"
+                "hellaco.gateway.orchestrator._register_search_tools_for"
             ) as mock_register,
         ):
             MockReg.from_config.return_value = fake_registry

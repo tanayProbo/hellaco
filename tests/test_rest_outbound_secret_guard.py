@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from hachi.core.loop import ToolRegistry
-from hachi.core.rest_adapter import UniversalRestAdapter
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.rest_adapter import UniversalRestAdapter
 
 _SECRET = "sk-ant-" + "a" * 40
 
@@ -36,8 +36,8 @@ def _register(monkeypatch, method: str = "GET"):
             captured.update(kwargs)
             return _FakeResponse()
 
-    monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", "true")
-    monkeypatch.setattr("hachi.core.rest_adapter.httpx.Client", _FakeClient)
+    monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", "true")
+    monkeypatch.setattr("hellaco.core.rest_adapter.httpx.Client", _FakeClient)
     # BB-53: an empty allowlist now fails closed — this test is about outbound
     # secret redaction, not the allowlist, so allowlist the host under test explicitly.
     adapter = UniversalRestAdapter(registry, allowed_hosts=["127.0.0.1"])
@@ -71,7 +71,7 @@ def test_ordinary_param_is_untouched(monkeypatch) -> None:
 
 
 def test_opt_out_env_keeps_secret(monkeypatch) -> None:
-    monkeypatch.setenv("HACHI_ALLOW_OUTBOUND_SECRETS", "true")
+    monkeypatch.setenv("HELLACO_ALLOW_OUTBOUND_SECRETS", "true")
     registry, captured = _register(monkeypatch, method="GET")
     registry._tools["api"](token=_SECRET)
     assert captured["params"]["token"] == _SECRET

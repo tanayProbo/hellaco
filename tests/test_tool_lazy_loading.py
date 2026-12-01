@@ -7,10 +7,10 @@ uncallable.
 
 from __future__ import annotations
 
-from hachi.core.llm import LLMResponse, TokenUsage, ToolCall
-from hachi.core.loop import ExecutionLoop, ToolRegistry
-from hachi.core.sub_agent import SubAgentMemory
-from hachi.tools.og_tools import USE_TOOLS_SCHEMA, _make_use_tools
+from hellaco.core.llm import LLMResponse, TokenUsage, ToolCall
+from hellaco.core.loop import ExecutionLoop, ToolRegistry
+from hellaco.core.sub_agent import SubAgentMemory
+from hellaco.tools.og_tools import USE_TOOLS_SCHEMA, _make_use_tools
 
 _EMPTY_SCHEMA = {"type": "object", "properties": {}, "required": []}
 
@@ -154,7 +154,7 @@ def test_active_groups_reset_between_turns() -> None:
 
 
 def test_core_tool_set_size_guard() -> None:
-    from hachi.gateway.orchestrator import _CORE_TOOL_NAMES
+    from hellaco.gateway.orchestrator import _CORE_TOOL_NAMES
 
     assert 18 <= len(_CORE_TOOL_NAMES) <= 24  # budget can't silently regress
     assert "use_tools" in _CORE_TOOL_NAMES
@@ -164,7 +164,7 @@ def test_core_tool_set_size_guard() -> None:
 def test_rare_tools_trimmed_from_core_to_lazy_groups() -> None:
     # Cost trim: rare flagship tools moved out of the always-on core set to cut the
     # per-turn tool-schema footprint (~1.3K tokens). Still reachable via use_tools().
-    from hachi.gateway.orchestrator import _CORE_TOOL_NAMES, _GROUP_BY_TOOL_NAME
+    from hellaco.gateway.orchestrator import _CORE_TOOL_NAMES, _GROUP_BY_TOOL_NAME
 
     moved = {
         "delegate_task": "delegation",
@@ -192,7 +192,7 @@ def test_rare_tools_trimmed_from_core_to_lazy_groups() -> None:
 
 
 def test_classify_routes_trimmed_tools_to_their_groups() -> None:
-    from hachi.gateway.orchestrator import _CORE_TOOL_NAMES, _GROUP_BY_TOOL_NAME
+    from hellaco.gateway.orchestrator import _CORE_TOOL_NAMES, _GROUP_BY_TOOL_NAME
 
     reg = ToolRegistry()
     for nm in ("read_file", "delegate_task", "save_skill", "skill_dependencies"):

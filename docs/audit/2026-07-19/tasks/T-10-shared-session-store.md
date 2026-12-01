@@ -9,7 +9,7 @@
 | **Blocks** | [T-13](T-13-feature-liveness-smoke.md) |
 | **Effort** | ~2–3 hours |
 | **Difficulty** | Medium |
-| **Files you will touch** | `src/hachi/gateway/shared_services.py`, `src/hachi/gateway/orchestrator.py`, `src/hachi/gateway/fastapi_app.py`, `src/hachi/core/cost.py`, `tests/test_shared_session_store.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/gateway/shared_services.py`, `src/hellaco/gateway/orchestrator.py`, `src/hellaco/gateway/fastapi_app.py`, `src/hellaco/core/cost.py`, `tests/test_shared_session_store.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -48,7 +48,7 @@ same shape one level down. Your bug-bank entry must say so.
 
 ### 3.1 The attribute does not exist
 
-`src/hachi/gateway/shared_services.py:87-105` — the complete field list of the
+`src/hellaco/gateway/shared_services.py:87-105` — the complete field list of the
 `@dataclass ProcessSharedServices`:
 
 ```python
@@ -89,7 +89,7 @@ grep -rn "\.session_store\s*=" src/ tests/     # -> no output
 
 ### 3.2 Reader 1 — the hot path, with the leak
 
-`src/hachi/gateway/fastapi_app.py:420-438` — `_resolve_session_store`:
+`src/hellaco/gateway/fastapi_app.py:420-438` — `_resolve_session_store`:
 
 ```python
 def _resolve_session_store() -> Any:
@@ -100,13 +100,13 @@ def _resolve_session_store() -> Any:
     gateway uses. Patched in tests to point at an isolated DB.
     """
     try:
-        from hachi.gateway.shared_services import ProcessSharedServices
+        from hellaco.gateway.shared_services import ProcessSharedServices
 
         shared = ProcessSharedServices.instance()
         store = getattr(shared, "session_store", None) if shared is not None else None
         if store is not None:
             return store
-        from hachi.core.session_store import SessionStore
+        from hellaco.core.session_store import SessionStore
 
         return SessionStore()
     except Exception:  # pragma: no cover - store is best-effort; never break the turn
@@ -119,12 +119,12 @@ rest of the gateway uses"* — is the opposite of what happens.
 
 ### 3.3 Reader 2 — a `hasattr` guard that is always False
 
-`src/hachi/gateway/fastapi_app.py:1013-1030`, inside `cleanup_empty_sessions`:
+`src/hellaco/gateway/fastapi_app.py:1013-1030`, inside `cleanup_empty_sessions`:
 
 ```python
         removed = 0
         try:
-            from hachi.gateway.shared_services import ProcessSharedServices
+            from hellaco.gateway.shared_services import ProcessSharedServices
 
             _shared = ProcessSharedServices.instance()
             if _shared is not None and hasattr(_shared, "session_store"):
@@ -133,7 +133,7 @@ rest of the gateway uses"* — is the opposite of what happens.
                     removed = _store.delete_empty_sessions()
             else:
                 # Fallback: instantiate a fresh store (same DB file).
-                from hachi.core.session_store import SessionStore
+                from hellaco.core.session_store import SessionStore
 
                 _store = SessionStore()
                 removed = _store.delete_empty_sessions()
@@ -147,25 +147,25 @@ another unclosed `SessionStore()`.
 
 ### 3.4 Reader 3 — and the BB-42 recurrence
 
-`src/hachi/core/cost.py:87-109` — `_get_shared_session_store`:
+`src/hellaco/core/cost.py:87-109` — `_get_shared_session_store`:
 
 ```python
 def _get_shared_session_store() -> Any:
     """Return the process-wide ``SessionStore`` if one has been booted, else ``None``.
 
-    Mirrors ``hachi.core.runtime.resume._get_process_bus``'s pattern for reaching
+    Mirrors ``hellaco.core.runtime.resume._get_process_bus``'s pattern for reaching
     the shared-services singleton from ``core`` without a hard import-time
     dependency on the gateway: the import is lazy and any failure (including the
     module simply not existing at this fingerprint) degrades to ``None``, which
     callers treat as "no shared store yet — open a short-lived fallback".
 
     BB-42: the previous code imported a ``_get_session_store`` symbol from
-    ``hachi.gateway.orchestrator`` that has never existed there, so this lookup
+    ``hellaco.gateway.orchestrator`` that has never existed there, so this lookup
     always raised ``ImportError`` and every call silently fell through to the
     fallback branch.
     """
     try:
-        from hachi.gateway.shared_services import ProcessSharedServices
+        from hellaco.gateway.shared_services import ProcessSharedServices
 
         shared = ProcessSharedServices.instance()
         if shared is not None:
@@ -182,14 +182,14 @@ outcome — the function always returns `None`.
 
 ### 3.5 …but `cost.py` gets the *cleanup* right
 
-`src/hachi/core/cost.py:305-321`:
+`src/hellaco/core/cost.py:305-321`:
 
 ```python
         shared = _get_shared_session_store()
         if shared is not None:
             shared.record_daily_cost(date_str, cost)
         else:
-            from hachi.core.session_store import SessionStore
+            from hellaco.core.session_store import SessionStore
 
             # BB-42: this short-lived store is never shared, so it must be shut
             # down here — otherwise its sqlite3/WAL connection leaks for the
@@ -208,7 +208,7 @@ Copying this shape to those two sites is part of this task.
 
 ### 3.6 The fix point — the store already exists in `boot_agent`
 
-`src/hachi/gateway/orchestrator.py:3008-3009`:
+`src/hellaco/gateway/orchestrator.py:3008-3009`:
 
 ```python
     # Initialize Session Store (Phase 3: cross-session persistence)
@@ -233,7 +233,7 @@ The dead attribute is directly demonstrable:
 
 ```bash
 uv run python -c "
-from hachi.gateway.shared_services import ProcessSharedServices
+from hellaco.gateway.shared_services import ProcessSharedServices
 print('declared fields:', sorted(ProcessSharedServices.__dataclass_fields__))
 print('session_store declared?', 'session_store' in ProcessSharedServices.__dataclass_fields__)
 "
@@ -259,7 +259,7 @@ cites BB-42 while doing it.
 
 ### 5.1 Declare the field
 
-`src/hachi/gateway/shared_services.py`, with the other optional fields (`:96-105`):
+`src/hellaco/gateway/shared_services.py`, with the other optional fields (`:96-105`):
 
 ```python
     # Phase 3 / BB-42: the process-wide SessionStore created by boot_agent. Attached
@@ -278,7 +278,7 @@ connection to the same DB. Attach the one `boot_agent` already made.
 
 ### 5.2 Attach it at boot
 
-`src/hachi/gateway/orchestrator.py`, immediately after `:3009`:
+`src/hellaco/gateway/orchestrator.py`, immediately after `:3009`:
 
 ```python
     session_store = SessionStore()
@@ -375,7 +375,7 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 # sketch — adapt to the repo's existing fixtures
 import pytest
 
-from hachi.gateway.shared_services import ProcessSharedServices
+from hellaco.gateway.shared_services import ProcessSharedServices
 
 
 class _FakeStore:
@@ -407,7 +407,7 @@ def test_shared_services_declares_session_store() -> None:
 
 
 def test_resolve_session_store_returns_the_shared_instance(shared) -> None:
-    from hachi.gateway.fastapi_app import _resolve_session_store
+    from hellaco.gateway.fastapi_app import _resolve_session_store
 
     store = _FakeStore()
     shared.session_store = store
@@ -417,7 +417,7 @@ def test_resolve_session_store_returns_the_shared_instance(shared) -> None:
 
 
 def test_resolve_session_store_does_not_leak_a_new_store_per_call(shared) -> None:
-    from hachi.gateway.fastapi_app import _resolve_session_store
+    from hellaco.gateway.fastapi_app import _resolve_session_store
 
     shared.session_store = _FakeStore()
     assert _resolve_session_store() is _resolve_session_store()

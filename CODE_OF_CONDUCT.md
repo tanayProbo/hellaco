@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/hachi-blink-code-of-conduct.svg" alt="CODE_OF_CONDUCT.md - Hachi the last agent" width="480">
+  <img src="docs/assets/hellaco-blink-code-of-conduct.svg" alt="CODE_OF_CONDUCT.md - Hellaco the last agent" width="480">
 </p>
 
 # Contributor Covenant Code of Conduct
 
 ## Our Pledge
 
-We as members, contributors, and leaders pledge to make participation in the Hachi community a
+We as members, contributors, and leaders pledge to make participation in the Hellaco community a
 harassment-free experience for everyone, regardless of age, body size, visible or invisible
 disability, ethnicity, sex characteristics, gender identity and expression, level of
 experience, education, socio-economic status, nationality, personal appearance, race, religion,

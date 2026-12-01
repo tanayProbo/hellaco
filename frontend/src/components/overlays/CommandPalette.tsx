@@ -71,7 +71,7 @@ export function fuzzyScore(query: string, label: string): number {
 }
 
 // ---- recent commands (localStorage) ----
-const RECENTS_KEY = 'hachi.palette.recents';
+const RECENTS_KEY = 'hellaco.palette.recents';
 const MAX_RECENTS = 5;
 
 function getRecents(): string[] {
@@ -230,21 +230,21 @@ export function CommandPalette() {
     paddingTop: '14vh', zIndex: 50,
   };
   const panelStyle: CSSProperties = {
-    width: 560, maxWidth: '92vw', background: 'var(--hachi-surface)',
-    border: '0.5px solid var(--hachi-line)', borderRadius: 16, overflow: 'hidden',
+    width: 560, maxWidth: '92vw', background: 'var(--hellaco-surface)',
+    border: '0.5px solid var(--hellaco-line)', borderRadius: 16, overflow: 'hidden',
     boxShadow: '0 24px 60px rgba(28,26,32,.22)',
   };
   const inputRowStyle: CSSProperties = {
     display: 'flex', alignItems: 'center', gap: 11, padding: '16px 18px',
-    borderBottom: '0.5px solid var(--hachi-line)',
+    borderBottom: '0.5px solid var(--hellaco-line)',
   };
   const escPillStyle: CSSProperties = {
-    fontFamily: 'var(--font-mono)', fontSize: 11, border: '0.5px solid var(--hachi-line)',
-    borderRadius: 5, padding: '2px 6px', color: 'var(--hachi-muted)',
+    fontFamily: 'var(--font-mono)', fontSize: 11, border: '0.5px solid var(--hellaco-line)',
+    borderRadius: 5, padding: '2px 6px', color: 'var(--hellaco-muted)',
   };
   const listStyle: CSSProperties = { maxHeight: '50vh', overflow: 'auto', padding: 8 };
   const groupLabelStyle: CSSProperties = {
-    padding: '8px 10px 4px', fontSize: 12, color: 'var(--hachi-muted)',
+    padding: '8px 10px 4px', fontSize: 12, color: 'var(--hellaco-muted)',
   };
 
   return (
@@ -258,14 +258,14 @@ export function CommandPalette() {
         onClick={(e) => e.stopPropagation()}
       >
         <div style={inputRowStyle}>
-          <Icon name="search" size={18} style={{ color: 'var(--hachi-muted)' }} />
+          <Icon name="search" size={18} style={{ color: 'var(--hellaco-muted)' }} />
           <input
             ref={inputRef}
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Jump to a place, or do something…"
-            style={{ flex: 1, border: 'none', background: 'transparent', font: 'inherit', fontSize: 16, color: 'var(--hachi-ink)', outline: 'none' }}
+            style={{ flex: 1, border: 'none', background: 'transparent', font: 'inherit', fontSize: 16, color: 'var(--hellaco-ink)', outline: 'none' }}
             role="combobox"
             aria-expanded={!isEmpty}
             aria-controls="palette-listbox"
@@ -279,7 +279,7 @@ export function CommandPalette() {
           id="palette-listbox"
           role="listbox"
           aria-label="Commands"
-          className="hachi-scroll"
+          className="hellaco-scroll"
           style={listStyle}
         >
           {(() => {
@@ -304,7 +304,7 @@ export function CommandPalette() {
             ));
           })()}
           {isEmpty && (
-            <div style={{ padding: 20, textAlign: 'center', color: 'var(--hachi-muted)', fontSize: 14 }}>
+            <div style={{ padding: 20, textAlign: 'center', color: 'var(--hellaco-muted)', fontSize: 14 }}>
               Nothing matches "{query}".
             </div>
           )}
@@ -350,18 +350,18 @@ function PaletteItem({
       style={{
         display: 'flex', alignItems: 'center', gap: 12,
         padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
-        background: active ? 'var(--hachi-cream)' : 'transparent',
+        background: active ? 'var(--hellaco-cream)' : 'transparent',
         transition: 'background var(--dur-fast) var(--ease)',
       }}
     >
-      <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+      <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
         <Icon name={item.icon} size={17} />
       </span>
-      <span style={{ flex: 1, fontSize: 14, color: 'var(--hachi-ink)' }}>
+      <span style={{ flex: 1, fontSize: 14, color: 'var(--hellaco-ink)' }}>
         {item.label}
       </span>
       {item.shortcut && (
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--hachi-muted)', border: '0.5px solid var(--hachi-line)', borderRadius: 5, padding: '1px 6px' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--hellaco-muted)', border: '0.5px solid var(--hellaco-line)', borderRadius: 5, padding: '1px 6px' }}>
           {item.shortcut}
         </span>
       )}

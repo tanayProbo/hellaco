@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import create_gateway_app
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import create_gateway_app
 
 
 def _control_plane() -> GatewayControlPlane:
@@ -49,7 +49,7 @@ def test_openai_chat_requires_user_content() -> None:
 
 
 def test_openai_chat_is_rate_limited(monkeypatch) -> None:
-    monkeypatch.setenv("HACHI_OPENAI_RATE_LIMIT", "1")
+    monkeypatch.setenv("HELLACO_OPENAI_RATE_LIMIT", "1")
     app = create_gateway_app(_control_plane())
     body = {"messages": [{"role": "user", "content": "hi"}]}
     with TestClient(app) as client:
@@ -132,13 +132,13 @@ def test_openai_chat_rate_limit_is_keyed_per_caller(monkeypatch) -> None:
     """
     import hashlib
 
-    monkeypatch.setenv("HACHI_OPENAI_RATE_LIMIT", "1")
+    monkeypatch.setenv("HELLACO_OPENAI_RATE_LIMIT", "1")
     token_a = "token-caller-aaa"
     expected_hash = hashlib.sha256(token_a.encode()).hexdigest()
     cp = _control_plane()
 
     calls: list[str] = []
-    import hachi.gateway.fastapi_app as fastapi_app_module
+    import hellaco.gateway.fastapi_app as fastapi_app_module
 
     real_rate_limiter_cls = fastapi_app_module.RateLimiter
 
@@ -189,7 +189,7 @@ def test_channel_inbound_routes_to_agent() -> None:
 
 
 def test_channel_inbound_is_rate_limited(monkeypatch) -> None:
-    monkeypatch.setenv("HACHI_CHANNEL_RATE_LIMIT", "2")
+    monkeypatch.setenv("HELLACO_CHANNEL_RATE_LIMIT", "2")
     app = create_gateway_app(_control_plane())
     with TestClient(app) as client:
         body = {"sender_id": "U1", "text": "hi"}
@@ -199,7 +199,7 @@ def test_channel_inbound_is_rate_limited(monkeypatch) -> None:
 
 
 def test_channel_inbound_allowlist_blocks_unknown_sender(monkeypatch) -> None:
-    monkeypatch.setenv("HACHI_CHANNEL_ALLOWLIST", "slack:U1")
+    monkeypatch.setenv("HELLACO_CHANNEL_ALLOWLIST", "slack:U1")
     app = create_gateway_app(_control_plane())
     with TestClient(app) as client:
         allowed = client.post("/channels/slack/inbound", json={"sender_id": "U1", "text": "hi"})
@@ -234,7 +234,7 @@ def test_get_or_create_session_returns_stable_id() -> None:
 
 def _streaming_control_plane() -> GatewayControlPlane:
     """A control plane that echoes prompts and exposes an event store."""
-    from hachi.gateway.control_plane import GatewayEvent
+    from hellaco.gateway.control_plane import GatewayEvent
 
     store: list[GatewayEvent] = []
 

@@ -1,4 +1,4 @@
-# Hachi — 2026-07-19 Architecture Review · Task Pack
+# Hellaco — 2026-07-19 Architecture Review · Task Pack
 
 **77 execution-ready tasks** derived from [ARCHITECTURE-REVIEW.md](../ARCHITECTURE-REVIEW.md),
 with every P0/P1 claim re-verified against source at `main` @ `bd24afe`.
@@ -62,7 +62,7 @@ Two of the `vulture` hits sit inside tasks in this pack (`job_handlers.py` →
 let them expand your diff.
 
 **Before claiming any task done, run the FULL gate** (no `--quick`) and report the real pytest
-counts. `--quick` skips the suite that catches Hachi's cross-module regressions.
+counts. `--quick` skips the suite that catches Hellaco's cross-module regressions.
 
 ---
 
@@ -132,7 +132,7 @@ task here has two halves — make the feature work, *and* make its failure loud 
 | Task | P | Effort | Notes |
 |---|---|---|---|
 | [T-02 · `settings.example.toml`](T-02-settings-example-toml.md) | P0 | <1d | Canonical config reference doesn't parse. 11 live `= null` lines |
-| [T-03 · Config writers persist the file layer](T-03-config-writers-file-layer-only.md) | P1 | 3d | 15 writers bake transient env state — incl. `HACHI_PERMISSION_TIER` — into the file |
+| [T-03 · Config writers persist the file layer](T-03-config-writers-file-layer-only.md) | P1 | 3d | 15 writers bake transient env state — incl. `HELLACO_PERMISSION_TIER` — into the file |
 
 ### Reliability (CF-7)
 
@@ -305,7 +305,7 @@ The six that need you:
 |---|---|---|
 | [T-31](T-31-openai-facade-decision.md) | Keep, flag, demote, or delete the OpenAI-compat facade? It is a **README-advertised** integration path with 19 tests and 4 bug-bank entries — deleting it is not the cheap option the review suggests. | T-32, T-33 |
 | [T-08](T-08-memory-gardener.md) | Wire up MemoryGardener (needs a job, a route, and a screen) or delete the dead surface? | — |
-| [T-12](T-12-provider-kinds-schema.md) | Legitimise `chatgpt-web` in the config schema, given it is ToS-gated behind `HACHI_UNOFFICIAL=1`? | — |
+| [T-12](T-12-provider-kinds-schema.md) | Legitimise `chatgpt-web` in the config schema, given it is ToS-gated behind `HELLACO_UNOFFICIAL=1`? | — |
 | [T-49](T-49-memory-provider-seam-decision.md) | Adopt the `MemoryProvider` seam at call sites, or delete the ABC? | — |
 | [T-61](T-61-single-tenant-adr.md) | Delete the ownership machinery (honest single-principal) or finish it? The middle state is the worst option. | — |
 | [T-72](T-72-og-spec-executable-surface.md) | Document `.og`'s executable tags as public surface, or mark them internal and lint against them? | — |

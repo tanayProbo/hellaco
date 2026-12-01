@@ -1,11 +1,11 @@
 // ============================================================
-// Hachi Web App — voice domain adapter
+// Hellaco Web App — voice domain adapter
 //
 // Wires: POST /voice/transcribe, POST /voice/speak,
 //        GET /voice/config, PUT /voice/config
 //
 // All calls go through the standard gateway base + bearer pattern
-// (Vite proxy in dev, VITE_HACHI_GATEWAY_URL in prod).
+// (Vite proxy in dev, VITE_HELLACO_GATEWAY_URL in prod).
 // ============================================================
 
 import { API_BASE, authHeaders, ApiError } from "../client";

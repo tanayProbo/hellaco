@@ -9,7 +9,7 @@
 | **Blocks** | [T-28-wall-clock-deadline-hung-socket.md](T-28-wall-clock-deadline-hung-socket.md) — *sequence T-28 after this* |
 | **Effort** | ~half a day |
 | **Difficulty** | Low (mechanical) — the *default value* is the only judgement call, and §5 makes it |
-| **Files you will touch** | `src/hachi/core/llm.py`, `src/hachi/core/resilience.py` (read-only unless you disagree with §5), `tests/test_llm_env_resolution.py` or a new test file |
+| **Files you will touch** | `src/hellaco/core/llm.py`, `src/hellaco/core/resilience.py` (read-only unless you disagree with §5), `tests/test_llm_env_resolution.py` or a new test file |
 
 ---
 
@@ -24,7 +24,7 @@ it to the client it builds, and `[routing.resilience].timeout_s` actually reache
 
 ## 2. Why this matters
 
-Hachi is an *autonomous* agent: it runs unattended, in background jobs, on schedules, and
+Hellaco is an *autonomous* agent: it runs unattended, in background jobs, on schedules, and
 behind channels. Hang behaviour is not a nicety — an LLM call that never returns parks a
 thread forever, and (because the loop is synchronous, see §3.6) parks a gateway threadpool
 worker with it. The user sees a spinner that never resolves and no error, ever.
@@ -45,7 +45,7 @@ schema, you have drifted — re-read §4 of CORRECTIONS.md.
 
 ### 3.1 `timeout_s` is dead
 
-`src/hachi/core/resilience.py:1-13` — the module docstring, promising the behaviour:
+`src/hellaco/core/resilience.py:1-13` — the module docstring, promising the behaviour:
 
 ```python
 """Resilience layer: retry, circuit-breaker, and health tracking.
@@ -83,10 +83,10 @@ class RetryPolicy(BaseModel):
 ```python
     @classmethod
     def from_config(cls, config: Any) -> RetryPolicy:
-        """Extract ``[routing.resilience]`` from a :class:`~hachi.core.settings.ResolvedConfig`."""
+        """Extract ``[routing.resilience]`` from a :class:`~hellaco.core.settings.ResolvedConfig`."""
 ```
 
-`src/hachi/core/settings.py:158-172` — `ResilienceSettings`, the config mirror, also dead:
+`src/hellaco/core/settings.py:158-172` — `ResilienceSettings`, the config mirror, also dead:
 
 ```python
 class ResilienceSettings(BaseModel):
@@ -102,10 +102,10 @@ class ResilienceSettings(BaseModel):
 
 ```
 $ grep -rnw "timeout_s" src/ --include=*.py
-src/hachi/core/mcp_client.py:1091:            timeout_s=float(request_timeout_seconds),
-src/hachi/core/resilience.py:77:        timeout_s: Per-call timeout in seconds. ...
-src/hachi/core/resilience.py:86:    timeout_s: float = 60.0
-src/hachi/core/settings.py:170:    timeout_s: float = 60.0
+src/hellaco/core/mcp_client.py:1091:            timeout_s=float(request_timeout_seconds),
+src/hellaco/core/resilience.py:77:        timeout_s: Per-call timeout in seconds. ...
+src/hellaco/core/resilience.py:86:    timeout_s: float = 60.0
+src/hellaco/core/settings.py:170:    timeout_s: float = 60.0
 ```
 
 Two definitions and one docstring. The `mcp_client.py:1091` hit is an unrelated keyword on
@@ -115,7 +115,7 @@ the MCP transport, not the LLM path. **Zero reads.**
 
 This is the correction that shrinks the task. Nothing needs to be added to either class.
 
-`src/hachi/core/llm.py:252-275` — `AnthropicClient.__init__`:
+`src/hellaco/core/llm.py:252-275` — `AnthropicClient.__init__`:
 
 ```python
     def __init__(
@@ -135,7 +135,7 @@ This is the correction that shrinks the task. Nothing needs to be added to eithe
 
 > ⚠️ **That docstring at `:267` is factually wrong.** See §3.4. Fix it while you are here.
 
-`src/hachi/core/llm.py:421-443` — `OpenAICompatibleClient.__init__`:
+`src/hellaco/core/llm.py:421-443` — `OpenAICompatibleClient.__init__`:
 
 ```python
     def __init__(
@@ -157,13 +157,13 @@ timeout" is false for them. Ollama, Gemini, Groq, DeepSeek, OpenRouter and Toget
 `base_url` — they are **not** separate client classes.
 
 There is a **third** client class, but it is opt-in and off by default:
-`src/hachi/core/unofficial_providers.py:98`, `ChatGPTWebClient`, whose `__init__` at
+`src/hellaco/core/unofficial_providers.py:98`, `ChatGPTWebClient`, whose `__init__` at
 `:115-120` takes `session_token` / `model` / `max_tokens` and **no timeout**. It is only
-reachable behind `HACHI_UNOFFICIAL=1` (`llm.py:916`). See §9.
+reachable behind `HELLACO_UNOFFICIAL=1` (`llm.py:916`). See §9.
 
 ### 3.3 The actual gap: `create_llm_client` omits `timeout` at every return
 
-`src/hachi/core/llm.py:859-861` — the signature:
+`src/hellaco/core/llm.py:859-861` — the signature:
 
 ```python
 def create_llm_client(
@@ -271,7 +271,7 @@ And the SDK's *other* safety net is disabled by the same value. `anthropic/resou
             )
 ```
 
-The guard requires `self._client.timeout == DEFAULT_TIMEOUT`. Hachi's client has
+The guard requires `self._client.timeout == DEFAULT_TIMEOUT`. Hellaco's client has
 `timeout=None`, so this branch never fires and the 600 s non-streaming ceiling
 (`_base_client.py:731-744`) is **also** off.
 
@@ -292,7 +292,7 @@ print('omitted       ->', repr(anthropic.Anthropic(api_key='sk-test')._client.ti
 
 ### 3.5 The only place any LLM timeout is applied today
 
-`src/hachi/core/memory_vault.py:304`:
+`src/hellaco/core/memory_vault.py:304`:
 
 ```python
             _llm_client_instance = AnthropicClient(timeout=30.0)
@@ -300,13 +300,13 @@ print('omitted       ->', repr(anthropic.Anthropic(api_key='sk-test')._client.ti
 
 So **background memory extraction times out at 30 s while user-facing chat can hang
 forever.** The two other bare constructions —
-`src/hachi/core/sub_agent.py:685` (`AnthropicClient(model=model, max_tokens=4096)`) and
-`src/hachi/tools/memory_tools.py:120` (`AnthropicClient()`) — have no timeout either.
+`src/hellaco/core/sub_agent.py:685` (`AnthropicClient(model=model, max_tokens=4096)`) and
+`src/hellaco/tools/memory_tools.py:120` (`AnthropicClient()`) — have no timeout either.
 
 ### 3.6 Why a hang costs a worker
 
-`grep -c "async def" src/hachi/core/loop.py` → **0**.
-`grep -c "async def" src/hachi/core/resilience.py` → **0**.
+`grep -c "async def" src/hellaco/core/loop.py` → **0**.
+`grep -c "async def" src/hellaco/core/resilience.py` → **0**.
 
 Both modules are fully synchronous. A blocked socket read is a blocked OS thread.
 
@@ -322,7 +322,7 @@ proof:
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
 python - <<'PY'
 import sys; sys.path.insert(0, "src")
-from hachi.core.llm import create_llm_client
+from hellaco.core.llm import create_llm_client
 
 c = create_llm_client({"kind": "anthropic", "model": "claude-haiku-4-5"})
 print("anthropic client.timeout   ->", repr(c.client.timeout))
@@ -396,7 +396,7 @@ correction is in scope; it is the thing that made two audits get this wrong.
 ### Wiring the config value (the second half)
 
 `RetryPolicy.from_config` already loads `[routing.resilience].timeout_s` into a `RetryPolicy`.
-The router builds clients — `src/hachi/core/routing/router.py:301`:
+The router builds clients — `src/hellaco/core/routing/router.py:301`:
 
 ```python
         return create_llm_client({"kind": desc.provider, "model": desc.id})
@@ -450,7 +450,7 @@ from __future__ import annotations
 
 import httpx
 
-from hachi.core.llm import AnthropicClient, OpenAICompatibleClient, create_llm_client
+from hellaco.core.llm import AnthropicClient, OpenAICompatibleClient, create_llm_client
 
 
 def test_create_llm_client_applies_timeout_to_anthropic_sdk_client(monkeypatch) -> None:
@@ -507,7 +507,7 @@ def test_create_llm_client_applies_timeout_to_openai_compatible(monkeypatch) -> 
 ## 9. Out of scope — do NOT
 
 - **Do not add a timeout to `ChatGPTWebClient`** (`core/unofficial_providers.py:98`,
-  reachable only via `llm.py:934` behind `HACHI_UNOFFICIAL=1`). It is a reverse-engineered,
+  reachable only via `llm.py:934` behind `HELLACO_UNOFFICIAL=1`). It is a reverse-engineered,
   opt-in, off-by-default provider with a different transport. You will notice it while
   editing the six returns and it will feel like an omission. Leave it; note it and move on.
 - **Do not touch `ResilientClient`, `resilient_call`, or the retry constants.** The retry
@@ -583,7 +583,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` — highest
   imports from `core/llm.py`:
 
   ```python
-  from hachi.core.llm import BaseLLMClient, LLMResponse, Message
+  from hellaco.core.llm import BaseLLMClient, LLMResponse, Message
   ```
 
   Having `llm.py` import `RetryPolicy` back from `resilience.py` creates a cycle. Type the

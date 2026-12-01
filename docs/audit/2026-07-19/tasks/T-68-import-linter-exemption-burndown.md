@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~3 days (five independent seams; each is a half-day once you pick its shape) |
 | **Difficulty** | High (needs design judgement — read §9) |
-| **Files you will touch** | `pyproject.toml`, `src/hachi/core/onboarding.py`, `src/hachi/core/cost.py`, `src/hachi/core/runtime/job_handlers.py`, `src/hachi/core/runtime/resume.py`, `src/hachi/tools/config_tools.py`, plus wherever you put the new protocol, plus `tests/`, `docs/bug-bank.md` |
+| **Files you will touch** | `pyproject.toml`, `src/hellaco/core/onboarding.py`, `src/hellaco/core/cost.py`, `src/hellaco/core/runtime/job_handlers.py`, `src/hellaco/core/runtime/resume.py`, `src/hellaco/tools/config_tools.py`, plus wherever you put the new protocol, plus `tests/`, `docs/bug-bank.md` |
 
 ---
 
@@ -61,7 +61,7 @@ try/except — escaping import-linter because it's runtime, not import-time."*
 2. **It does not escape. It is explicitly whitelisted** at `pyproject.toml:234`:
 
    ```toml
-   "hachi.core.runtime.job_handlers -> hachi.gateway.orchestrator",
+   "hellaco.core.runtime.job_handlers -> hellaco.gateway.orchestrator",
    ```
 
 **Proof, and you can re-run it.** import-linter fails a contract when an `ignore_imports`
@@ -69,7 +69,7 @@ entry matches nothing. Add a bogus entry alongside the four real ones and only t
 is reported:
 
 ```
-No matches for ignored import hachi.core.nonexistent_module -> hachi.gateway.workspace.
+No matches for ignored import hellaco.core.nonexistent_module -> hellaco.gateway.workspace.
 ```
 
 The `job_handlers -> gateway.orchestrator` entry produced no such complaint — therefore
@@ -79,12 +79,12 @@ grimp **found** that function-local import. See §4 for the copy-pasteable probe
 
 ### 3.2 ⚠️ Path correction — the file is under `core/runtime/`, not `jobs/`
 
-The review says `jobs/job_handlers.py:435`. `src/hachi/jobs/` contains exactly three
+The review says `jobs/job_handlers.py:435`. `src/hellaco/jobs/` contains exactly three
 modules — `__init__.py`, `queue.py`, `scheduler.py` — and **no `job_handlers.py`**. The
 real path is:
 
 ```
-src/hachi/core/runtime/job_handlers.py:435
+src/hellaco/core/runtime/job_handlers.py:435
 ```
 
 The line number `435` coincidentally matches, which makes the wrong path easy to
@@ -110,16 +110,16 @@ Intent, quoted from the config header at `:164-172`:
 [[tool.importlinter.contracts]]
 name = "og_engine is pure (the .og moat depends on nothing but core)"
 type = "forbidden"
-source_modules = ["hachi.og_engine"]
+source_modules = ["hellaco.og_engine"]
 forbidden_modules = [
-    "hachi.gateway", "hachi.client", "hachi.sdk", "hachi.cli",
-    "hachi.tui", "hachi.channels", "hachi.tools", "hachi.jobs", "hachi.integrations",
+    "hellaco.gateway", "hellaco.client", "hellaco.sdk", "hellaco.cli",
+    "hellaco.tui", "hellaco.channels", "hellaco.tools", "hellaco.jobs", "hellaco.integrations",
 ]
 ```
 
 No `ignore_imports` key at all. **The `.og` moat is genuinely clean** — nine forbidden
 packages, zero declared inversions. Do not disturb it.
-(`og_engine` still has a *constructor*-level coupling to a Hachi home directory —
+(`og_engine` still has a *constructor*-level coupling to a Hellaco home directory —
 that is [T-73](T-73-skill-engine-collaborators.md), and it is not a layering violation.)
 
 **Contract 2 — `pyproject.toml:195-211`. One exemption, and it is NOT yours.**
@@ -129,14 +129,14 @@ ignore_imports = [
     # SEAM: cold-start resume needs the CLI's Typer app to rebuild a session's
     # command context. Lazy import inside resume(); should move behind a control-plane
     # protocol so core no longer names the CLI. Tracked as an honest seam in memory.
-    "hachi.core.runtime.resume -> hachi.cli.main",
+    "hellaco.core.runtime.resume -> hellaco.cli.main",
 ]
 ```
 
 Anchor `pyproject.toml:209`. Real import at `core/runtime/resume.py:124`:
 
 ```python
-        import hachi.cli.main as _main_mod
+        import hellaco.cli.main as _main_mod
 ```
 
 **Owned by [T-42](T-42-retire-core-cli-seam.md). Do not touch it here.** If T-42 has already
@@ -149,9 +149,9 @@ landed, this entry is gone and contract 2 has zero exemptions — confirm, don't
 name = "the engine must not import the gateway service (freeze known seams)"
 type = "forbidden"
 source_modules = [
-    "hachi.core", "hachi.og_engine", "hachi.tools", "hachi.jobs", "hachi.integrations",
+    "hellaco.core", "hellaco.og_engine", "hellaco.tools", "hellaco.jobs", "hellaco.integrations",
 ]
-forbidden_modules = ["hachi.gateway"]
+forbidden_modules = ["hellaco.gateway"]
 # Check DIRECT engine->gateway edges only. The one indirect path (core -> cli.main ->
 # gateway.workspace) is the cli seam already frozen by the contract above; cli importing
 # the gateway is correct edge->service layering, not a new domain coupling.
@@ -160,11 +160,11 @@ ignore_imports = [
     # SEAMS: these reach up into the gateway for shared-session/workspace services
     # that have no engine-level home yet. All lazy except onboarding. Burn down by
     # introducing a GatewayControlPlane protocol owned by core.
-    "hachi.core.onboarding -> hachi.gateway.workspace",
-    "hachi.core.cost -> hachi.gateway.shared_services",
-    "hachi.core.runtime.job_handlers -> hachi.gateway.orchestrator",
-    "hachi.core.runtime.resume -> hachi.gateway.shared_services",
-    "hachi.tools.config_tools -> hachi.gateway.workspace",
+    "hellaco.core.onboarding -> hellaco.gateway.workspace",
+    "hellaco.core.cost -> hellaco.gateway.shared_services",
+    "hellaco.core.runtime.job_handlers -> hellaco.gateway.orchestrator",
+    "hellaco.core.runtime.resume -> hellaco.gateway.shared_services",
+    "hellaco.tools.config_tools -> hellaco.gateway.workspace",
 ]
 ```
 
@@ -172,14 +172,14 @@ ignore_imports = [
 
 | # | Exemption (`pyproject.toml`) | Real import site(s) | Shape |
 |---|---|---|---|
-| 1 | `:232` `core.onboarding -> gateway.workspace` | `core/onboarding.py:18` — `from hachi.gateway.workspace import install_optional_skill_pack` | **Module-level.** The only eager one. |
-| 2 | `:233` `core.cost -> gateway.shared_services` | `core/cost.py:102` — `from hachi.gateway.shared_services import ProcessSharedServices` | Function-local |
-| 3 | `:234` `core.runtime.job_handlers -> gateway.orchestrator` | `core/runtime/job_handlers.py:435` — `from hachi.gateway.orchestrator import _shared  # type: ignore[attr-defined]` | Function-local, inside `try:` |
-| 4 | `:235` `core.runtime.resume -> gateway.shared_services` | `core/runtime/resume.py:189` — `from hachi.gateway.shared_services import ProcessSharedServices` | Function-local |
-| 5 | `:236` `tools.config_tools -> gateway.workspace` | `tools/config_tools.py:290`, `:347`, `:385` — `from hachi.gateway.workspace import get_skills_dir` | Function-local · **three sites, one exemption** |
+| 1 | `:232` `core.onboarding -> gateway.workspace` | `core/onboarding.py:18` — `from hellaco.gateway.workspace import install_optional_skill_pack` | **Module-level.** The only eager one. |
+| 2 | `:233` `core.cost -> gateway.shared_services` | `core/cost.py:102` — `from hellaco.gateway.shared_services import ProcessSharedServices` | Function-local |
+| 3 | `:234` `core.runtime.job_handlers -> gateway.orchestrator` | `core/runtime/job_handlers.py:435` — `from hellaco.gateway.orchestrator import _shared  # type: ignore[attr-defined]` | Function-local, inside `try:` |
+| 4 | `:235` `core.runtime.resume -> gateway.shared_services` | `core/runtime/resume.py:189` — `from hellaco.gateway.shared_services import ProcessSharedServices` | Function-local |
+| 5 | `:236` `tools.config_tools -> gateway.workspace` | `tools/config_tools.py:290`, `:347`, `:385` — `from hellaco.gateway.workspace import get_skills_dir` | Function-local · **three sites, one exemption** |
 
 Exemption 1 is the odd one out and the highest value: a module-level import means
-`import hachi.core.onboarding` drags in the whole gateway package.
+`import hellaco.core.onboarding` drags in the whole gateway package.
 
 Exemption 3 is also broken *behaviourally*, independent of layering — it reaches for a
 module global `_shared` that does not exist, so `file.extracted` publishes to a fresh bus
@@ -188,7 +188,7 @@ with no subscribers. That is [T-09](T-09-file-extracted-shared-bus.md)'s subject
 ```python
         bus: Any = None
         try:
-            from hachi.gateway.orchestrator import _shared  # type: ignore[attr-defined]
+            from hellaco.gateway.orchestrator import _shared  # type: ignore[attr-defined]
 
             bus = getattr(_shared, "event_bus", None)
         except Exception:
@@ -198,7 +198,7 @@ with no subscribers. That is [T-09](T-09-file-extracted-shared-bus.md)'s subject
             bus = EventBus()
 ```
 
-Note also that `python -m mypy src/hachi` reports **`Unused "type: ignore" comment`** at
+Note also that `python -m mypy src/hellaco` reports **`Unused "type: ignore" comment`** at
 both `job_handlers.py:400` and `:435` — the suppression on that very line is itself dead.
 
 ### 3.5 The contracts are self-cleaning — deleting the entry IS the completion signal
@@ -235,11 +235,11 @@ prove every claim in §3 from a shell.
 uv run lint-imports
 
 # The five real gateway import sites (matches §3.4 exactly).
-rg -n "from hachi\.gateway|import hachi\.gateway" \
-   src/hachi/core src/hachi/tools src/hachi/jobs src/hachi/integrations src/hachi/og_engine
+rg -n "from hellaco\.gateway|import hellaco\.gateway" \
+   src/hellaco/core src/hellaco/tools src/hellaco/jobs src/hellaco/integrations src/hellaco/og_engine
 
 # The review's path is wrong — no job_handlers.py here.
-ls src/hachi/jobs/
+ls src/hellaco/jobs/
 
 # The exemptions themselves.
 sed -n '206,237p' pyproject.toml
@@ -252,23 +252,23 @@ exemptions **plus one bogus entry**, then run it:
 ```bash
 cat > /tmp/il_probe.ini <<'EOF'
 [importlinter]
-root_package = hachi
+root_package = hellaco
 include_external_packages = False
 
 [importlinter:contract:probe]
 name = probe: engine must not import gateway
 type = forbidden
 source_modules =
-    hachi.core
+    hellaco.core
 forbidden_modules =
-    hachi.gateway
+    hellaco.gateway
 allow_indirect_imports = true
 ignore_imports =
-    hachi.core.onboarding -> hachi.gateway.workspace
-    hachi.core.cost -> hachi.gateway.shared_services
-    hachi.core.runtime.job_handlers -> hachi.gateway.orchestrator
-    hachi.core.runtime.resume -> hachi.gateway.shared_services
-    hachi.core.nonexistent_module -> hachi.gateway.workspace
+    hellaco.core.onboarding -> hellaco.gateway.workspace
+    hellaco.core.cost -> hellaco.gateway.shared_services
+    hellaco.core.runtime.job_handlers -> hellaco.gateway.orchestrator
+    hellaco.core.runtime.resume -> hellaco.gateway.shared_services
+    hellaco.core.nonexistent_module -> hellaco.gateway.workspace
 EOF
 uv run lint-imports --config /tmp/il_probe.ini
 ```
@@ -276,8 +276,8 @@ uv run lint-imports --config /tmp/il_probe.ini
 **You will see now:**
 
 ```
-No matches for ignored import hachi.core.nonexistent_module ->
-hachi.gateway.workspace.
+No matches for ignored import hellaco.core.nonexistent_module ->
+hellaco.gateway.workspace.
 ```
 
 **and nothing about `job_handlers`** — which is the point. The function-local, try-wrapped
@@ -296,7 +296,7 @@ The config's own header already prescribes the shape (`pyproject.toml:229-231`):
 
 Follow it. Each seam becomes: a `Protocol` **declared in `core/`**, implemented in
 `gateway/`, and handed to the engine at composition time. The engine names the protocol; it
-never names `hachi.gateway`.
+never names `hellaco.gateway`.
 
 Sequence them cheapest-first — **each is independently landable and independently
 verifiable**, so treat this as five small PRs, not one:
@@ -367,7 +367,7 @@ import for an indirect one, or a lazy one, and keeps the runtime dependency.
   import — not that a mock was called.
 - **It must FAIL before your fix** with `ImportError` (once the gateway is genuinely
   unavailable) or, on the `sys.modules` assertion,
-  `AssertionError: hachi.gateway.workspace was imported`.
+  `AssertionError: hellaco.gateway.workspace was imported`.
 
 ```python
 # sketch — adapt to the repo's existing fixtures
@@ -378,16 +378,16 @@ import sys
 def test_config_tools_resolves_skills_dir_without_gateway() -> None:
     """The engine must not need the gateway package to resolve its own paths.
 
-    Regression: tools/config_tools.py reached into hachi.gateway.workspace at three
+    Regression: tools/config_tools.py reached into hellaco.gateway.workspace at three
     call sites, frozen as an import-linter exemption. A lazy import still couples
     the runtime — this asserts the coupling is gone, not merely deferred.
     """
     # Run in a fresh interpreter: sys.modules in the test process is already polluted
     # by the rest of the suite, so an in-process assertion would pass vacuously.
     code = (
-        "import sys; import hachi.tools.config_tools as m; "
+        "import sys; import hellaco.tools.config_tools as m; "
         "m.<the function you rewired>(); "
-        "assert 'hachi.gateway.workspace' not in sys.modules, "
+        "assert 'hellaco.gateway.workspace' not in sys.modules, "
         "'gateway.workspace was imported'"
     )
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
@@ -395,7 +395,7 @@ def test_config_tools_resolves_skills_dir_without_gateway() -> None:
 ```
 
 > If your test passes before you write the fix, the test is wrong. Do not proceed.
-> The subprocess is load-bearing: `hachi.gateway.*` is already in `sys.modules` by the time
+> The subprocess is load-bearing: `hellaco.gateway.*` is already in `sys.modules` by the time
 > most tests run, so the same assertion in-process passes for the wrong reason.
 
 ## 8. Acceptance criteria
@@ -403,16 +403,16 @@ def test_config_tools_resolves_skills_dir_without_gateway() -> None:
 - [ ] A regression test from §7 exists per seam you closed, and each failed before its fix.
 - [ ] `uv run lint-imports` reports `Contracts: 3 kept, 0 broken`.
 - [ ] The gateway contract's `ignore_imports` list is **strictly shorter** than the five entries at `pyproject.toml:232-236`.
-- [ ] `rg -n "from hachi\.gateway|import hachi\.gateway" src/hachi/core src/hachi/tools src/hachi/jobs src/hachi/integrations src/hachi/og_engine` no longer lists the site(s) you closed.
+- [ ] `rg -n "from hellaco\.gateway|import hellaco\.gateway" src/hellaco/core src/hellaco/tools src/hellaco/jobs src/hellaco/integrations src/hellaco/og_engine` no longer lists the site(s) you closed.
 - [ ] The `og_engine is pure` contract still has **zero** `ignore_imports`.
-- [ ] `hachi.core.runtime.resume -> hachi.cli.main` is **untouched** unless [T-42](T-42-retire-core-cli-seam.md) landed it.
-- [ ] For each closed seam, the engine-side module imports cleanly in a subprocess with no `hachi.gateway.*` in `sys.modules`.
+- [ ] `hellaco.core.runtime.resume -> hellaco.cli.main` is **untouched** unless [T-42](T-42-retire-core-cli-seam.md) landed it.
+- [ ] For each closed seam, the engine-side module imports cleanly in a subprocess with no `hellaco.gateway.*` in `sys.modules`.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
 
 ## 9. Out of scope — do NOT
 
-- **Do not touch `hachi.core.runtime.resume -> hachi.cli.main`** (`pyproject.toml:209`,
+- **Do not touch `hellaco.core.runtime.resume -> hellaco.cli.main`** (`pyproject.toml:209`,
   `resume.py:124`). It belongs to [T-42](T-42-retire-core-cli-seam.md). Two agents editing
   `resume.py` — which is *also* seam (c) here — is the most likely collision in this task.
   Do (c) only after checking T-42's status.
@@ -443,7 +443,7 @@ uv run python scripts/preflight.py           # before you call it done
 ```
 
 **Run the FULL suite.** Inverting a dependency changes construction order at every
-composition root that builds these objects, and Hachi's cross-module regressions do not
+composition root that builds these objects, and Hellaco's cross-module regressions do not
 surface in scoped runs. Report the **actual** pass/fail counts. "Looks done" is not done.
 
 ## 11. Bug bank entry
@@ -484,7 +484,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
 - **`.import_linter_cache/` exists at the repo root.** If a result looks stale after a
   restructure, delete it and re-run before you start debugging your change.
 - **The exemption strings must match grimp's module names exactly**, not file paths.
-  `hachi.core.runtime.job_handlers`, never `src/hachi/core/runtime/job_handlers.py`.
+  `hellaco.core.runtime.job_handlers`, never `src/hellaco/core/runtime/job_handlers.py`.
 - **`tools/config_tools.py` has THREE import sites behind ONE exemption** (`:290`, `:347`,
   `:385`). Missing one leaves the edge in the graph, the exemption still matching, and no
   signal that you are half-done. Grep before you delete the line.

@@ -18,8 +18,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import create_gateway_app
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import create_gateway_app
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -82,11 +82,11 @@ class _FakeResolvedConfig:
 
 def test_get_config_includes_limits_frontend_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     """GET /config must return limits.per_task_cap_usd and limits.daily_cap_usd."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
     fake_cfg = _FakeResolvedConfig(per_task=1.5, daily=10.0)
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_cfg)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_cfg)
 
     result = runtime.get_config()
     assert "limits" in result
@@ -96,11 +96,11 @@ def test_get_config_includes_limits_frontend_keys(monkeypatch: pytest.MonkeyPatc
 
 def test_get_config_limits_null_when_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     """Unset caps must appear as None (not missing) so the frontend round-trips."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
     fake_cfg = _FakeResolvedConfig(per_task=None, daily=None)
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_cfg)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_cfg)
 
     result = runtime.get_config()
     assert result["limits"]["per_task_cap_usd"] is None
@@ -109,11 +109,11 @@ def test_get_config_limits_null_when_unset(monkeypatch: pytest.MonkeyPatch) -> N
 
 def test_get_config_endpoint_includes_limits_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     """The /config HTTP endpoint must return limits with the frontend-facing keys."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
     fake_cfg = _FakeResolvedConfig(per_task=2.0, daily=20.0)
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_cfg)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_cfg)
 
     cp = GatewayControlPlane(get_config=runtime.get_config)
     with _app(cp) as client:
@@ -132,7 +132,7 @@ def test_get_config_endpoint_includes_limits_keys(monkeypatch: pytest.MonkeyPatc
 
 def _real_config_with_secrets():
     """A real ResolvedConfig populated with secret-shaped fields (BB-57 repro)."""
-    from hachi.core.settings import CapabilityState, ProviderSettings, ResolvedConfig
+    from hellaco.core.settings import CapabilityState, ProviderSettings, ResolvedConfig
 
     return ResolvedConfig(
         provider=ProviderSettings(
@@ -170,10 +170,10 @@ def test_get_config_masks_provider_secrets(monkeypatch: pytest.MonkeyPatch) -> N
     replaced with ``"***"``. ``base_url`` is not itself a secret and stays
     visible (matching /providers) so the UI can still display/edit it.
     """
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: _real_config_with_secrets())
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: _real_config_with_secrets())
 
     result = runtime.get_config()
 
@@ -189,10 +189,10 @@ def test_get_config_masks_provider_secrets(monkeypatch: pytest.MonkeyPatch) -> N
 
 def test_get_config_endpoint_masks_secrets_via_http(monkeypatch: pytest.MonkeyPatch) -> None:
     """The GET /config HTTP endpoint must not echo secret refs or raw header values."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: _real_config_with_secrets())
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: _real_config_with_secrets())
 
     cp = GatewayControlPlane(get_config=runtime.get_config)
     with _app(cp) as client:
@@ -266,8 +266,8 @@ def test_authoring_save_source_runtime_validation(
     monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory
 ) -> None:
     """_InProcessGatewayRuntime.authoring_save_source rejects parse failures for .og."""
-    from hachi.cli.main import _InProcessGatewayRuntime
-    from hachi.gateway.control_plane import GatewayUnavailableError
+    from hellaco.cli.main import _InProcessGatewayRuntime
+    from hellaco.gateway.control_plane import GatewayUnavailableError
 
     runtime = _InProcessGatewayRuntime()
 
@@ -277,7 +277,7 @@ def test_authoring_save_source_runtime_validation(
     monkeypatch.setattr(runtime, "_resolve_authoring_target_path", lambda name: og_file)
 
     # Patch the og parser at the module level to simulate a parse failure.
-    with patch("hachi.og_engine.parser.parse_og_file", side_effect=ValueError("bad syntax")):
+    with patch("hellaco.og_engine.parser.parse_og_file", side_effect=ValueError("bad syntax")):
         with pytest.raises(GatewayUnavailableError, match="does not parse"):
             runtime.authoring_save_source("brain-test.og", "bad content here")
 
@@ -286,7 +286,7 @@ def test_authoring_save_source_non_og_skips_parse(
     monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.fixture
 ) -> None:
     """authoring_save_source for non-.og targets skips parse validation."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
     toml_file = tmp_path / "settings.toml"
@@ -368,7 +368,7 @@ def test_spend_returns_correct_shape() -> None:
 
 def test_capabilities_includes_configured_field(monkeypatch: pytest.MonkeyPatch) -> None:
     """GET /capabilities must include a ``configured`` boolean per item."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
 
@@ -379,11 +379,11 @@ def test_capabilities_includes_configured_field(monkeypatch: pytest.MonkeyPatch)
     cap_state.secret_ref = None
     fake_cfg.capabilities = {"google": cap_state}
 
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_cfg)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_cfg)
 
     # connector_status import may fail in test env — suppress gracefully.
     monkeypatch.setattr(
-        "hachi.cli.main._InProcessGatewayRuntime.capabilities",
+        "hellaco.cli.main._InProcessGatewayRuntime.capabilities",
         lambda self: [
             {
                 "id": "google",
@@ -486,7 +486,7 @@ def test_memory_fact_add_agent_profile_group() -> None:
 
 def test_memory_fact_add_runtime_group_mapping(monkeypatch: pytest.MonkeyPatch) -> None:
     """_InProcessGatewayRuntime._VAULT_GROUP_MAP must contain all three FE groups."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
     expected_groups = {"core_memory", "user_profile", "agent_profile"}
@@ -499,7 +499,7 @@ def test_memory_fact_add_all_three_groups_via_runtime(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Each of the three FE group names must resolve to a vault upsert method."""
-    from hachi.cli.main import _InProcessGatewayRuntime
+    from hellaco.cli.main import _InProcessGatewayRuntime
 
     runtime = _InProcessGatewayRuntime()
 
@@ -842,8 +842,8 @@ def test_slash_not_sent_to_llm() -> None:
 
 
 def _seed_file_meta(tmp_path, *, file_id, name, media_type, extracted_text_ref=None):
-    """Insert one FileMeta row and return a fake HachiPaths pointing at tmp_path."""
-    from hachi.core.files.store import FileMeta, FileMetaStore
+    """Insert one FileMeta row and return a fake HellacoPaths pointing at tmp_path."""
+    from hellaco.core.files.store import FileMeta, FileMetaStore
 
     store = FileMetaStore(tmp_path / "files.db")
     store.save(
@@ -877,7 +877,7 @@ def test_message_with_image_attachment_augments_prompt(tmp_path) -> None:
         tmp_path, file_id="img1", name="diagram.png", media_type="image/png"
     )
     cp = _make_cp_with_chat()
-    with patch("hachi.core.paths.get_hachi_paths", return_value=fake_paths):
+    with patch("hellaco.core.paths.get_hellaco_paths", return_value=fake_paths):
         with _app(cp) as client:
             resp = _post_message(client, "what is this?", ["img1"])
     assert resp.status_code == 200
@@ -899,12 +899,12 @@ def test_message_without_attachments_is_not_augmented() -> None:
 
 def test_message_with_unknown_attachment_id_degrades_gracefully(tmp_path) -> None:
     """An unknown attachment_id is skipped, not fatal — prompt forwarded unchanged."""
-    from hachi.core.files.store import FileMetaStore
+    from hellaco.core.files.store import FileMetaStore
 
     FileMetaStore(tmp_path / "files.db")  # empty store → get() returns None
     fake_paths = SimpleNamespace(files_db=tmp_path / "files.db", blobs_dir=tmp_path / "blobs")
     cp = _make_cp_with_chat()
-    with patch("hachi.core.paths.get_hachi_paths", return_value=fake_paths):
+    with patch("hellaco.core.paths.get_hellaco_paths", return_value=fake_paths):
         with _app(cp) as client:
             resp = _post_message(client, "hello", ["does-not-exist"])
     assert resp.status_code == 200

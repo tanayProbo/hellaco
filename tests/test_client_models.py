@@ -1,5 +1,5 @@
 """
-Unit tests for ``hachi.client.models`` — adapter (from_api) logic.
+Unit tests for ``hellaco.client.models`` — adapter (from_api) logic.
 
 All tests are pure Python, no network calls.  Run with:
     PYTHONPATH=src python -m pytest tests/test_client_models.py -q
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from hachi.client.models import (
+from hellaco.client.models import (
     ActivityEvent,
     AgentRow,
     Approval,
@@ -479,7 +479,7 @@ def test_source_to_diff_lines() -> None:
 
 def test_health_from_api() -> None:
     h = HealthStatus.from_api(
-        {"status": "ok", "service": "hachi-gateway", "protocol_version": "1.0", "time": "now"}
+        {"status": "ok", "service": "hellaco-gateway", "protocol_version": "1.0", "time": "now"}
     )
     assert h.status == "ok"
 

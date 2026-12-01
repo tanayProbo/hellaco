@@ -16,10 +16,10 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
-from hachi.core.llm import LLMResponse
-from hachi.core.loop import ToolRegistry
-from hachi.core.tool_results import ToolResultBlocks
-from hachi.tools.vision_tools import _make_view_image, register_vision_tools
+from hellaco.core.llm import LLMResponse
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.tool_results import ToolResultBlocks
+from hellaco.tools.vision_tools import _make_view_image, register_vision_tools
 
 # ---------------------------------------------------------------------------
 # Shared fixtures
@@ -106,7 +106,7 @@ class _RouterWithVision:
         self._vision_client = vision_client
 
     def select(self, capability: Any, constraints: Any = None) -> Any:
-        from hachi.core.routing.capability import Capability
+        from hellaco.core.routing.capability import Capability
 
         if capability == Capability.VISION:
             return _MockRouteResult(self._vision_client, "openai")
@@ -117,8 +117,8 @@ class _RouterNoVision:
     """Router that raises NoRouteError for VISION."""
 
     def select(self, capability: Any, constraints: Any = None) -> Any:
-        from hachi.core.routing.capability import Capability
-        from hachi.core.routing.router import NoRouteError
+        from hellaco.core.routing.capability import Capability
+        from hellaco.core.routing.router import NoRouteError
 
         if capability == Capability.VISION:
             raise NoRouteError(Capability.VISION, "no vision candidates configured")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from hachi.core.migrations import apply_migrations
+from hellaco.core.migrations import apply_migrations
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -151,7 +151,7 @@ class TestOriginalColumnsUnchanged:
 class TestRunStateStoreMigrations:
     def test_store_schema_has_expected_columns(self, tmp_path):
         """RunStateStore._init_schema creates the runs table with correct columns."""
-        from hachi.core.runtime.store import RunStateStore
+        from hellaco.core.runtime.store import RunStateStore
 
         store = RunStateStore(db_path=tmp_path / "runs.db")
         cols = _get_columns(store._conn, "runs")
@@ -171,7 +171,7 @@ class TestRunStateStoreMigrations:
 
     def test_store_init_idempotent(self, tmp_path):
         """Opening the same DB twice does not fail."""
-        from hachi.core.runtime.store import RunStateStore
+        from hellaco.core.runtime.store import RunStateStore
 
         db = tmp_path / "runs.db"
         store1 = RunStateStore(db_path=db)

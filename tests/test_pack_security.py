@@ -15,12 +15,12 @@ from pathlib import Path
 
 import pytest
 
-from hachi.core import community_packs
-from hachi.core.archive_safety import ArchiveSecurityError
-from hachi.core.community_packs import _extract_zip
-from hachi.core.permissions import MCPRules, PermissionGate
-from hachi.gateway.orchestrator import _node_is_community_pack
-from hachi.og_engine.parser import OGNode
+from hellaco.core import community_packs
+from hellaco.core.archive_safety import ArchiveSecurityError
+from hellaco.core.community_packs import _extract_zip
+from hellaco.core.permissions import MCPRules, PermissionGate
+from hellaco.gateway.orchestrator import _node_is_community_pack
+from hellaco.og_engine.parser import OGNode
 
 
 def _zip_bytes(members: dict[str, bytes]) -> bytes:

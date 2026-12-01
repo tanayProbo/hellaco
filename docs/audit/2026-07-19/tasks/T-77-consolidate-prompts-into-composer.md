@@ -9,13 +9,13 @@
 | **Blocks** | nothing |
 | **Effort** | ~4 days |
 | **Difficulty** | High — the moves are mechanical, but §3.4's differing quality gates mean a careless consolidation silently changes what gets written to memory, and §3.5 means the gate will not catch it |
-| **Files you will touch** | `src/hachi/core/prompt_composer.py`, `src/hachi/core/memory.py`, `src/hachi/core/session_titler.py`, `src/hachi/tools/memory_tools.py`, `src/hachi/tools/vision_tools.py`, `src/hachi/cli/main.py`, `tests/test_prompt_composer.py`, `tests/test_prompt_registry.py` *(new)* |
+| **Files you will touch** | `src/hellaco/core/prompt_composer.py`, `src/hellaco/core/memory.py`, `src/hellaco/core/session_titler.py`, `src/hellaco/tools/memory_tools.py`, `src/hellaco/tools/vision_tools.py`, `src/hellaco/cli/main.py`, `tests/test_prompt_composer.py`, `tests/test_prompt_registry.py` *(new)* |
 
 ---
 
 ## 1. Brief
 
-`src/hachi/core/prompt_composer.py` declares in its own docstring that *"no other module should
+`src/hellaco/core/prompt_composer.py` declares in its own docstring that *"no other module should
 concatenate system-prompt strings directly."* That invariant is violated **26 times across 8 files**.
 Eight auxiliary LLM call sites build their prompts inline; nine more model-facing fragments are
 assembled outside the composer entirely. When you are done, the prompt-bearing call sites draw their
@@ -57,7 +57,7 @@ memory tasks also edit.
 
 ### 3.1 What `prompt_composer` is today — and what it is not
 
-`src/hachi/core/prompt_composer.py`, **134 lines**, three functions, no classes:
+`src/hellaco/core/prompt_composer.py`, **134 lines**, three functions, no classes:
 
 | `path:line` | Symbol |
 |---|---|
@@ -101,12 +101,12 @@ eight stray sites are **task prompts for auxiliary one-shot LLM calls**, not sys
 **Consolidating them requires extending `prompt_composer` with a template registry — it cannot absorb
 them as-is.** Plan for that (§5), or you will spend day one discovering it.
 
-**Exactly two call sites** in all of `src/hachi/`:
+**Exactly two call sites** in all of `src/hellaco/`:
 
 | Import | Call |
 |---|---|
-| `src/hachi/gateway/orchestrator.py:53` | `src/hachi/gateway/orchestrator.py:3380` |
-| `src/hachi/core/turn_context.py:18` | `src/hachi/core/turn_context.py:106` |
+| `src/hellaco/gateway/orchestrator.py:53` | `src/hellaco/gateway/orchestrator.py:3380` |
+| `src/hellaco/core/turn_context.py:18` | `src/hellaco/core/turn_context.py:106` |
 
 `orchestrator.py:3379` states the intent: `# 5.5 Assemble the stable base system prompt via PromptComposer (single call site).`
 
@@ -124,7 +124,7 @@ fragments** assembled outside the composer. **26 literals across 8 files.**
 Verified by combining five searches: `*_PROMPT`/`SYSTEM_*`-shaped constants; `"You are …"`;
 `Output only|Return ONLY|pure JSON|Your task`; `role="system"|role="user"|system_prompt=|messages=[`;
 and every `.generate(` / `messages.create(` call. The `.generate(` sweep is the closure — **every LLM
-invocation in `src/hachi/` is accounted for below**, with transport plumbing (`core/llm.py:199,385`,
+invocation in `src/hellaco/` is accounted for below**, with transport plumbing (`core/llm.py:199,385`,
 `core/resilience.py:407,453`, `core/eval/replay.py:106`) excluded as carrying no prompt text.
 
 #### Tier A — the 8 call sites (17 literals). These are the task.
@@ -146,7 +146,7 @@ invocation in `src/hachi/` is accounted for below**, with transport plumbing (`c
 | 13 | `tools/memory_tools.py:139` | ″ | ″ | — system | `system_prompt="You are a data merger. Output pure JSON only."` |
 | 14 | `tools/vision_tools.py:359` | `tools/vision_tools.py:409` | `view_image` | Vision — default focus text | `focus = prompt.strip() or "Describe what you see and use it to answer the user's request."` |
 | 15 | `tools/vision_tools.py:405-408` | ″ | ″ | Vision — system | `"You are a vision analysis assistant. "` |
-| 16 | `cli/main.py:1206-1212` | `cli/main.py:1221` | `.og` authoring patch generator | Authoring — system | `"You are a precise code editor for Hachi .og skill files. "` |
+| 16 | `cli/main.py:1206-1212` | `cli/main.py:1221` | `.og` authoring patch generator | Authoring — system | `"You are a precise code editor for Hellaco .og skill files. "` |
 | 17 | `cli/main.py:1213-1219` | ″ | ″ | Authoring — user msg | `f"File: {name}\n\n"` … `f"Requested change: {prompt}\n\n"` |
 
 **Note site 10.** `_TITLE_SYSTEM_PROMPT` at `session_titler.py:28` is the **only module-level named
@@ -172,14 +172,14 @@ Lower priority; several are deliberately out of scope (§9).
 **Concentration: `core/memory.py` holds 11 of the 26.**
 
 Deliberately **not** counted: `gateway/workspace.py:120-125` writes a fallback `brain.og` to disk
-(`"You are Hachi, an elite autonomous agent.\n"`) — that is bootstrap file content, not a call site,
+(`"You are Hellaco, an elite autonomous agent.\n"`) — that is bootstrap file content, not a call site,
 though it does become `brain_text` fed into `build_stable_base`. The `.og` files under
-`src/hachi/default_skills/` and `src/hachi/packs/` are data-driven skill definitions loaded by the
+`src/hellaco/default_skills/` and `src/hellaco/packs/` are data-driven skill definitions loaded by the
 og_engine — conceptually prompts, but not stray Python literals, and firmly out of scope (§9).
 
 ### 3.3 `sub_agent.PromptBuilder` is a second composer, not a stray literal
 
-`src/hachi/core/sub_agent.py:236-249`:
+`src/hellaco/core/sub_agent.py:236-249`:
 
 ```python
 class PromptBuilder:
@@ -262,10 +262,10 @@ memory tasks (T-48, T-50, T-52). **Serialize** — see §12.
 `scripts/preflight.py:117` runs the eval suite as a gate step:
 
 ```python
-    Step("eval regression", [["uv", "run", "hachi", "eval", "run"]]),
+    Step("eval regression", [["uv", "run", "hellaco", "eval", "run"]]),
 ```
 
-**Do not assume this protects you. It cannot.** `src/hachi/core/eval/corpus.py` (427 lines, **14**
+**Do not assume this protects you. It cannot.** `src/hellaco/core/eval/corpus.py` (427 lines, **14**
 `ReplayCase` entries) says so itself at `:5-10`:
 
 ```python
@@ -277,7 +277,7 @@ the production ``ExecutionLoop`` behaves correctly given a fixed sequence of res
 not whether the model makes good decisions.
 ```
 
-The mechanism, `src/hachi/core/eval/replay.py:97-102`:
+The mechanism, `src/hellaco/core/eval/replay.py:97-102`:
 
 ```python
     def generate(self, **kwargs: Any) -> LLMResponse:
@@ -311,19 +311,19 @@ Do not manufacture a repro. The evidence is a documented invariant measured agai
 
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
-cd D:/OpenGigantic/hachi
+cd D:/OpenGigantic/hellaco
 
 # The invariant, in the composer's own words:
-sed -n '1,5p' src/hachi/core/prompt_composer.py
+sed -n '1,5p' src/hellaco/core/prompt_composer.py
 
 # Who actually uses it? (expect: 2 call sites)
-grep -rn "build_stable_base\|prompt_composer import\|_compose_prompt(" --include=*.py src/hachi/
+grep -rn "build_stable_base\|prompt_composer import\|_compose_prompt(" --include=*.py src/hellaco/
 
 # Who builds prompt text without it? (expect: many)
-grep -rn "system_prompt=" --include=*.py src/hachi/ | grep -v "prompt_composer\|def \|:param\|Args:"
+grep -rn "system_prompt=" --include=*.py src/hellaco/ | grep -v "prompt_composer\|def \|:param\|Args:"
 
 # Every LLM call site in the codebase:
-grep -rn "\.generate(" --include=*.py src/hachi/ | grep -v "def generate"
+grep -rn "\.generate(" --include=*.py src/hellaco/ | grep -v "def generate"
 ```
 
 **You will see now:** a docstring asserting *"no other module should concatenate system-prompt strings
@@ -340,13 +340,13 @@ fragments only (§9 keeps those).
 This one is worth doing by eye, because the drift is the point:
 
 ```bash
-sed -n '312,317p'   src/hachi/core/memory.py   # 1. typed:   "precision memory extraction engine"
-sed -n '390p'       src/hachi/core/memory.py   # 2. flat:    "fact extraction engine"
-sed -n '1474p'      src/hachi/core/memory.py   # 3. flush:   "elite data extraction agent"
-sed -n '1552,1556p' src/hachi/core/memory.py   # 4. summary: "context summarization agent"
+sed -n '312,317p'   src/hellaco/core/memory.py   # 1. typed:   "precision memory extraction engine"
+sed -n '390p'       src/hellaco/core/memory.py   # 2. flat:    "fact extraction engine"
+sed -n '1474p'      src/hellaco/core/memory.py   # 3. flush:   "elite data extraction agent"
+sed -n '1552,1556p' src/hellaco/core/memory.py   # 4. summary: "context summarization agent"
 
 # The gate that only SOME of them apply:
-grep -n "_is_substantive_fact" src/hachi/core/memory.py
+grep -n "_is_substantive_fact" src/hellaco/core/memory.py
 ```
 
 **You will see now:** four different personas instructing the model about what a durable fact is,
@@ -359,7 +359,7 @@ the cost this task removes.
 
 ```bash
 uv run pytest -q tests/test_prompt_composer.py tests/test_prompt_cache_ordering.py
-uv run hachi eval run
+uv run hellaco eval run
 ```
 
 Both are green. Now consider that `ScriptedLLMClient.generate` (`core/eval/replay.py:97`) never reads
@@ -379,7 +379,7 @@ Decided here so you do not have to decide. Keep it boring, keep it pure, keep it
 that module already declares itself the single location for prompt assembly (§3.1).
 
 ```python
-# src/hachi/core/prompt_composer.py
+# src/hellaco/core/prompt_composer.py
 
 PROMPT_REGISTRY_VERSION = "1"
 """Bumped whenever any registered template's text changes. Snapshot tests pin
@@ -491,7 +491,7 @@ Suggested order — prove the mechanism on the easy one first:
 1. Write the failing snapshot test from §7 first, against today's `session_titler` prompt. Watch it
    fail on the missing registry.
 2. Add `PromptTemplate`, `_TEMPLATES`, `register_prompt`, `get_prompt`, and
-   `PROMPT_REGISTRY_VERSION` to `src/hachi/core/prompt_composer.py` (§5.1). Do not touch
+   `PROMPT_REGISTRY_VERSION` to `src/hellaco/core/prompt_composer.py` (§5.1). Do not touch
    `build_stable_base` or `compose`.
 3. Move `_TITLE_SYSTEM_PROMPT` (`core/session_titler.py:28-34`) and the user prompt (`:105-109`) into
    the registry verbatim. Confirm the existing titler tests still pass unchanged.
@@ -527,13 +527,13 @@ today. Say so in the commit message.
 - **It must assert:** every registered template's `.text` matches a checked-in digest, so editing a
   prompt fails until the snapshot is updated deliberately.
 - **It must FAIL before your fix** with `ModuleNotFoundError`/`ImportError: cannot import name
-  'get_prompt' from 'hachi.core.prompt_composer'`.
+  'get_prompt' from 'hellaco.core.prompt_composer'`.
 
 ```python
 # sketch — adapt to the repo's existing fixtures
 import hashlib
 
-from hachi.core.prompt_composer import PROMPT_REGISTRY_VERSION, all_prompts
+from hellaco.core.prompt_composer import PROMPT_REGISTRY_VERSION, all_prompts
 
 
 def _digest(text: str) -> str:
@@ -628,7 +628,7 @@ optional — §3.4 is why.
   refactoring them. Their 18 tests must pass unchanged; that is your proof you stayed in scope.
 - **Do not migrate the Tier B fragments** (§3.2, #18-26). Structural markers like
   `"--- CRITICAL CONSTRAINTS ---"` inside a larger assembly routine are not standalone prompts.
-- **Do not touch the `.og` files** under `src/hachi/default_skills/` or `src/hachi/packs/`, or the
+- **Do not touch the `.og` files** under `src/hellaco/default_skills/` or `src/hellaco/packs/`, or the
   fallback `brain.og` writer at `gateway/workspace.py:120-125`. Skill content is data loaded by the
   og_engine and governed by [the .og spec](../../../reference/objectgraph-spec.md) — a completely
   different lifecycle. See also [T-72](T-72-og-spec-executable-surface.md).
@@ -707,11 +707,11 @@ per-prompt snapshot tests in `tests/test_prompt_registry.py` are the only protec
   persistence) all edit it, and 11 of this task's 26 sites live there. **Serialize — do not run two
   memory tasks against this file concurrently.** If T-51 is in flight, do the six non-memory sites
   first and hold the `memory.py` commits.
-- **The gate is green either way (§3.5).** `uv run hachi eval run` passes whether your prompts are
+- **The gate is green either way (§3.5).** `uv run hellaco eval run` passes whether your prompts are
   correct, mangled, or empty. This is the single most dangerous property of this task. Your §7b tests
   are the real gate; treat a green preflight as necessary, not sufficient, and say so in your report.
 - **`_is_substantive_fact` is called at 4 of 5 plausible sites.** After every `memory.py` edit, re-run
-  `grep -n "_is_substantive_fact" src/hachi/core/memory.py` and confirm you still see exactly
+  `grep -n "_is_substantive_fact" src/hellaco/core/memory.py` and confirm you still see exactly
   `:142` (def), `:404`, `:412`, `:420`, `:1483`. If that list changes, you changed memory-write
   behaviour.
 - **Prompts 1 and 2 are branches of one function.** `extract_facts` (`:182`) branches at

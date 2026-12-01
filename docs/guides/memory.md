@@ -1,6 +1,6 @@
 # Memory Architecture
 
-How Hachi remembers things across turns and sessions, what gets written, how recall
+How Hellaco remembers things across turns and sessions, what gets written, how recall
 works, and the retrieval-quality controls. Audited and hardened under Issue 10
 (see `DECISIONS.md`).
 

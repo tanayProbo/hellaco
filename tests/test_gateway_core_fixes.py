@@ -15,7 +15,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hachi.gateway.control_plane import (
+from hellaco.gateway.control_plane import (
     GatewayControlPlane,
     GatewayProtocolError,
     SessionExpiredError,
@@ -152,7 +152,7 @@ class TestConfigureMcpServersToml:
 
     def test_toml_entry_is_started(self) -> None:
         """A [mcp_servers] TOML entry not present in .og nodes is started via setup_from_config."""
-        from hachi.gateway.orchestrator import _configure_mcp_servers
+        from hellaco.gateway.orchestrator import _configure_mcp_servers
 
         skill_engine = MagicMock()
         skill_engine.get_nodes_by_role.return_value = []  # no .og mcp nodes
@@ -182,7 +182,7 @@ class TestConfigureMcpServersToml:
 
     def test_toml_entry_deduped_when_og_node_exists(self) -> None:
         """A TOML entry whose name matches an .og node is skipped (de-dup: .og wins)."""
-        from hachi.gateway.orchestrator import _configure_mcp_servers
+        from hellaco.gateway.orchestrator import _configure_mcp_servers
 
         # Build a fake .og node with the same name as the TOML entry.
         og_node = MagicMock()
@@ -215,7 +215,7 @@ class TestConfigureMcpServersToml:
 
     def test_no_config_no_crash(self) -> None:
         """_configure_mcp_servers with config=None does not raise."""
-        from hachi.gateway.orchestrator import _configure_mcp_servers
+        from hellaco.gateway.orchestrator import _configure_mcp_servers
 
         skill_engine = MagicMock()
         skill_engine.get_nodes_by_role.return_value = []
@@ -228,7 +228,7 @@ class TestConfigureMcpServersToml:
 
     def test_permission_denied_toml_entry_not_started(self) -> None:
         """A TOML entry is NOT started when the permission gate denies it."""
-        from hachi.gateway.orchestrator import _configure_mcp_servers
+        from hellaco.gateway.orchestrator import _configure_mcp_servers
 
         skill_engine = MagicMock()
         skill_engine.get_nodes_by_role.return_value = []
@@ -266,10 +266,10 @@ class TestRegisterSearchFallbackWarning:
 
     def test_logs_warning_when_registry_is_none(self, caplog: pytest.LogCaptureFixture) -> None:
         """When provider_registry is None, a warning mentioning 'browse_web' is logged."""
-        from hachi.gateway.orchestrator import _register_search_if_available
+        from hellaco.gateway.orchestrator import _register_search_if_available
 
         deps = self._make_deps(registry_none=True)
-        with caplog.at_level(logging.WARNING, logger="hachi.gateway.orchestrator"):
+        with caplog.at_level(logging.WARNING, logger="hellaco.gateway.orchestrator"):
             _register_search_if_available(deps)
 
         warning_text = " ".join(caplog.messages)
@@ -279,10 +279,10 @@ class TestRegisterSearchFallbackWarning:
         self, caplog: pytest.LogCaptureFixture
     ) -> None:
         """When registry.get_search() returns None, a warning mentioning 'browse_web' is logged."""
-        from hachi.gateway.orchestrator import _register_search_if_available
+        from hellaco.gateway.orchestrator import _register_search_if_available
 
         deps = self._make_deps(registry_none=False, provider_none=True)
-        with caplog.at_level(logging.WARNING, logger="hachi.gateway.orchestrator"):
+        with caplog.at_level(logging.WARNING, logger="hellaco.gateway.orchestrator"):
             _register_search_if_available(deps)
 
         warning_text = " ".join(caplog.messages)
@@ -293,13 +293,13 @@ class TestRegisterSearchFallbackWarning:
     ) -> None:
         """When a SearchProvider IS registered, no 'UNAVAILABLE' warning is emitted before
         the cache/limiter setup phase begins."""
-        from hachi.gateway.orchestrator import _register_search_if_available
+        from hellaco.gateway.orchestrator import _register_search_if_available
 
         # Use deps with a real provider. The function will attempt to import SearchCache /
         # OutboundRateLimiter lazily; we allow it to fail on that import — what we care about
         # is that the early-exit UNAVAILABLE warning is NOT emitted.
         deps = self._make_deps(registry_none=False, provider_none=False)
-        with caplog.at_level(logging.WARNING, logger="hachi.gateway.orchestrator"):
+        with caplog.at_level(logging.WARNING, logger="hellaco.gateway.orchestrator"):
             try:
                 _register_search_if_available(deps)
             except Exception:

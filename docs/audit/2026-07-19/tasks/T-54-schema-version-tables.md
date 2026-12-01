@@ -9,13 +9,13 @@
 | **Blocks** | [T-55](T-55-backup-completeness.md) — ideally, so a backup records store versions |
 | **Effort** | ~3 days |
 | **Difficulty** | Medium — the helper is small; the inventory and the "what version is an existing DB?" question are the work |
-| **Files you will touch** | `src/hachi/core/migrations.py`, `src/hachi/core/session_store.py`, `src/hachi/core/memory_index.py`, `src/hachi/core/files/store.py`, `src/hachi/core/runtime/store.py`, `src/hachi/jobs/queue.py`, `src/hachi/core/paths.py` (only if you retire `tui_state_db`), `tests/test_migrations.py`, `docs/DECISIONS.md`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/migrations.py`, `src/hellaco/core/session_store.py`, `src/hellaco/core/memory_index.py`, `src/hellaco/core/files/store.py`, `src/hellaco/core/runtime/store.py`, `src/hellaco/jobs/queue.py`, `src/hellaco/core/paths.py` (only if you retire `tui_state_db`), `tests/test_migrations.py`, `docs/DECISIONS.md`, `docs/bug-bank.md` |
 
 ---
 
 ## 1. Brief
 
-**No `schema_version` table exists anywhere in Hachi.** Six SQLite stores hold user
+**No `schema_version` table exists anywhere in Hellaco.** Six SQLite stores hold user
 data across two on-disk roots, and none of them records what shape it is in. Two of the
 six use the shared `core/migrations.py` helper; the rest carry ad-hoc `PRAGMA
 table_info` + `ALTER TABLE` blocks or no migration path at all. There is no way for
@@ -61,11 +61,11 @@ rg -n "schema_version" src/ tests/
 Every hit is the **observability telemetry envelope** — an unrelated wire-format field:
 
 ```
-src/hachi/core/obs/envelope.py:59    All fields are optional except ``timestamp``, ``schema_version``, and
-src/hachi/core/obs/envelope.py:65        schema_version:   ``"1"`` for this generation of the schema.
-src/hachi/core/obs/envelope.py:88    schema_version: str
-src/hachi/core/obs/envelope.py:113           "schema_version": self.schema_version,
-src/hachi/core/obs/envelope.py:167       schema_version=_SCHEMA_VERSION,
+src/hellaco/core/obs/envelope.py:59    All fields are optional except ``timestamp``, ``schema_version``, and
+src/hellaco/core/obs/envelope.py:65        schema_version:   ``"1"`` for this generation of the schema.
+src/hellaco/core/obs/envelope.py:88    schema_version: str
+src/hellaco/core/obs/envelope.py:113           "schema_version": self.schema_version,
+src/hellaco/core/obs/envelope.py:167       schema_version=_SCHEMA_VERSION,
 tests/test_obs_envelope.py:67,70,79,87
 ```
 
@@ -181,7 +181,7 @@ rebuild) that does not exist for `sessions.db`. §5 uses that.
 ### 3.6 A second schema owner writes into `sessions.db`
 
 `CorrectionLog` (`core/user_profile.py:105-133`) opens its **own** `sqlite3` connection
-to `get_hachi_paths().sessions_db` (`:123`, `:127`) and creates a
+to `get_hellaco_paths().sessions_db` (`:123`, `:127`) and creates a
 `profile_corrections` table via `_ensure_table()` (`:135`), independently of
 `SessionStore._migrate_schema`.
 
@@ -242,8 +242,8 @@ Confirm the tables really are absent in a live database — read-only, against y
 ```bash
 python -c "
 import sqlite3
-from hachi.core.paths import get_hachi_paths
-p = get_hachi_paths().sessions_db
+from hellaco.core.paths import get_hellaco_paths
+p = get_hellaco_paths().sessions_db
 print('db:', p, '->', 'exists' if p.exists() else 'absent')
 if p.exists():
     conn = sqlite3.connect(f'file:{p}?mode=ro', uri=True)
@@ -277,7 +277,7 @@ Schema:
 CREATE TABLE IF NOT EXISTS schema_version (
     id             INTEGER PRIMARY KEY CHECK (id = 1),   -- exactly one row, ever
     version        INTEGER NOT NULL,
-    app_version    TEXT    NOT NULL,                     -- hachi version that wrote it
+    app_version    TEXT    NOT NULL,                     -- hellaco version that wrote it
     updated_at     TEXT    NOT NULL
 );
 ```
@@ -326,7 +326,7 @@ file just to version it.
 
        Raises:
            SchemaTooNewError: when the stored version exceeds *current*, i.e. the
-               database was written by a newer build of Hachi.
+               database was written by a newer build of Hellaco.
        """
 
 
@@ -339,7 +339,7 @@ file just to version it.
 
 2. **Fail loudly on a future version.** `ensure_schema_version` raises when
    `stored > current`. This is the single behaviour that justifies the whole task: a
-   user who downgrades Hachi gets a clear error instead of a store being read with the
+   user who downgrades Hellaco gets a clear error instead of a store being read with the
    wrong assumptions. Every store's `__init__` lets it propagate — do **not** catch it
    and continue.
 
@@ -386,7 +386,7 @@ file just to version it.
 7. Convert `core/session_store.py:165-182` and `jobs/queue.py:675-677` to
    `apply_migrations` calls (§5 item 5). Preserve every existing comment
    ([CLAUDE.md](../../../../CLAUDE.md) Rule 3).
-8. Delete `HachiPaths.tui_state_db` (`core/paths.py:47-49`), fix `README.md:621`, and
+8. Delete `HellacoPaths.tui_state_db` (`core/paths.py:47-49`), fix `README.md:621`, and
    strike the entry at `docs/architecture/03-tech-debt.md:150`.
 9. Run `uv run python scripts/preflight.py` (**full**) and report the real counts.
 10. **Verify against a real, pre-existing database by hand** — see §10. No test covers
@@ -407,7 +407,7 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
   version 1 (not the current version), and that a DB stamped with a higher version makes
   the store's constructor **raise**.
 - **It must FAIL before your fix** with:
-  - `ImportError: cannot import name 'ensure_schema_version' from 'hachi.core.migrations'`
+  - `ImportError: cannot import name 'ensure_schema_version' from 'hellaco.core.migrations'`
   - and once the helper exists but a store is not wired,
     `AssertionError: sessions.db has no schema_version table`
 
@@ -428,17 +428,17 @@ def _tables(db: Path) -> set[str]:
 
 
 def test_every_live_sqlite_store_records_a_schema_version(tmp_path: Path) -> None:
-    """Every SQLite store Hachi owns must stamp its schema version on creation.
+    """Every SQLite store Hellaco owns must stamp its schema version on creation.
 
     Regression (T-54): no schema_version table existed anywhere. Six stores held
     user data across two roots with no way to ask a database what shape it was in,
     so no non-additive migration was possible and a downgraded build would read a
     newer schema silently.
     """
-    from hachi.core.files.store import FileMetaStore
-    from hachi.core.runtime.store import RunStateStore
-    from hachi.core.session_store import SessionStore
-    from hachi.jobs.queue import SQLiteJobQueue
+    from hellaco.core.files.store import FileMetaStore
+    from hellaco.core.runtime.store import RunStateStore
+    from hellaco.core.session_store import SessionStore
+    from hellaco.jobs.queue import SQLiteJobQueue
 
     built: dict[str, Path] = {}
 
@@ -465,7 +465,7 @@ def test_every_live_sqlite_store_records_a_schema_version(tmp_path: Path) -> Non
 
 def test_unstamped_database_is_stamped_as_version_one(tmp_path: Path) -> None:
     """A pre-T-54 database is version 1 — not the current version (§5 Decision 2)."""
-    from hachi.core.migrations import ensure_schema_version
+    from hellaco.core.migrations import ensure_schema_version
 
     db = tmp_path / "legacy.db"
     conn = sqlite3.connect(str(db))
@@ -479,7 +479,7 @@ def test_unstamped_database_is_stamped_as_version_one(tmp_path: Path) -> None:
 
 def test_opening_a_future_version_database_raises(tmp_path: Path) -> None:
     """A database written by a NEWER build must fail loudly, not be read regardless."""
-    from hachi.core.migrations import SchemaTooNewError, ensure_schema_version, set_schema_version
+    from hellaco.core.migrations import SchemaTooNewError, ensure_schema_version, set_schema_version
 
     db = tmp_path / "future.db"
     conn = sqlite3.connect(str(db))
@@ -516,7 +516,7 @@ Notes:
 - [ ] Opening a store whose stored version exceeds the build's `current` **raises** — verified for at least `sessions.db` and `runs.db`.
 - [ ] `memory_index.db` rebuilds on mismatch rather than raising, and the rebuilt index returns the same search results.
 - [ ] `rg -n "PRAGMA table_info" src/` returns hits only inside `core/migrations.py` — both ad-hoc blocks converted.
-- [ ] `HachiPaths.tui_state_db` is gone; `README.md:621` and `docs/architecture/03-tech-debt.md:150` updated.
+- [ ] `HellacoPaths.tui_state_db` is gone; `README.md:621` and `docs/architecture/03-tech-debt.md:150` updated.
 - [ ] An ADR in `docs/DECISIONS.md` records the table shape, the version-1 rule, the fail-on-newer policy, and the cache exception.
 - [ ] **Verified by hand against a real pre-existing `sessions.db`** — it opened, stamped version 1, and existing sessions still list (§10).
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
@@ -535,7 +535,7 @@ Notes:
   `onboarding_state.json`, `secrets_metadata.json` also have no version field. Real
   finding, different task, different mechanism.
 - **Do not touch ChromaDB.** The three `PersistentClient` roots (§3.7) manage their own
-  schema. Adding a Hachi version stamp beside them is meaningless.
+  schema. Adding a Hellaco version stamp beside them is meaningless.
 - **Do not change `apply_migrations`'s signature or behaviour.** Two live callers and an
   existing test file depend on it. **Add** functions; do not refactor the one that works.
 - **Do not attempt schema archaeology** to infer a "true" version for existing
@@ -569,16 +569,16 @@ failures across the suite.
 ```bash
 python -c "
 import shutil
-from hachi.core.paths import get_hachi_paths
-p = get_hachi_paths().sessions_db
+from hellaco.core.paths import get_hellaco_paths
+p = get_hellaco_paths().sessions_db
 shutil.copy2(p, str(p) + '.pre-t54')
 print('backed up ->', str(p) + '.pre-t54')
 "
-hachi session list          # opens the real store; must succeed and list your sessions
+hellaco session list          # opens the real store; must succeed and list your sessions
 python -c "
 import sqlite3
-from hachi.core.paths import get_hachi_paths
-conn = sqlite3.connect(f'file:{get_hachi_paths().sessions_db}?mode=ro', uri=True)
+from hellaco.core.paths import get_hellaco_paths
+conn = sqlite3.connect(f'file:{get_hellaco_paths().sessions_db}?mode=ro', uri=True)
 print(conn.execute('SELECT * FROM schema_version').fetchall())
 "
 ```
@@ -595,7 +595,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ```markdown
 ### BB-N — No SQLite store recorded a schema version; every migration had to be additive forever
 
-- **Symptom:** No latent runtime failure, but no database in Hachi could answer "what
+- **Symptom:** No latent runtime failure, but no database in Hellaco could answer "what
   shape am I?". A downgraded build would open a newer schema and read it silently with
   the wrong assumptions, and no non-additive migration (rename, retype, split) had any
   safe path.
@@ -647,7 +647,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   Put the version call inside the same block; do not add a second lock acquisition.
 - **A raising constructor is a boot failure.** `SchemaTooNewError` is the point of the
   task, but it must produce an actionable message — which file, which version it found,
-  which version this build supports, and that the fix is to upgrade Hachi (or restore a
+  which version this build supports, and that the fix is to upgrade Hellaco (or restore a
   backup). A bare exception class name in a stack trace is not enough for a user whose
   agent will not start.
 - **`memory_index.db` is the only store where deleting the data is correct.** Do not

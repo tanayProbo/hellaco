@@ -1,5 +1,5 @@
 {
-  "name": "hachi-frontend",
+  "name": "hellaco-frontend",
   "private": true,
   "version": "0.1.0",
   "license": "Apache-2.0",
@@ -10,8 +10,8 @@
     "test": "vitest run",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "generate:api": "openapi-typescript ../openapi/hachi-openapi.json -o src/lib/data/schema.d.ts",
-    "check:api": "openapi-typescript ../openapi/hachi-openapi.json -o src/lib/data/schema.d.ts && git diff --exit-code -- src/lib/data/schema.d.ts"
+    "generate:api": "openapi-typescript ../openapi/hellaco-openapi.json -o src/lib/data/schema.d.ts",
+    "check:api": "openapi-typescript ../openapi/hellaco-openapi.json -o src/lib/data/schema.d.ts && git diff --exit-code -- src/lib/data/schema.d.ts"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.114.3",

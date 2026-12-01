@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useLocation } from '@tanstack/react-router'
 import { Icon } from '../icons/Icon'
-import { HachiMascot } from '../brand/HachiMascot'
+import { HellacoMascot } from '../brand/HellacoMascot'
 import { Switch } from '../ui/Switch'
 import { NavItem } from './NavItem'
 import { BudgetWidget } from './BudgetWidget'
@@ -68,7 +68,7 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
   const pendingApprovals = (approvals as unknown[]).length
   const activeRun = (runs as Run[]).find((r) => r.status === 'working')
   const blockedRun = (runs as Run[]).find((r) => r.status === 'blocked')
-  const hachiState = blockedRun
+  const hellacoState = blockedRun
     ? 'blocked'
     : pendingApprovals > 0
     ? 'blocked'
@@ -96,13 +96,13 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
           padding: '8px 8px 18px',
         }}
       >
-        <HachiMascot state={hachiState} scale={3} decor={false} />
+        <HellacoMascot state={hellacoState} scale={3} decor={false} />
       </div>
 
       {/* Search / palette button */}
       <button
         type="button"
-        className="hachi-sidebar-search-btn"
+        className="hellaco-sidebar-search-btn"
         aria-label="Open command palette (Ctrl+K)"
         onClick={() => { openPalette(); onNavClick?.() }}
         style={{
@@ -114,8 +114,8 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
           padding: '0 11px',
           marginBottom: '14px',
           borderRadius: '10px',
-          border: '0.5px solid var(--hachi-line)',
-          color: 'var(--hachi-muted)',
+          border: '0.5px solid var(--hellaco-line)',
+          color: 'var(--hellaco-muted)',
           cursor: 'pointer',
           font: 'inherit',
           fontSize: '13px',
@@ -129,7 +129,7 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
             style={{
               fontFamily: 'var(--font-mono)',
               fontSize: '11px',
-              border: '0.5px solid var(--hachi-line)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: '5px',
               padding: '1px 5px',
             }}
@@ -142,7 +142,7 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
       {/* Nav list — flexes and scrolls when taller than the sidebar, so the
           operator toggle and budget widget below it are never clipped. */}
       <div
-        className="hachi-scroll"
+        className="hellaco-scroll"
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -155,7 +155,7 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
         {NAV_GROUPS.map((group, gi) => (
           <React.Fragment key={group.label ?? '__primary'}>
             {gi > 0 && (
-              <hr style={{ border: 'none', borderTop: '0.5px solid var(--hachi-line)', margin: '6px 0 2px' }} />
+              <hr style={{ border: 'none', borderTop: '0.5px solid var(--hellaco-line)', margin: '6px 0 2px' }} />
             )}
             {group.label && (
               <span
@@ -163,7 +163,7 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
                   padding: '2px 12px',
                   fontSize: '12px',
                   fontWeight: 500,
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                   letterSpacing: '0.01em',
                 }}
               >
@@ -191,7 +191,7 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
 
       {/* Operator view toggle */}
       <div
-        className="hachi-sidebar-operator-toggle"
+        className="hellaco-sidebar-operator-toggle"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -205,10 +205,10 @@ function SidebarContents({ onNavClick }: { onNavClick?: () => void }) {
           minHeight: '44px',
         }}
       >
-        <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+        <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
           <Icon name="cpu" size={17} />
         </span>
-        <span style={{ flex: 1, fontSize: '13px', color: 'var(--hachi-ink)' }}>
+        <span style={{ flex: 1, fontSize: '13px', color: 'var(--hellaco-ink)' }}>
           operator view
         </span>
         <Switch
@@ -256,23 +256,23 @@ export function Sidebar() {
     return (
       <>
         {/* Top bar — always visible on mobile */}
-        <div className="hachi-topbar" role="banner">
+        <div className="hellaco-topbar" role="banner">
           <button
             type="button"
-            className="hachi-hamburger"
+            className="hellaco-hamburger"
             aria-label={drawerOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={drawerOpen}
-            aria-controls="hachi-drawer"
+            aria-controls="hellaco-drawer"
             onClick={() => setDrawerOpen((v) => !v)}
           >
             <Icon name={drawerOpen ? 'x' : 'menu'} size={22} />
           </button>
-          <span className="hachi-topbar-title">hachi</span>
+          <span className="hellaco-topbar-title">hellaco</span>
         </div>
 
         {/* Backdrop — always mounted; opacity driven by data-open so transition fires */}
         <div
-          className="hachi-drawer-backdrop"
+          className="hellaco-drawer-backdrop"
           data-open={drawerOpen ? 'true' : 'false'}
           aria-hidden="true"
           onClick={() => setDrawerOpen(false)}
@@ -281,14 +281,14 @@ export function Sidebar() {
         {/* Drawer — always mounted; transform driven by data-open so slide transition fires.
             visibility: hidden when closed keeps it out of the tab order. */}
         <aside
-          id="hachi-drawer"
-          className="hachi-sidebar-drawer"
+          id="hellaco-drawer"
+          className="hellaco-sidebar-drawer"
           data-open={drawerOpen ? 'true' : 'false'}
           aria-label="Navigation"
           role="navigation"
           style={{
-            background: 'var(--hachi-surface)',
-            borderRight: '0.5px solid var(--hachi-line)',
+            background: 'var(--hellaco-surface)',
+            borderRight: '0.5px solid var(--hellaco-line)',
             display: 'flex',
             flexDirection: 'column',
             padding: '8px 8px 12px',
@@ -306,8 +306,8 @@ export function Sidebar() {
       style={{
         width: '248px',
         flexShrink: 0,
-        background: 'var(--hachi-surface)',
-        borderRight: '1px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        borderRight: '1px solid var(--hellaco-line)',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',

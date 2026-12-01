@@ -1,5 +1,5 @@
-// Hachi web app — left navigation rail. Wordmark, nav, and always-visible budget summary.
-const { HachiMark } = window.HachiDesignSystem_46e488;
+// Hellaco web app — left navigation rail. Wordmark, nav, and always-visible budget summary.
+const { HellacoMark } = window.HellacoDesignSystem_46e488;
 
 function NavItem({ icon, label, active, hint, onClick }) {
   const [hover, setHover] = React.useState(false);
@@ -11,14 +11,14 @@ function NavItem({ icon, label, active, hint, onClick }) {
       style={{
         display: "flex", alignItems: "center", gap: 12, width: "100%",
         padding: "9px 12px", borderRadius: "var(--radius-md)", border: "none",
-        background: active ? "var(--hachi-cream)" : hover ? "var(--hachi-cream)" : "transparent",
+        background: active ? "var(--hellaco-cream)" : hover ? "var(--hellaco-cream)" : "transparent",
         color: active ? "var(--text-default)" : "var(--text-muted)",
         font: "var(--text-body)", fontSize: 14, fontWeight: active ? 500 : 400,
         cursor: "pointer", textAlign: "left",
         transition: "background var(--dur) var(--ease)",
       }}
     >
-      <window.Icon name={icon} size={18} style={{ color: active ? "var(--hachi-brand)" : "currentColor" }} />
+      <window.Icon name={icon} size={18} style={{ color: active ? "var(--hellaco-brand)" : "currentColor" }} />
       <span style={{ flex: 1 }}>{label}</span>
       {hint != null && (
         <span style={{ font: "var(--text-small)", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>{hint}</span>
@@ -31,12 +31,12 @@ function Sidebar({ active = "runs", onNavigate = () => {} }) {
   return (
     <aside style={{
       width: 248, flexShrink: 0, background: "var(--surface-card)",
-      borderRight: "0.5px solid var(--hachi-line)", height: "100%",
+      borderRight: "0.5px solid var(--hellaco-line)", height: "100%",
       display: "flex", flexDirection: "column", padding: 16, boxSizing: "border-box",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 8px 18px" }}>
-        <HachiMark size={30} />
-        <span style={{ fontFamily: "var(--font-display)", fontWeight: 500, fontSize: 22, color: "var(--text-default)" }}>hachi</span>
+        <HellacoMark size={30} />
+        <span style={{ fontFamily: "var(--font-display)", fontWeight: 500, fontSize: 22, color: "var(--text-default)" }}>hellaco</span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -50,7 +50,7 @@ function Sidebar({ active = "runs", onNavigate = () => {} }) {
       <div style={{ flex: 1 }} />
 
       <div style={{
-        background: "var(--hachi-cream)", border: "0.5px solid var(--hachi-line)",
+        background: "var(--hellaco-cream)", border: "0.5px solid var(--hellaco-line)",
         borderRadius: "var(--radius-md)", padding: 14,
       }}>
         <div style={{ font: "var(--text-small)", color: "var(--text-muted)", marginBottom: 8 }}>Today's budget</div>
@@ -58,11 +58,11 @@ function Sidebar({ active = "runs", onNavigate = () => {} }) {
           <span style={{ fontFamily: "var(--font-display)", fontWeight: 500, fontSize: 22, color: "var(--text-default)" }}>$0.41</span>
           <span style={{ font: "var(--text-small)", color: "var(--text-muted)" }}>of $5.00</span>
         </div>
-        <div style={{ height: 4, borderRadius: 999, background: "var(--hachi-line)", overflow: "hidden" }}>
-          <div style={{ width: "8%", height: "100%", background: "var(--hachi-brand)", borderRadius: 999 }} />
+        <div style={{ height: 4, borderRadius: 999, background: "var(--hellaco-line)", overflow: "hidden" }}>
+          <div style={{ width: "8%", height: "100%", background: "var(--hellaco-brand)", borderRadius: 999 }} />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 12, font: "var(--text-small)", color: "var(--text-muted)" }}>
-          <HachiMark size={15} variant="knockout" style={{ color: "var(--hachi-muted)" }} />
+          <HellacoMark size={15} variant="knockout" style={{ color: "var(--hellaco-muted)" }} />
           you hold the leash
         </div>
       </div>

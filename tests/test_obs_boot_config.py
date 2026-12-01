@@ -18,9 +18,9 @@ import pytest
 
 pytest.importorskip("opentelemetry")
 
-import hachi.core.tracing as _tracing  # noqa: E402
-from hachi.core.obs import metrics as _metrics  # noqa: E402
-from hachi.core.settings import EventsSettings, ObservabilitySettings  # noqa: E402
+import hellaco.core.tracing as _tracing  # noqa: E402
+from hellaco.core.obs import metrics as _metrics  # noqa: E402
+from hellaco.core.settings import EventsSettings, ObservabilitySettings  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -34,7 +34,7 @@ def _reset():
 
 def _apply(obs_cfg: ObservabilitySettings, bus_funnel: bool = True) -> None:
     """Call the orchestrator helper under test."""
-    from hachi.gateway.orchestrator import _apply_observability_settings
+    from hellaco.gateway.orchestrator import _apply_observability_settings
 
     events_cfg = EventsSettings(bus_funnel=bus_funnel)
     _apply_observability_settings(obs_cfg, events_cfg)
@@ -79,7 +79,7 @@ def test_obs_sdk_absent_returns_gracefully(monkeypatch):
 
 def test_obs_unknown_exporter_warns_and_continues(caplog):
     """An unknown exporter kind logs a warning and leaves tracing off — boot never crashes."""
-    with caplog.at_level(logging.WARNING, logger="hachi.core.tracing"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.core.tracing"):
         _apply(ObservabilitySettings(enabled=True, exporter="prometheus"))
     assert not _tracing.is_active()
     assert "prometheus" in caplog.text.lower() or "unknown" in caplog.text.lower()

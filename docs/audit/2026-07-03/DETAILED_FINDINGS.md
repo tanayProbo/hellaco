@@ -9,7 +9,7 @@
 - eval: 14/14 pass. benchmark fast: passed (r@5=0.9677).
 - security-audit --fail-on-high: **exit 2, 2 HIGH** — BOTH env-posture, not code:
   - `oauth.google_client_secret_embedded` (real GOOGLE_CLIENT_SECRET in auditor's local .env)
-  - `rest.allowlist_missing` (HACHI_REST_ALLOWLIST unset)
+  - `rest.allowlist_missing` (HELLACO_REST_ALLOWLIST unset)
   - => CI `--fail-on-high` would be GREEN in clean CI env (no secret set). BUT the rest.allowlist one may fire in CI. VERIFY the check source. NOTE: security job on main is continue-on-error; PR adds --fail-on-medium.
 
 ## .env / secrets in git
@@ -33,7 +33,7 @@
 
 ## arXiv citations in benchmark.md (public-facing) — VERIFY
 
-- benchmark.md:33 cites arXiv 2604.27820 "ObjectGraph..." as FIRST-PARTY (Open Gigantic's own paper, Hachi = reference impl).
+- benchmark.md:33 cites arXiv 2604.27820 "ObjectGraph..." as FIRST-PARTY (Open Gigantic's own paper, Hellaco = reference impl).
 - benchmark.md:45 "Graph-of-Skills arXiv 2604.05333"; :46 "SkillReducer arXiv 2603.29919" as "independent third-party research."
 - IDs are future-dated (2604=Apr2026, 2603=Mar2026). Need web-verify existence. If fabricated => serious launch credibility problem.
 
@@ -73,7 +73,7 @@ VERIFICATIONS (agent, useful for promise table):
 
 ## CRIT-A (memory): automatic per-turn fact extraction is a SILENT NO-OP. CONFIRMED.
 
-- get_memory_vault does NOT exist -> `uv run python -c "from hachi.core.memory_vault import get_memory_vault"` = ImportError (reproduced).
+- get_memory_vault does NOT exist -> `uv run python -c "from hellaco.core.memory_vault import get_memory_vault"` = ImportError (reproduced).
 - Referenced job_handlers.py:76,78 (+docstring 147). Prod registration orchestrator.py:3371 `_job_registry.register("extract_fact", handle_extract_fact)` injects NO \_vault_factory.
 - Runtime path: sync_turn enqueues handler_name="extract_fact" (no func) -> handle_extract_fact(\_vault_factory=None) -> build_job_context else-branch (job_handlers.py:74-80) -> ImportError -> caught -> ctx.vault=None -> returns "skipped:no_vault" (job_handlers.py:176-183), job COMPLETED, logs MISLEADING "vault not available (ChromaDB not configured?)".
 - Untested: tests/test_durable_fact_extraction.py ALWAYS injects \_vault_factory=lambda:vault, never exercises the None/prod path.

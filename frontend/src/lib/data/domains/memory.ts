@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Memory domain loader
+// Hellaco Web App — Memory domain loader
 //
 // Endpoints:
 //   GET  /memory              → GatewayMemory → memGroups, blocked, proposed

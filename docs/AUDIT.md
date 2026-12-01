@@ -1,4 +1,4 @@
-# AUDIT.md — Hachi Architecture Review Board
+# AUDIT.md — Hellaco Architecture Review Board
 
 > **The roadmap is the contract; this audit is the proof.** Living document — update at the
 > end of every session. North star: **trust first** (reliable + personal beats powerful + surprising).
@@ -48,7 +48,7 @@ was **orthogonal** to this backlog and closed none of it — the findings below 
 - ✅ **P0-4 RESOLVED — the Docker self-host path runs.** Added the missing `frontend/Dockerfile`
   (node build → nginx serve, proxying `/api`→gateway with prefix-strip + server-side bearer token +
   SSE-safe buffering, mirroring the dev Vite proxy); switched the backend's four `/root` bind mounts
-  to **named volumes** at `/home/hachi/...` that inherit the non-root user's ownership (Dockerfile
+  to **named volumes** at `/home/hellaco/...` that inherit the non-root user's ownership (Dockerfile
   pre-creates+chowns the XDG dirs). Replaced the string-only test with **10 structural guards** + a
   `docker-smoke` CI job (`compose config` + build **both** images). `docker compose config` validates
   locally; the live build is verified in CI (Docker Desktop's Linux engine went down mid-session).
@@ -57,13 +57,13 @@ was **orthogonal** to this backlog and closed none of it — the findings below 
   or in `config_dir/.env`, or under a different import order) was never seen → "Missing
   GOOGLE_CLIENT_ID" despite being configured (proven by reproduction). Fixed in three layers: lazy
   `_resolve_env()` (env → `cwd/.env` → `config_dir/.env`) in oauth; `register_google_tools` gate uses
-  the same resolver; and the CLI startup loader now also merges `config_dir/.env` (where `hachi setup`
+  the same resolver; and the CLI startup loader now also merges `config_dir/.env` (where `hellaco setup`
   writes) — fixing Google **and** all wizard-configured credentials. 9 tests.
 - ✅ **Connector hardening (completeness sweep).** Closed the two residual items a "what's left" check
   surfaced: (a) **in-turn idempotency for Google writes** — an opt-in guard in `GoogleHTTPClient.post`
   applied to `send_email`/`reply_thread`/`create_event`/`create_recurring_event` (Theme A now covers
   the connector send/create path, not just messaging + ingress); (b) **headless first-auth fail-fast**
-  — the gateway/serve server marks itself non-interactive so a first Google call raises "run `hachi
+  — the gateway/serve server marks itself non-interactive so a first Google call raises "run `hellaco
   auth google`" instead of hanging ~120 s on a browser. 8 tests.
 - Detail for all: `DECISIONS.md` → "Reassessment P0 sweep (2026-06-24)" + "Google Workspace config
   resolution" + "Connector hardening".
@@ -78,7 +78,7 @@ fix → **Connectors 68→72**. **All four P0s resolved.**
 (complexity classifier → `router.select` + user-turn failover); P1-3 daily-cap enforcement; P1-4
 web-Stop/disconnect → `loop.cancel`; P1-5 durable fact-extraction (func→handler_name); P1-6 async
 compaction summary applied back to history; P1-7 personalization substrate (UserProfileStore +
-append-only CorrectionLog + save tool); P1-8 MCP retry/breaker/reconnect; P1-9 `hachi backup`/`restore`
+append-only CorrectionLog + save tool); P1-8 MCP retry/breaker/reconnect; P1-9 `hellaco backup`/`restore`
 + Windows CI + removed the phantom GitHub connector; P1-1 single-tenant constraint documented (account_id
 plumbing deferred to the 12-month multi-tenant track). Score impact: **P3 Routing 62→76**, **P7
 Personalization 48→64**, **P1 Memory 68→74**, **P5 Loop 56→66**, **P2 Tools 74→80**, **Reliability
@@ -114,22 +114,22 @@ With `interaction_log` already capturing one row/turn, the consume side is now s
 strict-mypy-0; 23 tests. (E2) `core/eval/` — a PURE `build_failure_report()` (totals, failure-rate,
 errored-turn detection, top failing tools, per-model cost/down breakdown) + a regression-runner scaffold
 (`EvalCase` + structural assertions checked against a REAL `ExecutionLoop` trajectory — `run_case` never
-hardcodes pass) + `hachi eval report`/`run` CLI; 38 tests incl an anti-fake proof (an unsatisfiable
+hardcodes pass) + `hellaco eval report`/`run` CLI; 38 tests incl an anti-fake proof (an unsatisfiable
 assertion must yield `passed=False`). (E3) a `/review` web screen listing each turn's trajectory with
 thumbs-up/down + notes (real gateway round-trip; honesty guard so a failed fetch shows empty, never
-fixtures-as-real); typecheck + 82 vitest + production build + `check:api` green. Honest gaps (E1–E3, now CLOSED by E4–E5 below): `hachi eval run` reported "not wired"; the
+fixtures-as-real); typecheck + 82 vitest + production build + `check:api` green. Honest gaps (E1–E3, now CLOSED by E4–E5 below): `hellaco eval run` reported "not wired"; the
 weekly-failure-report automation + a curated regression corpus were the natural next increments. Score
 impact (E1–E3): **P4 Eval & Observability 50→62** (the eval half went from ~12 to a real, usable loop).
 **Overall ~84→~85.**
 
-**Eval flywheel completed (E4–E5, 2026-06-24):** (E4) `hachi eval run` is now REAL and CI-able — a
+**Eval flywheel completed (E4–E5, 2026-06-24):** (E4) `hellaco eval run` is now REAL and CI-able — a
 deterministic record/replay harness (`core/eval/replay.py`) drives the PRODUCTION `ExecutionLoop` via a
 `ScriptedLLMClient` (only the LLM transport is stubbed), runs a curated `DEFAULT_REPLAY_SUITE`, and exits
 non-zero on any failure; the anti-fake guarantee is preserved (`run_replay_suite`→`run_case`, proven by a
 test where an unsatisfiable assertion forces exit 1). (E5) weekly failure-report automation — a decoupled
 `core/eval/scheduled_report.py` writes timestamped `.md`+`.json` artifacts, surfaced by an opt-in resident
 daemon (`[eval_reports] enabled`, default OFF, mirrors the proven `_start_timeout_sweep` pattern; the
-load-bearing agent-turn scheduler is untouched) + a `hachi eval snapshot` manual/cron command + an
+load-bearing agent-turn scheduler is untouched) + a `hellaco eval snapshot` manual/cron command + an
 `eval.report.generated` event. 54 new tests; full `pytest` **3758 pass / 0 fail**. Verified live on the
 REAL store: `eval run` 5/5, `eval report` over 29 real turns, `eval snapshot` artifact written. The
 flywheel immediately surfaced one real finding — every logged turn showed **$0.00 cost / 0 tokens** (a
@@ -211,7 +211,7 @@ corrosive gap. Evidence: `messaging_tools.py:56-206`, `scheduler.py:551-571`,
 `fastapi_app.py:1239,1301-1304` (zero `Idempotency-Key`/`client_message_id` in `src/`).
 
 ### Theme B — The **"last-mile-unwired" pattern** (highest ROI)
-Hachi repeatedly builds the hard machinery and the seams, then never connects the final wire. This
+Hellaco repeatedly builds the hard machinery and the seams, then never connects the final wire. This
 is good news: many P0/P1 fixes are *connect two existing things*, not *build from scratch*.
 - `ModelRouter` + cross-provider failover — **built**, but the loop always calls `default_client()` (router bypassed for user turns). `router.py` ✅ / `orchestrator.py:2724-2730`.
 - Suspend/resume wake/recover/sweep subsystem — **built**, but no producer ever creates a `RunState(WAITING)`. `orchestrator.py:1682-1840` ✅ / no producer ⚫.
@@ -232,7 +232,7 @@ STATUS: ✅ RESOLVED 2026-06-24 (was ⚫ producer / ✅ consumer) — producer w
   last_suspend → AgentSession persists RunState(WAITING) + arms registry (5 tests on the durable side
   effect). Cold-start replay / precise resume_cursor remain deferred. See DECISIONS.md.
 EVIDENCE: loop.py:1002 catches SuspendWorkflow → `return f"[WORKFLOW SUSPENDED] {reason}"` (a string).
-  RunState( is constructed ONLY at store.py:188 (deserialize existing rows). Grep of all src/hachi:
+  RunState( is constructed ONLY at store.py:188 (deserialize existing rows). Grep of all src/hellaco:
   no RunState(status=WAITING) producer, no SuspendWorkflow catch in gateway/orchestrator/control_plane.
   workflow_tools.py:23-24 DOCSTRING asserts "the gateway layer persists RunState(WAITING) + arms the
   WaitConditionRegistry" — that wiring does not exist. The wake/recover/sweep subsystem
@@ -240,7 +240,7 @@ EVIDENCE: loop.py:1002 catches SuspendWorkflow → `return f"[WORKFLOW SUSPENDED
   empty. Tests (test_suspend_workflow.py) assert only the exception contract, never the durable side
   effect — so CI stays green over a dead feature. [VERIFIED by direct grep, 2026-06-23]
 ROOT CAUSE: unfinished seam — consumer half shipped (slices), producer half never wired.
-RISK: a documented capability silently does nothing; "Hachi keeps working after the chat ends" is
+RISK: a documented capability silently does nothing; "Hellaco keeps working after the chat ends" is
   half-true (scheduler works; suspend/wait does not).
 ACTION: implement — in AgentSession, detect suspend → store.upsert(RunState(status=WAITING, wait=...))
   → get_wait_registry().arm(run_id, wait). Add a test asserting the run row + arm, not just the exception.
@@ -290,17 +290,17 @@ PRIORITY: P0
 FINDING P0-4: Docker Compose does not run (the headline self-host path is broken)
 PILLAR: Deployment
 STATUS: ✅ RESOLVED 2026-06-24 (was 🔴) — added frontend/Dockerfile (nginx + /api proxy), switched
-  to writable named volumes at /home/hachi, 10 structural tests + a docker-smoke CI build job. Live
+  to writable named volumes at /home/hellaco, 10 structural tests + a docker-smoke CI build job. Live
   build verified in CI (local daemon was down). See DECISIONS.md.
 EVIDENCE: docker-compose.yml:21-24 builds ./frontend with dockerfile: Dockerfile, but
-  `find frontend -iname Dockerfile*` → ZERO. Backend runs USER hachi (uid 10001, Dockerfile:9,20)
-  while compose mounts volumes to /root/.config/hachi etc. (docker-compose.yml:15-18) — paths the
+  `find frontend -iname Dockerfile*` → ZERO. Backend runs USER hellaco (uid 10001, Dockerfile:9,20)
+  while compose mounts volumes to /root/.config/hellaco etc. (docker-compose.yml:15-18) — paths the
   non-root user cannot write. test_docker_assets.py:25-28 only asserts the string "8787" is present,
   so CI is falsely green. [VERIFIED by find, 2026-06-23]
 ROOT CAUSE: untested asset + string-only test.
 RISK: `docker compose up` fails on first invocation; the advertised "runs locally via Docker Compose"
   is false.
-ACTION: add frontend/Dockerfile (nginx-serve dist), fix volume targets to /home/hachi/..., add a real
+ACTION: add frontend/Dockerfile (nginx-serve dist), fix volume targets to /home/hellaco/..., add a real
   compose-build smoke job to CI.
 PRIORITY: P0
 ```
@@ -415,7 +415,7 @@ EVIDENCE: GitHub registered OAuth (connector_registry.py:327-340) with NO integr
   github tool (dead UI affordance). SessionStore.backup() (session_store.py:680) has zero callers/CLI;
   vault has no backup at all. CI test job runs ubuntu+macos only (ci.yml:17) — Windows (the dev platform)
   uncovered; 2 of today's failures are Windows cockpit tests.
-ACTION: implement or remove the GitHub connector; add `hachi backup`/`restore` (session + vault export);
+ACTION: implement or remove the GitHub connector; add `hellaco backup`/`restore` (session + vault export);
   add windows-latest to the CI matrix.
 PRIORITY: P1
 ```
@@ -430,7 +430,7 @@ PRIORITY: P1
 4. **Implicit learning stores raw PII** (memory.py:270-338) — redaction covers secrets, not names/emails/addresses; no PII-minimization/abstraction step; ChromaDB + sessions.db are plaintext on disk (no encryption-at-rest option). — *recall-side* secret/PII redaction ✅ already shipped (MED-009 `_redact_results` on `semantic_search`/`search_user_profile`); raw-PII-min on the *write* path + encryption-at-rest remain (design decision, flagged).
 5. **No behavioral tests for brain.og constraints** (test_prompt_composer.py is structural-only) — a careless edit to the hard-constraint `::warning` block passes CI; classic persona drift ships silently. — ✅ **DONE 2026-06-24** (P2-5).
 6. **EventBus is behaviorally shallow** — one reactive workflow (file.uploaded→extract); tool/memory/job lifecycle events are emitted but nothing reacts beyond read-model/telemetry fan-out. No trigger/rules engine.
-7. **No dead-letter / re-drive in the job queue** (queue.py:439-460,857) — exhausted-retry jobs go FAILED then are deleted by cleanup; durable background work (memory) can be permanently lost across a longer outage. — ✅ **DONE 2026-06-24** (P2-7): `JobStatus.DEAD_LETTER` + `redrive_dead_letter()` + `hachi jobs dead-letter/redrive` CLI; cleanup preserves dead-letters.
+7. **No dead-letter / re-drive in the job queue** (queue.py:439-460,857) — exhausted-retry jobs go FAILED then are deleted by cleanup; durable background work (memory) can be permanently lost across a longer outage. — ✅ **DONE 2026-06-24** (P2-7): `JobStatus.DEAD_LETTER` + `redrive_dead_letter()` + `hellaco jobs dead-letter/redrive` CLI; cleanup preserves dead-letters.
 8. **Sandbox is process-only** (sandbox.py, honestly labeled) — model-generated code runs at operator privilege; env-gated off by default. Needs a container/gVisor backend before default-on or untrusted code.
 9. **No unified knowledge graph** — memory_graph is over `.og` files only; connectors are isolated tools with no cross-source entity linking. (Seam exists: connector reads could emit facts into the vault `attachments` collection.)
 10. **Cold-start resume unimplemented** (resume.py:148-152) — a WAITING run survives restart at the state level but the wake fails if the in-memory session is gone (`HonestResumeError`). — ✅ **DONE 2026-06-24** (P2-10): rehydrates from the SQLite transcript via the existing `boot_agent(resume_session_id=…)` → `resume_from_session` path; `HonestResumeError` kept only when no runtime is attached (standalone CLI). Replay now has direct real-store coverage.
@@ -455,7 +455,7 @@ PRIORITY: P1
 
 ## 7. World-class gap analysis (honest, grounded)
 
-| Capability | Hachi today | vs reference | Gap |
+| Capability | Hellaco today | vs reference | Gap |
 |------------|-------------|--------------|-----|
 | Streaming UX | Token-coalesced, cursor-resume, FOUC-free | ChatGPT/Claude | **~1 generation** — mechanics near-parity; polish/scale |
 | Memory / personalization | ChromaDB + threshold + recency; substrate only | ChatGPT memory | **~2 generations** — no episodic graph, no profile product |
@@ -486,7 +486,7 @@ foundations.
 8. ~~**Durable memory writes** (P1-5) + **apply the structured summary back into history** (P1-6).~~ ✅ **DONE.**
 9. ~~**`UserProfileStore {get,set,correct,export}` + `CorrectionLog`** (P1-7).~~ ✅ **DONE** (backend substrate + save tool; personalization *onboarding wizard* + frontend deferred as feature work).
 10. ~~**MCP retry/breaker + reconnect** (P1-8).~~ ✅ **DONE** (full `{ok,code,message,retryable}` envelope across all tool types + tool allow-list deferred to P2).
-11. ~~**Cold-start resume** (rehydrate session from transcript)~~ ✅ **DONE 2026-06-24** (P2-10); ~~**`hachi backup`/`restore`** (P1-9)~~ ✅ **DONE.**
+11. ~~**Cold-start resume** (rehydrate session from transcript)~~ ✅ **DONE 2026-06-24** (P2-10); ~~**`hellaco backup`/`restore`** (P1-9)~~ ✅ **DONE.**
 
 ### 6 months — the eval loop + memory maturity + reactivity
 12. ~~**Trajectory/regression eval suite + thumbs UI + `/review` page**~~ ✅ **DONE 2026-06-24** (E1 read/rating API + E2 eval report/runner + E3 /review screen); the **weekly failure report** automation + a record/replay `eval run` corpus remain as the next increments.
@@ -543,7 +543,7 @@ Memory-depth + sandbox hardening (orchestrated Sonnet 4.6 subagents, Opus verifi
   `ContainerSandboxExecutor` runs scripts in an ephemeral container with `--network none --read-only
   --cap-drop ALL --security-opt no-new-privileges` non-root `--user`, memory/pids/cpus/tmpfs limits,
   script mounted read-only at `/work` (command built as a list, never `shell=True`). `create_sandbox_backend`
-  selects via `HACHI_SANDBOX_BACKEND` and **fails fast** (never silent-downgrades) when `container` is
+  selects via `HELLACO_SANDBOX_BACKEND` and **fails fast** (never silent-downgrades) when `container` is
   selected without Docker. `sandbox_audit_finding` makes the audit honest: container+Docker → finding
   cleared; container without Docker → **HIGH** `sandbox.container_unavailable`; process/default → the
   existing **medium** `sandbox.process_backend`. 37 new tests (mock subprocess; no live daemon — a
@@ -561,8 +561,8 @@ Full suite now **3867 passed / 21 skipped / 0 failed**, deterministic, ~8× fast
 leaked-key baseline crawl). Four independently root-caused layers:
 1. **Secret leak / nondeterminism** — import-time `.env` autoload pulled real keys into `os.environ`,
    flipping import-time skipif guards *and* making `test_cockpit_chat_live` issue billed LLM calls every
-   run. Gated behind `HACHI_DISABLE_DOTENV_AUTOLOAD` (prod default unchanged); conftest sets it.
-2. **`os.environ` leak** — tokoboros shim writes `HACHI_*` past monkeypatch's undo → diff-based
+   run. Gated behind `HELLACO_DISABLE_DOTENV_AUTOLOAD` (prod default unchanged); conftest sets it.
+2. **`os.environ` leak** — tokoboros shim writes `HELLACO_*` past monkeypatch's undo → diff-based
    `os.environ` restore fixture in conftest.
 3. **chromadb "poison"** — the real root cause `flake-wip` never cracked: `patch.dict(sys.modules, …)`
    drops modules *first-imported inside the block*; `_build_extractor_chain` lazily first-imports
@@ -572,6 +572,6 @@ leaked-key baseline crawl). Four independently root-caused layers:
    import (so it survives every snapshot) + fix the offending test to never restore a `MagicMock`.
 4. **"Cockpit flakiness"** — NOT a key issue (12/13 pass keyless); `POST /sessions` cold-boot exceeds
    GatewayClient's 15s timeout. Made the client timeout env-configurable
-   (`HACHI_GATEWAY_CLIENT_TIMEOUT`; prod stays 15s); conftest grants 90s. This fixes the S1 gate's
+   (`HELLACO_GATEWAY_CLIENT_TIMEOUT`; prod stays 15s); conftest grants 90s. This fixes the S1 gate's
    single `test_cockpit_gaps` failure noted above. `flake-wip`'s blanket `skipif` was wrong — it would
    have skipped 12 passing tests. Per-layer detail in `DECISIONS.md`.

@@ -10,7 +10,7 @@ Asserts that ``count_prompt_tokens`` is:
      tokenizer.
   4. Reports at least the 18 known core tools (OS + OG + memory + session + use_tools).
 
-No live API calls.  The HACHI_DISABLE_DOTENV_AUTOLOAD guard is set by the script
+No live API calls.  The HELLACO_DISABLE_DOTENV_AUTOLOAD guard is set by the script
 module on import, so conftest's existing guard is not double-applied.
 """
 
@@ -42,9 +42,9 @@ def registry():
 @pytest.fixture(scope="module")
 def brain_content() -> str:
     """brain.og text (empty string when the file is absent — unit tests still pass)."""
-    from hachi.core.paths import get_hachi_paths
+    from hellaco.core.paths import get_hellaco_paths
 
-    p = get_hachi_paths().brain_file
+    p = get_hellaco_paths().brain_file
     return p.read_text(encoding="utf-8") if p.exists() else ""
 
 

@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — OG explorer domain loader
+// Hellaco Web App — OG explorer domain loader
 // Endpoint: GET /og/graph → { nodes: GatewayOgNode[] } → OgNode[]
 // ============================================================
 

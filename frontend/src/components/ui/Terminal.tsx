@@ -109,7 +109,7 @@ export function Terminal({ lines = [], prompt, children, style, streaming = true
   };
 
   const promptLabelStyle: CSSProperties = {
-    color: streaming ? '#E25A44' : 'var(--hachi-muted)',
+    color: streaming ? '#E25A44' : 'var(--hellaco-muted)',
     fontWeight: 'var(--weight-medium)' as CSSProperties['fontWeight'],
     userSelect: 'none',
     flexShrink: 0,
@@ -177,9 +177,9 @@ export function Terminal({ lines = [], prompt, children, style, streaming = true
 
       {/* prompt bar */}
       <div style={promptBarStyle}>
-        <span style={promptLabelStyle}>hachi ▸</span>
+        <span style={promptLabelStyle}>hellaco ▸</span>
         {!streaming ? (
-          <span style={{ color: 'var(--hachi-muted)', fontSize: 'var(--type-mono-size)' }}>
+          <span style={{ color: 'var(--hellaco-muted)', fontSize: 'var(--type-mono-size)' }}>
             run ended
           </span>
         ) : (
@@ -189,13 +189,13 @@ export function Terminal({ lines = [], prompt, children, style, streaming = true
             )}
             {/* blinking caret — className enables the reduced-motion rule */}
             <span
-              className="hachi-caret"
+              className="hellaco-caret"
               style={{
                 display: 'inline-block',
                 width: '8px',
                 height: '14px',
                 background: '#E25A44',
-                animation: 'hachi-caret-blink 1s step-end infinite',
+                animation: 'hellaco-caret-blink 1s step-end infinite',
                 flexShrink: 0,
                 alignSelf: 'center',
               }}
@@ -206,12 +206,12 @@ export function Terminal({ lines = [], prompt, children, style, streaming = true
       </div>
 
       <style>{`
-        @keyframes hachi-caret-blink {
+        @keyframes hellaco-caret-blink {
           0%, 100% { opacity: 1; }
           50% { opacity: 0; }
         }
         @media (prefers-reduced-motion: reduce) {
-          [class*="hachi-caret"] { animation: none !important; }
+          [class*="hellaco-caret"] { animation: none !important; }
         }
       `}</style>
     </div>

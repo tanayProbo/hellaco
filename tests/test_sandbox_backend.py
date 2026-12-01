@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hachi.core.sandbox import (
+from hellaco.core.sandbox import (
     ContainerSandboxExecutor,
     SandboxBackend,
     SandboxExecutor,
@@ -32,9 +32,9 @@ class TestCreateSandboxBackend:
     """create_sandbox_backend() must return the right backend and fail-fast correctly."""
 
     def test_default_is_process_backend(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """With no HACHI_SANDBOX_BACKEND, factory returns a SandboxExecutor."""
-        monkeypatch.delenv("HACHI_SANDBOX_BACKEND", raising=False)
-        with patch("hachi.core.sandbox.shutil.which", return_value="/usr/bin/uv"):
+        """With no HELLACO_SANDBOX_BACKEND, factory returns a SandboxExecutor."""
+        monkeypatch.delenv("HELLACO_SANDBOX_BACKEND", raising=False)
+        with patch("hellaco.core.sandbox.shutil.which", return_value="/usr/bin/uv"):
             backend = create_sandbox_backend()
         assert isinstance(backend, SandboxExecutor)
         assert backend.name == "process"
@@ -43,8 +43,8 @@ class TestCreateSandboxBackend:
     def test_explicit_process_returns_sandbox_executor(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setenv("HACHI_SANDBOX_BACKEND", "process")
-        with patch("hachi.core.sandbox.shutil.which", return_value="/usr/bin/uv"):
+        monkeypatch.setenv("HELLACO_SANDBOX_BACKEND", "process")
+        with patch("hellaco.core.sandbox.shutil.which", return_value="/usr/bin/uv"):
             backend = create_sandbox_backend(backend="process")
         assert isinstance(backend, SandboxExecutor)
         assert backend.name == "process"
@@ -57,7 +57,7 @@ class TestCreateSandboxBackend:
         def fake_which(name: str) -> str | None:
             return "/usr/bin/docker" if name == "docker" else None
 
-        with patch("hachi.core.sandbox.shutil.which", side_effect=fake_which):
+        with patch("hellaco.core.sandbox.shutil.which", side_effect=fake_which):
             backend = create_sandbox_backend(backend="container", sandbox_root=str(tmp_path))
         assert isinstance(backend, ContainerSandboxExecutor)
         assert backend.name == "container"
@@ -67,7 +67,7 @@ class TestCreateSandboxBackend:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """factory MUST fail-fast; never silently fall back to process."""
-        with patch("hachi.core.sandbox.shutil.which", return_value=None):
+        with patch("hellaco.core.sandbox.shutil.which", return_value=None):
             with pytest.raises(OSError, match="[Dd]ocker"):
                 create_sandbox_backend(backend="container")
 
@@ -78,12 +78,12 @@ class TestCreateSandboxBackend:
     def test_env_var_selects_container(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        monkeypatch.setenv("HACHI_SANDBOX_BACKEND", "container")
+        monkeypatch.setenv("HELLACO_SANDBOX_BACKEND", "container")
 
         def fake_which(name: str) -> str | None:
             return "/usr/bin/docker" if name == "docker" else None
 
-        with patch("hachi.core.sandbox.shutil.which", side_effect=fake_which):
+        with patch("hellaco.core.sandbox.shutil.which", side_effect=fake_which):
             backend = create_sandbox_backend(sandbox_root=str(tmp_path))
         assert backend.name == "container"
 
@@ -102,7 +102,7 @@ class TestContainerSandboxExecutor:
         def fake_which(name: str) -> str | None:
             return "/usr/bin/docker" if name == "docker" else None
 
-        with patch("hachi.core.sandbox.shutil.which", side_effect=fake_which):
+        with patch("hellaco.core.sandbox.shutil.which", side_effect=fake_which):
             with patch.dict("os.environ", env_overrides, clear=False):
                 return ContainerSandboxExecutor(sandbox_root=str(tmp_path))
 
@@ -131,7 +131,7 @@ class TestContainerSandboxExecutor:
             result.returncode = 0
             return result
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             result = executor.execute("print('hi')")
 
         assert result.success is True
@@ -173,7 +173,7 @@ class TestContainerSandboxExecutor:
             result.returncode = 0
             return result
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             result = executor.execute("print('output here')")
 
         assert result.stdout == "output here"
@@ -190,7 +190,7 @@ class TestContainerSandboxExecutor:
             result.returncode = 1
             return result
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             result = executor.execute("raise ValueError('x')")
 
         assert result.exit_code == 1
@@ -206,7 +206,7 @@ class TestContainerSandboxExecutor:
                 return MagicMock()
             raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             result = executor.execute("while True: pass", timeout=1)
 
         assert result.exit_code == 124
@@ -217,7 +217,7 @@ class TestContainerSandboxExecutor:
 
     def test_deps_with_network_none_fails_without_docker_run(self, tmp_path: Path) -> None:
         """With deps + network=none the executor must fail before calling docker run."""
-        executor = self._make_executor(tmp_path, HACHI_SANDBOX_NETWORK="none")
+        executor = self._make_executor(tmp_path, HELLACO_SANDBOX_NETWORK="none")
 
         docker_run_called: list[bool] = []
 
@@ -226,12 +226,12 @@ class TestContainerSandboxExecutor:
                 docker_run_called.append(True)
             return MagicMock()
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             result = executor.execute("import pandas", dependencies=["pandas"])
 
         assert result.success is False
         assert result.exit_code == -1
-        assert "HACHI_SANDBOX_NETWORK" in result.stderr or "network" in result.stderr.lower()
+        assert "HELLACO_SANDBOX_NETWORK" in result.stderr or "network" in result.stderr.lower()
         # docker run must NOT have been called
         assert not docker_run_called
 
@@ -250,14 +250,14 @@ class TestContainerSandboxExecutor:
             result.returncode = 0
             return result
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             result = executor.execute("print(42)")
 
         assert result.success is True
         assert docker_run_called
 
     def test_custom_image_via_env(self, tmp_path: Path) -> None:
-        executor = self._make_executor(tmp_path, HACHI_SANDBOX_IMAGE="my-org/python:custom")
+        executor = self._make_executor(tmp_path, HELLACO_SANDBOX_IMAGE="my-org/python:custom")
 
         captured: list[list[str]] = []
 
@@ -269,13 +269,13 @@ class TestContainerSandboxExecutor:
             result.returncode = 0
             return result
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             executor.execute("pass")
 
         assert "my-org/python:custom" in captured[0]
 
     def test_resolve_docker_raises_when_absent(self) -> None:
-        with patch("hachi.core.sandbox.shutil.which", return_value=None):
+        with patch("hellaco.core.sandbox.shutil.which", return_value=None):
             executor = ContainerSandboxExecutor.__new__(ContainerSandboxExecutor)
             with pytest.raises(OSError, match="docker"):
                 ContainerSandboxExecutor._resolve_docker(executor)
@@ -338,7 +338,7 @@ class TestSandboxAuditFinding:
         assert severity == "high"
         assert finding_id == "sandbox.container_unavailable"
         assert "docker" in message.lower() or "Docker" in message
-        assert "HACHI_SANDBOX_BACKEND" in message
+        assert "HELLACO_SANDBOX_BACKEND" in message
 
     def test_process_backend_returns_medium(self) -> None:
         finding = sandbox_audit_finding("process", docker_available=False)
@@ -392,11 +392,11 @@ class TestSandboxAuditFinding:
 
 class TestContainerBackendAvailable:
     def test_returns_true_when_docker_on_path(self) -> None:
-        with patch("hachi.core.sandbox.shutil.which", return_value="/usr/bin/docker"):
+        with patch("hellaco.core.sandbox.shutil.which", return_value="/usr/bin/docker"):
             assert container_backend_available() is True
 
     def test_returns_false_when_docker_absent(self) -> None:
-        with patch("hachi.core.sandbox.shutil.which", return_value=None):
+        with patch("hellaco.core.sandbox.shutil.which", return_value=None):
             assert container_backend_available() is False
 
 
@@ -409,12 +409,12 @@ class TestSandboxExecutorValidateDepsMethod:
     """_validate_dependencies on SandboxExecutor must still work (test_phase7 calls it)."""
 
     def test_method_accepts_valid_deps(self, tmp_path: Path) -> None:
-        with patch("hachi.core.sandbox.shutil.which", return_value="/usr/bin/uv"):
+        with patch("hellaco.core.sandbox.shutil.which", return_value="/usr/bin/uv"):
             executor = SandboxExecutor(sandbox_root=str(tmp_path))
         executor._validate_dependencies(["requests", "pandas"])  # should not raise
 
     def test_method_rejects_invalid_deps(self, tmp_path: Path) -> None:
-        with patch("hachi.core.sandbox.shutil.which", return_value="/usr/bin/uv"):
+        with patch("hellaco.core.sandbox.shutil.which", return_value="/usr/bin/uv"):
             executor = SandboxExecutor(sandbox_root=str(tmp_path))
         with pytest.raises(ValueError, match="Invalid dependency name"):
             executor._validate_dependencies(["bad;dep"])

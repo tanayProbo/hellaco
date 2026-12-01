@@ -1,8 +1,8 @@
-# settings.example.toml — Hachi configuration reference
+# settings.example.toml — Hellaco configuration reference
 #
-# Copy to ~/.config/hachi/settings.toml (Linux/macOS) or
-#   %APPDATA%\hachi\settings.toml (Windows) for global settings, OR
-#   <project>/.hachi/settings.toml for project-local overrides.
+# Copy to ~/.config/hellaco/settings.toml (Linux/macOS) or
+#   %APPDATA%\hellaco\settings.toml (Windows) for global settings, OR
+#   <project>/.hellaco/settings.toml for project-local overrides.
 #
 # NEVER commit the real settings.toml — it may contain API keys and is
 # listed in .gitignore. Commit this example file instead.
@@ -74,7 +74,7 @@ model = "claude-haiku-4-5"
 [agent]
 # type: str, default: ""
 # effect: display name shown in the TUI header and web UI.
-name = "Hachi"
+name = "Hellaco"
 
 # type: str, default: ""
 # effect: system-prompt persona prefix injected on every session.
@@ -172,11 +172,11 @@ core_memory_max_entries = 1000
 # [voice] — speech-to-text and text-to-speech
 # ---------------------------------------------------------------------------
 [voice]
-# type: str | null, default: null (falls back to HACHI_STT_MODEL env var)
+# type: str | null, default: null (falls back to HELLACO_STT_MODEL env var)
 # effect: Whisper-compatible model name for speech-to-text.
 stt_model = "whisper-1"
 
-# type: str | null, default: null (falls back to HACHI_STT_BASE_URL env var)
+# type: str | null, default: null (falls back to HELLACO_STT_BASE_URL env var)
 # effect: base URL for the STT endpoint.
 stt_base_url = null
 

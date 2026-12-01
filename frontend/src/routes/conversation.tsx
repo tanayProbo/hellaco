@@ -11,7 +11,7 @@ import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { createFileRoute, useSearch, useNavigate } from '@tanstack/react-router'
 import { useStore } from '../lib/store/store'
 import { Icon } from '../components/icons/Icon'
-import { HachiMark } from '../components/brand/HachiMark'
+import { HellacoMark } from '../components/brand/HellacoMark'
 import { LeashPrompt } from '../components/brand/LeashPrompt'
 import type { Integration } from '../lib/data/types'
 // Side-effect import: registers the "chat" loader with bootstrapLiveData()
@@ -120,7 +120,7 @@ function Conversation() {
   // re-renders during a turn; all prior messages stay stable. The streaming text
   // itself is chunked (StreamingText) so its own re-render cost is bounded.
   const lastMsg = messages.length > 0 ? messages[messages.length - 1] : null
-  const isStreamingLast = streaming && lastMsg?.role === 'hachi'
+  const isStreamingLast = streaming && lastMsg?.role === 'hellaco'
 
   // M11: streaming chat was silent to screen readers — no aria-live region existed
   // at all. Announce the reply once it finishes streaming (not on every token flush,
@@ -128,7 +128,7 @@ function Conversation() {
   const [srAnnouncement, setSrAnnouncement] = useState('')
   useEffect(() => {
     if (streaming) return
-    if (lastMsg && lastMsg.role === 'hachi' && lastMsg.text.trim() && lastMsg.text !== srAnnouncement) {
+    if (lastMsg && lastMsg.role === 'hellaco' && lastMsg.text.trim() && lastMsg.text !== srAnnouncement) {
       setSrAnnouncement(lastMsg.text)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,7 +149,7 @@ function Conversation() {
   useEffect(() => {
     if (!continuousOpen) return
     if (streaming) return  // still in-flight; wait for it to finish
-    const last = [...messages].reverse().find((m) => m.role === 'hachi' && m.text.trim())
+    const last = [...messages].reverse().find((m) => m.role === 'hellaco' && m.text.trim())
     if (last && last.text !== lastAssistantText) {
       setLastAssistantText(last.text)
     }
@@ -248,11 +248,11 @@ function Conversation() {
   const chatEmpty = messages.length === 0
 
   // Computed state text for header (prototype logic line 2187).
-  // HACHI-002: derive `working` from `streaming` alone — the old empty-bubble
-  // clause ( m.text === '' ) pinned "Hachi is working" forever when a POST
+  // HELLACO-002: derive `working` from `streaming` alone — the old empty-bubble
+  // clause ( m.text === '' ) pinned "Hellaco is working" forever when a POST
   // failed and left an empty, non-streaming assistant bubble.
   const working = streaming
-  const chatState = working ? 'Hachi is working' : 'Hachi is on watch'
+  const chatState = working ? 'Hellaco is working' : 'Hellaco is on watch'
 
   // LOW-020: active session title — only use a session explicitly marked active.
   // Falling back to sessions[0] would show the previous session's title on a fresh
@@ -309,7 +309,7 @@ function Conversation() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* ---- header ---- */}
       <div
-        className="hachi-conv-header"
+        className="hellaco-conv-header"
         style={{
           position: 'relative',
           display: 'flex',
@@ -317,14 +317,14 @@ function Conversation() {
           padding: '0 32px',
           height: 68,
           flexShrink: 0,
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
         }}
       >
         {/* M8 MED-020: session title — clickable to open session picker */}
         <div style={{ position: 'relative' }}>
           <button
             type="button"
-            className="hachi-session-title-btn"
+            className="hellaco-session-title-btn"
             aria-haspopup="menu"
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen((v) => !v)}
@@ -345,7 +345,7 @@ function Conversation() {
               fontSize: 16,
               fontWeight: 500,
               fontFamily: 'var(--font-display)',
-              color: 'var(--hachi-ink)',
+              color: 'var(--hellaco-ink)',
             }}
           >
             <span
@@ -380,7 +380,7 @@ function Conversation() {
             left: '50%',
             transform: 'translateX(-50%)',
             fontSize: 13,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             pointerEvents: 'none',
           }}
         >
@@ -390,7 +390,7 @@ function Conversation() {
 
       {/* Announces the completed reply to screen readers — streaming updates the
           visible transcript on every chunk, but this only updates once per turn. */}
-      <div className="hachi-sr-only" aria-live="polite" role="status">
+      <div className="hellaco-sr-only" aria-live="polite" role="status">
         {srAnnouncement}
       </div>
 
@@ -399,14 +399,14 @@ function Conversation() {
         <div
           role="status"
           style={{
-            background: 'var(--hachi-cream)',
-            borderBottom: '0.5px solid var(--hachi-line)',
+            background: 'var(--hellaco-cream)',
+            borderBottom: '0.5px solid var(--hellaco-line)',
             padding: '10px 32px',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
             fontSize: 13,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             flexShrink: 0,
           }}
         >
@@ -414,15 +414,15 @@ function Conversation() {
           Viewing a past conversation — read-only
           <button
             type="button"
-            className="hachi-ghost-icon-btn-bg"
+            className="hellaco-ghost-icon-btn-bg"
             onClick={() => navigate({ to: '/conversation' })}
             style={{
               marginLeft: 'auto',
               padding: '4px 10px',
               borderRadius: 8,
-              border: '0.5px solid var(--hachi-line)',
+              border: '0.5px solid var(--hellaco-line)',
               font: '500 12px var(--font-body)',
-              color: 'var(--hachi-brand)',
+              color: 'var(--hellaco-brand)',
               cursor: 'pointer',
             }}
           >
@@ -439,11 +439,11 @@ function Conversation() {
       <div
         ref={scrollRef}
         onScroll={handleTranscriptScroll}
-        className="hachi-scroll"
+        className="hellaco-scroll"
         style={{ height: '100%', overflow: 'auto', padding: '28px 0' }}
       >
         <div
-          className="hachi-transcript-inner"
+          className="hellaco-transcript-inner"
           style={{
             maxWidth: 760,
             margin: '0 auto',
@@ -462,7 +462,7 @@ function Conversation() {
                 padding: '48px 0',
               }}
             >
-              <HachiMark size={56} />
+              <HellacoMark size={56} />
               <div>
                 <div
                   style={{
@@ -472,10 +472,10 @@ function Conversation() {
                     marginBottom: 6,
                   }}
                 >
-                  Hachi is on watch
+                  Hellaco is on watch
                 </div>
-                <div style={{ fontSize: 15, color: 'var(--hachi-muted)' }}>
-                  What would you like to do? Hachi works on your machine and asks before anything
+                <div style={{ fontSize: 15, color: 'var(--hellaco-muted)' }}>
+                  What would you like to do? Hellaco works on your machine and asks before anything
                   risky.
                 </div>
               </div>
@@ -530,7 +530,7 @@ function Conversation() {
           {/* ---- in-context leash prompt ---- */}
           {inContext && (
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-              {/* spacer aligns with Hachi avatar column */}
+              {/* spacer aligns with Hellaco avatar column */}
               <div style={{ width: 34, flexShrink: 0 }} />
               <LeashPrompt
                 request={inContext.request}

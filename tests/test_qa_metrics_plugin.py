@@ -224,6 +224,6 @@ def test_pytest_configure_is_noop_without_explicit_opt_in(monkeypatch):
             ),
         ),
     )
-    monkeypatch.delenv("HACHI_QA_METRICS", raising=False)
+    monkeypatch.delenv("HELLACO_QA_METRICS", raising=False)
     plugin_module.pytest_configure(config)
     assert plugin_module._COLLECTOR is None

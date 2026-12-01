@@ -9,7 +9,7 @@
 | **Blocks** | [T-13](T-13-feature-liveness-smoke.md) |
 | **Effort** | ~4 hours |
 | **Difficulty** | Medium (needs a judgement call on the fingerprint — read §5.2) |
-| **Files you will touch** | `src/hachi/gateway/shared_services.py`, `src/hachi/gateway/orchestrator.py`, `tests/test_memory_settings_reach_vault.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/gateway/shared_services.py`, `src/hellaco/gateway/orchestrator.py`, `tests/test_memory_settings_reach_vault.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -50,7 +50,7 @@ fixing.
 
 ### 3.1 The settings that are silently ignored
 
-`src/hachi/core/settings.py:80-107` — `MemorySettings`:
+`src/hellaco/core/settings.py:80-107` — `MemorySettings`:
 
 ```python
     recall_distance_max: float | None = 0.85          # :94
@@ -64,7 +64,7 @@ happens.
 
 ### 3.2 The branch the review points at — and the lying comment
 
-`src/hachi/gateway/orchestrator.py:3020-3040`:
+`src/hellaco/gateway/orchestrator.py:3020-3040`:
 
 ```python
     # P4-02: reuse shared vault when already initialised (avoids opening a new Chroma
@@ -79,13 +79,13 @@ happens.
         # retrieval behaviour. Non-Chroma backends keep the plain initialize() signature.
         if isinstance(_provider, ChromaMemoryProvider):
             _provider.initialize(
-                brain_dir=str(get_hachi_paths().data_dir),
+                brain_dir=str(get_hellaco_paths().data_dir),
                 recall_distance_max=_memory_settings.recall_distance_max,
                 core_memory_max_entries=_memory_settings.core_memory_max_entries,
                 decay_half_life_days=_memory_settings.decay_half_life_days,
             )
         else:
-            _provider.initialize(brain_dir=str(get_hachi_paths().data_dir))
+            _provider.initialize(brain_dir=str(get_hellaco_paths().data_dir))
         vault = _provider.vault if isinstance(_provider, ChromaMemoryProvider) else None
     memory.set_vault(vault)
 ```
@@ -95,16 +95,16 @@ behaviour"* — is false and must be corrected with the fix.
 
 ### 3.3 Why the `else` is unreachable on the Chroma path
 
-`src/hachi/gateway/orchestrator.py:2790-2792`, ~230 lines **earlier** in the same
+`src/hellaco/gateway/orchestrator.py:2790-2792`, ~230 lines **earlier** in the same
 function:
 
 ```python
-    from hachi.gateway.shared_services import ProcessSharedServices
+    from hellaco.gateway.shared_services import ProcessSharedServices
 
-    _shared = ProcessSharedServices.get_or_create(config, str(get_hachi_paths().data_dir))
+    _shared = ProcessSharedServices.get_or_create(config, str(get_hellaco_paths().data_dir))
 ```
 
-`get_or_create` → `_init` **always** builds the vault. `src/hachi/gateway/shared_services.py:296-307`:
+`get_or_create` → `_init` **always** builds the vault. `src/hellaco/gateway/shared_services.py:296-307`:
 
 ```python
         # --- MemoryVault (shared Chroma client) ---
@@ -145,7 +145,7 @@ runs — and `isinstance(_provider, ChromaMemoryProvider)` is `False`, so contro
 `orchestrator.py:3038`:
 
 ```python
-            _provider.initialize(brain_dir=str(get_hachi_paths().data_dir))
+            _provider.initialize(brain_dir=str(get_hellaco_paths().data_dir))
 ```
 
 Settings dropped again. **Neither branch ever delivers them.**
@@ -156,7 +156,7 @@ recall/decay machinery — but it means the `else` is not the fix site.)
 
 ### 3.5 The only signature that accepts the settings
 
-`src/hachi/core/memory_provider.py:113-144` — only `ChromaMemoryProvider.initialize`
+`src/hellaco/core/memory_provider.py:113-144` — only `ChromaMemoryProvider.initialize`
 takes them:
 
 ```python
@@ -170,7 +170,7 @@ takes them:
     ) -> None:
         ...
         if self._vault is None:
-            from hachi.core.memory_vault import MemoryVault
+            from hellaco.core.memory_vault import MemoryVault
 
             _kwargs: dict[str, Any] = {"brain_dir": brain_dir}
             if recall_distance_max is not None:
@@ -185,7 +185,7 @@ mypy-strict and the non-Chroma providers both break.
 
 ### 3.6 Second trap — the fingerprint does not include these settings
 
-`src/hachi/gateway/shared_services.py:52-63`:
+`src/hellaco/gateway/shared_services.py:52-63`:
 
 ```python
 def _config_fingerprint(config: dict[str, Any], brain_dir: str) -> str:
@@ -222,8 +222,8 @@ You can make it visible in a scratch REPL (do **not** commit this):
 
 ```bash
 uv run python -c "
-from hachi.core.memory_provider import ChromaMemoryProvider, resolve_provider
-from hachi.core.settings import MemorySettings
+from hellaco.core.memory_provider import ChromaMemoryProvider, resolve_provider
+from hellaco.core.settings import MemorySettings
 s = MemorySettings.model_validate({'decay_half_life_days': 30.0, 'recall_distance_max': 0.5})
 p = resolve_provider(s)
 p.initialize(brain_dir='<a tmp dir>')          # exactly what shared_services.py:301 does
@@ -237,7 +237,7 @@ print('distance  ->', getattr(p.vault, 'recall_distance_max', '<attr missing>'))
 **You should see after the fix:** the configured values — because
 `shared_services._init` will have passed them.
 
-**The stored names are private** — `src/hachi/core/memory_vault.py:500-507`:
+**The stored names are private** — `src/hellaco/core/memory_vault.py:500-507`:
 
 ```python
         self._recall_distance_max: float | None = recall_distance_max
@@ -257,7 +257,7 @@ uses `getattr(..., default)` purely as a *diagnostic*; see
 
 ### 5.1 Thread the settings through `_init` (the actual fix)
 
-`src/hachi/gateway/shared_services.py:296-307` becomes:
+`src/hellaco/gateway/shared_services.py:296-307` becomes:
 
 ```python
         # --- MemoryVault (shared Chroma client) ---
@@ -398,7 +398,7 @@ from pathlib import Path
 
 import pytest
 
-from hachi.gateway.shared_services import ProcessSharedServices, _config_fingerprint
+from hellaco.gateway.shared_services import ProcessSharedServices, _config_fingerprint
 
 
 @pytest.fixture(autouse=True)
@@ -526,7 +526,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
   `get_or_create(..., force_reinit=True)` explicitly.
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
-- **BB-5:** `paths.workspace_dir` does not exist — use `get_hachi_paths().skills_dir` /
+- **BB-5:** `paths.workspace_dir` does not exist — use `get_hellaco_paths().skills_dir` /
   `.data_dir`.
 - `tests/conftest.py:75-90` autouse-clears `_INSTANCES` **before every test** and
   `shutdown_all()`s at session end. If your test leaks an open `PersistentClient`, later

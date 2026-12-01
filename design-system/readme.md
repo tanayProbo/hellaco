@@ -1,9 +1,9 @@
-# Hachi Design System
+# Hellaco Design System
 
-> **hachi** — a local-first personal AI agent you can actually trust. *You hold the leash.*
-> Part of the **Open Gigantic** family. Endorse as **"Hachi by Open Gigantic."**
+> **hellaco** — a local-first personal AI agent you can actually trust. *You hold the leash.*
+> Part of the **Open Gigantic** family. Endorse as **"Hellaco by Open Gigantic."**
 
-This is the source of truth for Hachi's brand and product design: tokens, fonts, assets, reusable
+This is the source of truth for Hellaco's brand and product design: tokens, fonts, assets, reusable
 components, and full-screen UI kits for the three surfaces (TUI, web app, CLI). An automated compiler
 reads this folder and ships `styles.css` + a component bundle to consuming projects.
 
@@ -11,13 +11,13 @@ reads this folder and ships `styles.css` + a component bundle to consuming proje
 
 ## 1 · Company & product context
 
-Hachi runs long, autonomous tasks **on your own machine** — but only ever within the permissions and
+Hellaco runs long, autonomous tasks **on your own machine** — but only ever within the permissions and
 budget you set. The promise is **trust through control**: it acts on its own, never beyond what you
-allowed. Named after the famously loyal Akita, Hachi is the quietly capable companion that does the
+allowed. Named after the famously loyal Akita, Hellaco is the quietly capable companion that does the
 work and waits at the door.
 
 **Surfaces (priority order):**
-1. **TUI** — a Textual terminal UI. Dark, mono, the red `hachi ▸` prompt.
+1. **TUI** — a Textual terminal UI. Dark, mono, the red `hellaco ▸` prompt.
 2. **Web app** — React (TanStack Start). Warm cream canvas, run cards, the leash prompt.
 3. **CLI** — scriptable command-line entry point.
 
@@ -28,18 +28,18 @@ Prioritise **TUI + web component parity**.
 |---|---|
 | Permissions | **the leash** — *you hold it* |
 | Background / long-running | **on watch** |
-| A finished task | **Hachi is resting** |
+| A finished task | **Hellaco is resting** |
 | Sub-agents | **the pack** |
 | Skill marketplace | **the kennel** |
 
 Status words, always lowercase: **working · on watch · done · blocked**.
 
 ### Sources given
-- `uploads/hachi-token.css` — the canonical token seed (brand, ink, surfaces, states, radius, motion).
+- `uploads/hellaco-token.css` — the canonical token seed (brand, ink, surfaces, states, radius, motion).
   Expanded into `tokens/` here.
-- `uploads/hachi.svg` — the primary mark (geometric two-tone Shiba/Akita head). Copied to
-  `assets/hachi-mark.svg`; variants derived in `assets/`.
-- `uploads/hachi logo.png` — the logo-system reference board. Copied to `assets/hachi-logo-system.png`.
+- `uploads/hellaco.svg` — the primary mark (geometric two-tone Shiba/Akita head). Copied to
+  `assets/hellaco-mark.svg`; variants derived in `assets/`.
+- `uploads/hellaco logo.png` — the logo-system reference board. Copied to `assets/hellaco-logo-system.png`.
 - No codebase or Figma was provided — components and UI kits here are built to the written brand spec.
 
 ---
@@ -47,12 +47,12 @@ Status words, always lowercase: **working · on watch · done · blocked**.
 ## 2 · Content fundamentals (voice & tone)
 
 **Calm, loyal, plainspoken, quietly confident.** Never hype, never alarming, respects developers.
-Hachi is a good dog: capable, patient, never needy.
+Hellaco is a good dog: capable, patient, never needy.
 
 - **Casing:** sentence case *everywhere*. Never ALL CAPS — not in buttons, labels, or headings.
-  The wordmark is always lowercase **hachi**.
-- **Person:** address the user as **you** ("you hold the leash", "Hachi wants to run a command").
-  Hachi refers to itself in the third person by name ("Hachi is resting", "Hachi is on watch") —
+  The wordmark is always lowercase **hellaco**.
+- **Person:** address the user as **you** ("you hold the leash", "Hellaco wants to run a command").
+  Hellaco refers to itself in the third person by name ("Hellaco is resting", "Hellaco is on watch") —
   this keeps it a companion, not a chatbot saying "I".
 - **Emoji:** **no.** The mascot and the ∞/8 motif carry the warmth. No emoji in product or marketing.
 - **Length:** short. One plain-language line beats a paragraph. Explain *why* in one clause.
@@ -60,10 +60,10 @@ Hachi is a good dog: capable, patient, never needy.
   calm question, not an error. Reserve red-as-danger strictly for genuinely destructive actions.
 
 **Voice examples (use these as the reference register):**
-- Permission: *"Hachi wants to run a command"* → *"why: install the dependencies for your build"*
+- Permission: *"Hellaco wants to run a command"* → *"why: install the dependencies for your build"*
 - Caption under the leash prompt: *"you hold the leash"*
-- Done toast: *"Task complete — Hachi is resting"*
-- Idle: *"Hachi is on watch"* · Working: *"Hachi is working"* · Blocked: *"Hachi is blocked — needs you"*
+- Done toast: *"Task complete — Hellaco is resting"*
+- Idle: *"Hellaco is on watch"* · Working: *"Hellaco is working"* · Blocked: *"Hellaco is blocked — needs you"*
 - Budget, always visible: *"spent $0.02 of $1.00"*
 
 **Don't:** "🚀 Supercharge your workflow!", "ERROR: permission denied", "I'll get right on that!",
@@ -109,7 +109,7 @@ text or large fills.
   content. **Hover:** darken the fill (brand → `#C23E2C`) or tint the bg; don't lighten. **Press:**
   settle/darken, no large scale jumps.
 - **The loyal loop** — the loading spinner is an **infinity / figure-8 in Torii red** (8 = ∞ = always
-  on; "hachi" means eight). `assets/hachi-loop.svg`.
+  on; "hellaco" means eight). `assets/hellaco-loop.svg`.
 
 ### Layout
 - Warm canvas, comfortable whitespace, hairline-bordered cards. **Cost and permissions are always
@@ -120,16 +120,16 @@ text or large fills.
 
 ## 4 · Iconography
 
-- **No bundled icon font shipped with the brand spec.** Hachi uses **Lucide** (https://lucide.dev) as
+- **No bundled icon font shipped with the brand spec.** Hellaco uses **Lucide** (https://lucide.dev) as
   its product icon set — a clean, consistent 1.5–2px stroke line set that matches the calm, flat,
   rounded feel. Linked from CDN in components/kits (`lucide@latest`). **This is a substitution choice**
-  flagged for the user: if Hachi has its own icon set, drop it into `assets/icons/` and update here.
+  flagged for the user: if Hellaco has its own icon set, drop it into `assets/icons/` and update here.
 - **Stroke, not fill.** Icons are line icons at ~1.75px stroke, `currentColor`, sized 16–20px in UI.
   They inherit ink or muted; **icons are never Torii red** unless they're the brand mark itself.
-- **The mascot is the one illustration.** `assets/hachi-mark.svg` (two-tone), `hachi-app-icon.svg`
-  (cream face on red square), `hachi-mark-knockout.svg` (one-colour, `currentColor`, holds at 16px).
+- **The mascot is the one illustration.** `assets/hellaco-mark.svg` (two-tone), `hellaco-app-icon.svg`
+  (cream face on red square), `hellaco-mark-knockout.svg` (one-colour, `currentColor`, holds at 16px).
   **Never recolour the dog per screen.**
-- **The ∞/8 (`hachi-loop.svg`)** is the secondary motif — loading, "always on", connective moments.
+- **The ∞/8 (`hellaco-loop.svg`)** is the secondary motif — loading, "always on", connective moments.
 - **No emoji as icons. No unicode-glyph icons** except the functional `▸` in the terminal prompt and
   arrows/check where typographically appropriate.
 
@@ -142,15 +142,15 @@ text or large fills.
 - `tokens/colors.css` · `typography.css` · `spacing.css` · `motion.css` · `fonts.css` · `base.css`
 
 **Assets** (`assets/`)
-- `hachi-mark.svg` · `hachi-app-icon.svg` · `hachi-mark-knockout.svg` · `hachi-loop.svg`
-- `hachi-logo-system.png` (reference board)
+- `hellaco-mark.svg` · `hellaco-app-icon.svg` · `hellaco-mark-knockout.svg` · `hellaco-loop.svg`
+- `hellaco-logo-system.png` (reference board)
 
 **Specimen cards** (`guidelines/`) — populate the Design System tab (Type, Colors, Spacing, Brand).
 
-**Components** (`components/`) — namespace `window.HachiDesignSystem_46e488`. Each has a `.prompt.md`.
+**Components** (`components/`) — namespace `window.HellacoDesignSystem_46e488`. Each has a `.prompt.md`.
 - `core/` — `Button`, `StatusPill`, `Input`, `Switch`, `Badge`, `Card`
 - `feedback/` — `Toast`, `LoyalLoop`
-- `hachi/` — `HachiMark`, **`LeashPrompt`** (signature), `RunCard`, `Terminal`
+- `hellaco/` — `HellacoMark`, **`LeashPrompt`** (signature), `RunCard`, `Terminal`
 
 **UI kits** (`ui_kits/`) — full-screen recreations per surface.
 - `webapp/` — React / TanStack Start runs workspace (sidebar, run cards, interactive leash prompt → toast). Composes the bundle primitives.
@@ -166,11 +166,11 @@ text or large fills.
   this is not a substitution — but no `@font-face`/binary lives in the repo, so the compiler reports 0
   fonts. If you want self-hosted webfonts, upload the `.woff2` files and I'll write real `@font-face`
   rules. Inter + JetBrains Mono come from Google Fonts.
-- **Icons use Lucide** (real path data, inline at stroke 1.75). No Hachi-specific icon set was provided
+- **Icons use Lucide** (real path data, inline at stroke 1.75). No Hellaco-specific icon set was provided
   — if one exists, drop it into `assets/` and I'll swap the kit's `Icon` helper.
-- **Mascot variants** (`hachi-app-icon.svg`, `hachi-mark-knockout.svg`, `hachi-loop.svg`) were derived
-  from the supplied `hachi.svg` geometry to match the reference board, not delivered as files.
+- **Mascot variants** (`hellaco-app-icon.svg`, `hellaco-mark-knockout.svg`, `hellaco-loop.svg`) were derived
+  from the supplied `hellaco.svg` geometry to match the reference board, not delivered as files.
 - The `webapp` kit renders only once the compiler has built `_ds_bundle.js` (it composes bundled
   primitives); the `tui` and `cli` kits are self-contained.
 
-*Tokens namespace for `@dsCard` HTML: `window.HachiDesignSystem_46e488`.*
+*Tokens namespace for `@dsCard` HTML: `window.HellacoDesignSystem_46e488`.*

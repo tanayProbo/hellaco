@@ -58,7 +58,7 @@ function Settings() {
 
   const header = (
     <div
-      className="hachi-settings-header"
+      className="hellaco-settings-header"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -66,7 +66,7 @@ function Settings() {
         padding: '0 32px',
         height: 68,
         flexShrink: 0,
-        borderBottom: '0.5px solid var(--hachi-line)',
+        borderBottom: '0.5px solid var(--hellaco-line)',
       }}
     >
       <h1
@@ -87,11 +87,11 @@ function Settings() {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         {header}
-        <div className="hachi-scroll" style={{ flex: 1, overflow: 'auto' }}>
+        <div className="hellaco-scroll" style={{ flex: 1, overflow: 'auto' }}>
           <div style={{ position: 'sticky', top: 0, zIndex: 2 }}>
             <SettingsNav active={section} onSelect={selectSection} orientation="horizontal" />
           </div>
-          <div className="hachi-settings-body" style={{ padding: '20px 16px 64px' }}>
+          <div className="hellaco-settings-body" style={{ padding: '20px 16px 64px' }}>
             {renderSection(section)}
           </div>
         </div>
@@ -104,11 +104,11 @@ function Settings() {
       {header}
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <aside
-          className="hachi-scroll"
+          className="hellaco-scroll"
           style={{
             width: 208,
             flexShrink: 0,
-            borderRight: '0.5px solid var(--hachi-line)',
+            borderRight: '0.5px solid var(--hellaco-line)',
             padding: '18px 14px',
             overflowY: 'auto',
           }}
@@ -116,7 +116,7 @@ function Settings() {
           <SettingsNav active={section} onSelect={selectSection} orientation="vertical" />
         </aside>
         <div
-          className="hachi-scroll hachi-settings-body"
+          className="hellaco-scroll hellaco-settings-body"
           style={{ flex: 1, overflow: 'auto', padding: '28px 32px 64px' }}
         >
           <div style={{ maxWidth: 760, margin: '0 auto' }}>{renderSection(section)}</div>

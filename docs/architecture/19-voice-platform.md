@@ -31,7 +31,7 @@ workflow (Deepgram STT → Claude reasoning → … → ElevenLabs TTS) is exact
 `OpenAICompatibleSpeechProvider` **wraps the existing `SpeechToText`/`TextToSpeech`**
 (`voice.py:296,383`) — no rewrite; it already targets any OpenAI-compatible Whisper/TTS endpoint,
 so Deepgram/Groq-via-compat work today. Keyless local playback (`AudioPlayer`, `voice.py:573`)
-stays as-is. Env config (`HACHI_STT_*`/`HACHI_TTS_*`) is absorbed into `[voice]` config with env
+stays as-is. Env config (`HELLACO_STT_*`/`HELLACO_TTS_*`) is absorbed into `[voice]` config with env
 fallback (matching the established precedence).
 
 ## 4. Agent surface (mostly unchanged)
@@ -52,7 +52,7 @@ and behavior are unchanged → back-compatible.
 
 - **Re-pointing tools to the registry** could regress env-key resolution. *Guard:* the registry
   resolves keys from the same `SecretStore`/env; existing voice tests pass unchanged; a test
-  asserts `HACHI_STT_*` still works via config fallback.
+  asserts `HELLACO_STT_*` still works via config fallback.
 - **Resilience changes timing** on transcription. *Guard:* bounded retry; large files already
   capped at 25 MB (`voice.py:83`).
 

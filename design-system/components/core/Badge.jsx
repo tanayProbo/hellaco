@@ -3,9 +3,9 @@ import React from "react";
 /** Badge — small count / meta chip. Subtle by default; `tone` for emphasis. */
 export function Badge({ tone = "neutral", style = {}, children, ...rest }) {
   const tones = {
-    neutral: { bg: "var(--hachi-cream)", fg: "var(--text-muted)" },
-    brand: { bg: "var(--hachi-brand-tint)", fg: "var(--hachi-brand-hover)" },
-    navy: { bg: "var(--hachi-trust-tint)", fg: "var(--hachi-trust)" },
+    neutral: { bg: "var(--hellaco-cream)", fg: "var(--text-muted)" },
+    brand: { bg: "var(--hellaco-brand-tint)", fg: "var(--hellaco-brand-hover)" },
+    navy: { bg: "var(--hellaco-trust-tint)", fg: "var(--hellaco-trust)" },
   };
   const t = tones[tone] || tones.neutral;
   return (

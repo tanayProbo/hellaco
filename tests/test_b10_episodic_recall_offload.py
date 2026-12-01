@@ -16,7 +16,7 @@ import threading
 from typing import Any
 from unittest.mock import MagicMock
 
-from hachi.gateway.orchestrator import AgentSession
+from hellaco.gateway.orchestrator import AgentSession
 
 # ---------------------------------------------------------------------------
 # Helper: minimal AgentSession stub wired only for prefetch methods

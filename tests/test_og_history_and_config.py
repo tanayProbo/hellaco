@@ -3,7 +3,7 @@
 Covers:
 - og_history: record 3 versions, list returns 3 ascending, get_version returns
   correct snapshots, append-only/monotonic guarantee.
-- config_loader: unknown top-level key produces a warning; HACHI_CONFIG_STRICT=1
+- config_loader: unknown top-level key produces a warning; HELLACO_CONFIG_STRICT=1
   causes a raise; malformed TOML is handled gracefully; atomic upsert leaves no
   stray temp file (integration smoke-test).
 """
@@ -19,7 +19,7 @@ import pytest
 # ---------------------------------------------------------------------------
 # og_history tests
 # ---------------------------------------------------------------------------
-from hachi.core.og_history import get_version, list_versions, record_version
+from hellaco.core.og_history import get_version, list_versions, record_version
 
 
 def test_record_three_versions_ascending(tmp_path: Path) -> None:
@@ -119,12 +119,12 @@ def test_unknown_top_level_key_logs_warning(
     """An unknown top-level key in settings.toml produces a WARNING log."""
     import logging
 
-    from hachi.core.config_loader import _read_toml
+    from hellaco.core.config_loader import _read_toml
 
     settings = tmp_path / "settings.toml"
     _write_toml(settings, '[provider]\nkind = "anthropic"\n\n[zap_unknown]\nfoo = 1\n')
 
-    with caplog.at_level(logging.WARNING, logger="hachi.core.config_loader"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.core.config_loader"):
         result = _read_toml(settings)
 
     assert result  # parsed successfully
@@ -134,7 +134,7 @@ def test_unknown_top_level_key_logs_warning(
 
 def test_unknown_key_raises_in_strict_mode(tmp_path: Path) -> None:
     """An unknown top-level key raises ValueError when strict=True."""
-    from hachi.core.config_loader import _read_toml
+    from hellaco.core.config_loader import _read_toml
 
     settings = tmp_path / "settings.toml"
     _write_toml(settings, '[provider]\nkind = "anthropic"\n\n[bad_key]\nx = 1\n')
@@ -144,10 +144,10 @@ def test_unknown_key_raises_in_strict_mode(tmp_path: Path) -> None:
 
 
 def test_unknown_key_raises_via_env_var(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """HACHI_CONFIG_STRICT=1 triggers strict mode without passing strict=True."""
-    from hachi.core.config_loader import _read_toml
+    """HELLACO_CONFIG_STRICT=1 triggers strict mode without passing strict=True."""
+    from hellaco.core.config_loader import _read_toml
 
-    monkeypatch.setenv("HACHI_CONFIG_STRICT", "1")
+    monkeypatch.setenv("HELLACO_CONFIG_STRICT", "1")
     settings = tmp_path / "settings.toml"
     _write_toml(settings, '[provider]\nkind = "anthropic"\n\n[nope]\nx = 1\n')
 
@@ -161,12 +161,12 @@ def test_malformed_toml_secondary_returns_empty(
     """A malformed secondary config file returns {} and logs a warning (no crash)."""
     import logging
 
-    from hachi.core.config_loader import _read_toml
+    from hellaco.core.config_loader import _read_toml
 
     settings = tmp_path / "bad.toml"
     settings.write_text("[[[[not valid toml", encoding="utf-8")
 
-    with caplog.at_level(logging.WARNING, logger="hachi.core.config_loader"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.core.config_loader"):
         result = _read_toml(settings, primary=False)
 
     assert result == {}
@@ -182,12 +182,12 @@ def test_malformed_toml_primary_logs_error(
     """A malformed primary settings file logs an ERROR (not just WARNING)."""
     import logging
 
-    from hachi.core.config_loader import _read_toml
+    from hellaco.core.config_loader import _read_toml
 
     settings = tmp_path / "settings.toml"
     settings.write_text("not = [valid", encoding="utf-8")
 
-    with caplog.at_level(logging.ERROR, logger="hachi.core.config_loader"):
+    with caplog.at_level(logging.ERROR, logger="hellaco.core.config_loader"):
         result = _read_toml(settings, primary=True)
 
     assert result == {}
@@ -196,7 +196,7 @@ def test_malformed_toml_primary_logs_error(
 
 def test_malformed_toml_strict_raises(tmp_path: Path) -> None:
     """A malformed TOML file raises in strict mode."""
-    from hachi.core.config_loader import _read_toml
+    from hellaco.core.config_loader import _read_toml
 
     settings = tmp_path / "settings.toml"
     settings.write_text("not = [valid", encoding="utf-8")
@@ -210,13 +210,13 @@ def test_world_writable_settings_warns(tmp_path: Path, caplog: pytest.LogCapture
     """A world-writable settings.toml produces a SECURITY warning on POSIX."""
     import logging
 
-    from hachi.core.config_loader import _read_toml
+    from hellaco.core.config_loader import _read_toml
 
     settings = tmp_path / "settings.toml"
     _write_toml(settings, '[provider]\nkind = "anthropic"\n')
     settings.chmod(0o646)  # world-writable
 
-    with caplog.at_level(logging.WARNING, logger="hachi.core.config_loader"):
+    with caplog.at_level(logging.WARNING, logger="hellaco.core.config_loader"):
         _read_toml(settings)
 
     assert any(
@@ -231,7 +231,7 @@ def test_world_writable_settings_warns(tmp_path: Path, caplog: pytest.LogCapture
 def test_world_writable_settings_raises_strict(tmp_path: Path) -> None:
     """A world-writable settings.toml raises PermissionError under strict mode."""
 
-    from hachi.core.config_loader import _read_toml
+    from hellaco.core.config_loader import _read_toml
 
     settings = tmp_path / "settings.toml"
     _write_toml(settings, '[provider]\nkind = "anthropic"\n')
@@ -250,7 +250,7 @@ def test_world_writable_settings_raises_strict(tmp_path: Path) -> None:
 
 def test_upsert_skill_no_stray_tmp_files(tmp_path: Path) -> None:
     """After upsert_skill succeeds, no .og.tmp file remains in the learned dir."""
-    from hachi.og_engine.engine import SkillEngine
+    from hellaco.og_engine.engine import SkillEngine
 
     engine = SkillEngine()
     engine.load_directory(tmp_path)  # prime with an empty skills dir
@@ -274,7 +274,7 @@ def test_upsert_skill_no_stray_tmp_files(tmp_path: Path) -> None:
 
 def test_upsert_skill_records_history(tmp_path: Path) -> None:
     """After upsert_skill, the version history has exactly one entry."""
-    from hachi.og_engine.engine import SkillEngine
+    from hellaco.og_engine.engine import SkillEngine
 
     engine = SkillEngine()
     engine.load_directory(tmp_path)

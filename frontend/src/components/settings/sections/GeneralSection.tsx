@@ -12,7 +12,7 @@ import { cardStyle, sectionHeadingStyle, PanelHeader } from '../shared';
 
 const TIER_OPTIONS: { k: WizardTier; name: string; desc: string }[] = [
   { k: 'lightning', name: 'Lightning', desc: 'Fastest start — just provider and safety.' },
-  { k: 'recommended', name: 'Recommended', desc: 'Adds memory so Hachi remembers across sessions.' },
+  { k: 'recommended', name: 'Recommended', desc: 'Adds memory so Hellaco remembers across sessions.' },
   { k: 'enhanced', name: 'Enhanced', desc: 'Adds integrations — connect Google, Slack and more.' },
   { k: 'power', name: 'Power', desc: 'Everything, including advanced operator controls.' },
 ];
@@ -21,15 +21,15 @@ function SetupButton({ onClick, children }: { onClick: () => void; children: Rea
   return (
     <button
       type="button"
-      className="hachi-setup-btn"
+      className="hellaco-setup-btn"
       onClick={onClick}
       style={{
         height: 34,
         padding: '0 14px',
         borderRadius: 10,
-        border: '0.5px solid var(--hachi-line)',
-        background: 'var(--hachi-canvas)',
-        color: 'var(--hachi-ink)',
+        border: '0.5px solid var(--hellaco-line)',
+        background: 'var(--hellaco-canvas)',
+        color: 'var(--hellaco-ink)',
         font: '500 13px var(--font-body)',
         cursor: 'pointer',
         transition: 'background var(--dur-fast) var(--ease)',
@@ -70,18 +70,18 @@ export default function GeneralSection() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <PanelHeader title="General" subtitle="How Hachi looks and behaves day to day." />
+      <PanelHeader title="General" subtitle="How Hellaco looks and behaves day to day." />
 
       {/* Mode */}
       <div style={cardStyle}>
         <h3 style={{ ...sectionHeadingStyle, marginBottom: 16 }}>Mode</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0' }}>
-          <span style={{ color: 'var(--hachi-trust)', display: 'inline-flex' }}>
+          <span style={{ color: 'var(--hellaco-trust)', display: 'inline-flex' }}>
             <Icon name="cpu" size={17} />
           </span>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 14, fontWeight: 500 }}>Operator mode</div>
-            <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 2 }}>
               Shows tool signatures, expanded cards, and advanced controls. For power users and
               integrators.
             </div>
@@ -93,8 +93,8 @@ export default function GeneralSection() {
       {/* Setup tier */}
       <div style={cardStyle}>
         <h3 style={{ ...sectionHeadingStyle, marginBottom: 6 }}>Setup tier</h3>
-        <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginBottom: 16 }}>
-          How much of Hachi is switched on. Higher tiers unlock memory, integrations, and
+        <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginBottom: 16 }}>
+          How much of Hellaco is switched on. Higher tiers unlock memory, integrations, and
           advanced controls. This is separate from the safety leash in Permissions.
         </div>
         <div
@@ -151,13 +151,13 @@ export default function GeneralSection() {
                   padding: 14,
                   borderRadius: 12,
                   border: committed
-                    ? '1px solid var(--hachi-brand)'
-                    : '0.5px solid var(--hachi-line)',
+                    ? '1px solid var(--hellaco-brand)'
+                    : '0.5px solid var(--hellaco-line)',
                   background: committed
-                    ? 'var(--hachi-brand-tint)'
+                    ? 'var(--hellaco-brand-tint)'
                     : isFocused
-                    ? 'var(--hachi-cream)'
-                    : 'var(--hachi-canvas)',
+                    ? 'var(--hellaco-cream)'
+                    : 'var(--hellaco-canvas)',
                   cursor: 'pointer',
                   font: 'inherit',
                 }}
@@ -169,14 +169,14 @@ export default function GeneralSection() {
                     width: 18,
                     height: 18,
                     borderRadius: '50%',
-                    border: `2px solid ${committed ? 'var(--hachi-brand)' : 'var(--hachi-line)'}`,
-                    background: committed ? 'var(--hachi-brand)' : 'transparent',
+                    border: `2px solid ${committed ? 'var(--hellaco-brand)' : 'var(--hellaco-line)'}`,
+                    background: committed ? 'var(--hellaco-brand)' : 'transparent',
                     marginTop: 2,
                   }}
                 />
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 500, fontSize: 14 }}>{opt.name}</div>
-                  <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginTop: 2 }}>
+                  <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 2 }}>
                     {opt.desc}
                   </div>
                 </div>
@@ -193,8 +193,8 @@ export default function GeneralSection() {
               alignItems: 'center',
               gap: 8,
               fontSize: 13,
-              color: 'var(--hachi-trust)',
-              background: 'var(--hachi-trust-tint)',
+              color: 'var(--hellaco-trust)',
+              background: 'var(--hellaco-trust-tint)',
               padding: '10px 12px',
               borderRadius: 10,
               marginTop: 12,
@@ -220,10 +220,10 @@ export default function GeneralSection() {
             alignItems: 'center',
             gap: 14,
             padding: '11px 0',
-            borderBottom: '0.5px solid var(--hachi-line)',
+            borderBottom: '0.5px solid var(--hellaco-line)',
           }}
         >
-          <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+          <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
             <Icon name={themeIcon} size={17} />
           </span>
           <div style={{ flex: 1, fontSize: 14 }}>Dark mode</div>
@@ -231,7 +231,7 @@ export default function GeneralSection() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0' }}>
-          <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+          <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
             <Icon name="sparkles" size={17} />
           </span>
           <div style={{ flex: 1, fontSize: 14 }}>Re-run the setup wizard</div>

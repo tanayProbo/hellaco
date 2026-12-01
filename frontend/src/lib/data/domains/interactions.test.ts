@@ -92,7 +92,7 @@ describe('interactions adapter — gateway → UI mapping', () => {
     id: 'ix-001',
     session_id: 'sess-abc',
     ts: new Date(Date.now() - 2 * 60_000).toISOString(), // 2 minutes ago
-    user_input: 'Hello Hachi',
+    user_input: 'Hello Hellaco',
     agent_output: 'Hello! How can I help?',
     tool_calls: ['read_file', 'list_dir'],
     memory_hits: ['User prefers dark mode'],

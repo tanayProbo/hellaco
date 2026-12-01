@@ -1,4 +1,4 @@
-Status indicator for runs and tasks — the four canonical Hachi states, lowercase, tinted bg with same-family text.
+Status indicator for runs and tasks — the four canonical Hellaco states, lowercase, tinted bg with same-family text.
 
 ```jsx
 <StatusPill status="working" />

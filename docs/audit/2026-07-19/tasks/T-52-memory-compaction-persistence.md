@@ -9,7 +9,7 @@
 | **Blocks** | [T-48](T-48-memory-package-boundary.md) — land this before the package move |
 | **Effort** | ~2 days |
 | **Difficulty** | Medium — the write is easy; deciding what a resumed session should *see* is the work (§5) |
-| **Files you will touch** | `src/hachi/core/memory.py`, `src/hachi/gateway/orchestrator.py`, `tests/test_compaction_checkpoint_persistence.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/memory.py`, `src/hellaco/gateway/orchestrator.py`, `tests/test_compaction_checkpoint_persistence.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -190,7 +190,7 @@ this allow-set changes nothing.
 
 ```bash
 rg -n "get_pending_summaries" .
-# .\src\hachi\core\memory.py:1189:  ... via get_pending_summaries(); in
+# .\src\hellaco\core\memory.py:1189:  ... via get_pending_summaries(); in
 ```
 
 Exactly one hit — this comment. There is no such method on `MemoryManager`, no caller,
@@ -217,7 +217,7 @@ assertion is against `_history`. **No test asserts that a checkpoint survives a
 The absence of a persistence call is decisive by grep; the resume consequence needs a
 round trip. Both are given. **A full end-to-end reproduction requires an LLM-backed
 session long enough to trigger compaction, so the shell steps below prove the mechanism
-rather than staging a real conversation — do not pretend a `hachi run` one-liner
+rather than staging a real conversation — do not pretend a `hellaco run` one-liner
 demonstrates this.**
 
 ```bash
@@ -227,7 +227,7 @@ rg -n "log_message\(" src/
 
 # 2. The resume filter that would drop a checkpoint even if it were persisted.
 #    Expect: role not in {"user", "assistant"} -> continue
-rg -n "role not in" src/hachi/gateway/orchestrator.py
+rg -n "role not in" src/hellaco/gateway/orchestrator.py
 
 # 3. The method the code says callers use to collect summaries.
 #    Expect: exactly ONE hit — the comment itself.
@@ -247,7 +247,7 @@ The round trip — this exercises the real `SessionStore` against a temp DB:
 ```bash
 python - <<'PY'
 import tempfile, pathlib
-from hachi.core.session_store import SessionStore
+from hellaco.core.session_store import SessionStore
 
 db = pathlib.Path(tempfile.mkdtemp()) / "sessions.db"
 store = SessionStore(db_path=str(db))
@@ -308,7 +308,7 @@ PY
 > `"system"` is the natural name and is schema-legal (§3.4). Do **not** reuse `"user"`
 > merely because the in-memory `Message` does (`core/memory.py:1233`): a persisted
 > `user` row is indistinguishable from something the human typed, and it will appear as
-> a user message in `GET /sessions/{id}/messages` and in `hachi session show`. The
+> a user message in `GET /sessions/{id}/messages` and in `hellaco session show`. The
 > in-memory role can stay `"user"` (that is an LLM-API concern); the persisted role must
 > be honest about provenance.
 
@@ -378,9 +378,9 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 # driving compaction with InMemoryJobQueue + a fake LLM client — reuse it.
 from pathlib import Path
 
-from hachi.core.llm import Message
-from hachi.core.memory import MemoryManager
-from hachi.core.session_store import SessionStore
+from hellaco.core.llm import Message
+from hellaco.core.memory import MemoryManager
+from hellaco.core.session_store import SessionStore
 
 _SENTINEL = MemoryManager._COMPACTION_PLACEHOLDER_SENTINEL
 _CHECKPOINT_MARKER = "[CONTEXT CHECKPOINT"
@@ -446,7 +446,7 @@ Notes for whoever writes this for real:
 - [ ] `resume_from_session` seeds the checkpoint back into `_history` (assert on `mgr.history`, not on the DB).
 - [ ] When the background summary job completes, the persisted row no longer contains `_COMPACTION_PLACEHOLDER_SENTINEL`.
 - [ ] `SessionStore`'s class docstring states it is the single durable transcript.
-- [ ] The `GET /sessions/{id}/messages` response and `hachi session show` were checked by hand — a checkpoint row must not render as a user turn (§12).
+- [ ] The `GET /sessions/{id}/messages` response and `hellaco session show` were checked by hand — a checkpoint row must not render as a user turn (§12).
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
 
@@ -485,7 +485,7 @@ uv run python scripts/preflight.py           # before you call it done
 
 **Run the FULL suite, not a scoped run.** You are adding a row type to `sessions.db`
 that many surfaces read: `GET /sessions/{id}/messages` (`gateway/fastapi_app.py:1037`),
-history replay (`gateway/control_plane.py:599-634`), `hachi session show`
+history replay (`gateway/control_plane.py:599-634`), `hellaco session show`
 (`cli/commands/session.py:87`, `:280`, `:547`), and session search. Any test that
 asserts a message *count* on a compacted session will change. A scoped run over
 `tests/test_compaction_*.py` will pass and prove nothing.
@@ -547,7 +547,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   `gateway/control_plane.py:602-634` handles only `user` and `assistant` and falls
   through silently on anything else — but the raw messages endpoint does not filter.
   Check the frontend's rendering of an unknown role before you ship, and check
-  `hachi session show` (`cli/commands/session.py:87`).
+  `hellaco session show` (`cli/commands/session.py:87`).
 - **`_apply_summary_to_history` may find no placeholder** and returns silently
   (`core/memory.py:1433-1438`) when a later compaction rebuilt `_history`. Your DB
   update must handle the same case — the row id may point at a checkpoint that is no

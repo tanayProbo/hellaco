@@ -1,7 +1,7 @@
 # Pricing Validation Report — 2026-06-28 (Phase 2)
 
 Research method: WebSearch + WebFetch against official provider pricing pages, cross-checked
-against `src/hachi/data/model-registry.json` (as updated by Phase 1, commit `bf9eeb1`).
+against `src/hellaco/data/model-registry.json` (as updated by Phase 1, commit `bf9eeb1`).
 
 ---
 
@@ -120,7 +120,7 @@ whether traffic routes through OpenRouter.
 ## 4. Pricing refresh process
 
 1. Visit each provider's official pricing page (links below).
-2. Diff the retrieved prices against `src/hachi/data/model-registry.json`.
+2. Diff the retrieved prices against `src/hellaco/data/model-registry.json`.
 3. For each delta: write a failing test asserting the correct price, fix the JSON, add a
    BB entry in `docs/bug-bank.md`, run `uv run python scripts/preflight.py --quick`.
 4. Commit as `fix: correct <provider> pricing in model-registry.json`.

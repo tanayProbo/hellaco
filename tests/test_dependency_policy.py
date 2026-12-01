@@ -5,7 +5,7 @@
 repository supplied to a server endpoint with `trust_remote_code`, cross-tenant
 read/write, and an RBAC provider that does not scope permissions by tenant.
 
-Hachi only ever uses the **embedded** `PersistentClient` — in-process, no
+Hellaco only ever uses the **embedded** `PersistentClient` — in-process, no
 listener, single-tenant — so that surface is not reachable here. That acceptance
 is only sound while these properties hold, so they are asserted structurally:
 adding server mode or `trust_remote_code` must fail CI rather than quietly widen
@@ -131,7 +131,7 @@ def test_no_chromadb_server_settings() -> None:
 
 
 def test_no_chromadb_server_entrypoint() -> None:
-    """Hachi must never start chromadb's HTTP server."""
+    """Hellaco must never start chromadb's HTTP server."""
     rx = re.compile(r'"chroma"\s*,\s*"run"|chromadb\.Server|/api/v2/')
     hits: list[str] = []
     for path in _python_sources():
@@ -148,7 +148,7 @@ def test_chromadb_is_imported_lazily_where_used() -> None:
     being constructed at import time where a future refactor could turn it into
     a module-level singleton listener.
     """
-    vault = SRC / "hachi" / "core" / "memory_vault.py"
+    vault = SRC / "hellaco" / "core" / "memory_vault.py"
     tree = _parse(vault)
     top_level = [
         f"{vault.name}:{node.lineno}"

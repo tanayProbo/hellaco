@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-import hachi.core.obs.metrics as _metrics
+import hellaco.core.obs.metrics as _metrics
 
 
 @pytest.fixture(autouse=True)

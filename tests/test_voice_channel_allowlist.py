@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from hachi.channels import ChannelRouter, InboundMessage
-from hachi.core.voice import TextToSpeech, VoiceError
+from hellaco.channels import ChannelRouter, InboundMessage
+from hellaco.core.voice import TextToSpeech, VoiceError
 
 # ---------------------------------------------------------------------------
 # Helpers

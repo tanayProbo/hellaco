@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import json
 
-from hachi.core.loop import ToolRegistry
-from hachi.core.rest_adapter import (
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.rest_adapter import (
     _MAX_REST_RESPONSE_CHARS,
     UniversalRestAdapter,
     _truncate_rest_response,
@@ -56,8 +56,8 @@ def _register(monkeypatch, payload: dict, api_def: dict) -> ToolRegistry:
         def request(self, **_kwargs):
             return _FakeResponse()
 
-    monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", "true")
-    monkeypatch.setattr("hachi.core.rest_adapter.httpx.Client", _FakeClient)
+    monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", "true")
+    monkeypatch.setattr("hellaco.core.rest_adapter.httpx.Client", _FakeClient)
     # BB-53: an empty allowlist now fails closed — this test is about response
     # trimming/projection, not the allowlist, so allowlist the host under test explicitly.
     adapter = UniversalRestAdapter(registry, allowed_hosts=["127.0.0.1"])

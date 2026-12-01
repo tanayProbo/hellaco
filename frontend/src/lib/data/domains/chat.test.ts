@@ -62,12 +62,12 @@ describe('reconstructMessagesFromEvents', () => {
 
 describe('extractInjectedAttachments — strip tool-protocol injection (BB-84)', () => {
   const SAMPLE =
-    'explain the image\n\n[Attached image: hachi logo.png]\n(Use the view_image tool with path: C:\\Users\\foo\\blobs\\f89b)'
+    'explain the image\n\n[Attached image: hellaco logo.png]\n(Use the view_image tool with path: C:\\Users\\foo\\blobs\\f89b)'
 
   it('strips injection block and returns name', () => {
     const result = extractInjectedAttachments(SAMPLE)
     expect(result.text).toBe('explain the image')
-    expect(result.attachments).toEqual([{ name: 'hachi logo.png' }])
+    expect(result.attachments).toEqual([{ name: 'hellaco logo.png' }])
   })
 
   it('passes through text with no injection unchanged', () => {
@@ -91,7 +91,7 @@ describe('buildTurnKey', () => {
   // session UUID is preserved across refreshes (sessionStorage), the key
   // `turn-102` from a prior load would match the new turn and replay the old
   // response instantly. The nonce breaks this collision.
-  it('produces different keys for the same hachiMsgId with different page-load nonces', () => {
+  it('produces different keys for the same hellacoMsgId with different page-load nonces', () => {
     const key1 = buildTurnKey('aaaa', 102)
     const key2 = buildTurnKey('bbbb', 102)
     expect(key1).not.toBe(key2)

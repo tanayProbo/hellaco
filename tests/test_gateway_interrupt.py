@@ -19,8 +19,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import create_gateway_app
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import create_gateway_app
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -246,7 +246,7 @@ def test_interrupt_sets_cancel_event_on_real_loop() -> None:
     """interrupt_session sets the threading.Event inside a real ExecutionLoop."""
     from unittest.mock import MagicMock
 
-    from hachi.core.loop import ExecutionLoop, ToolRegistry
+    from hellaco.core.loop import ExecutionLoop, ToolRegistry
 
     registry = ToolRegistry()
     llm = MagicMock()

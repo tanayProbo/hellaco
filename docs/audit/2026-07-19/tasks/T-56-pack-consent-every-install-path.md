@@ -9,29 +9,29 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week |
 | **Difficulty** | High (needs design judgement — read §5 and §9) |
-| **Files you will touch** | `src/hachi/core/community_packs.py`, `src/hachi/cli/commands/skill.py`, possibly `src/hachi/core/og_pack.py`, `tests/test_community_pack_consent.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/community_packs.py`, `src/hellaco/cli/commands/skill.py`, possibly `src/hellaco/core/og_pack.py`, `tests/test_community_pack_consent.py` (new), `docs/bug-bank.md` |
 
 ---
 
 ## 1. Brief
 
-Hachi has **three** pack ecosystems. One of them (`og_pack`) implements genuinely
+Hellaco has **three** pack ecosystems. One of them (`og_pack`) implements genuinely
 good trust engineering: a declared-scope manifest, a rendered consent sheet, a
 mandatory confirmation prompt, and per-file sha256 integrity verification. The other
 two implement **none of it** — and one of those, the community pack installer, writes
 `.og` files into **the same directory** as the consent-gated one, from which the same
 `SkillEngine` loads them by the same recursive glob.
 
-When you are done, `hachi skill pack install user/repo` cannot copy a single `.og` file
+When you are done, `hellaco skill pack install user/repo` cannot copy a single `.og` file
 onto disk without first showing the user what the pack declares and getting an explicit
-"yes" — the same gate `hachi ogpack install` already enforces.
+"yes" — the same gate `hellaco ogpack install` already enforces.
 
 ## 2. Why this matters
 
 **This is a security asymmetry, not hygiene.** Read that sentence again before you
 start, because it determines what a correct fix looks like.
 
-Hachi's product thesis is governed, consented, auditable agency. `og_pack` is the
+Hellaco's product thesis is governed, consented, auditable agency. `og_pack` is the
 best expression of that thesis anywhere in the repo — it is the one place the codebase
 says "declare your scopes, show the user, get a yes, verify the bytes." And it currently
 guards the *least-used* of three install paths, while the path that accepts a GitHub
@@ -56,16 +56,16 @@ and separate trust models" — you have done half the job. Read §5.
 
 | Module | Lines | Manifest | Consent | sha256 | Scopes |
 |---|---:|---|---|---|---|
-| `src/hachi/core/og_pack.py` | 490 | `pack.toml` | **yes** | **yes** | **yes** |
-| `src/hachi/core/community_packs.py` | 500 | `pack.json` | no | no | no |
-| `src/hachi/core/skill_packs.py` | 126 | `manifest.json` | no | no | no |
+| `src/hellaco/core/og_pack.py` | 490 | `pack.toml` | **yes** | **yes** | **yes** |
+| `src/hellaco/core/community_packs.py` | 500 | `pack.json` | no | no | no |
+| `src/hellaco/core/skill_packs.py` | 126 | `manifest.json` | no | no | no |
 
 The absence is mechanically verifiable, not a judgement call:
 
 ```bash
-grep -c 'sha256\|consent\|scope\|checksum' src/hachi/core/community_packs.py   # -> 0
-grep -c 'sha256\|consent\|scope\|checksum' src/hachi/core/skill_packs.py       # -> 0
-grep -c 'sha256\|consent\|scope\|checksum' src/hachi/core/og_pack.py           # -> 52
+grep -c 'sha256\|consent\|scope\|checksum' src/hellaco/core/community_packs.py   # -> 0
+grep -c 'sha256\|consent\|scope\|checksum' src/hellaco/core/skill_packs.py       # -> 0
+grep -c 'sha256\|consent\|scope\|checksum' src/hellaco/core/og_pack.py           # -> 52
 ```
 
 `skill_packs.py` resolves its manifest at `_manifest_path` (`core/skill_packs.py:36-37`):
@@ -75,7 +75,7 @@ def _manifest_path() -> Path:
     return _default_skills_root() / "manifest.json"
 ```
 
-It only ever copies from `src/hachi/default_skills/` — packs the project itself ships —
+It only ever copies from `src/hellaco/default_skills/` — packs the project itself ships —
 so it is the *least* urgent of the three. Do not let it distract you (§9).
 
 ### 3.2 What og_pack actually implements
@@ -104,7 +104,7 @@ so it is the *least* urgent of the three. Do not let it distract you (§9).
           raise ValueError(f"Pack integrity check failed: {failures}")
   ```
 
-### 3.3 The command is `hachi skill pack install`, not `hachi skill install`
+### 3.3 The command is `hellaco skill pack install`, not `hellaco skill install`
 
 The review's command string is wrong. The community installer is a **sub-app** mounted
 under `skill` (`cli/commands/skill.py:18-19`):
@@ -131,7 +131,7 @@ The handler is `pack_install` (`cli/commands/skill.py:78-131`). Its argument hel
 ### 3.4 The bypass — both installers write to the SAME directory
 
 **Gated path** — `ogpack_install` (`cli/commands/pack.py:23-110`). It resolves the
-skills dir (`:41` → `_get_skills_dir()` → `get_hachi_paths().skills_dir`, `:19-20`),
+skills dir (`:41` → `_get_skills_dir()` → `get_hellaco_paths().skills_dir`, `:19-20`),
 parses `pack.toml`, runs `safe_extract` for archives (`:55-60`), renders the sheet, and
 **requires an explicit yes before any copy** (`:76-83`):
 
@@ -152,8 +152,8 @@ Note `default=False` — an empty answer declines.
 before the copy is three lines:
 
 ```python
-    from hachi.core.community_packs import install_pack
-    from hachi.gateway.workspace import get_skills_dir
+    from hellaco.core.community_packs import install_pack
+    from hellaco.gateway.workspace import get_skills_dir
 
     skills_dir = get_skills_dir()
     try:
@@ -163,8 +163,8 @@ before the copy is three lines:
 **No manifest parse. No hash check. No scope declaration. No prompt.**
 
 The two `skills_dir` resolutions are the same value: `cli/commands/pack.py:20` calls
-`get_hachi_paths().skills_dir` directly, and `gateway/workspace.py:31-36`
-(`get_skills_dir`) returns `get_hachi_paths().skills_dir` after an `ensure_workspace()`.
+`get_hellaco_paths().skills_dir` directly, and `gateway/workspace.py:31-36`
+(`get_skills_dir`) returns `get_hellaco_paths().skills_dir` after an `ensure_workspace()`.
 
 And the two destinations are the same subtree:
 
@@ -219,16 +219,16 @@ The asymmetry is provable from a shell without any network access.
 
 ```bash
 # 1. The absence is total, not partial. Expect: 0, 0, 52.
-grep -c 'sha256\|consent\|scope\|checksum' src/hachi/core/community_packs.py
-grep -c 'sha256\|consent\|scope\|checksum' src/hachi/core/skill_packs.py
-grep -c 'sha256\|consent\|scope\|checksum' src/hachi/core/og_pack.py
+grep -c 'sha256\|consent\|scope\|checksum' src/hellaco/core/community_packs.py
+grep -c 'sha256\|consent\|scope\|checksum' src/hellaco/core/skill_packs.py
+grep -c 'sha256\|consent\|scope\|checksum' src/hellaco/core/og_pack.py
 
 # 2. Only one installer prompts. Expect: exactly one hit, in cli/commands/pack.py.
-grep -rn "typer.confirm" src/hachi/cli/commands/pack.py src/hachi/cli/commands/skill.py
+grep -rn "typer.confirm" src/hellaco/cli/commands/pack.py src/hellaco/cli/commands/skill.py
 
 # 3. Both resolve the same root and write the same subtree.
-grep -n "skills_dir / \"packs\"" src/hachi/core/community_packs.py
-grep -n "_PACKS_SUBDIR\|skills_dir / _PACKS_SUBDIR" src/hachi/core/og_pack.py
+grep -n "skills_dir / \"packs\"" src/hellaco/core/community_packs.py
+grep -n "_PACKS_SUBDIR\|skills_dir / _PACKS_SUBDIR" src/hellaco/core/og_pack.py
 ```
 
 **You will see now:** (1) `0`, `0`, `52`; (2) one `typer.confirm("Proceed?", default=False)`
@@ -241,7 +241,7 @@ too — either its own prompt or, better, the shared one from §5.
 
 ```bash
 mkdir -p /tmp/fake-pack && printf '@node test\n::dense\nhello\n' > /tmp/fake-pack/x.og
-uv run hachi skill pack install /tmp/fake-pack
+uv run hellaco skill pack install /tmp/fake-pack
 ```
 
 Today this prints `Installed pack fake-pack (1 skill(s))` with **no prompt** and the
@@ -276,8 +276,8 @@ sheet and refuse to copy without a confirmation.
 > now *two* consent implementations to keep in sync — this is the exact generational
 > layering CF-14 is about. You would be adding a fourth thing to consolidate later.
 >
-> **(c) Deprecate `hachi skill pack install` outright** and tell users to use
-> `hachi ogpack install`.
+> **(c) Deprecate `hellaco skill pack install` outright** and tell users to use
+> `hellaco ogpack install`.
 > *For:* smallest surface. *Against:* it deletes the only installer that can fetch from
 > a URL — `ogpack_install` takes a local path or archive only (`cli/commands/pack.py:25`).
 > You would be removing capability, not consolidating it. Do not choose this **unless**
@@ -327,9 +327,9 @@ Target state:
    note in its docstring, because it is public-ish surface and has tests. Do not delete
    it in this task (§9).
 
-5. Observable outcome: `hachi skill pack install <anything>` prints a consent sheet and
+5. Observable outcome: `hellaco skill pack install <anything>` prints a consent sheet and
    refuses to copy on a declined prompt; the installed pack carries a `pack.toml` and
-   an `.installed.toml`, exactly like an ogpack; `hachi ogpack list` sees it.
+   an `.installed.toml`, exactly like an ogpack; `hellaco ogpack list` sees it.
 
 ## 6. Steps
 
@@ -376,7 +376,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from hachi.cli.commands.skill import skill_app
+from hellaco.cli.commands.skill import skill_app
 
 
 def _make_source_pack(tmp_path: Path) -> Path:
@@ -390,14 +390,14 @@ def _make_source_pack(tmp_path: Path) -> Path:
 def test_community_pack_install_refuses_without_consent(tmp_path, monkeypatch) -> None:
     """Declining the consent prompt must leave nothing on disk.
 
-    Regression: `hachi skill pack install` copied .og files into the SAME
+    Regression: `hellaco skill pack install` copied .og files into the SAME
     <skills_dir>/packs/ tree that the consent-gated ogpack installer uses, with
     no manifest parse, no hash check and no prompt.
     """
     skills_dir = tmp_path / "skills"
     skills_dir.mkdir()
     monkeypatch.setattr(
-        "hachi.gateway.workspace.get_skills_dir", lambda: skills_dir
+        "hellaco.gateway.workspace.get_skills_dir", lambda: skills_dir
     )
 
     src = _make_source_pack(tmp_path)
@@ -415,12 +415,12 @@ def test_community_pack_install_refuses_without_consent(tmp_path, monkeypatch) -
 
 def test_community_pack_install_computes_integrity_hashes(tmp_path, monkeypatch) -> None:
     """An accepted install must leave a verifiable pack.toml behind."""
-    from hachi.core.og_pack import get_installed_manifest, verify_pack_checksums
+    from hellaco.core.og_pack import get_installed_manifest, verify_pack_checksums
 
     skills_dir = tmp_path / "skills"
     skills_dir.mkdir()
     monkeypatch.setattr(
-        "hachi.gateway.workspace.get_skills_dir", lambda: skills_dir
+        "hellaco.gateway.workspace.get_skills_dir", lambda: skills_dir
     )
 
     src = _make_source_pack(tmp_path)
@@ -435,17 +435,17 @@ def test_community_pack_install_computes_integrity_hashes(tmp_path, monkeypatch)
 
 > If your test passes before you write the fix, the test is wrong. Do not proceed.
 > In particular: check you are really pointing `get_skills_dir` at `tmp_path`. If the
-> test writes into the developer's real `~/.hachi/skills`, it will pass for the wrong
+> test writes into the developer's real `~/.hellaco/skills`, it will pass for the wrong
 > reason and pollute the machine.
 
 ## 8. Acceptance criteria
 
 - [ ] The regression test from §7 exists, and `test_community_pack_install_refuses_without_consent` failed before the fix.
-- [ ] `grep -c 'sha256\|consent\|scope\|checksum' src/hachi/core/community_packs.py` is **> 0**.
-- [ ] Exactly **one** consent-rendering + confirmation implementation exists; both CLI installers call it. `grep -rn "typer.confirm" src/hachi/cli/commands/` shows the shared helper, not two copies.
-- [ ] `hachi skill pack install <local dir>` prompts, and declining installs nothing.
-- [ ] `hachi skill pack install --yes <local dir>` still installs non-interactively (scripts keep working).
-- [ ] A community-installed pack is visible to `hachi ogpack list` and passes `verify_pack_checksums`.
+- [ ] `grep -c 'sha256\|consent\|scope\|checksum' src/hellaco/core/community_packs.py` is **> 0**.
+- [ ] Exactly **one** consent-rendering + confirmation implementation exists; both CLI installers call it. `grep -rn "typer.confirm" src/hellaco/cli/commands/` shows the shared helper, not two copies.
+- [ ] `hellaco skill pack install <local dir>` prompts, and declining installs nothing.
+- [ ] `hellaco skill pack install --yes <local dir>` still installs non-interactively (scripts keep working).
+- [ ] A community-installed pack is visible to `hellaco ogpack list` and passes `verify_pack_checksums`.
 - [ ] `install_pack` still exists and its existing tests pass unchanged.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
@@ -454,10 +454,10 @@ def test_community_pack_install_computes_integrity_hashes(tmp_path, monkeypatch)
 
 - **Do not touch `core/skill_packs.py`.** It is the third ecosystem and it *looks* like
   the same problem, so it is exactly what you will drift into. It only copies from
-  `src/hachi/default_skills/` — packs this repo ships and the user already installed by
-  installing Hachi. There is no untrusted input, so there is nothing to consent to.
+  `src/hellaco/default_skills/` — packs this repo ships and the user already installed by
+  installing Hellaco. There is no untrusted input, so there is nothing to consent to.
   Note it as a follow-up for the manifest-format consolidation and move on. (It is also
-  in the mypy strict gate — `mypy-strict-gate.ini` lists `src/hachi/core/skill_packs.py`
+  in the mypy strict gate — `mypy-strict-gate.ini` lists `src/hellaco/core/skill_packs.py`
   — so an idle edit there can turn the gate red for no benefit.)
 - **Do not delete `install_pack`.** It is imported by `cli/commands/skill.py` and
   covered by existing tests; a deprecation wrapper is this task's contract. Deleting it
@@ -498,8 +498,8 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ```markdown
 ### BB-N — Community pack installs bypassed the entire consent/integrity gate
 
-- **Symptom:** `hachi skill pack install user/repo` fetched an archive from the internet and copied `.og` files into `<skills_dir>/packs/<name>/` with no consent sheet, no confirmation prompt, no declared scopes and no content hashes — while `hachi ogpack install` writing to the *same* directory required all four.
-- **Root cause:** Two independently-grown installers. `core/og_pack.py` (`pack.toml`) implemented scopes, `render_consent_sheet`, `typer.confirm(default=False)` and `verify_pack_checksums`; `core/community_packs.py` (`pack.json`) implemented none of them (`grep -c 'sha256|consent|scope|checksum'` returned 0). Both resolved `skills_dir` via `get_hachi_paths().skills_dir` and both wrote to `skills_dir/"packs"`, and `SkillEngine.load_directory` globs `**/*.og`, so consented and unconsented skills loaded identically.
+- **Symptom:** `hellaco skill pack install user/repo` fetched an archive from the internet and copied `.og` files into `<skills_dir>/packs/<name>/` with no consent sheet, no confirmation prompt, no declared scopes and no content hashes — while `hellaco ogpack install` writing to the *same* directory required all four.
+- **Root cause:** Two independently-grown installers. `core/og_pack.py` (`pack.toml`) implemented scopes, `render_consent_sheet`, `typer.confirm(default=False)` and `verify_pack_checksums`; `core/community_packs.py` (`pack.json`) implemented none of them (`grep -c 'sha256|consent|scope|checksum'` returned 0). Both resolved `skills_dir` via `get_hellaco_paths().skills_dir` and both wrote to `skills_dir/"packs"`, and `SkillEngine.load_directory` globs `**/*.og`, so consented and unconsented skills loaded identically.
 - **Fix:** `community_packs` demoted to a fetcher (`fetch_pack_to_dir`) plus a manifest synthesiser that computes `sha256s` over the fetched files; the CLI now runs the shared consent helper before handing off to `install_ogpack_from_dir`. One consent implementation, used by both commands.
 - **Avoid:** when two code paths write to the same destination, they must share the same gate. A security control that guards one of N paths to a shared resource is decoration — assert the *outcome on disk*, not that the prompt function was called.
 - **Locked by:** `tests/test_community_pack_consent.py` — `test_community_pack_install_refuses_without_consent`
@@ -512,25 +512,25 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 - **BB-5:** `paths.workspace_dir` does not exist — use `paths.skills_dir`. Both
   installers already do; keep it that way.
 - **Two different accessors, one value.** `cli/commands/pack.py:19-20` calls
-  `get_hachi_paths().skills_dir` directly; `cli/commands/skill.py:99` imports
-  `get_skills_dir` from `hachi.gateway.workspace`, which additionally calls
+  `get_hellaco_paths().skills_dir` directly; `cli/commands/skill.py:99` imports
+  `get_skills_dir` from `hellaco.gateway.workspace`, which additionally calls
   `ensure_workspace()` when the dir is missing (`gateway/workspace.py:31-36`). If you
   unify the two commands, keep the `ensure_workspace()` side effect on the community
   path or a first-ever install on a clean machine will fail.
 - **Monkeypatch the right symbol.** `cli/commands/skill.py` imports `get_skills_dir`
   *inside* the function body (`:99`), so patching
-  `hachi.gateway.workspace.get_skills_dir` works, but patching an attribute on the
+  `hellaco.gateway.workspace.get_skills_dir` works, but patching an attribute on the
   `skill` module does not. Get this wrong and your test silently writes to the real
-  `~/.hachi`.
+  `~/.hellaco`.
 - **`typer.confirm` in tests:** `CliRunner().invoke(..., input="n\n")` is the pattern.
   A test that forgets the `input=` will hang or read EOF — mirror how
   `tests/test_p2_07a_ogpack.py` drives `ogpack_install`.
 - **The `.installed.toml` sidecar** (`og_pack.py:259`, written at `:273-283`) is what
   `get_installed_manifest` / `list_ogpacks` read. If you install via
   `install_ogpack_from_dir` you get it for free; if you hand-roll the copy you will
-  produce a pack that `hachi ogpack list` cannot see.
-- **Import direction:** `hachi.core.community_packs` importing `hachi.core.og_pack` is
+  produce a pack that `hellaco ogpack list` cannot see.
+- **Import direction:** `hellaco.core.community_packs` importing `hellaco.core.og_pack` is
   fine. Do **not** make `og_pack` import `community_packs` — and neither may import
-  `hachi.cli` or `hachi.gateway` (import-linter contract in `pyproject.toml`
+  `hellaco.cli` or `hellaco.gateway` (import-linter contract in `pyproject.toml`
   `[tool.importlinter]`). The consent helper you extract must therefore live in the
   **CLI** layer, not in `core`.

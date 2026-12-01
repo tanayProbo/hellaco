@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — initial state fixtures
+// Hellaco Web App — initial state fixtures
 // Copied verbatim from logic class (lines 1476–1722)
 // expiresAt is computed at init time so countdowns are live.
 // ============================================================
@@ -49,7 +49,7 @@ export function initApprovals(): Approval[] {
     {
       id: 1,
       icon: "mail",
-      request: "Hachi wants to send an email to Priya",
+      request: "Hellaco wants to send an email to Priya",
       why: "reply to her question about the Q3 deck",
       action: "gmail.send to: priya@studio.co · subject: Re: Q3 deck feedback",
       op: "send an email",
@@ -63,7 +63,7 @@ export function initApprovals(): Approval[] {
     {
       id: 2,
       icon: "trash",
-      request: "Hachi wants to delete 142 files",
+      request: "Hellaco wants to delete 142 files",
       why: "clear ~/Downloads/old as you asked last week",
       action: "rm -rf ~/Downloads/old/*",
       op: "delete files",
@@ -78,10 +78,10 @@ export function initApprovals(): Approval[] {
 }
 
 export const history: HistoryItem[] = [
-  { id: 90, icon: "circle-check", request: "Ran npm install", decision: "allowed once", when: "12 min ago", color: "var(--hachi-success)" },
-  { id: 91, icon: "circle-check", request: "Read your project folder", decision: "always allowed", when: "1 hr ago", color: "var(--hachi-success)" },
-  { id: 92, icon: "clock", request: "Post to #deploys", decision: "timed out — Hachi stayed put", when: "2 hrs ago", color: "var(--hachi-muted)" },
-  { id: 93, icon: "x", request: "Push to main", decision: "declined", when: "yesterday", color: "var(--hachi-danger)" },
+  { id: 90, icon: "circle-check", request: "Ran npm install", decision: "allowed once", when: "12 min ago", color: "var(--hellaco-success)" },
+  { id: 91, icon: "circle-check", request: "Read your project folder", decision: "always allowed", when: "1 hr ago", color: "var(--hellaco-success)" },
+  { id: 92, icon: "clock", request: "Post to #deploys", decision: "timed out — Hellaco stayed put", when: "2 hrs ago", color: "var(--hellaco-muted)" },
+  { id: 93, icon: "x", request: "Push to main", decision: "declined", when: "yesterday", color: "var(--hellaco-danger)" },
 ];
 
 export const runs: Run[] = [
@@ -143,7 +143,7 @@ export const finished: FinishedTask[] = [
   {
     id: 30,
     title: "Drafted reply to Priya",
-    note: "Hachi is resting",
+    note: "Hellaco is resting",
     when: "20 min ago",
     cost: 0.02,
     result: "Sent a 3-line reply with the latest deck attached.",
@@ -156,7 +156,7 @@ export const finished: FinishedTask[] = [
   {
     id: 31,
     title: "Updated 6 dependencies",
-    note: "Hachi is resting",
+    note: "Hellaco is resting",
     when: "1 hr ago",
     cost: 0.09,
     result: "6 packages bumped, the test suite passes.",
@@ -169,7 +169,7 @@ export const finished: FinishedTask[] = [
   {
     id: 32,
     title: "Backed up your notes",
-    note: "Hachi is resting",
+    note: "Hellaco is resting",
     when: "this morning",
     cost: 0.01,
     result: "412 notes backed up to your Drive.",
@@ -211,15 +211,15 @@ export const memGroups: MemGroup[] = [
     id: "work",
     title: "Your work",
     facts: [
-      { id: "f3", text: "You're shipping Hachi v1 — desktop, local-first.", source: "from a conversation" },
+      { id: "f3", text: "You're shipping Hellaco v1 — desktop, local-first.", source: "from a conversation" },
       { id: "f4", text: "Priya is your design lead. Reply to her quickly.", source: "from a conversation" },
     ],
   },
   {
     id: "notes",
-    title: "Hachi's own notes",
+    title: "Hellaco's own notes",
     facts: [
-      { id: "f5", text: "Prefers terse summaries with the action up top.", source: "Hachi noted this" },
+      { id: "f5", text: "Prefers terse summaries with the action up top.", source: "Hellaco noted this" },
     ],
   },
 ];
@@ -281,11 +281,11 @@ export const ogNodes: OgNode[] = [
 ];
 
 export const authTargets: AuthTarget[] = [
-  { name: "brain.og", path: "~/.hachi/brain.og", kind: "brain", dirty: false },
-  { name: "deep_research.og", path: "~/.hachi/skills/deep_research.og", kind: "skill", dirty: true },
-  { name: "code_review.og", path: "~/.hachi/skills/code_review.og", kind: "skill", dirty: false },
-  { name: "git_sync.og", path: "~/.hachi/skills/git_sync.og", kind: "skill", dirty: false },
-  { name: "hachi.json", path: "~/.hachi/hachi.json", kind: "config", dirty: false },
+  { name: "brain.og", path: "~/.hellaco/brain.og", kind: "brain", dirty: false },
+  { name: "deep_research.og", path: "~/.hellaco/skills/deep_research.og", kind: "skill", dirty: true },
+  { name: "code_review.og", path: "~/.hellaco/skills/code_review.og", kind: "skill", dirty: false },
+  { name: "git_sync.og", path: "~/.hellaco/skills/git_sync.og", kind: "skill", dirty: false },
+  { name: "hellaco.json", path: "~/.hellaco/hellaco.json", kind: "config", dirty: false },
 ];
 
 export const authSource: DiffLine[] = [
@@ -322,9 +322,9 @@ export const spendTidies: SpendTidy[] = [
 ];
 
 export const spendModels: SpendModel[] = [
-  { name: "Claude Sonnet", tokens: 142000, cost: 2.84, color: "var(--hachi-trust)" },
-  { name: "Claude Opus", tokens: 38000, cost: 1.71, color: "var(--hachi-working)" },
-  { name: "Llama 3.3 (local)", tokens: 96000, cost: 0, color: "var(--hachi-success)" },
+  { name: "Claude Sonnet", tokens: 142000, cost: 2.84, color: "var(--hellaco-trust)" },
+  { name: "Claude Opus", tokens: 38000, cost: 1.71, color: "var(--hellaco-working)" },
+  { name: "Llama 3.3 (local)", tokens: 96000, cost: 0, color: "var(--hellaco-success)" },
 ];
 
 export const packRoster: PackMember[] = [
@@ -344,7 +344,7 @@ export const events: ActivityEvent[] = [
 ];
 
 export const toolCalls: ToolCall[] = [
-  { tool: "read_pull_requests", inp: '{"repo":"hachi"}', out: "8 PRs", dur: "1.8s", ts: "14:22" },
+  { tool: "read_pull_requests", inp: '{"repo":"hellaco"}', out: "8 PRs", dur: "1.8s", ts: "14:22" },
   { tool: "list_tools", inp: '{"servers":["*"]}', out: "27 tools", dur: "0.4s", ts: "14:22" },
   { tool: "memory.search", inp: '{"q":"repo root"}', out: "2 hits", dur: "0.2s", ts: "14:21" },
   { tool: "write_file", inp: '{"path":"notes.md"}', out: "ok", dur: "0.1s", ts: "14:21" },
@@ -358,7 +358,7 @@ export const auditLog: AuditEntry[] = [
 ];
 
 export const recall: RecallHit[] = [
-  { fact: "Repo root is ~/code/hachi; you prefer read-only scans first.", score: "0.94", src: "a session · 2d ago" },
+  { fact: "Repo root is ~/code/hellaco; you prefer read-only scans first.", score: "0.94", src: "a session · 2d ago" },
   { fact: "Default model is Claude Sonnet; opus only for deep research.", score: "0.91", src: "settings · 5d ago" },
   { fact: "Never run a destructive command without asking you.", score: "0.89", src: "your leash · 12d ago" },
 ];

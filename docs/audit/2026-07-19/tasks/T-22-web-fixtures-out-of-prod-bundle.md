@@ -17,7 +17,7 @@
 
 `store.ts` statically imports 394 lines of scripted demo fixtures and references them
 **unconditionally** in ternaries, so the bundler cannot tree-shake them: **every
-production build of the Hachi web UI contains the demo fiction**, including a hardcoded
+production build of the Hellaco web UI contains the demo fiction**, including a hardcoded
 email to `priya@studio.co` and a fabricated `$0.02` cost. Thirteen store actions also
 carry a scripted mock branch one boolean away from real user paths.
 
@@ -33,7 +33,7 @@ Two distinct risks, and the second is the one to fix first.
 2. **Blast radius.** The mock branches are gated on `dataMode === "live"` — a **runtime
    boolean**, in the same function, in the same file, as the real behaviour. Any bug
    that leaves `dataMode` unset, any refactor that inverts a condition, and a real user
-   sees Hachi confidently claim it emailed `priya@studio.co` for $0.02. That is not a
+   sees Hellaco confidently claim it emailed `priya@studio.co` for $0.02. That is not a
    hypothetical class of bug in this repo: the store test at
    `frontend/src/lib/store/store.test.ts:1-12` exists **specifically** to pin the
    invariant that the scripted demo run queue never fires in live mode, because someone
@@ -83,7 +83,7 @@ const domainDefaults = (): Omit<State, "operator" | "theme"> => ({
 (`frontend/src/lib/data/client.ts:30`):
 
 ```ts
-export const USE_MOCKS: boolean = String(env.VITE_HACHI_USE_MOCKS).toLowerCase() === "true";
+export const USE_MOCKS: boolean = String(env.VITE_HELLACO_USE_MOCKS).toLowerCase() === "true";
 ```
 
 Vite statically replaces `import.meta.env.VITE_*`, but `String(x).toLowerCase() === "true"`
@@ -156,7 +156,7 @@ added to `spent` and `taskSpent` at `:1378-1381`. This string is in your product
 bundle today — which conveniently makes it the perfect canary for §5.
 
 `startTask`'s mock branch (`:1248-1284`) is the matching setup, ending by planting the
-in-context leash *"Hachi wants to send an email to Priya"* (`:1271-1277`).
+in-context leash *"Hellaco wants to send an email to Priya"* (`:1271-1277`).
 
 ### 3.5 The flag — `frontend/src/lib/data/client.ts:24-30`
 
@@ -164,10 +164,10 @@ in-context leash *"Hachi wants to send an email to Priya"* (`:1271-1277`).
 const env = import.meta.env as Record<string, string | undefined>;
 
 /** Base path/origin for every gateway call. Defaults to the proxied `/api`. */
-export const API_BASE: string = (env.VITE_HACHI_GATEWAY_URL || "/api").replace(/\/$/, "");
+export const API_BASE: string = (env.VITE_HELLACO_GATEWAY_URL || "/api").replace(/\/$/, "");
 
 /** When true, wired domains keep fixtures instead of calling the gateway. */
-export const USE_MOCKS: boolean = String(env.VITE_HACHI_USE_MOCKS).toLowerCase() === "true";
+export const USE_MOCKS: boolean = String(env.VITE_HELLACO_USE_MOCKS).toLowerCase() === "true";
 ```
 
 feeding `dataMode` at `store.ts:384`.
@@ -190,7 +190,7 @@ The build runs; **nothing inspects its output.**
 Fully reproducible, and the proof is a single grep of the built bundle.
 
 ```bash
-# Build exactly as production does (VITE_HACHI_USE_MOCKS unset).
+# Build exactly as production does (VITE_HELLACO_USE_MOCKS unset).
 npm run --prefix frontend build
 
 # Search the emitted assets for demo fiction that must never ship.
@@ -287,7 +287,7 @@ Target state:
    frontend/src` and put the seed alongside, guarded by `USE_MOCKS`.
 6. Delete the now-unused static import block (`store.ts:22-53`).
 7. `npm run --prefix frontend build` and re-run the grep from §4 — expect zero hits.
-8. Run mock mode manually (`VITE_HACHI_USE_MOCKS=true npm run --prefix frontend dev`) and
+8. Run mock mode manually (`VITE_HELLACO_USE_MOCKS=true npm run --prefix frontend dev`) and
    confirm the demo still works. **Do not skip this** — it is the functionality you must
    not break.
 9. Run the full gate.
@@ -345,7 +345,7 @@ def test_checker_refuses_to_pass_on_an_empty_dist(tmp_path) -> None:
 - [ ] `rg -rn "data/fixtures" frontend/src` returns **no static import** (only the dynamic `import(...)`).
 - [ ] `rg -n "USE_MOCKS \?" frontend/src/lib/store/store.ts` returns at most the `dataMode` line.
 - [ ] `npm run --prefix frontend build && rg -c "priya@studio\.co" frontend/dist/assets/*.js` returns **zero**.
-- [ ] Mock mode still works end-to-end: `VITE_HACHI_USE_MOCKS=true` seeds fixtures and the demo run plays. **Manually verified — say so in your report.**
+- [ ] Mock mode still works end-to-end: `VITE_HELLACO_USE_MOCKS=true` seeds fixtures and the demo run plays. **Manually verified — say so in your report.**
 - [ ] `store.ts:802` (`tickApprovals`, BB-77) is **unchanged**.
 - [ ] All 13 mock forks (§3.3) are **unchanged**.
 - [ ] `npm run --prefix frontend typecheck` is clean and `store.test.ts` passes.
@@ -368,7 +368,7 @@ def test_checker_refuses_to_pass_on_an_empty_dist(tmp_path) -> None:
 - **Do not add a bundle-analyzer dependency** (`rollup-plugin-visualizer` and friends).
   A grep over `dist/assets/*.js` needs nothing new
   ([CLAUDE.md](../../../../CLAUDE.md) Rule 3: don't add a dependency without asking).
-- **Do not change `VITE_HACHI_USE_MOCKS`'s name or semantics.** It is documented in
+- **Do not change `VITE_HELLACO_USE_MOCKS`'s name or semantics.** It is documented in
   `client.ts:16-21` and used by dev workflows.
 - Do not weaken, skip, or delete an existing test to go green — fix the code ([CLAUDE.md](../../../../CLAUDE.md) Rule 2).
 - Do not run a repo-wide `ruff format` ([CLAUDE.md](../../../../CLAUDE.md) Rule 3).
@@ -395,8 +395,8 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ```markdown
 ### BB-N — Demo fixtures shipped in every production web bundle (untree-shakable by construction)
 
-- **Symptom:** `npm run build` with `VITE_HACHI_USE_MOCKS` unset still emitted the entire 394-line fixture corpus plus scripted demo strings — including `gmail.send(to='priya@studio.co')`, "Sending email to Priya" and a fabricated $0.02 cost — into the production bundle.
-- **Root cause:** `frontend/src/lib/store/store.ts` statically imported `../data/fixtures` and referenced every binding unconditionally inside `domainDefaults()` (~30 `USE_MOCKS ? fixture : liveDefault` ternaries). `USE_MOCKS` is a *computed* export (`String(import.meta.env.VITE_HACHI_USE_MOCKS).toLowerCase() === "true"`), not a literal, so Rollup could not constant-fold the ternaries, could not prove the fixture arms dead, and retained the whole module. Nothing in the gate inspected build output.
+- **Symptom:** `npm run build` with `VITE_HELLACO_USE_MOCKS` unset still emitted the entire 394-line fixture corpus plus scripted demo strings — including `gmail.send(to='priya@studio.co')`, "Sending email to Priya" and a fabricated $0.02 cost — into the production bundle.
+- **Root cause:** `frontend/src/lib/store/store.ts` statically imported `../data/fixtures` and referenced every binding unconditionally inside `domainDefaults()` (~30 `USE_MOCKS ? fixture : liveDefault` ternaries). `USE_MOCKS` is a *computed* export (`String(import.meta.env.VITE_HELLACO_USE_MOCKS).toLowerCase() === "true"`), not a literal, so Rollup could not constant-fold the ternaries, could not prove the fixture arms dead, and retained the whole module. Nothing in the gate inspected build output.
 - **Fix:** `domainDefaults()` now returns live defaults unconditionally; mock seeding moved behind a dynamic `import("../data/fixtures")` on the `USE_MOCKS` path, so the fixtures become a chunk a production build never references. Added `scripts/check_bundle.py` as a blocking preflight step that greps `frontend/dist/assets/*.js` for demo markers and fails the gate on any hit.
 - **Avoid:** a `flag ? demoData : realData` ternary keeps demoData alive in the bundle unless the flag folds to a literal — put demo data behind a dynamic import, and assert on the built artifact rather than trusting the bundler.
 - **Locked by:** `scripts/check_bundle.py` (preflight step "frontend bundle purity"), pinned by `tests/test_bundle_guard.py` — `test_checker_flags_a_marker`

@@ -13,19 +13,19 @@ export interface ToastProps {
 
 const TONE_STYLES: Record<ToastTone, { bg: string; color: string; dot: string }> = {
   success: {
-    bg: 'var(--hachi-success-tint)',
-    color: 'var(--hachi-success-fg)',  /* -fg: text on tint bg (design-token contract) */
-    dot: 'var(--hachi-success)',
+    bg: 'var(--hellaco-success-tint)',
+    color: 'var(--hellaco-success-fg)',  /* -fg: text on tint bg (design-token contract) */
+    dot: 'var(--hellaco-success)',
   },
   blocked: {
-    bg: 'var(--hachi-danger-tint)',
-    color: 'var(--hachi-danger-fg)',   /* -fg: text on tint bg (design-token contract) */
-    dot: 'var(--hachi-danger)',
+    bg: 'var(--hellaco-danger-tint)',
+    color: 'var(--hellaco-danger-fg)',   /* -fg: text on tint bg (design-token contract) */
+    dot: 'var(--hellaco-danger)',
   },
   info: {
-    bg: 'var(--hachi-trust-tint)',
-    color: 'var(--hachi-trust)',
-    dot: 'var(--hachi-trust)',
+    bg: 'var(--hellaco-trust-tint)',
+    color: 'var(--hellaco-trust)',
+    dot: 'var(--hellaco-trust)',
   },
 };
 
@@ -95,7 +95,7 @@ export function Toast({ message, tone = 'success', action, onDismiss, onMouseEnt
             marginLeft: 8,
             border: 'none',
             background: 'transparent',
-            color: 'var(--hachi-trust)',
+            color: 'var(--hellaco-trust)',
             font: '500 13px var(--font-body)',
             cursor: 'pointer',
             padding: '2px 0',

@@ -10,5 +10,5 @@ export interface LoyalLoopProps {
   style?: CSSProperties;
 }
 
-/** The loyal loop — Hachi's infinity/figure-8 loading spinner in Torii red. */
+/** The loyal loop — Hellaco's infinity/figure-8 loading spinner in Torii red. */
 export function LoyalLoop(props: LoyalLoopProps): JSX.Element;

@@ -13,9 +13,9 @@ Headline: **three P0-class findings the review missed**, **six claims refuted**,
 
 ---
 
-## 0. GLOBAL — `src/hachi/core/orchestrator.py` does not exist
+## 0. GLOBAL — `src/hellaco/core/orchestrator.py` does not exist
 
-The review cites it repeatedly. The file is **`src/hachi/gateway/orchestrator.py`** (3,694
+The review cites it repeatedly. The file is **`src/hellaco/gateway/orchestrator.py`** (3,694
 lines). Line numbers are mostly right; the package is wrong throughout.
 
 This is not pedantry — it **weakens the review's own central thesis**. CF-2 argues the backend
@@ -122,9 +122,9 @@ registration contradicts it.
 
 → **[T-40](T-40-emit-runtime-event-closure-capture.md)**
 
-### N4 — `hachi backup` omits the user's skills, their brain, and their memory graph (P1, data loss)
+### N4 — `hellaco backup` omits the user's skills, their brain, and their memory graph (P1, data loss)
 
-`hachi backup` (`cli/main.py:5330-5410`) copies **exactly three things** — its own docstring
+`hellaco backup` (`cli/main.py:5330-5410`) copies **exactly three things** — its own docstring
 says so: `sessions.db`, the `chroma_vault/` directory, and two named config files
 (`settings.toml`, `device-permissions.og`).
 
@@ -141,7 +141,7 @@ Plus `jobs.db`, `runs.db`, `memory_index.db`, `files.db`, `tui_state.db`, `secre
 `checkpoints/`, `blobs/`. The backup copies `paths.chroma_dir` specifically, not `data_dir`
 wholesale, so nothing sweeps these in incidentally.
 
-`hachi doctor` (`cli/main.py:4560`) is equally blind — it probes no database and never looks at
+`hellaco doctor` (`cli/main.py:4560`) is equally blind — it probes no database and never looks at
 the second on-disk root.
 
 For a product whose pitch is *portable, owned data*, a backup that silently excludes the user's
@@ -177,7 +177,7 @@ no-op. Its cause **#2** is, verbatim:
 Verified state today:
 
 - Cause #1 **was** fixed — `get_memory_vault()` now exists (`core/memory_vault.py:331`).
-- Cause #2 **was not.** `git log -L 218,228:src/hachi/core/memory.py` returns exactly **one
+- Cause #2 **was not.** `git log -L 218,228:src/hellaco/core/memory.py` returns exactly **one
   commit** — `04f2f90`, the original feature commit. Those lines have never been touched since
   they were written, and the env-var gate is still there.
 
@@ -417,9 +417,9 @@ missing-side-effect bug. **No bug-bank entry exists for this mechanism.**
 
 ### C4 — CF-1#1: the kennel module exists, imported from the wrong package
 
-It is at **`src/hachi/core/bundled_packs.py`**, not `og_engine`. The symbol name is also wrong:
+It is at **`src/hellaco/core/bundled_packs.py`**, not `og_engine`. The symbol name is also wrong:
 the real exports are `list_bundled_pack_dirs`, `list_bundled_manifests`, `install_bundled_pack`,
-`get_bundled_consent_sheet`. Five real packs ship at `src/hachi/packs/`. The fix is a re-point
+`get_bundled_consent_sheet`. Five real packs ship at `src/hellaco/packs/`. The fix is a re-point
 plus actually calling `install_bundled_pack` — not writing a new module.
 → **[T-04](T-04-kennel-pack-store.md)**
 
@@ -437,7 +437,7 @@ Additional trap: `_config_fingerprint` (`shared_services.py:52-63`) keys only on
 
 `_ACTIVE_RUNTIME` is **not** a dependency of `_InProcessGatewayRuntime` — the class never reads
 it; coupling is one-directional (module → class). All 17 of the class's first-party
-dependencies already live in `hachi.core.*` or `hachi.gateway.*` — **none is CLI-owned** — and
+dependencies already live in `hellaco.core.*` or `hellaco.gateway.*` — **none is CLI-owned** — and
 there is no circular-import risk. Only two globals actually move: `_logger` and
 `_GATEWAY_RESIDENT_WORKER` (which is defined 104 lines *after* the class that mutates it).
 
@@ -489,7 +489,7 @@ rather than calling `_default_db_path()`. **A partial fix splits the jobs DB in 
 
 ### C13 — CF-14: the install command, and three prompts not two
 
-The bypass command is **`hachi skill pack install user/repo`**, not `hachi skill install`.
+The bypass command is **`hellaco skill pack install user/repo`**, not `hellaco skill install`.
 Both installers write into the **same** directory — one behind a consent sheet and
 `typer.confirm`, one with no manifest parse, no hash check, and no prompt.
 
@@ -544,7 +544,7 @@ latent total auth bypass, not a subtle regression. T-47 gates the move behind an
 OpenAPI-invariant test that runs on every commit; do not skip it.
 
 **The patch-by-name hazard is ~10× bigger than first recorded.** Tests that
-`monkeypatch.setattr("hachi.cli.main.<symbol>", ...)` number **~200 sites across 20 test
+`monkeypatch.setattr("hellaco.cli.main.<symbol>", ...)` number **~200 sites across 20 test
 files**, not ~20 in one. After [T-41](T-41-extract-in-process-runtime.md) moves the class,
 those patches bind a name nothing calls any more — so they **silently pass while testing
 nothing**. A green suite after the extraction is therefore *not* evidence the extraction was
@@ -576,7 +576,7 @@ cultural rather than localised. → **[T-76](T-76-bless-sdk-public-surface.md)**
 `ScriptedLLMClient.generate` **discards `**kwargs`**, so prompt content never reaches an
 assertion. The eval corpus is a loop-mechanics suite, not a prompt-quality suite. Anyone
 touching prompt wording ([T-77](T-77-consolidate-prompts-into-composer.md)) must not assume
-`hachi eval run` protects them — it does not. This is the same reason
+`hellaco eval run` protects them — it does not. This is the same reason
 [T-13](T-13-feature-liveness-smoke.md) is specced as a dedicated pytest suite rather than
 extra eval cases.
 
@@ -597,10 +597,10 @@ The review notes a stale 31 MB `dist/` and treats it as clutter. The real findin
 is that large. Verified by listing the archive:
 
 ```
-$ tar -tzf dist/hachi_og-0.1.0.tar.gz | grep -c "\.claude/worktrees"
+$ tar -tzf dist/hellaco_og-0.1.0.tar.gz | grep -c "\.claude/worktrees"
 9975
-$ tar -tzf dist/hachi_og-0.1.0.tar.gz | grep "\.claude/worktrees" | head -1
-hachi_og-0.1.0/.claude/worktrees/agent-a103ee9da4e544263/.dockerignore
+$ tar -tzf dist/hellaco_og-0.1.0.tar.gz | grep "\.claude/worktrees" | head -1
+hellaco_og-0.1.0/.claude/worktrees/agent-a103ee9da4e544263/.dockerignore
 ```
 
 **97% of the sdist is `.claude/worktrees/`** — scratch copies of the repo left behind by agent
@@ -626,7 +626,7 @@ So the first move on [T-69](T-69-mypy-burndown-ratchet.md) is not fixing type er
 
 | Review says | Actually |
 |---|---|
-| CF-3: malformed config logs "a log-line warning" | `logger.error` on the primary path (`config_loader.py:130`); `HACHI_CONFIG_STRICT=1` re-raises |
+| CF-3: malformed config logs "a log-line warning" | `logger.error` on the primary path (`config_loader.py:130`); `HELLACO_CONFIG_STRICT=1` re-raises |
 | CF-3: ten `= null` lines | **11 live** + 1 already-commented (line 47) |
 | CF-4(c)(e): `frontend/src/lib/store.ts` | path is `frontend/src/lib/store/store.ts` |
 | CF-4(e): mock forks at `store.ts:1155-1586` | **13 actions**, range `1205-1772` |
@@ -666,7 +666,7 @@ your change from a cheat.
    → [T-15](T-15-approvals-through-control-plane.md)
 
 **And one hazard that is worse than a failing test.** ~200 sites across 20 test files
-`monkeypatch.setattr("hachi.cli.main.<symbol>", ...)` **by name**. After
+`monkeypatch.setattr("hellaco.cli.main.<symbol>", ...)` **by name**. After
 [T-41](T-41-extract-in-process-runtime.md) moves the class, those patches bind a name nothing
 calls — so they **silently pass while testing nothing**. A green suite after the extraction is
 *not* evidence the extraction was safe.

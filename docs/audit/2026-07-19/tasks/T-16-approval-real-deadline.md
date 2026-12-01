@@ -9,7 +9,7 @@
 | **Blocks** | nothing (the frontend countdown is a deliberate follow-up — see §9) |
 | **Effort** | ~half a day |
 | **Difficulty** | Medium (one small design decision in §5) |
-| **Files you will touch** | `src/hachi/core/approvals.py`, `tests/test_action_approval.py`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/approvals.py`, `tests/test_action_approval.py`, `docs/bug-bank.md` |
 
 ---
 
@@ -27,7 +27,7 @@ timeout that is actually enforced, and both surfaced on the REST list and the SS
 ## 2. Why this matters
 
 [T-15](T-15-approvals-through-control-plane.md) deletes a fabricated deadline. This task
-supplies the true one. Between the two, a Hachi user goes from "the countdown is
+supplies the true one. Between the two, a Hellaco user goes from "the countdown is
 invented" to "the countdown is what the server will actually do" — which is the whole
 governance claim in miniature. Concretely: a person looking at a pending approval today
 has no way to know whether they have 5 seconds or 5 minutes to decide, and if they walk
@@ -200,8 +200,8 @@ gateway, no LLM, and no I/O:
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
 uv run python -c "
-from hachi.core.approvals import PendingApprovalRegistry, RegistryApprover
-from hachi.core.permissions import PermissionRequest
+from hellaco.core.approvals import PendingApprovalRegistry, RegistryApprover
+from hellaco.core.permissions import PermissionRequest
 
 reg = PendingApprovalRegistry()
 RegistryApprover(reg, emit=lambda *_: None, timeout=180.0)

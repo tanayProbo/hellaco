@@ -16,7 +16,7 @@
 
 `POST /search` is **deferred** (the agent uses the tool; a REST surface lands only if the UI needs
 it). All routes carry bearer auth + session-ownership where applicable
-([fastapi_app.py:498](src/hachi/gateway/fastapi_app.py:498)), via the existing two-layer
+([fastapi_app.py:498](src/hellaco/gateway/fastapi_app.py:498)), via the existing two-layer
 `GatewayControlPlane` seam (`control_plane.py:65`).
 
 ## 2. New SSE event types (additive)
@@ -28,8 +28,8 @@ unknown types (forward-compatible).
 
 ## 3. Contract-currency process (unchanged, now enforced harder)
 
-Every route change runs the existing dance: `uv run hachi gateway-openapi --output
-openapi/hachi-openapi.json` → `npm run --prefix frontend generate:api` → the CI `frontend-contract`
+Every route change runs the existing dance: `uv run hellaco gateway-openapi --output
+openapi/hellaco-openapi.json` → `npm run --prefix frontend generate:api` → the CI `frontend-contract`
 job re-exports + `check:api` (`git diff --exit-code` on `schema.d.ts`) + `typecheck`.
 
 **New guard (closes the Gate-A regression class + debt D11):** add a CI check that greps the
@@ -41,7 +41,7 @@ payloads into the schema opportunistically as we touch them.
 ## 4. Error-contract alignment (debt D10)
 
 New routes use the uniform `ErrorResponse{code,message,details}` envelope (`fastapi_app.py:58`),
-and a FastAPI handler is registered to map `HachiError.http_status` → response (today it is dead,
+and a FastAPI handler is registered to map `HellacoError.http_status` → response (today it is dead,
 `errors.py:6`), so domain errors (`ToolError` 502, `OGParseError` 422) surface correctly instead
 of collapsing to 500. Existing routes are unchanged (no break).
 

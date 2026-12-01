@@ -13,7 +13,7 @@ import sqlite3
 
 import pytest
 
-from hachi.core.session_store import SessionStore
+from hellaco.core.session_store import SessionStore
 
 
 @pytest.fixture()
@@ -138,7 +138,7 @@ def test_control_plane_synthesized_completed_event_carries_model(tmp_path) -> No
     store.log_message(sid, "assistant", "a", model="gpt-4o-mini")
     store.flush_sync()
 
-    from hachi.gateway.control_plane import GatewayControlPlane
+    from hellaco.gateway.control_plane import GatewayControlPlane
 
     cp = GatewayControlPlane(get_session_messages=store.get_session_messages)
     events = cp._synthesize_history_events(sid, after=0, limit=100)

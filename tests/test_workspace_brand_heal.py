@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.gateway.workspace import _heal_legacy_brand
+from hellaco.gateway.workspace import _heal_legacy_brand
 
 # ---------------------------------------------------------------------------
 # Helper
@@ -23,15 +23,15 @@ _LEGACY_CONTENT = """\
 You are Tokoboros, an elite autonomous orchestrator agent.
 """
 
-_HACHI_CONTENT = """\
+_HELLACO_CONTENT = """\
 # ============================================================
-#  HACHI — Core Agent Brain
+#  HELLACO — Core Agent Brain
 #  The identity, rules, and decision framework of the orchestrator.
 # ============================================================
 ::node[identity]
 ->[:role=persona]
 ::dense
-You are Hachi, an elite autonomous orchestrator agent.
+You are Hellaco, an elite autonomous orchestrator agent.
 """
 
 
@@ -50,24 +50,24 @@ def test_heal_migrates_legacy_brain(tmp_path: Path) -> None:
     brain = tmp_path / "brain.og"
     bundled = tmp_path / "bundled_brain.og"
     _write(brain, _LEGACY_CONTENT)
-    _write(bundled, _HACHI_CONTENT)
+    _write(bundled, _HELLACO_CONTENT)
 
     result = _heal_legacy_brand(brain, bundled)
 
     assert result is True, "_heal_legacy_brand should return True when it migrates"
     assert "tokoboros" not in brain.read_text(encoding="utf-8").lower()
-    assert "hachi" in brain.read_text(encoding="utf-8").lower()
+    assert "hellaco" in brain.read_text(encoding="utf-8").lower()
     bak = brain.with_suffix(brain.suffix + ".legacy-bak")
     assert bak.exists(), ".legacy-bak backup file should be created"
     assert "tokoboros" in bak.read_text(encoding="utf-8").lower()
 
 
 def test_heal_leaves_clean_brain_untouched(tmp_path: Path) -> None:
-    """A brain.og that already uses Hachi is not modified."""
+    """A brain.og that already uses Hellaco is not modified."""
     brain = tmp_path / "brain.og"
     bundled = tmp_path / "bundled_brain.og"
-    _write(brain, _HACHI_CONTENT)
-    _write(bundled, _HACHI_CONTENT)
+    _write(brain, _HELLACO_CONTENT)
+    _write(bundled, _HELLACO_CONTENT)
 
     result = _heal_legacy_brand(brain, bundled)
 
@@ -80,7 +80,7 @@ def test_heal_skips_when_brain_absent(tmp_path: Path) -> None:
     """Returns False gracefully when the local brain.og does not exist."""
     brain = tmp_path / "brain.og"
     bundled = tmp_path / "bundled_brain.og"
-    _write(bundled, _HACHI_CONTENT)
+    _write(bundled, _HELLACO_CONTENT)
 
     result = _heal_legacy_brand(brain, bundled)
 
@@ -105,7 +105,7 @@ def test_heal_does_not_overwrite_existing_bak(tmp_path: Path) -> None:
     bak = brain.with_suffix(brain.suffix + ".legacy-bak")
 
     _write(brain, _LEGACY_CONTENT)
-    _write(bundled, _HACHI_CONTENT)
+    _write(bundled, _HELLACO_CONTENT)
     _write(bak, "# original backup content\n")
 
     result = _heal_legacy_brand(brain, bundled)
@@ -120,7 +120,7 @@ def test_heal_case_insensitive_detection(tmp_path: Path) -> None:
     brain = tmp_path / "brain.og"
     bundled = tmp_path / "bundled_brain.og"
     _write(brain, _LEGACY_CONTENT.replace("Tokoboros", "TOKOBOROS"))
-    _write(bundled, _HACHI_CONTENT)
+    _write(bundled, _HELLACO_CONTENT)
 
     result = _heal_legacy_brand(brain, bundled)
 
@@ -134,11 +134,11 @@ def test_heal_case_insensitive_detection(tmp_path: Path) -> None:
 
 def test_ensure_workspace_heals_legacy_brain(tmp_path: Path, monkeypatch) -> None:
     """ensure_workspace() migrates a pre-rename brain.og in the config dir."""
-    import hachi.gateway.workspace as ws_mod
-    from hachi.core.paths import HachiPaths
+    import hellaco.gateway.workspace as ws_mod
+    from hellaco.core.paths import HellacoPaths
 
-    # Build a fake HachiPaths pointing at tmp_path.
-    # HachiPaths.skills_dir is data_dir / "skills", so create that directory.
+    # Build a fake HellacoPaths pointing at tmp_path.
+    # HellacoPaths.skills_dir is data_dir / "skills", so create that directory.
     config_dir = tmp_path / "config"
     data_dir = tmp_path / "data"
     skills_dir = data_dir / "skills"
@@ -148,7 +148,7 @@ def test_ensure_workspace_heals_legacy_brain(tmp_path: Path, monkeypatch) -> Non
     # Place a sentinel file in skills_dir so iterdir() is not empty (skips pack install)
     (skills_dir / "dummy.og").write_text("::meta\n", encoding="utf-8")
 
-    mock_paths = HachiPaths(
+    mock_paths = HellacoPaths(
         config_dir=config_dir,
         data_dir=data_dir,
         cache_dir=tmp_path / "cache",
@@ -159,8 +159,8 @@ def test_ensure_workspace_heals_legacy_brain(tmp_path: Path, monkeypatch) -> Non
     brain_file = config_dir / "brain.og"
     brain_file.write_text(_LEGACY_CONTENT, encoding="utf-8")
 
-    # Stub out get_hachi_paths and the helpers that touch the real filesystem
-    monkeypatch.setattr(ws_mod, "get_hachi_paths", lambda: mock_paths)
+    # Stub out get_hellaco_paths and the helpers that touch the real filesystem
+    monkeypatch.setattr(ws_mod, "get_hellaco_paths", lambda: mock_paths)
     monkeypatch.setattr(ws_mod, "ensure_directories", lambda p: None)
     monkeypatch.setattr(ws_mod, "write_global_config", lambda cfg, paths: None)
     monkeypatch.setattr(ws_mod, "load_effective_config", lambda paths=None: _FakeConfig())

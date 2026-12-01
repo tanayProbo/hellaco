@@ -9,14 +9,14 @@
 | **Blocks** | nothing |
 | **Effort** | ~4 days |
 | **Difficulty** | High (a wide, behaviour-preserving refactor with a live eval baseline — read §12 first) |
-| **Files you will touch** | `src/hachi/core/loop.py`, `src/hachi/core/sub_agent.py`, `src/hachi/gateway/orchestrator.py`, `src/hachi/core/errors.py`, `src/hachi/core/eval/corpus.py`, ~9 test files, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/loop.py`, `src/hellaco/core/sub_agent.py`, `src/hellaco/gateway/orchestrator.py`, `src/hellaco/core/errors.py`, `src/hellaco/core/eval/corpus.py`, ~9 test files, `docs/bug-bank.md` |
 
 ---
 
 ## 1. Brief
 
-Hachi has a real exception taxonomy in `core/errors.py` — eight classes under one
-`HachiError` root — and the agent loop uses **none of it**. `ExecutionLoop.run()`
+Hellaco has a real exception taxonomy in `core/errors.py` — eight classes under one
+`HellacoError` root — and the agent loop uses **none of it**. `ExecutionLoop.run()`
 instead encodes its terminal outcomes as **string prefixes on the returned text**:
 nine return sites carrying five distinct prefixes, plus a sixth emitter outside the
 loop. Downstream code recovers the outcome with `str.startswith()`.
@@ -58,17 +58,17 @@ Meanwhile `core/errors.py` sits there, in the mypy strict gate, unused by the lo
 
 | Class | Line | Parent |
 |---|---:|---|
-| `HachiError` | 16 | `Exception` |
-| `OGParseError` | 58 | `HachiError` |
-| `OGValidationError` | 67 | `HachiError` |
-| `ConfigError` | 81 | `HachiError` |
+| `HellacoError` | 16 | `Exception` |
+| `OGParseError` | 58 | `HellacoError` |
+| `OGValidationError` | 67 | `HellacoError` |
+| `ConfigError` | 81 | `HellacoError` |
 | `ConfigPermissionError` | 90 | `ConfigError` |
-| `ToolError` | 104 | `HachiError` |
+| `ToolError` | 104 | `HellacoError` |
 | `MCPError` | 113 | `ToolError` |
-| `PermissionDeniedError` | 127 | `HachiError` |
+| `PermissionDeniedError` | 127 | `HellacoError` |
 
 This module **is** in the mypy strict gate (`mypy-strict-gate.ini` lists
-`src/hachi/core/errors.py`) — anything you add here must be strict-clean.
+`src/hellaco/core/errors.py`) — anything you add here must be strict-clean.
 
 ### 3.2 System two — loop-local (`core/loop.py`)
 
@@ -79,7 +79,7 @@ class AgentException(Exception):        # :106-109
     pass
 ```
 
-Not a `HachiError`. Its only consumer is `core/sub_agent.py:771` (`except AgentException`),
+Not a `HellacoError`. Its only consumer is `core/sub_agent.py:771` (`except AgentException`),
 and `sub_agent.py:732-734` documents that the branch is effectively unreachable:
 
 ```python
@@ -177,15 +177,15 @@ There is nothing to "reproduce" — this is a design defect, not a malfunction. 
 shape instead, and say so rather than inventing a failing command.
 
 ```bash
-# 1. Two exception roots, one of them not under HachiError.
-grep -n "^class " src/hachi/core/errors.py
-grep -n "class AgentException" src/hachi/core/loop.py
+# 1. Two exception roots, one of them not under HellacoError.
+grep -n "^class " src/hellaco/core/errors.py
+grep -n "class AgentException" src/hellaco/core/loop.py
 
 # 2. Nine outcome sites, five prefixes (two are multi-line — read them, don't count grep hits).
-grep -n "\[CANCELLED\]\|TIME LIMIT REACHED\|BUDGET LIMIT REACHED\|WORKFLOW SUSPENDED\|INCOMPLETE" src/hachi/core/loop.py
+grep -n "\[CANCELLED\]\|TIME LIMIT REACHED\|BUDGET LIMIT REACHED\|WORKFLOW SUSPENDED\|INCOMPLETE" src/hellaco/core/loop.py
 
 # 3. The sixth emitter, in another layer, hardcoding the literal.
-grep -rn "BUDGET LIMIT REACHED" src/hachi/gateway/
+grep -rn "BUDGET LIMIT REACHED" src/hellaco/gateway/
 
 # 4. Production string-parsing consumer.
 grep -rn "INCOMPLETE_RESULT_PREFIX" src/
@@ -194,7 +194,7 @@ grep -rn "INCOMPLETE_RESULT_PREFIX" src/
 grep -rln "BUDGET LIMIT REACHED\|TIME LIMIT REACHED\|WORKFLOW SUSPENDED\|INCOMPLETE_RESULT_PREFIX\|\[CANCELLED\]" tests/ | grep -v __pycache__
 ```
 
-**You will see now:** (1) eight `HachiError` descendants and a separate bare
+**You will see now:** (1) eight `HellacoError` descendants and a separate bare
 `AgentException`; (2) the nine sites in §3.4; (3) `gateway/orchestrator.py:1616`;
 (4) `sub_agent.py:39` (import) and `:737` (use); (5) **nine test files** —
 `test_daily_cap_enforcement.py`, `test_e2e_loop.py`, `test_eval_assertions.py`,
@@ -209,7 +209,7 @@ rendering function; grep (4) shows a field access, not a `startswith`.
 
 > ### DECISION REQUIRED
 >
-> The review offers two targets — "migrate loop sentinels under `HachiError` **or** a
+> The review offers two targets — "migrate loop sentinels under `HellacoError` **or** a
 > `TurnOutcome` object". They are not equivalent:
 >
 > **(a) `TurnOutcome` value object — RECOMMENDED.** Terminal conditions are *normal
@@ -220,12 +220,12 @@ rendering function; grep (4) shows a field access, not a `startswith`.
 > condition), and gives `_last_suspend` (`loop.py:1264`) a proper home. *Against:*
 > `run()`'s return type changes, which touches every caller.
 >
-> **(b) Raise `HachiError` subclasses.** *For:* one taxonomy; `errors.py` finally gets
+> **(b) Raise `HellacoError` subclasses.** *For:* one taxonomy; `errors.py` finally gets
 > used. *Against:* the partial text (`"".join(self._partial_text)`) is *load-bearing* —
 > it is what the user sees after a cancel — so you would be smuggling data through
 > exception attributes, which is the same defect wearing a different hat.
 >
-> **Recommendation: (a), and additionally reparent `AgentException` under `HachiError`**
+> **Recommendation: (a), and additionally reparent `AgentException` under `HellacoError`**
 > so the two-root problem goes away even though the loop stops needing it.
 >
 > **Second decision — the wire format.** Do the strings stay?
@@ -272,7 +272,7 @@ Target state:
    `INCOMPLETE_RESULT_PREFIX` constant stays exported (other things may import it) but
    is consumed only by `render()`.
 
-5. `AgentException(HachiError)` — one root.
+5. `AgentException(HellacoError)` — one root.
 
 6. Observable outcome: **no user-visible change at all.** Byte-identical strings, same
    events, same eval results. The win is that the next feature that needs "why did this
@@ -294,8 +294,8 @@ Target state:
 5. Point `gateway/orchestrator.py:1616` at `TurnOutcome(...).render()`.
 6. Change `sub_agent.py:737` to read the status field, keeping the `startswith` as a
    fallback for one release if the outcome is unavailable — and say so in a comment.
-7. Reparent `AgentException` under `HachiError`. Check `sub_agent.py:771` still catches.
-8. Run the full eval: `uv run hachi eval run`. It must be **unchanged** (§12).
+7. Reparent `AgentException` under `HellacoError`. Check `sub_agent.py:771` still catches.
+8. Run the full eval: `uv run hellaco eval run`. It must be **unchanged** (§12).
 9. Run `uv run python scripts/preflight.py` (**full**) and report the real counts.
 
 ## 7. Regression test — WRITE THIS FIRST
@@ -310,7 +310,7 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
   and (2) that the rendered text is unchanged. Test 2 is the safety net for the whole
   refactor — it is what lets you convert nine sites without fear.
 - **It must FAIL before your fix** with
-  `ImportError: cannot import name 'TurnOutcome' from 'hachi.core.loop'`.
+  `ImportError: cannot import name 'TurnOutcome' from 'hellaco.core.loop'`.
 
 ```python
 # sketch — adapt to the repo's existing loop fixtures
@@ -327,7 +327,7 @@ def test_turn_outcome_render_is_byte_identical_to_legacy_prefixes() -> None:
     This is the safety net for the nine-site conversion: the eval corpus and nine
     test files assert on these literals, so any drift is a red gate.
     """
-    from hachi.core.loop import TurnOutcome, TurnStatus
+    from hellaco.core.loop import TurnOutcome, TurnStatus
 
     assert TurnOutcome(TurnStatus.CANCELLED, text="").render() == "[CANCELLED]"
     assert TurnOutcome(TurnStatus.CANCELLED, text="hi").render() == "[CANCELLED] hi"
@@ -347,7 +347,7 @@ def test_turn_outcome_is_addressable_without_string_parsing() -> None:
     the returned text across nine return sites; the only way to recover the
     outcome was `result.startswith("[INCOMPLETE]")` (core/sub_agent.py:737).
     """
-    from hachi.core.loop import TurnStatus
+    from hellaco.core.loop import TurnStatus
 
     loop = _build_loop_that_always_calls_a_tool()   # from the existing harness
     result = loop.run(max_iterations=2)
@@ -364,11 +364,11 @@ def test_turn_outcome_is_addressable_without_string_parsing() -> None:
 ## 8. Acceptance criteria
 
 - [ ] The regression test from §7 exists, and it failed before the fix with an `ImportError`.
-- [ ] `grep -c "\[CANCELLED\]\|TIME LIMIT REACHED\|BUDGET LIMIT REACHED\|WORKFLOW SUSPENDED" src/hachi/core/loop.py` counts only the occurrences inside `render()`.
-- [ ] `grep -rn "BUDGET LIMIT REACHED" src/hachi/gateway/` shows the shared object, not a hardcoded literal.
+- [ ] `grep -c "\[CANCELLED\]\|TIME LIMIT REACHED\|BUDGET LIMIT REACHED\|WORKFLOW SUSPENDED" src/hellaco/core/loop.py` counts only the occurrences inside `render()`.
+- [ ] `grep -rn "BUDGET LIMIT REACHED" src/hellaco/gateway/` shows the shared object, not a hardcoded literal.
 - [ ] `core/sub_agent.py:737` branches on a status field.
-- [ ] `AgentException` is a `HachiError` subclass.
-- [ ] **`uv run hachi eval run` produces the same result as before your change** — record the before/after in the commit message.
+- [ ] `AgentException` is a `HellacoError` subclass.
+- [ ] **`uv run hellaco eval run` produces the same result as before your change** — record the before/after in the commit message.
 - [ ] All nine string-asserting test files pass **unmodified**. If one needs editing, stop and re-read §12.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
@@ -384,7 +384,7 @@ def test_turn_outcome_is_addressable_without_string_parsing() -> None:
   They differ (`"Cancelled: …"` vs `"Cancelled (mid-stream): …"`, and different partial
   suffix construction) and something may depend on the difference. Preserve both,
   even though it looks like duplication you could tidy.
-- **Do not migrate the rest of the codebase onto `HachiError`.** `errors.py` has eight
+- **Do not migrate the rest of the codebase onto `HellacoError`.** `errors.py` has eight
   classes and there are `ToolError`/`MCPError` opportunities everywhere. That is a
   different, larger task. Reparent `AgentException`, stop.
 - **Do not delete `INCOMPLETE_RESULT_PREFIX`** or its explanatory comment block
@@ -400,7 +400,7 @@ def test_turn_outcome_is_addressable_without_string_parsing() -> None:
 ## 10. Verify
 
 ```bash
-uv run hachi eval run                        # MUST be unchanged — run it early and often
+uv run hellaco eval run                        # MUST be unchanged — run it early and often
 uv run python scripts/preflight.py --quick   # inner loop
 uv run python scripts/preflight.py           # before you call it done
 ```
@@ -420,8 +420,8 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ### BB-N — Turn outcomes were string prefixes, so the loop's terminal state was unaddressable
 
 - **Symptom:** Callers could not tell *why* a turn ended without substring-matching the assistant's reply (`result.startswith("[INCOMPLETE]")`, `core/sub_agent.py:737`). The structured wait condition for `[WORKFLOW SUSPENDED]` had already been "lost inside the return string" once and needed a side channel (`self._last_suspend`, `core/loop.py:1264`) to recover it.
-- **Root cause:** `ExecutionLoop.run() -> str` encoded five terminal outcomes as text prefixes across **nine** return sites (`core/loop.py` `:918`, `:937-940`, `:947`, `:957`, `:1066`, `:1081-1085`, `:1108`, `:1265`, `:1275-1279`), with a sixth emitter hardcoding the literal in another layer (`gateway/orchestrator.py:1616`). A separate loop-local `AgentException` sat outside the `core/errors.py` `HachiError` taxonomy.
-- **Fix:** Added a frozen `TurnOutcome(status, text, reason, suspend)` + `TurnStatus` enum; the nine sites build it and return `outcome.render()`, which is now the only place a prefix literal exists. `sub_agent` branches on the status field. `AgentException` reparented under `HachiError`. Rendered text is byte-identical — the change is behaviour-preserving by design.
+- **Root cause:** `ExecutionLoop.run() -> str` encoded five terminal outcomes as text prefixes across **nine** return sites (`core/loop.py` `:918`, `:937-940`, `:947`, `:957`, `:1066`, `:1081-1085`, `:1108`, `:1265`, `:1275-1279`), with a sixth emitter hardcoding the literal in another layer (`gateway/orchestrator.py:1616`). A separate loop-local `AgentException` sat outside the `core/errors.py` `HellacoError` taxonomy.
+- **Fix:** Added a frozen `TurnOutcome(status, text, reason, suspend)` + `TurnStatus` enum; the nine sites build it and return `outcome.render()`, which is now the only place a prefix literal exists. `sub_agent` branches on the status field. `AgentException` reparented under `HellacoError`. Rendered text is byte-identical — the change is behaviour-preserving by design.
 - **Avoid:** never encode control-flow state in a human-readable return string. It cannot carry structure, it leaks to users, and it makes every downstream branch a substring match that no type checker can verify. If a function must return both text and outcome, return an object.
 - **Locked by:** `tests/test_turn_outcome.py` — `test_turn_outcome_render_is_byte_identical_to_legacy_prefixes`
 ```
@@ -431,7 +431,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 - **⚠️ THE EVAL BASELINE. Read this before you edit a single string.**
   `core/eval/corpus.py` is a **golden corpus** — `output_not_contains("[CANCELLED]")`
   and its four siblings at `:418-422`, plus `output_not_contains("[INCOMPLETE]")` at
-  `:402`. `uv run hachi eval run` is a **blocking** step in `scripts/preflight.py:117`.
+  `:402`. `uv run hellaco eval run` is a **blocking** step in `scripts/preflight.py:117`.
   If you change a prefix, the eval goes red and the failure will read like a model
   regression, not a refactor. Two rules:
   1. Keep `render()` byte-identical and the corpus needs **no** change — that is why §5
@@ -445,7 +445,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
 - **`core/errors.py` is in the strict mypy gate** (`mypy-strict-gate.ini`).
-  `core/loop.py` is **not**. So reparenting `AgentException` under `HachiError` may
+  `core/loop.py` is **not**. So reparenting `AgentException` under `HellacoError` may
   surface strict errors in `errors.py` that `loop.py` never had to satisfy — expect
   that, don't work around it by loosening the gate config.
 - **Two of the nine sites are multi-line returns** (`:937-940`, `:1275-1279`). A
@@ -456,5 +456,5 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   case has **no trailing space**. Reproduce that exactly; a naive
   `f"[CANCELLED] {text}".strip()` is not the same for other inputs.
 - **`SuspendWorkflow` is a control-flow exception, not an error** (`loop.py:121-127`).
-  Do not reparent it under `HachiError`; its docstring explains it signals a clean
+  Do not reparent it under `HellacoError`; its docstring explains it signals a clean
   suspend, and it is caught by the loop itself.

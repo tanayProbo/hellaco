@@ -6,8 +6,8 @@ network or bot credentials.
 
 from __future__ import annotations
 
-from hachi.channels import ChannelRouter, InboundMessage
-from hachi.channels.telegram import _API_LOG, latest_offset, parse_updates
+from hellaco.channels import ChannelRouter, InboundMessage
+from hellaco.channels.telegram import _API_LOG, latest_offset, parse_updates
 
 _UNTRUSTED_BEGIN = "<<<UNTRUSTED_CONTENT_BEGIN>>>"
 _UNTRUSTED_END = "<<<UNTRUSTED_CONTENT_END>>>"

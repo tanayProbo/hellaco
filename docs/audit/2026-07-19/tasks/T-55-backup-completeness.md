@@ -1,29 +1,29 @@
-# T-55 · `hachi backup` silently omits most of the user's data — including the entire `.og` memory graph
+# T-55 · `hellaco backup` silently omits most of the user's data — including the entire `.og` memory graph
 
 |  |  |
 |---|---|
 | **Source finding** | **NEW — not in [ARCHITECTURE-REVIEW.md](../ARCHITECTURE-REVIEW.md).** Adjacent to CF-13, which frames this as storage sprawl; it is worse than that. |
 | **Severity** | **P1 — DATA LOSS** |
 | **Wave** | 2 (fast-follow, pre-v1.1) |
-| **Depends on** | **[T-53](T-53-jobs-db-path-unification.md)** (mandatory — `jobs.db` is unreachable from `get_hachi_paths()` until it lands) · [T-54](T-54-schema-version-tables.md) (preferred — so a backup records store versions) |
+| **Depends on** | **[T-53](T-53-jobs-db-path-unification.md)** (mandatory — `jobs.db` is unreachable from `get_hellaco_paths()` until it lands) · [T-54](T-54-schema-version-tables.md) (preferred — so a backup records store versions) |
 | **Blocks** | nothing |
 | **Effort** | ~2 days |
 | **Difficulty** | Medium — the enumeration is easy; making it impossible to forget the *next* store is the design work |
-| **Files you will touch** | `src/hachi/core/paths.py`, `src/hachi/cli/main.py`, `tests/test_backup_restore.py`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/paths.py`, `src/hellaco/cli/main.py`, `tests/test_backup_restore.py`, `docs/bug-bank.md` |
 
 ---
 
 ## 1. Brief
 
-**`hachi backup` copies four things and reports success. A user who backs up, wipes,
+**`hellaco backup` copies four things and reports success. A user who backs up, wipes,
 and restores loses their skills, their file attachments, their run state, their job
 queue, their checkpoints, their schedules — and, on the `fts5_only` memory backend,
 their entire memory.** Under that backend the `.og` files in `data_dir/memory/` are the
-*canonical* fact store; `hachi backup` does not copy them, so the restore produces an
+*canonical* fact store; `hellaco backup` does not copy them, so the restore produces an
 agent that remembers nothing. Nothing warns. The command prints a green "Backup
 created" panel listing what it did copy, which reads as a complete inventory.
 
-`hachi doctor` is equally blind: it checks that four directories exist and never probes
+`hellaco doctor` is equally blind: it checks that four directories exist and never probes
 a single database.
 
 When you are done, backup and restore enumerate every store from **one source of truth**
@@ -40,7 +40,7 @@ The `fts5_only` case is the sharpest, because it is not a degraded mode — it i
 supported, documented backend (`MemoryBackend = Literal["chroma", "in_memory",
 "fts5_only"]`, `core/settings.py:77`) selected by users who do not want ChromaDB. For
 them `chroma_vault/` is empty or absent and `data_dir/memory/**/*.og` holds everything
-the agent knows. `hachi backup` copies the empty vault and skips the real one.
+the agent knows. `hellaco backup` copies the empty vault and skips the real one.
 
 Even on the default backend, the omissions include `skills_dir` — the user's authored
 `.og` skills — which is the artefact the entire product positions as the moat.
@@ -54,7 +54,7 @@ and re-read §5: a list that can drift is how this happened.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-### 3.1 `hachi backup` copies exactly four things — `cli/main.py:5317-5417`
+### 3.1 `hellaco backup` copies exactly four things — `cli/main.py:5317-5417`
 
 `@app.command("backup")` at `:5317`, `def backup` at `:5318`. Its docstring, `:5329-5340`:
 
@@ -75,13 +75,13 @@ The body does precisely that and nothing more:
 - `:5393-5400` — `for config_file in (paths.global_config_toml, paths.permissions_file):`
 - `:5402-5403` — a manifest note that `.env` files are excluded.
 
-There is no other copy in the function. `hachi restore` (`:5420-5520`) is an exact
+There is no other copy in the function. `hellaco restore` (`:5420-5520`) is an exact
 mirror — `sessions.db` (`:5467-5480`), `chroma_vault/` (`:5482-5494`), the two config
 files (`:5496-5506`) — so anything not backed up is also not restorable.
 
 ### 3.2 What that leaves behind — a real machine, listed
 
-`%LOCALAPPDATA%\hachi\` on a working install, annotated:
+`%LOCALAPPDATA%\hellaco\` on a working install, annotated:
 
 | Entry | In backup? | What it is |
 |---|---|---|
@@ -124,7 +124,7 @@ written as `.og` nodes by `MemoryWriter` (`core/memory_provider.py:256-265` →
 `data_dir/memory/` (`core/paths.py:76-78`) — and read back through `MemoryIndex`, whose
 `refresh()` rebuilds entirely from those files (`core/memory_index.py:92-151`).
 
-`chroma_vault/` is never created. So `hachi backup` on that backend copies:
+`chroma_vault/` is never created. So `hellaco backup` on that backend copies:
 `sessions.db`, a **non-existent or empty** vault directory, and two config files. The
 restore yields an agent with a transcript and no memory.
 
@@ -132,7 +132,7 @@ The command reports success either way — the vault branch prints
 `"chroma_vault/ (skipped — not yet created)"` into the manifest (`:5391`), which reads
 as *"you had none"* rather than *"your memory is somewhere else and I did not look"*.
 
-### 3.4 `hachi doctor` never probes a store — `cli/main.py:4629-4650`
+### 3.4 `hellaco doctor` never probes a store — `cli/main.py:4629-4650`
 
 ```python
     checks = {
@@ -151,11 +151,11 @@ is reported, and the `opengigantic` root that holds `jobs.db` is never looked at
 `doctor` will report a healthy install on a machine whose entire job queue is in a
 directory the tool does not know exists.
 
-### 3.5 `HachiPaths` has no way to enumerate stores
+### 3.5 `HellacoPaths` has no way to enumerate stores
 
 `core/paths.py:12-114` declares eighteen individual properties. There is no
 `all_stores()`, no registry, no list. Every consumer that wants "all the data" must
-hand-write the list — and `hachi backup` did, four items long, in 2024, and it has not
+hand-write the list — and `hellaco backup` did, four items long, in 2024, and it has not
 been touched since a store was added.
 
 That is the actual defect. The missing files are the symptom.
@@ -184,7 +184,7 @@ anything. Note it copies your real `chroma_vault/`, which can be large.
 
 ```bash
 # Use the scratch dir, NOT the default (which writes into your real state dir).
-hachi backup --dest /tmp/hachi-backup-check        # Windows: --dest %TEMP%\hachi-backup-check
+hellaco backup --dest /tmp/hellaco-backup-check        # Windows: --dest %TEMP%\hellaco-backup-check
 
 # What the backup actually contains:
 python -c "
@@ -193,12 +193,12 @@ root = pathlib.Path(sys.argv[1])
 d = sorted(root.iterdir())[-1]
 print('backup dir:', d)
 print('contents  :', sorted(p.name for p in d.iterdir()))
-" /tmp/hachi-backup-check
+" /tmp/hellaco-backup-check
 
 # What your install actually contains:
 python -c "
-from hachi.core.paths import get_hachi_paths
-p = get_hachi_paths()
+from hellaco.core.paths import get_hellaco_paths
+p = get_hellaco_paths()
 for label, d in (('state_dir', p.state_dir), ('data_dir', p.data_dir), ('config_dir', p.config_dir)):
     print(label, d)
     print('   ', sorted(x.name for x in d.iterdir()) if d.exists() else '(absent)')
@@ -208,7 +208,7 @@ for label, d in (('state_dir', p.state_dir), ('data_dir', p.data_dir), ('config_
 python -c "
 import pathlib
 from platformdirs import PlatformDirs
-d = pathlib.Path(PlatformDirs('hachi', 'opengigantic').user_state_dir)
+d = pathlib.Path(PlatformDirs('hellaco', 'opengigantic').user_state_dir)
 print(d, '->', [x.name for x in d.iterdir()] if d.exists() else 'absent')
 "
 ```
@@ -229,21 +229,21 @@ to demonstrate a bug you can prove by reading.** The chain is short and decisive
 
 ```bash
 # 1. fts5_only is a supported backend.
-rg -n "MemoryBackend = Literal" src/hachi/core/settings.py
+rg -n "MemoryBackend = Literal" src/hellaco/core/settings.py
 
 # 2. On that backend, boot produces vault=None — no Chroma at all.
-rg -n "isinstance\(_provider, ChromaMemoryProvider\) else None" src/hachi/gateway/orchestrator.py
+rg -n "isinstance\(_provider, ChromaMemoryProvider\) else None" src/hellaco/gateway/orchestrator.py
 
 # 3. Facts are written as .og nodes under paths.memory_dir instead.
-rg -n -A 6 "class FTS5MemoryProvider" src/hachi/core/memory_provider.py
-rg -n "def memory_dir" -A 3 src/hachi/core/paths.py
+rg -n -A 6 "class FTS5MemoryProvider" src/hellaco/core/memory_provider.py
+rg -n "def memory_dir" -A 3 src/hellaco/core/paths.py
 
 # 4. backup never touches memory_dir. Expect: NO output.
-rg -n "memory_dir" src/hachi/cli/main.py
+rg -n "memory_dir" src/hellaco/cli/main.py
 ```
 
 **You will see now:** steps 1-3 confirm `.og` files under `data_dir/memory/` are the
-canonical store on that backend, and step 4 returns **nothing** — `hachi backup` has no
+canonical store on that backend, and step 4 returns **nothing** — `hellaco backup` has no
 reference to `memory_dir` at all.
 
 **You should see after the fix:** step 4 returns the enumeration site.
@@ -251,7 +251,7 @@ reference to `memory_dir` at all.
 ### 4c. `doctor` is blind
 
 ```bash
-hachi doctor --json | python -c "import json,sys; d=json.load(sys.stdin); print([k for k in d if 'exist' in k or 'db' in k])"
+hellaco doctor --json | python -c "import json,sys; d=json.load(sys.stdin); print([k for k in d if 'exist' in k or 'db' in k])"
 ```
 
 **You will see now:** `['config_dir_exists', 'data_dir_exists', 'state_dir_exists',
@@ -273,12 +273,12 @@ hachi doctor --json | python -c "import json,sys; d=json.load(sys.stdin); print(
 
 ### Target state
 
-1. **`HachiPaths` gains a store registry** — `core/paths.py`:
+1. **`HellacoPaths` gains a store registry** — `core/paths.py`:
 
    ```python
    @dataclass(frozen=True, slots=True)
    class StoreSpec:
-       """One durable artefact Hachi owns."""
+       """One durable artefact Hellaco owns."""
 
        name: str            # "sessions.db", "memory/", ...
        path: Path
@@ -288,11 +288,11 @@ hachi doctor --json | python -c "import json,sys; d=json.load(sys.stdin); print(
 
 
    def all_stores(self) -> list[StoreSpec]:
-       """Every durable artefact Hachi owns. THE source of truth.
+       """Every durable artefact Hellaco owns. THE source of truth.
 
        Backup, restore and doctor all enumerate from here. A new store MUST be
        added to this list — tests/test_backup_restore.py asserts that every path
-       property on HachiPaths is either registered here or explicitly exempted.
+       property on HellacoPaths is either registered here or explicitly exempted.
        """
    ```
 
@@ -341,12 +341,12 @@ hachi doctor --json | python -c "import json,sys; d=json.load(sys.stdin); print(
 ## 6. Steps
 
 1. Confirm [T-53](T-53-jobs-db-path-unification.md) has landed. **If it has not, stop.**
-   `jobs.db` is not reachable from `get_hachi_paths()` and cannot be registered — and
-   the §7 test fixture (which patches `get_hachi_paths`) would not redirect it to
+   `jobs.db` is not reachable from `get_hellaco_paths()` and cannot be registered — and
+   the §7 test fixture (which patches `get_hellaco_paths`) would not redirect it to
    `tmp_path`, so your test would read or write the developer's **real** job queue. This
    is the hard dependency, not a preference.
 2. Write the regression test from §7 and watch it **fail**.
-3. Add `StoreSpec` and `HachiPaths.all_stores()` to `core/paths.py` (§5 item 1).
+3. Add `StoreSpec` and `HellacoPaths.all_stores()` to `core/paths.py` (§5 item 1).
 4. Rewrite `backup()` (`cli/main.py:5317-5417`) to iterate the registry, preserving the
    `sessions.db` hot-backup path and every existing comment
    ([CLAUDE.md](../../../../CLAUDE.md) Rule 3).
@@ -372,10 +372,10 @@ captures a file the restore ignores is still data loss.
   this command's coverage and has the right fixtures)
 - **Test names:** `test_full_round_trip_preserves_every_registered_store` (the lock),
   `test_backup_captures_the_og_memory_graph`,
-  `test_every_hachi_path_is_registered_or_explicitly_exempt`
+  `test_every_hellaco_path_is_registered_or_explicitly_exempt`
 - **It must assert:** the real, observed filesystem after a real
   backup → wipe → restore cycle, using the file's existing
-  `_make_fake_paths(tmp_path)` + `patch("hachi.cli.main.get_hachi_paths", ...)` +
+  `_make_fake_paths(tmp_path)` + `patch("hellaco.cli.main.get_hellaco_paths", ...)` +
   `CliRunner` pattern (`tests/test_backup_restore.py:28-43`, `:86-87`).
 - **It must FAIL before your fix** with:
   `AssertionError: store not restored: memory/ (and 10 others)`
@@ -387,7 +387,7 @@ from unittest.mock import patch
 
 from typer.testing import CliRunner
 
-from hachi.cli.main import app
+from hellaco.cli.main import app
 
 
 def _seed_every_store(paths) -> dict[str, str]:
@@ -419,7 +419,7 @@ def _seed_every_store(paths) -> dict[str, str]:
 def test_full_round_trip_preserves_every_registered_store(tmp_path: Path) -> None:
     """backup -> wipe -> restore must return every non-derived store intact.
 
-    Regression (T-55): `hachi backup` copied only sessions.db, chroma_vault/,
+    Regression (T-55): `hellaco backup` copied only sessions.db, chroma_vault/,
     settings.toml and device-permissions.og, and reported success. Everything else
     — the user's .og skills, the .og memory graph (CANONICAL under the fts5_only
     backend), runs.db, files.db, blobs/, checkpoints/, schedules.json and the
@@ -434,7 +434,7 @@ def test_full_round_trip_preserves_every_registered_store(tmp_path: Path) -> Non
 
     runner = CliRunner()
     backup_dest = tmp_path / "backups"
-    with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+    with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
         assert runner.invoke(app, ["backup", "--dest", str(backup_dest)]).exit_code == 0
     backup_dir = next(iter(backup_dest.iterdir()))
 
@@ -443,7 +443,7 @@ def test_full_round_trip_preserves_every_registered_store(tmp_path: Path) -> Non
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True, exist_ok=True)
 
-    with patch("hachi.cli.main.get_hachi_paths", return_value=fake_paths):
+    with patch("hellaco.cli.main.get_hellaco_paths", return_value=fake_paths):
         result = runner.invoke(app, ["restore", str(backup_dir), "--yes"])
     assert result.exit_code == 0, result.output
 
@@ -460,18 +460,18 @@ def test_backup_captures_the_og_memory_graph(tmp_path: Path) -> None:
     ...  # seed only memory/, back up, assert the .og content is inside the archive
 
 
-def test_every_hachi_path_is_registered_or_explicitly_exempt() -> None:
-    """A new HachiPaths property must be registered in all_stores() or exempted.
+def test_every_hellaco_path_is_registered_or_explicitly_exempt() -> None:
+    """A new HellacoPaths property must be registered in all_stores() or exempted.
 
     This is the test that stops T-55 recurring: it fails when someone adds a store
     and forgets the registry.
     """
-    from hachi.core.paths import HachiPaths
+    from hellaco.core.paths import HellacoPaths
 
     _EXEMPT = {"cache_dir", "config_dir", "data_dir", "state_dir",
                "user_roles_dir", "journal_shard_path"}
     properties = {
-        n for n, v in vars(HachiPaths).items()
+        n for n, v in vars(HellacoPaths).items()
         if isinstance(v, property) and not n.startswith("_")
     }
     registered = {s.name for s in _paths_for_test().all_stores()}
@@ -481,14 +481,14 @@ def test_every_hachi_path_is_registered_or_explicitly_exempt() -> None:
 
 Notes for whoever writes this for real:
 
-- `test_every_hachi_path_is_registered_or_explicitly_exempt` is the one that makes this
+- `test_every_hellaco_path_is_registered_or_explicitly_exempt` is the one that makes this
   fix durable. Get its exempt-set right and keep it small — every name in it is a
   decision you are recording, so add a comment per entry.
 - The wipe step is what distinguishes this from the existing tests. Without it a
   backup that captures files the restore ignores still passes.
 - Reuse `_make_fake_paths`, `_seed_sessions_db` and `_seed_fake_vault` from the file's
   existing helpers (`:28`, `:46`, `:62`). Do not write a second harness.
-- **`jobs.db` will not be redirected by `patch("hachi.cli.main.get_hachi_paths", ...)`
+- **`jobs.db` will not be redirected by `patch("hellaco.cli.main.get_hellaco_paths", ...)`
   until [T-53](T-53-jobs-db-path-unification.md) lands** — see §12. That is the
   dependency, made concrete.
 
@@ -497,14 +497,14 @@ Notes for whoever writes this for real:
 ## 8. Acceptance criteria
 
 - [ ] The regression tests from §7 exist, and `test_full_round_trip_preserves_every_registered_store` failed before the fix listing the unrestored stores.
-- [ ] `HachiPaths.all_stores()` exists and is the **only** enumeration; `rg -n "sessions.db" src/hachi/cli/main.py` shows no hardcoded store list in `backup()`/`restore()`.
+- [ ] `HellacoPaths.all_stores()` exists and is the **only** enumeration; `rg -n "sessions.db" src/hellaco/cli/main.py` shows no hardcoded store list in `backup()`/`restore()`.
 - [ ] The round trip preserves: `skills/`, `brain.og`, `memory/`, `runs.db`, `files.db`, `blobs/`, `checkpoints/`, `schedules.json`, `skill_usage.json`, `onboarding_state.json`, `secrets_metadata.json`, `secrets.enc`, `jobs.db`, plus the original four.
 - [ ] Derived stores (`memory_index.db`, `og_skill_embeddings/`) are skipped **deliberately**, and the manifest records why.
 - [ ] `.env` is still excluded and the manifest still says so (`cli/main.py:5403`).
 - [ ] `manifest.json` exists in the backup and lists every store as captured or skipped-with-reason.
 - [ ] `sessions.db` still uses the **online hot-backup**, not a plain file copy; every other SQLite store is copied consistently (§12).
-- [ ] `hachi doctor --json` reports per-store presence and size, **without removing** any existing key.
-- [ ] `test_every_hachi_path_is_registered_or_explicitly_exempt` fails if a new `HachiPaths` property is added without registering it (verify by temporarily adding a dummy property).
+- [ ] `hellaco doctor --json` reports per-store presence and size, **without removing** any existing key.
+- [ ] `test_every_hellaco_path_is_registered_or_explicitly_exempt` fails if a new `HellacoPaths` property is added without registering it (verify by temporarily adding a dummy property).
 - [ ] **Verified by hand on a real install** (§10) — backup into a scratch dir, inspect the manifest, confirm your `skills/` and (if present) `memory/` are inside.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
@@ -545,7 +545,7 @@ uv run python scripts/preflight.py --quick   # inner loop
 uv run python scripts/preflight.py           # before you call it done
 ```
 
-**Run the FULL suite, not a scoped run.** You are adding a method to `HachiPaths`, which
+**Run the FULL suite, not a scoped run.** You are adding a method to `HellacoPaths`, which
 is imported by nearly every module in the product, and changing two CLI commands that
 several test files invoke. `tests/test_p1_09_paths.py` and `tests/test_backup_restore.py`
 are the obvious candidates and they are not sufficient.
@@ -553,14 +553,14 @@ are the obvious candidates and they are not sufficient.
 **Then verify by hand, because every test uses synthetic paths:**
 
 ```bash
-hachi backup --dest /tmp/hachi-t55-check     # Windows: --dest %TEMP%\hachi-t55-check
+hellaco backup --dest /tmp/hellaco-t55-check     # Windows: --dest %TEMP%\hellaco-t55-check
 python -c "
 import json, pathlib, sys
 d = sorted(pathlib.Path(sys.argv[1]).iterdir())[-1]
 m = json.loads((d / 'manifest.json').read_text(encoding='utf-8'))
 for s in m['stores']:
     print(f\"{s['status']:9} {s['name']:26} {s.get('reason','')}\")
-" /tmp/hachi-t55-check
+" /tmp/hellaco-t55-check
 ```
 
 Confirm your `skills/` is captured, `.env` is absent, the two derived stores are listed
@@ -575,24 +575,24 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N`; `BB-88` is
 highest today, and sibling tasks in this pack also append — re-check before you write):
 
 ```markdown
-### BB-N — `hachi backup` silently omitted most user data, including the entire .og memory graph
+### BB-N — `hellaco backup` silently omitted most user data, including the entire .og memory graph
 
-- **Symptom:** `hachi backup` printed a green "Backup created" panel and copied only
+- **Symptom:** `hellaco backup` printed a green "Backup created" panel and copied only
   four things: `sessions.db`, `chroma_vault/`, `settings.toml` and
   `device-permissions.og`. A user who backed up, wiped and restored lost their authored
   `.og` skills, `brain.og`, `runs.db`, `files.db`, `blobs/`, `checkpoints/`,
   `schedules.json`, `skill_usage.json`, `onboarding_state.json`, `secrets_metadata.json`,
   `secrets.enc` and the entire job queue. **Under `memory.backend = "fts5_only"` — where
   `data_dir/memory/**/*.og` is the CANONICAL fact store and no Chroma vault exists — the
-  restore produced an agent that remembered nothing.** `hachi doctor` was equally blind:
+  restore produced an agent that remembered nothing.** `hellaco doctor` was equally blind:
   four directory-existence checks and no database probe.
 - **Root cause:** `backup()` (`cli/main.py`) hardcoded a four-item list written before
   most stores existed, and nothing connected it to `core/paths.py` where stores are
-  declared. `HachiPaths` exposed eighteen path properties and no way to enumerate them,
+  declared. `HellacoPaths` exposed eighteen path properties and no way to enumerate them,
   so every consumer had to hand-maintain its own list — and this one was never updated.
   `jobs.db` was additionally on a second platformdirs root and unreachable from
-  `get_hachi_paths()` at all (BB-N / T-53).
-- **Fix:** Added `HachiPaths.all_stores()` returning `StoreSpec` records (name, path,
+  `get_hellaco_paths()` at all (BB-N / T-53).
+- **Fix:** Added `HellacoPaths.all_stores()` returning `StoreSpec` records (name, path,
   kind, derived, note) as the single source of truth. `backup`, `restore` and `doctor`
   all enumerate from it. Backup emits a `manifest.json` recording what was captured and
   what was deliberately skipped and why; restore reads it and reports gaps.
@@ -609,8 +609,8 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 
 - **⚠️ `jobs.db` is invisible to the test fixture until [T-53](T-53-jobs-db-path-unification.md).**
   `tests/test_backup_restore.py` redirects everything by patching
-  `hachi.cli.main.get_hachi_paths` (`:86`, `:115`, `:137`, …). `jobs.db` does **not**
-  come from `get_hachi_paths()` — it comes from `PlatformDirs("hachi", "opengigantic")`
+  `hellaco.cli.main.get_hellaco_paths` (`:86`, `:115`, `:137`, …). `jobs.db` does **not**
+  come from `get_hellaco_paths()` — it comes from `PlatformDirs("hellaco", "opengigantic")`
   inside `jobs/queue.py:576-582`. A test written before T-53 lands would therefore
   operate on the **developer's real job queue**. This is the hard dependency; do not
   work around it by special-casing `jobs.db` in the backup.
@@ -621,7 +621,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   than a real Chroma store — follow that pattern. Nothing here needs chromadb loaded.
 - **BB-5:** `paths.workspace_dir` does not exist — use `paths.skills_dir` (`core/paths.py:32-33`).
 - **BB-6:** `ProcessSharedServices` is `None` before a session boots. `all_stores()` must
-  depend on nothing but `HachiPaths`' own fields.
+  depend on nothing but `HellacoPaths`' own fields.
 - **Copying a live WAL SQLite file with `shutil.copy2` can produce a corrupt or stale
   backup.** `sessions.db` avoids this via `SessionStore.backup()` (`core/session_store.py:986`,
   called from `cli/main.py:5372`). `runs.db` (`core/runtime/store.py:75`) and `jobs.db`
@@ -638,7 +638,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   first backup-of-a-backup will recurse. This did not matter when only four files were
   copied; it matters now.
 - **`gateway.log` and `Cache/` exist under the state dir** on a real install and are
-  neither `HachiPaths` properties nor stores. Do not sweep the directory — enumerate the
+  neither `HellacoPaths` properties nor stores. Do not sweep the directory — enumerate the
   registry. A directory sweep would capture logs (which can contain prompt text) into a
   backup users may share.
 - **`doctor --json` is documented for CI** (`cli/main.py:4562`). Adding a `stores` key is

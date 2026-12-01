@@ -9,7 +9,7 @@
 | **Blocks** | [T-16](T-16-approval-real-deadline.md) |
 | **Effort** | ~half a day |
 | **Difficulty** | Low (mechanical — copy an existing pattern) |
-| **Files you will touch** | `src/hachi/gateway/fastapi_app.py`, `src/hachi/gateway/control_plane.py`, `src/hachi/cli/main.py`, `openapi/hachi-openapi.json`, `frontend/src/lib/data/schema.d.ts` (generated), `tests/test_gateway_auth_default.py`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/gateway/fastapi_app.py`, `src/hellaco/gateway/control_plane.py`, `src/hellaco/cli/main.py`, `openapi/hellaco-openapi.json`, `frontend/src/lib/data/schema.d.ts` (generated), `tests/test_gateway_auth_default.py`, `docs/bug-bank.md` |
 
 ---
 
@@ -49,8 +49,8 @@ shipping a timestamp it made up. [T-16](T-16-approval-real-deadline.md) then add
 ```python
 # UC-PERM-006: approvals inbox REST surface. core/approvals.py is a foundation
 # module that is always present, so these imports are direct.
-from hachi.core.approvals import get_approval_registry
-from hachi.core.permissions import PermissionDecision
+from hellaco.core.approvals import get_approval_registry
+from hellaco.core.permissions import PermissionDecision
 ```
 
 ### 3.2 The fabrication — `gateway/fastapi_app.py:1873-1901`, `get_approvals`
@@ -168,7 +168,7 @@ and not this task.
 ### 3.6 The frontend already ignores the field — `frontend/src/lib/data/domains/approvals.ts:107-126`
 
 ```ts
-  // The gateway's PermissionRequest model (src/hachi/core/permissions.py) has no
+  // The gateway's PermissionRequest model (src/hellaco/core/permissions.py) has no
   // expiry/timeout/ttl/expires_at field — the 180 s server-side timeout is enforced
   // via threading.Event.wait() and never communicated to the client. We cannot
   // fabricate a meaningful countdown. expiresAt=0 / totalMs=0 signals "no expiry
@@ -192,10 +192,10 @@ mechanically demonstrate is the layering exception and the fabrication:
 ```bash
 # 1. The approvals router is the only one reaching past the control plane.
 #    Expect: hits ONLY inside the approvals router block (~:1897 and ~:1933).
-rg -n "get_approval_registry\(\)" src/hachi/gateway/fastapi_app.py
+rg -n "get_approval_registry\(\)" src/hellaco/gateway/fastapi_app.py
 
 # 2. Every other route goes through the seam. Expect: ~80+ hits.
-rg -c "control_plane\." src/hachi/gateway/fastapi_app.py
+rg -c "control_plane\." src/hellaco/gateway/fastapi_app.py
 
 # 3. The fabricated field exists only on the server side — the frontend never reads it.
 rg -n "expiresAt" src/ frontend/src/lib/data/domains/approvals.ts
@@ -268,7 +268,7 @@ No decision required. Follow the established pattern exactly.
 
 5. **`get_approval_registry` is no longer imported by `fastapi_app.py`.** Keep the
    `PermissionDecision` import only if something else in that module still needs it —
-   check with `rg -n "PermissionDecision" src/hachi/gateway/fastapi_app.py` before
+   check with `rg -n "PermissionDecision" src/hellaco/gateway/fastapi_app.py` before
    deleting; unused imports fail `ruff`.
 
 6. **`_APPROVALS_AVAILABLE` and the 503 branch stay as-is.** It is dead-ish ceremony
@@ -325,7 +325,7 @@ def test_get_approvals_does_not_fabricate_expires_at(
     def _list_pending() -> list[dict]:
         return [{"request_id": "req-1", "tool": "write_file", "target": "/tmp/x"}]
 
-    monkeypatch.setattr("hachi.gateway.fastapi_app._APPROVALS_AVAILABLE", True)
+    monkeypatch.setattr("hellaco.gateway.fastapi_app._APPROVALS_AVAILABLE", True)
 
     cp = GatewayControlPlane(list_pending_approvals=_list_pending)
     app = create_gateway_app(cp, auth_token=_TOKEN)
@@ -345,7 +345,7 @@ def test_get_approvals_does_not_fabricate_expires_at(
 ## 8. Acceptance criteria
 
 - [ ] The regression test from §7 exists, and failed before the fix with `assert 'expiresAt' not in {...}`.
-- [ ] `rg -n "get_approval_registry" src/hachi/gateway/fastapi_app.py` returns **nothing**.
+- [ ] `rg -n "get_approval_registry" src/hellaco/gateway/fastapi_app.py` returns **nothing**.
 - [ ] `rg -n "expiresAt" src/` returns **nothing**.
 - [ ] Both approvals routes call `control_plane.*`; no router in `fastapi_app.py` reaches past the seam.
 - [ ] `POST /approvals/{unknown}` still returns **404**, and an invalid `action` still returns **422**.
@@ -397,7 +397,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ## 12. Known traps
 
 - **BB-4 — you MUST regenerate the contract.** The fabricated docstring is baked into
-  the committed spec at `openapi/hachi-openapi.json:3257` and into the generated
+  the committed spec at `openapi/hellaco-openapi.json:3257` and into the generated
   `frontend/src/lib/data/schema.d.ts:1244`. `preflight.py` runs
   `npm run --prefix frontend check:api`, which does
   `openapi-typescript … && git diff --exit-code`. **Editing the docstring without
@@ -408,7 +408,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 
   ```python
       monkeypatch.setattr(
-          "hachi.gateway.fastapi_app.get_approval_registry",
+          "hellaco.gateway.fastapi_app.get_approval_registry",
           lambda: fake_registry,
       )
   ```

@@ -14,7 +14,7 @@
 | **Blocks** | nothing (but pairs naturally with [T-38](T-38-openapi-pilot-og-domain.md)) |
 | **Effort** | ~half a day |
 | **Difficulty** | Low (mechanical) |
-| **Files you will touch** | `src/hachi/gateway/fastapi_app.py`, `openapi/hachi-openapi.json`, `frontend/src/lib/data/schema.d.ts`, `tests/` (one new test) |
+| **Files you will touch** | `src/hellaco/gateway/fastapi_app.py`, `openapi/hellaco-openapi.json`, `frontend/src/lib/data/schema.d.ts`, `tests/` (one new test) |
 
 ---
 
@@ -44,7 +44,7 @@ here — §9 explains why that is a separate, breaking decision.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-### 3.1 The envelope exists and is fully typed — `src/hachi/gateway/fastapi_app.py:69-72`
+### 3.1 The envelope exists and is fully typed — `src/hellaco/gateway/fastapi_app.py:69-72`
 
 ```python
 class ErrorResponse(BaseModel):
@@ -53,7 +53,7 @@ class ErrorResponse(BaseModel):
     details: dict[str, Any] | None = None
 ```
 
-Emitted through one helper, `src/hachi/gateway/fastapi_app.py:411-417`:
+Emitted through one helper, `src/hellaco/gateway/fastapi_app.py:411-417`:
 
 ```python
 def _error_response(
@@ -90,7 +90,7 @@ Beyond the handlers, routes return the envelope inline at `:2144`, `:2149`, `:21
 ### 3.4 Meanwhile 46 sites return a different shape
 
 ```
-$ grep -c "raise HTTPException" src/hachi/gateway/fastapi_app.py
+$ grep -c "raise HTTPException" src/hellaco/gateway/fastapi_app.py
 46
 ```
 
@@ -98,7 +98,7 @@ Each returns Starlette's `{"detail": ...}` — a different shape from `{code, me
 review said "~30"; the verified count is **46**. Both shapes are live in the same file today. **Do not
 convert them in this task** (§9).
 
-### 3.5 The spec has neither — `openapi/hachi-openapi.json`
+### 3.5 The spec has neither — `openapi/hellaco-openapi.json`
 
 ```
 openapi 3.1.0
@@ -112,7 +112,7 @@ The only error-ish schemas present are FastAPI's auto-generated `HTTPValidationE
 ### 3.6 The root cause, exactly — zero `responses=` declarations
 
 ```
-$ grep -c "responses=" src/hachi/gateway/fastapi_app.py
+$ grep -c "responses=" src/hellaco/gateway/fastapi_app.py
 0
 ```
 
@@ -124,7 +124,7 @@ is additive: you are telling the framework about a shape the code already return
 
 ### 3.7 The 19 routers, where the declaration goes
 
-`src/hachi/gateway/fastapi_app.py`: `:712` `system`, `:713` `sessions`, `:714` `runtime_ops`,
+`src/hellaco/gateway/fastapi_app.py`: `:712` `system`, `:713` `sessions`, `:714` `runtime_ops`,
 `:715` `config`, `:716` `setup`, `:1593` `openai_compat`, `:1818` `channels_router`, `:1869`
 `approvals_router`, `:1942` `skills_router`, `:1943` `memory_router`, `:1946` `og_router`, `:1947`
 `authoring_router`, `:1950` `spend_router`, `:2089` `integrations_router`, `:2096`
@@ -168,19 +168,19 @@ The frontend already hand-mirrors the envelope. Its `ApiError` class is at `clie
 Fully reproducible, no server needed — the spec is a checked-in file.
 
 ```bash
-cd /d/OpenGigantic/hachi
+cd /d/OpenGigantic/hellaco
 
 # 1. The envelope is absent from the spec
-python -c "import json;d=json.load(open('openapi/hachi-openapi.json'));print('ErrorResponse in schemas:', 'ErrorResponse' in d['components']['schemas']);print('schema count:', len(d['components']['schemas']))"
+python -c "import json;d=json.load(open('openapi/hellaco-openapi.json'));print('ErrorResponse in schemas:', 'ErrorResponse' in d['components']['schemas']);print('schema count:', len(d['components']['schemas']))"
 
 # 2. The root cause: nothing declares an error response
-grep -c "responses=" src/hachi/gateway/fastapi_app.py
+grep -c "responses=" src/hellaco/gateway/fastapi_app.py
 
 # 3. But the envelope is emitted 28 times
-grep -c "_error_response(" src/hachi/gateway/fastapi_app.py
+grep -c "_error_response(" src/hellaco/gateway/fastapi_app.py
 
 # 4. And a competing shape is raised 46 times
-grep -c "raise HTTPException" src/hachi/gateway/fastapi_app.py
+grep -c "raise HTTPException" src/hellaco/gateway/fastapi_app.py
 ```
 
 **You will see now:**
@@ -238,19 +238,19 @@ Define one shared mapping next to the routers and pass it to each `APIRouter`:
   and `/readiness` routes are unauthenticated, so `401` does not apply to it — give it a reduced
   mapping rather than the shared one.
 
-The measurable outcome: `openapi/hachi-openapi.json` gains an `ErrorResponse` schema (41 → 42), and
+The measurable outcome: `openapi/hellaco-openapi.json` gains an `ErrorResponse` schema (41 → 42), and
 `frontend/src/lib/data/schema.d.ts` regenerates with it available under `components["schemas"]["ErrorResponse"]`.
 
 ## 6. Steps
 
 1. Write the regression test from §7. **Run it. Watch it fail.**
-2. Add `_ERROR_RESPONSES` next to the router definitions in `src/hachi/gateway/fastapi_app.py`
+2. Add `_ERROR_RESPONSES` next to the router definitions in `src/hellaco/gateway/fastapi_app.py`
    (just above `:712`), with the comment from §5 explaining why it exists.
 3. Add `responses=_ERROR_RESPONSES` to each of the 18 protected routers listed in §3.7.
 4. Give `system` (`:712`) a reduced mapping without `401`.
 5. **BB-4:** regenerate the spec and the frontend types (§12).
 6. Re-run the test. Watch it pass.
-7. Confirm the diff is additive only: `git diff openapi/hachi-openapi.json` should show a new schema and
+7. Confirm the diff is additive only: `git diff openapi/hellaco-openapi.json` should show a new schema and
    new `responses` entries, and **no change to any existing 200 response**.
 8. Add the bug-bank entry (§11) and run the full gate (§10).
 
@@ -286,7 +286,7 @@ def test_openapi_declares_the_error_envelope() -> None:
     assert ref.endswith("/ErrorResponse")
 ```
 
-> **Pin the second assertion to a route you have confirmed exists in the spec** — `grep '"/sessions/{session_id}/interrupt"' openapi/hachi-openapi.json`
+> **Pin the second assertion to a route you have confirmed exists in the spec** — `grep '"/sessions/{session_id}/interrupt"' openapi/hellaco-openapi.json`
 > before relying on it. If that path moves, the test fails for an unrelated reason and the next
 > person will "fix" it by deleting the assertion.
 
@@ -295,7 +295,7 @@ def test_openapi_declares_the_error_envelope() -> None:
 ## 8. Acceptance criteria
 
 - [ ] The regression test from §7 exists, and failed before the fix with `ErrorResponse missing from components.schemas`.
-- [ ] `openapi/hachi-openapi.json` contains an `ErrorResponse` schema; schema count 41 → 42.
+- [ ] `openapi/hellaco-openapi.json` contains an `ErrorResponse` schema; schema count 41 → 42.
 - [ ] `frontend/src/lib/data/schema.d.ts` was regenerated and contains `ErrorResponse` (BB-4, §12).
 - [ ] `npm run --prefix frontend check:api` exits clean.
 - [ ] **No runtime behaviour changed:** `grep -c "raise HTTPException"` is still **46** and
@@ -317,7 +317,7 @@ def test_openapi_declares_the_error_envelope() -> None:
 - **Do not change any existing `response_model=`** or add response models to routes that lack one. Only
   9 of ~100 operations have a typed 200 response today; fixing that is
   [T-38](T-38-openapi-pilot-og-domain.md)'s territory, one domain at a time.
-- **Do not hand-edit `openapi/hachi-openapi.json`.** It is generated. Hand edits are overwritten by the
+- **Do not hand-edit `openapi/hellaco-openapi.json`.** It is generated. Hand edits are overwritten by the
   next `gateway-openapi` run and will fail `check:api`.
 - **Do not hand-edit `frontend/src/lib/data/schema.d.ts`.** Same reason — it is generated by
   `openapi-typescript`.
@@ -339,11 +339,11 @@ def test_openapi_declares_the_error_envelope() -> None:
 uv run pytest -q tests/test_gateway_openapi_contract.py
 
 # BB-4 — MANDATORY, the spec changed
-uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
 npm run --prefix frontend generate:api
 
 # Confirm the change is purely additive
-python -c "import json;d=json.load(open('openapi/hachi-openapi.json'));print('paths',len(d['paths']),'schemas',len(d['components']['schemas']),'ErrorResponse',('ErrorResponse' in d['components']['schemas']))"
+python -c "import json;d=json.load(open('openapi/hellaco-openapi.json'));print('paths',len(d['paths']),'schemas',len(d['components']['schemas']),'ErrorResponse',('ErrorResponse' in d['components']['schemas']))"
 
 uv run python scripts/preflight.py --quick   # inner loop
 uv run python scripts/preflight.py           # before you call it done
@@ -359,12 +359,12 @@ re-check the file, the highest entry was `BB-88`, and coordinate with any siblin
 ```markdown
 ### BB-N — The gateway's error envelope was absent from its own OpenAPI spec
 
-- **Symptom:** `openapi/hachi-openapi.json` (87 paths, 41 schemas) had no `ErrorResponse`, so
+- **Symptom:** `openapi/hellaco-openapi.json` (87 paths, 41 schemas) had no `ErrorResponse`, so
   generated clients had no typed error shape — while the gateway returned `{code, message, details}`
   from 7 exception handlers and 21 in-route returns. The frontend hand-mirrors the envelope in
   `parseError` (`frontend/src/lib/data/client.ts`) instead of importing it.
 - **Root cause:** FastAPI only emits a model into `components.schemas` when a route DECLARES it
-  (`response_model=` or `responses=`). `grep -c "responses=" src/hachi/gateway/fastapi_app.py`
+  (`response_model=` or `responses=`). `grep -c "responses=" src/hellaco/gateway/fastapi_app.py`
   returned **0** — not one route or router declared any error response, and `ErrorResponse` was only
   ever constructed inside function bodies and serialised into a bare `JSONResponse`.
 - **Fix:** added a shared `_ERROR_RESPONSES` mapping and passed it as `responses=` on each of the
@@ -381,7 +381,7 @@ re-check the file, the highest entry was `BB-88`, and coordinate with any siblin
 
 - **BB-4 — THIS TASK CHANGES THE OPENAPI SPEC.** That is the entire point of it. Run both:
   ```bash
-  uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+  uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
   npm run --prefix frontend generate:api
   ```
   or `scripts/preflight.py`'s "openapi <-> frontend contract" step (`scripts/preflight.py:124-131`)

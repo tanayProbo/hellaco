@@ -94,7 +94,7 @@ More providers (B, F, I) means more keys; new observability (H) ships data to La
 ### R11 — Single-node, local-disk storage; single-threaded job worker · Sev: Medium · Likelihood: Medium
 All stores assume one machine (`paths.py:107`); the job worker pulls `limit=1`
 (`queue.py:336`). Event→job fan-out (C) would serialize through one worker.
-- **Mitigation:** keep single-node as the explicit target for now (Hachi is single-user);
+- **Mitigation:** keep single-node as the explicit target for now (Hellaco is single-user);
   design the durable-job and storage interfaces so a future backend swap is additive, but
   **do not build multi-node/Postgres/S3 now** (Section 4a). Document the seam.
 
@@ -133,7 +133,7 @@ clients at once.
 ## Operational risks
 
 ### R17 — Observability is near-blind by default · Sev: High · Likelihood: Low (today) → High (as complexity grows) · 
-Tracing is dormant (`HACHI_TRACING` off), logging is silent outside the daemon (debt D12/D13),
+Tracing is dormant (`HELLACO_TRACING` off), logging is silent outside the daemon (debt D12/D13),
 no metrics. Diagnosing the *new* subsystems (event bus, run-state, routing) without this is hard.
 - **Mitigation:** sequence Initiative H's correlation-id + per-turn-root-span work *early*,
   so C/D/B are observable as they land — observability is an enabler, not a finale.
@@ -143,7 +143,7 @@ no metrics. Diagnosing the *new* subsystems (event bus, run-state, routing) with
 The brief asks for nine platforms with ambitious machinery. The dominant *project* risk is
 **building too much**:
 
-| Over-reach temptation | Why it's premature for Hachi today | Recommended posture |
+| Over-reach temptation | Why it's premature for Hellaco today | Recommended posture |
 |---|---|---|
 | Event replay + dead-letter queue + multi-region bus | Single-node, single-user; no consumer needs replay yet | Build pub/sub + async dispatch; leave persistence/DLQ as a documented seam |
 | 8 search/voice/vision providers up front | One good impl proves the interface; more is YAGNI | Ship `SearchProvider`+Tavily, `SpeechProvider`+OpenAI-compat; seam for the rest |

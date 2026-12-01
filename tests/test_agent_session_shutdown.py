@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from hachi.gateway.orchestrator import AgentSession
+from hellaco.gateway.orchestrator import AgentSession
 
 
 def _minimal_agent_session() -> AgentSession:

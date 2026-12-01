@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from typer.testing import CliRunner
 
-from hachi.cli.main import (
+from hellaco.cli.main import (
     _TOKOBOROS_RENAMES,
     KNOWN_CREDENTIAL_KEYS,
     _apply_tokoboros_shim,
@@ -45,12 +45,12 @@ def _make_vault(
 
 
 def _patch_vault(vault: MagicMock):
-    """Patch _get_vault in hachi.cli.main to return the given mock vault."""
-    return patch("hachi.cli.main._get_vault", return_value=vault)
+    """Patch _get_vault in hellaco.cli.main to return the given mock vault."""
+    return patch("hellaco.cli.main._get_vault", return_value=vault)
 
 
 # ---------------------------------------------------------------------------
-# Task 6c — hachi set
+# Task 6c — hellaco set
 # ---------------------------------------------------------------------------
 
 
@@ -106,13 +106,13 @@ class TestCredSet:
         """Only the FIRST '=' splits key from value; value may contain more '=' chars."""
         vault = _make_vault()
         with _patch_vault(vault):
-            result = runner.invoke(app, ["set", "HACHI_SECRET_PASSPHRASE=a=b=c"])
+            result = runner.invoke(app, ["set", "HELLACO_SECRET_PASSPHRASE=a=b=c"])
         assert result.exit_code == 0
-        vault.set_token.assert_called_once_with("HACHI_SECRET_PASSPHRASE", "a=b=c")
+        vault.set_token.assert_called_once_with("HELLACO_SECRET_PASSPHRASE", "a=b=c")
 
 
 # ---------------------------------------------------------------------------
-# Task 6c — hachi get
+# Task 6c — hellaco get
 # ---------------------------------------------------------------------------
 
 
@@ -152,7 +152,7 @@ class TestCredGet:
 
 
 # ---------------------------------------------------------------------------
-# Task 6c — hachi list-keys
+# Task 6c — hellaco list-keys
 # ---------------------------------------------------------------------------
 
 
@@ -187,7 +187,7 @@ class TestCredListKeys:
     def test_list_keys_not_set_status(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """A key absent from both vault and env shows 'not set'."""
         # Ensure the key is not in environ
-        monkeypatch.delenv("HACHI_SECRET_PASSPHRASE", raising=False)
+        monkeypatch.delenv("HELLACO_SECRET_PASSPHRASE", raising=False)
         vault = _make_vault(metadata=[])
         with _patch_vault(vault):
             result = runner.invoke(app, ["list-keys"])
@@ -206,7 +206,7 @@ class TestCredListKeys:
 
 
 # ---------------------------------------------------------------------------
-# Task 6c — hachi unset
+# Task 6c — hellaco unset
 # ---------------------------------------------------------------------------
 
 
@@ -267,51 +267,51 @@ class TestKeysSubApp:
 
 
 # ---------------------------------------------------------------------------
-# Task 6d — TOKOBOROS_ → HACHI_ back-compat shim
+# Task 6d — TOKOBOROS_ → HELLACO_ back-compat shim
 # ---------------------------------------------------------------------------
 
 
 class TestTokoborosShim:
     def test_shim_copies_old_to_new(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """TOKOBOROS_* set and HACHI_* absent → HACHI_* is populated."""
+        """TOKOBOROS_* set and HELLACO_* absent → HELLACO_* is populated."""
         monkeypatch.setenv("TOKOBOROS_STT_API_KEY", "stt-value")
-        monkeypatch.delenv("HACHI_STT_API_KEY", raising=False)
+        monkeypatch.delenv("HELLACO_STT_API_KEY", raising=False)
 
         _apply_tokoboros_shim()
 
-        assert os.environ.get("HACHI_STT_API_KEY") == "stt-value"
+        assert os.environ.get("HELLACO_STT_API_KEY") == "stt-value"
 
-    def test_shim_does_not_overwrite_existing_hachi_key(
+    def test_shim_does_not_overwrite_existing_hellaco_key(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """When HACHI_* is already set, the shim must NOT overwrite it."""
+        """When HELLACO_* is already set, the shim must NOT overwrite it."""
         monkeypatch.setenv("TOKOBOROS_TTS_API_KEY", "old-tts")
-        monkeypatch.setenv("HACHI_TTS_API_KEY", "existing-tts")
+        monkeypatch.setenv("HELLACO_TTS_API_KEY", "existing-tts")
 
         _apply_tokoboros_shim()
 
-        assert os.environ.get("HACHI_TTS_API_KEY") == "existing-tts"
+        assert os.environ.get("HELLACO_TTS_API_KEY") == "existing-tts"
 
     def test_shim_emits_warning(self, monkeypatch: pytest.MonkeyPatch, caplog: Any) -> None:
         """Migrating a key must log a deprecation warning."""
         import logging
 
         monkeypatch.setenv("TOKOBOROS_SMTP_USER", "user@example.com")
-        monkeypatch.delenv("HACHI_SMTP_USER", raising=False)
+        monkeypatch.delenv("HELLACO_SMTP_USER", raising=False)
 
-        with caplog.at_level(logging.WARNING, logger="hachi.cli.main"):
+        with caplog.at_level(logging.WARNING, logger="hellaco.cli.main"):
             _apply_tokoboros_shim()
 
         assert any("TOKOBOROS_SMTP_USER" in msg for msg in caplog.messages)
 
     def test_shim_no_op_when_old_absent(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """When the TOKOBOROS_* var is absent, the HACHI_* var must not be created."""
+        """When the TOKOBOROS_* var is absent, the HELLACO_* var must not be created."""
         monkeypatch.delenv("TOKOBOROS_SMTP_HOST", raising=False)
-        monkeypatch.delenv("HACHI_SMTP_HOST", raising=False)
+        monkeypatch.delenv("HELLACO_SMTP_HOST", raising=False)
 
         _apply_tokoboros_shim()
 
-        assert "HACHI_SMTP_HOST" not in os.environ
+        assert "HELLACO_SMTP_HOST" not in os.environ
 
     def test_shim_covers_all_renames(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Every key in _TOKOBOROS_RENAMES must be handled by the shim."""
@@ -333,14 +333,14 @@ class TestTokoborosShim:
 
 
 class TestOgHistoryRollback:
-    """Round-trip tests for hachi og history and hachi og rollback."""
+    """Round-trip tests for hellaco og history and hellaco og rollback."""
 
     def test_og_history_empty(self, tmp_path: Path) -> None:
         """history command on a skill with no history exits 0 and reports nothing."""
         skills_dir = tmp_path / "skills"
         skills_dir.mkdir()
 
-        with patch("hachi.cli.main.get_hachi_paths") as mock_paths:
+        with patch("hellaco.cli.main.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.skills_dir = skills_dir
             result = runner.invoke(app, ["og", "history", "no-such-skill"])
 
@@ -349,7 +349,7 @@ class TestOgHistoryRollback:
 
     def test_og_history_shows_versions(self, tmp_path: Path) -> None:
         """After recording versions, history command lists them."""
-        from hachi.core.og_history import record_version
+        from hellaco.core.og_history import record_version
 
         skills_dir = tmp_path / "skills"
         skills_dir.mkdir()
@@ -369,7 +369,7 @@ class TestOgHistoryRollback:
             skills_dir=skills_dir,
         )
 
-        with patch("hachi.cli.main.get_hachi_paths") as mock_paths:
+        with patch("hellaco.cli.main.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.skills_dir = skills_dir
             result = runner.invoke(app, ["og", "history", "my-skill"])
 
@@ -381,7 +381,7 @@ class TestOgHistoryRollback:
 
     def test_og_rollback_restores_content(self, tmp_path: Path) -> None:
         """Rollback rewrites the skill file with the historical snapshot."""
-        from hachi.core.og_history import record_version
+        from hellaco.core.og_history import record_version
 
         skills_dir = tmp_path / "skills"
         skills_dir.mkdir()
@@ -396,7 +396,7 @@ class TestOgHistoryRollback:
         skill_file = skills_dir / "my-skill.og"
         skill_file.write_text(v2_content, encoding="utf-8")
 
-        with patch("hachi.cli.main.get_hachi_paths") as mock_paths:
+        with patch("hellaco.cli.main.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.skills_dir = skills_dir
             result = runner.invoke(app, ["og", "rollback", "my-skill", "--version", "1"])
 
@@ -409,7 +409,7 @@ class TestOgHistoryRollback:
 
     def test_og_rollback_records_new_version(self, tmp_path: Path) -> None:
         """After rollback, a new human-authored version is recorded in history."""
-        from hachi.core.og_history import list_versions, record_version
+        from hellaco.core.og_history import list_versions, record_version
 
         skills_dir = tmp_path / "skills"
         skills_dir.mkdir()
@@ -423,7 +423,7 @@ class TestOgHistoryRollback:
         skill_file = skills_dir / "skill-a.og"
         skill_file.write_text(v2_content, encoding="utf-8")
 
-        with patch("hachi.cli.main.get_hachi_paths") as mock_paths:
+        with patch("hellaco.cli.main.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.skills_dir = skills_dir
             runner.invoke(app, ["og", "rollback", "skill-a", "--version", "1"])
 
@@ -435,14 +435,14 @@ class TestOgHistoryRollback:
 
     def test_og_rollback_nonexistent_version_errors(self, tmp_path: Path) -> None:
         """Rollback to a version that doesn't exist must exit non-zero."""
-        from hachi.core.og_history import record_version
+        from hellaco.core.og_history import record_version
 
         skills_dir = tmp_path / "skills"
         skills_dir.mkdir()
 
         record_version("skill-b", "::name skill-b\n", "human", "v1", skills_dir=skills_dir)
 
-        with patch("hachi.cli.main.get_hachi_paths") as mock_paths:
+        with patch("hellaco.cli.main.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.skills_dir = skills_dir
             result = runner.invoke(app, ["og", "rollback", "skill-b", "--version", "99"])
 
@@ -451,7 +451,7 @@ class TestOgHistoryRollback:
 
     def test_og_rollback_creates_learned_subdirectory_target(self, tmp_path: Path) -> None:
         """Rollback targets an existing learned/<name>.og file when it's the current location."""
-        from hachi.core.og_history import record_version
+        from hellaco.core.og_history import record_version
 
         skills_dir = tmp_path / "skills"
         skills_dir.mkdir()
@@ -468,7 +468,7 @@ class TestOgHistoryRollback:
         skill_file = learned_dir / "skill-c.og"
         skill_file.write_text(v2_content, encoding="utf-8")
 
-        with patch("hachi.cli.main.get_hachi_paths") as mock_paths:
+        with patch("hellaco.cli.main.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.skills_dir = skills_dir
             result = runner.invoke(app, ["og", "rollback", "skill-c", "--version", "1"])
 

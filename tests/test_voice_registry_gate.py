@@ -1,7 +1,7 @@
 """Voice registry gate tests (Design doc 19 §3).
 
 Tests:
-  - HACHI_STT_* / HACHI_TTS_* env vars still resolve via the config fallback
+  - HELLACO_STT_* / HELLACO_TTS_* env vars still resolve via the config fallback
     through OpenAICompatibleSpeechProvider.from_config (back-compat gate).
   - transcribe and synthesize route through resilient_call (retry + health recording).
   - register_voice_tools resolves provider from registry when available;
@@ -19,10 +19,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hachi.core.loop import ToolRegistry
-from hachi.core.providers.speech import OpenAICompatibleSpeechProvider
-from hachi.core.voice import SpeechToText, TextToSpeech, VoiceError
-from hachi.tools.voice_tools import (
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.providers.speech import OpenAICompatibleSpeechProvider
+from hellaco.core.voice import SpeechToText, TextToSpeech, VoiceError
+from hellaco.tools.voice_tools import (
     _resolve_stt_from_registry,
     _resolve_tts_from_registry,
     register_voice_tools,
@@ -69,13 +69,13 @@ def _ok_synthesizer(audio: bytes = b"AUDIO"):
 
 
 # ---------------------------------------------------------------------------
-# Gate: HACHI_STT_* / HACHI_TTS_* env vars → config fallback
+# Gate: HELLACO_STT_* / HELLACO_TTS_* env vars → config fallback
 # ---------------------------------------------------------------------------
 
 
 def test_env_fallback_stt_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    """HACHI_STT_API_KEY env var is picked up by from_config with no voice_cfg."""
-    monkeypatch.setenv("HACHI_STT_API_KEY", "sk-stt-from-env")
+    """HELLACO_STT_API_KEY env var is picked up by from_config with no voice_cfg."""
+    monkeypatch.setenv("HELLACO_STT_API_KEY", "sk-stt-from-env")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     provider = OpenAICompatibleSpeechProvider.from_config(None)
@@ -83,28 +83,28 @@ def test_env_fallback_stt_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
     assert provider._stt is not None
     assert provider._stt.is_configured()
     # STT capability advertised.
-    from hachi.core.routing.capability import Capability
+    from hellaco.core.routing.capability import Capability
 
     assert Capability.SPEECH_TO_TEXT in provider.capabilities()
 
 
 def test_env_fallback_tts_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    """HACHI_TTS_API_KEY env var is picked up by from_config with no voice_cfg."""
-    monkeypatch.setenv("HACHI_TTS_API_KEY", "sk-tts-from-env")
+    """HELLACO_TTS_API_KEY env var is picked up by from_config with no voice_cfg."""
+    monkeypatch.setenv("HELLACO_TTS_API_KEY", "sk-tts-from-env")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     provider = OpenAICompatibleSpeechProvider.from_config(None)
     assert provider._tts is not None
     assert provider._tts.is_configured()
-    from hachi.core.routing.capability import Capability
+    from hellaco.core.routing.capability import Capability
 
     assert Capability.TEXT_TO_SPEECH in provider.capabilities()
 
 
 def test_env_openai_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     """OPENAI_API_KEY is the last-resort fallback for both STT and TTS."""
-    monkeypatch.delenv("HACHI_STT_API_KEY", raising=False)
-    monkeypatch.delenv("HACHI_TTS_API_KEY", raising=False)
+    monkeypatch.delenv("HELLACO_STT_API_KEY", raising=False)
+    monkeypatch.delenv("HELLACO_TTS_API_KEY", raising=False)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-fallback")
 
     provider = OpenAICompatibleSpeechProvider.from_config(None)
@@ -114,8 +114,8 @@ def test_env_openai_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_no_key_no_capabilities(monkeypatch: pytest.MonkeyPatch) -> None:
     """No API keys → capabilities() returns empty set."""
-    monkeypatch.delenv("HACHI_STT_API_KEY", raising=False)
-    monkeypatch.delenv("HACHI_TTS_API_KEY", raising=False)
+    monkeypatch.delenv("HELLACO_STT_API_KEY", raising=False)
+    monkeypatch.delenv("HELLACO_TTS_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     provider = OpenAICompatibleSpeechProvider.from_config(None)
@@ -123,9 +123,9 @@ def test_no_key_no_capabilities(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_stt_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    """HACHI_STT_MODEL env var is forwarded to the inner SpeechToText."""
-    monkeypatch.setenv("HACHI_STT_API_KEY", "sk-test")
-    monkeypatch.setenv("HACHI_STT_MODEL", "whisper-large-v3")
+    """HELLACO_STT_MODEL env var is forwarded to the inner SpeechToText."""
+    monkeypatch.setenv("HELLACO_STT_API_KEY", "sk-test")
+    monkeypatch.setenv("HELLACO_STT_MODEL", "whisper-large-v3")
 
     provider = OpenAICompatibleSpeechProvider.from_config(None)
     assert provider._stt is not None
@@ -196,7 +196,7 @@ def test_register_voice_tools_resolves_from_registry(monkeypatch: pytest.MonkeyP
     speech_provider = OpenAICompatibleSpeechProvider(stt=stt, tts=tts)
 
     registry_mock = MagicMock()
-    from hachi.core.routing.capability import Capability
+    from hellaco.core.routing.capability import Capability
 
     def _get_speech(cap: Any) -> Any:
         if cap in (Capability.SPEECH_TO_TEXT, Capability.TEXT_TO_SPEECH):

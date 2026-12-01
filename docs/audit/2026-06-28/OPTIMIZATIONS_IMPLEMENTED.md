@@ -6,7 +6,7 @@ Every fix below was built test-first (failing regression test → fix → green)
 
 ## 1. Repoint routing off gpt-4o (config) — biggest single win
 
-- **Change:** `C:\Users\opsin\AppData\Local\hachi\settings.toml` — `routing.capabilities.{reasoning,coding,vision,title_generation,compaction,summarization,long_context}` changed from `["gpt-4o"]` → `["gpt-4o-mini"]`.
+- **Change:** `C:\Users\opsin\AppData\Local\hellaco\settings.toml` — `routing.capabilities.{reasoning,coding,vision,title_generation,compaction,summarization,long_context}` changed from `["gpt-4o"]` → `["gpt-4o-mini"]`.
 - **Why:** every chat turn classified as `reasoning` and was routed to gpt-4o ($2.50/$10), the priciest model in the config.
 - **Measured impact:** main-call cost **$0.014965 → $0.00076** (gpt-4o-mini input is 16.7× cheaper). *Takes effect on the next gateway/app restart.*
 
@@ -44,7 +44,7 @@ Every fix below was built test-first (failing regression test → fix → green)
 ## 7. Per-request cache observability — `core/cache_observability.py` (new), `core/cost.py`, `core/loop.py`
 
 - **Change:** new `cache_observability` module computes a per-call breakdown — fresh vs cache_read vs cache_creation input, output, **cache_hit_rate**, actual **cost**, and **cost_if_no_cache / cost_if_fully_cached** (the spread that shows caching's value). `CostTracker.cache_metrics(model, usage)` exposes it; the execution loop emits it as a `cache_metrics` runtime event after every generation; the cumulative `cache_hit_rate` is added to the usage snapshot.
-- **Impact:** cache effectiveness is now observable per request (`cache_metrics` event verified firing live), not buried in aggregate spend. **This is the shippable `CACHE_OBSERVABILITY.py` deliverable** (`src/hachi/core/cache_observability.py`).
+- **Impact:** cache effectiveness is now observable per request (`cache_metrics` event verified firing live), not buried in aggregate spend. **This is the shippable `CACHE_OBSERVABILITY.py` deliverable** (`src/hellaco/core/cache_observability.py`).
 - **Locked by:** `tests/test_cache_observability.py` (5 tests).
 
 ## 8. Boot-time cost-routing guard — `core/routing/policy.py`, `gateway/orchestrator.py` (BB-30)
@@ -101,7 +101,7 @@ Every fix below was built test-first (failing regression test → fix → green)
 ### Deferred (R8, R6, R4)
 
 - **R8 (response cache):** Skipped. The correctness restriction (`non-tool AND non-streaming
-  AND no-recall`) means the cache would hit almost never in real Hachi use — every chat turn is
+  AND no-recall`) means the cache would hit almost never in real Hellaco use — every chat turn is
   streaming + tools + recall. The correctness hazard (stale responses, tool-result
   contamination) outweighs the narrow applicable scope. Document as a future decision if a
   use-case with many identical non-tool queries emerges.

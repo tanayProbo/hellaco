@@ -17,10 +17,10 @@ import time
 from typing import Any
 from unittest.mock import MagicMock
 
-from hachi.core.cost import CostSnapshot, CostTracker
-from hachi.core.llm import LLMResponse, TokenUsage, ToolCall
-from hachi.core.loop import ExecutionLoop, ToolRegistry
-from hachi.core.sub_agent import SubAgentMemory
+from hellaco.core.cost import CostSnapshot, CostTracker
+from hellaco.core.llm import LLMResponse, TokenUsage, ToolCall
+from hellaco.core.loop import ExecutionLoop, ToolRegistry
+from hellaco.core.sub_agent import SubAgentMemory
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -545,7 +545,7 @@ def test_iteration_limit_status_is_incomplete() -> None:
     safety-ceiling exits by its unique event name (SESSION_ITERATION_LIMIT), not by
     overloading the status string — the P1-04 contract pins that to 'incomplete'.
     """
-    from hachi.core.runtime_events import SESSION_ITERATION_LIMIT
+    from hellaco.core.runtime_events import SESSION_ITERATION_LIMIT
 
     events: list[tuple[str, dict]] = []
     llm = _SlowToolLLM(chunk_delay=0.0, n_chunks=1)

@@ -6,7 +6,7 @@ export function Card({ padding = 24, style = {}, children, ...rest }) {
     <div
       style={{
         background: "var(--surface-card)",
-        border: "0.5px solid var(--hachi-line)",
+        border: "0.5px solid var(--hellaco-line)",
         borderRadius: "var(--radius-lg)",
         padding,
         ...style,

@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import pytest
 
-from hachi.core.idempotency import IdempotencyGuard
-from hachi.integrations.google.client import GoogleHTTPClient
-from hachi.integrations.google.gmail import GmailService
+from hellaco.core.idempotency import IdempotencyGuard
+from hellaco.integrations.google.client import GoogleHTTPClient
+from hellaco.integrations.google.gmail import GmailService
 
 
 def _client() -> GoogleHTTPClient:

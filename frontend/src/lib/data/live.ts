@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — live-data bootstrap (foundation)
+// Hellaco Web App — live-data bootstrap (foundation)
 //
 // Each wired domain module (lib/data/domains/<x>.ts) self-registers a loader
 // via registerLoader() at import time. bootstrapLiveData() runs them all on

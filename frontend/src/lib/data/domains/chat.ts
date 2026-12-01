@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — chat / sessions / streaming domain
+// Hellaco Web App — chat / sessions / streaming domain
 // Wires: POST /sessions (lazy, once), POST /sessions/{id}/messages,
 //        GET /sessions/{id}/stream (SSE), GET /sessions?limit=10
 //
@@ -24,7 +24,7 @@ import type { Session, ActionCard } from "../types";
 //    Reusing across same-tab refreshes reconnects to the same session.
 // ============================================================
 
-const SESSION_STORAGE_KEY = "hachi.liveSessionId";
+const SESSION_STORAGE_KEY = "hellaco.liveSessionId";
 
 function persistSessionId(id: string | null): void {
   try {
@@ -66,7 +66,7 @@ let _cursor = 0;
 // UUID is preserved across refreshes (sessionStorage), so `turn-102` from a
 // prior load would match the idempotency cache and replay the old response
 // instantly. A nonce generated at module-load time breaks that collision while
-// preserving retry behaviour (retryLastMessage reuses the same hachiMsgId and
+// preserving retry behaviour (retryLastMessage reuses the same hellacoMsgId and
 // therefore the same nonce+id pair → same key → cache hit, as intended).
 const _PAGE_NONCE: string =
   typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -74,8 +74,8 @@ const _PAGE_NONCE: string =
     : Math.random().toString(36).slice(2, 10);
 
 /** Build the per-turn idempotency key. Exported for unit testing only. */
-export function buildTurnKey(nonce: string, hachiMsgId: number): string {
-  return `turn-${nonce}-${hachiMsgId}`;
+export function buildTurnKey(nonce: string, hellacoMsgId: number): string {
+  return `turn-${nonce}-${hellacoMsgId}`;
 }
 
 // ── Run-slice text coalescing ─────────────────────────────────────────────────
@@ -169,7 +169,7 @@ const RUN_LINES_MAX = 400;
 // in-progress message outside the virtualizer — see conversation.tsx.)
 const FLUSH_MIN_INTERVAL_MS = 48;
 let _deltaBuffer = "";
-let _deltaTargetId: number | null = null; // hachiMsgId the buffered text belongs to
+let _deltaTargetId: number | null = null; // hellacoMsgId the buffered text belongs to
 let _rafHandle: number | null = null;
 let _lastFlushTs = 0;
 
@@ -374,15 +374,15 @@ function abortSse(): void {
 //    hydrate-compatible patches)
 // ============================================================
 
-let _hachiMsgId: number | null = null;
+let _hellacoMsgId: number | null = null;
 
 /**
- * Enqueue a text delta for the current hachi message.
+ * Enqueue a text delta for the current hellaco message.
  * The actual store update is batched and happens on the next animation frame
  * (or at most ~40 ms later), not on every token.
  */
 function appendTextDelta(delta: string): void {
-  const id = _hachiMsgId;
+  const id = _hellacoMsgId;
   if (id == null) return;
   // If the target changed mid-stream (shouldn't happen, but guard anyway),
   // flush the old buffer first so it lands in the right message.
@@ -394,11 +394,11 @@ function appendTextDelta(delta: string): void {
   scheduleFlush();
 }
 
-/** Upsert an action card on the current hachi message. */
+/** Upsert an action card on the current hellaco message. */
 function upsertCard(card: ActionCard): void {
   const store = useStore.getState();
   const msgs = store.messages;
-  const id = _hachiMsgId;
+  const id = _hellacoMsgId;
   if (id == null) return;
   store.hydrate({
     messages: msgs.map((m) => {
@@ -618,7 +618,7 @@ function handleSseMessage(eventType: string, payload: Record<string, unknown>): 
       const request = typeof payload.request === "string" ? payload.request : "Permission requested";
       const action = typeof payload.action === "string" ? payload.action : "";
       const why = typeof payload.why === "string" ? payload.why : "";
-      const msgId = _hachiMsgId ?? 0;
+      const msgId = _hellacoMsgId ?? 0;
       store.hydrate({
         inContext: { msgId, request, action, why },
       });
@@ -704,11 +704,11 @@ function handleSseMessage(eventType: string, payload: Record<string, unknown>): 
       setTimeout(() => {
         void loadSessions();
       }, 2500);
-      _hachiMsgId = null;
+      _hellacoMsgId = null;
       // Clear the run buffers after a short delay (so the user sees "✓ done")
       // but only if a newer run hasn't started in the meantime.
-      const clearedHachiMsgId = _hachiMsgId; // already null after line above
-      void clearedHachiMsgId; // suppress unused-var lint
+      const clearedHellacoMsgId = _hellacoMsgId; // already null after line above
+      void clearedHellacoMsgId; // suppress unused-var lint
       const sentinelTurnId = _lastKnownCumCost; // use cost as a stable sentinel
       setTimeout(() => {
         // If the cost baseline hasn't changed, no new turn started — safe to clear.
@@ -740,27 +740,27 @@ function handleSseMessage(eventType: string, payload: Record<string, unknown>): 
  *
  * The caller (store.ts) has already:
  *   - appended the "you" message
- *   - appended an empty "hachi" message
+ *   - appended an empty "hellaco" message
  *   - set streaming = true
  *
- * We receive the hachiMsgId so we can append text deltas to it.
+ * We receive the hellacoMsgId so we can append text deltas to it.
  */
 export async function startTaskLive(
   text: string,
-  hachiMsgId: number,
+  hellacoMsgId: number,
   attachmentIds: string[] = []
 ): Promise<void> {
   // Cancel any in-flight stream first
   abortSse();
 
   // Reset the delta buffer for this new turn so stale text from a prior
-  // turn can't bleed into the new hachi message.
+  // turn can't bleed into the new hellaco message.
   resetDeltaBuffer();
 
   // M10: lazily request notification permission on first task (fire-and-forget)
   void ensureNotificationPermission();
 
-  _hachiMsgId = hachiMsgId;
+  _hellacoMsgId = hellacoMsgId;
 
   // Initialize the run slice for this turn (live mode only).
   // Also clears runLines/runPack so the previous turn's entries don't persist.
@@ -777,7 +777,7 @@ export async function startTaskLive(
           spent: 0,
           budget: store.budget ?? 1,
         },
-        runLines: [{ text: "hachi ▸ working on your task", tone: "muted" }],
+        runLines: [{ text: "hellaco ▸ working on your task", tone: "muted" }],
         runPack: [],
         runSteps: [],
         runDone: false,
@@ -823,27 +823,27 @@ export async function startTaskLive(
     "POST",
     `/sessions/${sessionId}/messages`,
     // Ingress idempotency (AUDIT P0-3): key the turn on the (stable) assistant-bubble id.
-    // retryLastMessage reuses the same hachiMsgId, so a retry or double-submit replays the
+    // retryLastMessage reuses the same hellacoMsgId, so a retry or double-submit replays the
     // prior turn server-side instead of double-spending; distinct turns get distinct keys.
-    { prompt: text, attachment_ids: attachmentIds, idempotency_key: buildTurnKey(_PAGE_NONCE, hachiMsgId) },
+    { prompt: text, attachment_ids: attachmentIds, idempotency_key: buildTurnKey(_PAGE_NONCE, hellacoMsgId) },
     signal
   ).then((res) => {
     // If SSE didn't deliver a completed event (e.g. gateway closed stream early),
     // use the blocking response as the final text.
     const store = useStore.getState();
-    if (store.streaming && _hachiMsgId === hachiMsgId) {
+    if (store.streaming && _hellacoMsgId === hellacoMsgId) {
       // SSE stream is still open but we already have the full reply —
       // fill it in and end streaming.
       const msgs = store.messages;
-      const msg = msgs.find((m) => m.id === hachiMsgId);
+      const msg = msgs.find((m) => m.id === hellacoMsgId);
       if (msg && msg.text === "" && res.response) {
         store.hydrate({
           messages: msgs.map((m) =>
-            m.id === hachiMsgId ? { ...m, text: res.response } : m
+            m.id === hellacoMsgId ? { ...m, text: res.response } : m
           ),
           streaming: false,
         });
-        _hachiMsgId = null;
+        _hellacoMsgId = null;
       }
     }
   }).catch(async (err: unknown) => {
@@ -881,7 +881,7 @@ export async function startTaskLive(
         store.showToast("Session refreshed — resending your message…", "info");
         try {
           const newSessionId = await ensureSession();
-          const retryKey = buildTurnKey(_PAGE_NONCE + "-r", hachiMsgId);
+          const retryKey = buildTurnKey(_PAGE_NONCE + "-r", hellacoMsgId);
           await apiSend<{ session_id: string; response: string }>(
             "POST",
             `/sessions/${newSessionId}/messages`,
@@ -899,30 +899,30 @@ export async function startTaskLive(
     }
 
     const store = useStore.getState();
-    if (store.streaming && _hachiMsgId === hachiMsgId) {
-      // HACHI-010: abort the SSE reader so it doesn't linger until idle timeout.
+    if (store.streaming && _hellacoMsgId === hellacoMsgId) {
+      // HELLACO-010: abort the SSE reader so it doesn't linger until idle timeout.
       abortSse();
 
-      // HACHI-002: set the error sentinel on the assistant bubble so the Retry
+      // HELLACO-002: set the error sentinel on the assistant bubble so the Retry
       // button in conversation.tsx renders. The store's outer .catch is dead code
       // (startTaskLive resolves even on POST failure), so we must set it here.
       const msgs = store.messages;
       store.hydrate({
         streaming: false,
         messages: msgs.map((m) =>
-          m.id === hachiMsgId && m.text === ""
+          m.id === hellacoMsgId && m.text === ""
             ? { ...m, text: "Something went wrong — please try again." }
             : m
         ),
       });
-      _hachiMsgId = null;
+      _hellacoMsgId = null;
 
-      // HACHI-003: only flag reconnecting for genuine connectivity loss
+      // HELLACO-003: only flag reconnecting for genuine connectivity loss
       // (fetch rejected / proxy-down 502-504), not ordinary gateway 5xx.
       if (isNetworkError(err)) {
         store.setReconnecting(true);
       } else {
-        // HACHI-012: surface the gateway error message via toast so the user
+        // HELLACO-012: surface the gateway error message via toast so the user
         // gets actionable feedback instead of a silent failure.
         const msg =
           err instanceof ApiError && err.message
@@ -969,9 +969,9 @@ export async function startTaskLive(
           flushDeltaBufferSync();
           // Stream closed — if still "streaming", end it
           const store = useStore.getState();
-          if (store.streaming && _hachiMsgId === hachiMsgId) {
+          if (store.streaming && _hellacoMsgId === hellacoMsgId) {
             store.hydrate({ streaming: false });
-            _hachiMsgId = null;
+            _hellacoMsgId = null;
           }
         },
       },
@@ -1004,7 +1004,7 @@ export function stopStreamingLive(): void {
     );
   }
   abortSse();
-  _hachiMsgId = null;
+  _hellacoMsgId = null;
   resetDeltaBuffer();
 }
 
@@ -1081,7 +1081,7 @@ const HISTORY_EVENTS_PAGE_SIZE = 500;
 const HISTORY_EVENTS_MAX = 5000;
 const HISTORY_PAGE_FETCH_MAX = 40;
 
-// HACHI-020: session ids whose events endpoint returned 4xx (e.g. 400
+// HELLACO-020: session ids whose events endpoint returned 4xx (e.g. 400
 // "Unknown session_id").  We record them here and skip re-fetching on
 // subsequent calls to prevent the ~8 repeated 400s observed in the audit.
 // The Set is module-level so it persists for the page lifetime.
@@ -1116,7 +1116,7 @@ function normalizeSessionEventsResponse(
 async function loadSessionEventsWindow(
   sessionId: string
 ): Promise<{ events: GatewayEventRecord[]; lastSeq: number }> {
-  // HACHI-020: skip sessions whose events endpoint previously returned 4xx
+  // HELLACO-020: skip sessions whose events endpoint previously returned 4xx
   // to prevent repeated 400 spam observed in the audit (~8 calls per switch).
   if (_eventsUnavailable.has(sessionId)) {
     throw new Error("events-unavailable");
@@ -1138,7 +1138,7 @@ async function loadSessionEventsWindow(
         }
       );
     } catch (err) {
-      // HACHI-020: record 4xx failures so we don't re-fetch the same session.
+      // HELLACO-020: record 4xx failures so we don't re-fetch the same session.
       if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
         _eventsUnavailable.add(sessionId);
       }
@@ -1193,9 +1193,9 @@ export function extractInjectedAttachments(text: string): {
  * The gateway's GET /sessions/{id}/events endpoint returns the same event
  * envelopes that the SSE stream emits in real-time (confirmed by inspecting
  * runtime_events.py). We walk them in order:
- *   - `session.turn.started` opens a new user + hachi message pair.
- *   - `text.stream.delta` appends to the current hachi message text.
- *   - `tool.call.*` upserts action cards on the current hachi message.
+ *   - `session.turn.started` opens a new user + hellaco message pair.
+ *   - `text.stream.delta` appends to the current hellaco message text.
+ *   - `tool.call.*` upserts action cards on the current hellaco message.
  *   - `session.chat.completed` closes the current turn.
  *
  * Returns { messages, lastSeq } where lastSeq is the highest sequence number
@@ -1207,7 +1207,7 @@ export function reconstructMessagesFromEvents(events: GatewayEventRecord[]): {
   lastSeq: number;
 } {
   const reconstructed: import("../types").ChatMessage[] = [];
-  let currentHachiIndex: number | null = null;
+  let currentHellacoIndex: number | null = null;
   let lastSeq = 0;
 
   for (const ev of events) {
@@ -1219,7 +1219,7 @@ export function reconstructMessagesFromEvents(events: GatewayEventRecord[]): {
 
     switch (eventType) {
       case "session.turn.started": {
-        // Open a new user + hachi message pair
+        // Open a new user + hellaco message pair
         const rawUserText =
           typeof payload.user_text === "string" && payload.user_text
             ? payload.user_text
@@ -1227,7 +1227,7 @@ export function reconstructMessagesFromEvents(events: GatewayEventRecord[]): {
         const { text: userText, attachments: injectedAttachments } =
           extractInjectedAttachments(rawUserText);
         const youId = Date.now() + reconstructed.length;
-        const hachiId = youId + 1;
+        const hellacoId = youId + 1;
         reconstructed.push(
           {
             id: youId, role: "you" as const, text: userText,
@@ -1236,28 +1236,28 @@ export function reconstructMessagesFromEvents(events: GatewayEventRecord[]): {
               ? { attachments: injectedAttachments.map((a) => ({ name: a.name, mediaType: "", size: 0 })) }
               : {}),
           },
-          { id: hachiId, role: "hachi" as const, text: "", cards: [], routine: null }
+          { id: hellacoId, role: "hellaco" as const, text: "", cards: [], routine: null }
         );
-        currentHachiIndex = reconstructed.length - 1;
+        currentHellacoIndex = reconstructed.length - 1;
         break;
       }
 
       case "text.stream.delta": {
-        if (currentHachiIndex == null) break;
+        if (currentHellacoIndex == null) break;
         const text = typeof payload.text === "string" ? payload.text : "";
-        const message = reconstructed[currentHachiIndex];
-        reconstructed[currentHachiIndex] = { ...message, text: message.text + text };
+        const message = reconstructed[currentHellacoIndex];
+        reconstructed[currentHellacoIndex] = { ...message, text: message.text + text };
         break;
       }
 
       case "tool.call.started": {
-        if (currentHachiIndex == null) break;
+        if (currentHellacoIndex == null) break;
         const name = typeof payload.name === "string" ? payload.name : "tool";
         const key = "tool-" + name;
-        const msg = reconstructed[currentHachiIndex];
+        const msg = reconstructed[currentHellacoIndex];
         const hasCard = msg.cards.some((c) => c.key === key);
         if (!hasCard) {
-          reconstructed[currentHachiIndex] = {
+          reconstructed[currentHellacoIndex] = {
             ...msg,
             cards: [...msg.cards, { key, icon: "play", title: name, status: "working" as const, cost: 0, tool: name, detail: "", expanded: false }],
           };
@@ -1266,13 +1266,13 @@ export function reconstructMessagesFromEvents(events: GatewayEventRecord[]): {
       }
 
       case "tool.call.completed": {
-        if (currentHachiIndex == null) break;
+        if (currentHellacoIndex == null) break;
         const name = typeof payload.name === "string" ? payload.name : "tool";
         const key = "tool-" + name;
         const preview = typeof payload.result_preview === "string" ? payload.result_preview : "";
-        const msg = reconstructed[currentHachiIndex];
+        const msg = reconstructed[currentHellacoIndex];
         const exists = msg.cards.some((c) => c.key === key);
-        reconstructed[currentHachiIndex] = {
+        reconstructed[currentHellacoIndex] = {
           ...msg,
           cards: exists
             ? msg.cards.map((c) => c.key === key ? { ...c, status: "done" as const, icon: "circle-check", detail: preview } : c)
@@ -1282,7 +1282,7 @@ export function reconstructMessagesFromEvents(events: GatewayEventRecord[]): {
       }
 
       case "session.chat.completed": {
-        currentHachiIndex = null;
+        currentHellacoIndex = null;
         break;
       }
 
@@ -1322,7 +1322,7 @@ export async function loadConversationHistory(): Promise<void> {
     _liveSessionId = null;
     persistSessionId(null);
     _cursor = 0;
-    _hachiMsgId = null;
+    _hellacoMsgId = null;
     _textLineActive = false;
     _lastKnownCumCost = 0;
     _costCumAtTurnStart = 0;
@@ -1378,7 +1378,7 @@ export async function switchSessionLive(sessionId: string): Promise<void> {
   // 1. Abort any in-flight stream
   abortSse();
   resetDeltaBuffer();
-  _hachiMsgId = null;
+  _hellacoMsgId = null;
   _textLineActive = false;
 
   // 2. Switch session id and reset cursor
@@ -1408,7 +1408,7 @@ export async function switchSessionLive(sessionId: string): Promise<void> {
     // History unavailable — show an honest "resumed" placeholder
     const resumed: import("../types").ChatMessage = {
       id: Date.now(),
-      role: "hachi" as const,
+      role: "hellaco" as const,
       text: "(session resumed — history unavailable)",
       cards: [],
       routine: null,
@@ -1450,7 +1450,7 @@ export async function deleteSessionLive(sessionId: string): Promise<boolean> {
     _liveSessionId = null;
     persistSessionId(null); // FIX 2
     _cursor = 0;
-    _hachiMsgId = null;
+    _hellacoMsgId = null;
     _textLineActive = false;
     _lastKnownCumCost = 0;
     _costCumAtTurnStart = 0;
@@ -1476,7 +1476,7 @@ export function newSessionLive(): void {
   _liveSessionId = null;
   persistSessionId(null); // FIX 2: clear persisted id
   _cursor = 0;
-  _hachiMsgId = null;
+  _hellacoMsgId = null;
   _textLineActive = false;
   _lastKnownCumCost = 0;
   _costCumAtTurnStart = 0;
@@ -1575,7 +1575,7 @@ export async function loadSessionMessages(
   const result: import("../types").ChatMessage[] = [];
   let baseId = Date.now();
   for (const m of msgs) {
-    const role = m.role === "user" ? "you" as const : "hachi" as const;
+    const role = m.role === "user" ? "you" as const : "hellaco" as const;
     const rawText = typeof m.content === "string" ? m.content : "";
     if (role === "you") {
       const { text, attachments: injected } = extractInjectedAttachments(rawText);

@@ -1,4 +1,4 @@
-"""Tests for `hachi google-auth`.
+"""Tests for `hellaco google-auth`.
 
 All OAuth and hub calls are mocked — no browser windows or API calls.
 """
@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 from typer.testing import CliRunner
 
-from hachi.cli.main import app
+from hellaco.cli.main import app
 
 runner = CliRunner()
 
@@ -42,9 +42,9 @@ def _patches(*, oauth=None, hub=None):
     if hub is None:
         hub = _fake_hub()
     return (
-        patch("hachi.core.oauth.OAuthManager", return_value=oauth),
-        patch("hachi.integrations.google.GoogleIntegrationHub", return_value=hub),
-        patch("hachi.cli.main.create_default_secret_store", return_value=MagicMock()),
+        patch("hellaco.core.oauth.OAuthManager", return_value=oauth),
+        patch("hellaco.integrations.google.GoogleIntegrationHub", return_value=hub),
+        patch("hellaco.cli.main.create_default_secret_store", return_value=MagicMock()),
     )
 
 

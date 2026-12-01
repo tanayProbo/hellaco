@@ -18,7 +18,7 @@ plan).
 
 ## Decision
 
-1. **`turn_id` is the Hachi correlation key** (`TraceContext.trace_id == turn_id`); it is the
+1. **`turn_id` is the Hellaco correlation key** (`TraceContext.trace_id == turn_id`); it is the
    stable join key for diagnostics, bug reports, and read-model correlation.  The exported OTel
    `trace_id` is transport-driven (W3C `traceparent` when a remote parent exists) and may differ.
    Both are exposed in span attributes and `TelemetryEnvelope`.
@@ -66,7 +66,7 @@ plan).
 1. **Scatter `span()` calls through business logic.** Rejected — littering; choke points
    (turn root, `registry.execute`, `BaseLLMClient`, event sink) give coverage without scattering.
 2. **Adopt the Langfuse SDK directly in the loop.** Rejected — couples business logic to a
-   vendor; the OTel exporter seam keeps Hachi provider-agnostic.
+   vendor; the OTel exporter seam keeps Hellaco provider-agnostic.
 3. **New correlation id instead of reusing `turn_id`.** Rejected — `turn_id` already exists;
    reusing it avoids a second id.
 4. **Sink as span emitter (original design).** Amended — the sink's zero-duration marker spans

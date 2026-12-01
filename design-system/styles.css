@@ -1,4 +1,4 @@
-/* Hachi Design System — global entry point.
+/* Hellaco Design System — global entry point.
  * Consumers link this one file. Imports only; tokens & fonts live in tokens/. */
 @import "tokens/fonts.css";
 @import "tokens/colors.css";

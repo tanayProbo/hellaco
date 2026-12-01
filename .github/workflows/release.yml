@@ -1,7 +1,7 @@
 name: Release
 
-# Publishes Hachi to PyPI so anyone can `pipx install hachi-og` /
-# `uv tool install hachi-og`. Triggered by pushing a version tag (e.g. v0.1.0)
+# Publishes Hellaco to PyPI so anyone can `pipx install hellaco-og` /
+# `uv tool install hellaco-og`. Triggered by pushing a version tag (e.g. v0.1.0)
 # or by a published GitHub Release.
 on:
   push:
@@ -39,8 +39,8 @@ jobs:
 
       - name: Smoke-test installed wheel CLI
         run: |
-          uv run --no-project --isolated --with dist/*.whl hachi --version
-          uv run --no-project --isolated --with dist/*.whl hachi quickstart --help
+          uv run --no-project --isolated --with dist/*.whl hellaco --version
+          uv run --no-project --isolated --with dist/*.whl hellaco quickstart --help
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

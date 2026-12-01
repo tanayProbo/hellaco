@@ -32,7 +32,7 @@ import pytest
 
 def _start_server() -> tuple[Any, str, Any]:
     """Start the gateway with runtime attached. Returns (server, base_url, runtime)."""
-    from hachi.cli.main import _resolve_gateway_auth_token, _start_gateway_server
+    from hellaco.cli.main import _resolve_gateway_auth_token, _start_gateway_server
 
     _resolve_gateway_auth_token("127.0.0.1")  # ensure token exists
     server, base_url, runtime = _start_gateway_server(
@@ -46,11 +46,11 @@ def _make_client(base_url: str) -> Any:
     import os
     from pathlib import Path
 
-    from hachi.client.gateway import GatewayClient
+    from hellaco.client.gateway import GatewayClient
 
-    token = (os.environ.get("HACHI_GATEWAY_API_TOKEN") or "").strip()
+    token = (os.environ.get("HELLACO_GATEWAY_API_TOKEN") or "").strip()
     if not token:
-        token_path = Path.home() / ".hachi" / "gateway-token"
+        token_path = Path.home() / ".hellaco" / "gateway-token"
         if token_path.exists():
             token = token_path.read_text(encoding="utf-8").strip()
     return GatewayClient(base_url, token)
@@ -161,7 +161,7 @@ class TestMemoryCRUD:
 
     def test_add_fact_invalid_group(self) -> None:
         """POST /memory/facts with unknown group returns HTTP 422."""
-        from hachi.client.gateway import GatewayError
+        from hellaco.client.gateway import GatewayError
 
         server, base_url, runtime = _start_server()
         try:
@@ -268,28 +268,28 @@ class TestCockpitDataFacade:
     """Verify the new facade methods behave gracefully in offline mode."""
 
     def test_add_fact_offline_returns_empty(self) -> None:
-        from hachi.tui.cockpit.data import CockpitData
+        from hellaco.tui.cockpit.data import CockpitData
 
         data = CockpitData(None)
         result = data.add_fact("user_profile", "some fact")
         assert result == {}
 
     def test_delete_fact_offline_returns_empty(self) -> None:
-        from hachi.tui.cockpit.data import CockpitData
+        from hellaco.tui.cockpit.data import CockpitData
 
         data = CockpitData(None)
         result = data.delete_fact("some-fact-id")
         assert result == {}
 
     def test_switch_model_offline_returns_empty(self) -> None:
-        from hachi.tui.cockpit.data import CockpitData
+        from hellaco.tui.cockpit.data import CockpitData
 
         data = CockpitData(None)
         result = data.switch_model("claude-haiku-4-5")
         assert result == {}
 
     def test_change_tier_offline_returns_empty(self) -> None:
-        from hachi.tui.cockpit.data import CockpitData
+        from hellaco.tui.cockpit.data import CockpitData
 
         data = CockpitData(None)
         result = data.change_tier("sandbox")
@@ -306,7 +306,7 @@ class TestTUIKeyDispatch:
 
     def test_memory_view_delete_selected_no_data(self) -> None:
         """delete_selected is a no-op when _data is None."""
-        from hachi.tui.cockpit.views.memory import MemoryView
+        from hellaco.tui.cockpit.views.memory import MemoryView
 
         view = MemoryView()
         view._data = None  # type: ignore[assignment]
@@ -315,7 +315,7 @@ class TestTUIKeyDispatch:
 
     def test_settings_view_switch_model_no_data(self) -> None:
         """switch_model is a no-op when _data is None."""
-        from hachi.tui.cockpit.views.settings import SettingsView
+        from hellaco.tui.cockpit.views.settings import SettingsView
 
         view = SettingsView()
         view._data = None  # type: ignore[assignment]
@@ -323,7 +323,7 @@ class TestTUIKeyDispatch:
 
     def test_governance_view_change_tier_no_data(self) -> None:
         """change_tier is a no-op when _data is None."""
-        from hachi.tui.cockpit.views.governance import GovernanceView
+        from hellaco.tui.cockpit.views.governance import GovernanceView
 
         view = GovernanceView()
         view._data = None  # type: ignore[assignment]

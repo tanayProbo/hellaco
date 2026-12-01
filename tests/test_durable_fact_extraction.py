@@ -15,9 +15,9 @@ import json
 import os
 from unittest.mock import patch
 
-from hachi.core.memory import MemoryManager
-from hachi.core.runtime.job_handlers import handle_extract_fact
-from hachi.jobs import InMemoryJobQueue, JobRegistry, JobWorker  # noqa: F401
+from hellaco.core.memory import MemoryManager
+from hellaco.core.runtime.job_handlers import handle_extract_fact
+from hellaco.jobs import InMemoryJobQueue, JobRegistry, JobWorker  # noqa: F401
 
 # ---------------------------------------------------------------------------
 # Fakes
@@ -62,7 +62,7 @@ class _FakeLLM:
         self.tool_calls = []
 
     def generate(self, messages, system_prompt=None, tools=None, **_kw):
-        from hachi.core.llm import LLMResponse, TokenUsage
+        from hellaco.core.llm import LLMResponse, TokenUsage
 
         return LLMResponse(
             content=json.dumps(self._response_json),
@@ -93,7 +93,7 @@ def test_handle_extract_fact_writes_to_vault(monkeypatch) -> None:
     # Use injection factories so no real vault/LLM is needed.
     result = handle_extract_fact(
         session_id="sess-1",
-        text="My name is Alice and I'm working on the Hachi project.",
+        text="My name is Alice and I'm working on the Hellaco project.",
         typed=False,
         _vault_factory=lambda: vault,
         _llm_client_factory=lambda: llm,

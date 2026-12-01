@@ -114,7 +114,7 @@ Legend: **GO** (ship as-is) · **GO\*** (ship with the correction noted) · **RE
 ### B6 — raise AnyIO threadpool limiter · **REVISE**
 
 - Lifespan is currently empty (`fastapi_app.py:395-397`) → net-new code in the right place. AnyIO default is 40 tokens.
-- **Correction:** do **not** derive the value from `HACHI_GATEWAY_MAX_SESSIONS` (read in `cli/main.py:2866`, default 100) — that caps **session objects**, not concurrent blocking reads, and lives in the CLI layer. Pick a defensible constant (~64–100) on **its own env knob**, comment the real rationale (concurrent blocking REST reads + in-flight per-turn `send_message` threads), set via `anyio.to_thread.current_default_thread_limiter().total_tokens = N` inside `_lifespan`.
+- **Correction:** do **not** derive the value from `HELLACO_GATEWAY_MAX_SESSIONS` (read in `cli/main.py:2866`, default 100) — that caps **session objects**, not concurrent blocking reads, and lives in the CLI layer. Pick a defensible constant (~64–100) on **its own env knob**, comment the real rationale (concurrent blocking REST reads + in-flight per-turn `send_message` threads), set via `anyio.to_thread.current_default_thread_limiter().total_tokens = N` inside `_lifespan`.
 
 ### B7 — kill the session-list N+1 · **REWORK / SPLIT** (security-adjacent)
 
@@ -214,7 +214,7 @@ Legend: **GO** (ship as-is) · **GO\*** (ship with the correction noted) · **RE
 ## 7. Gate (CLAUDE.md)
 
 - `uv run python scripts/preflight.py` (ruff, mypy-gate, skill-lint, eval, **FULL** pytest, frontend) — report **actual** counts. Windows: `python -m pytest` / `python -m mypy` if `.exe` shims hit OS err 4551 (BB-1).
-- **No gateway route changes** (headers/internals only) ⇒ OpenAPI regen should be unneeded — **confirm with `check:api`** (BB-4). If any signature/route does change, run `hachi gateway-openapi` + `npm run --prefix frontend generate:api`.
+- **No gateway route changes** (headers/internals only) ⇒ OpenAPI regen should be unneeded — **confirm with `check:api`** (BB-4). If any signature/route does change, run `hellaco gateway-openapi` + `npm run --prefix frontend generate:api`.
 - Per-change discipline: measure against the item's metric (once P0 is resolved) and **revert anything that doesn't move it**.
 
 ---

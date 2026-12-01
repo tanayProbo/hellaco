@@ -48,8 +48,8 @@ def test_boot_client_is_unconfigured_without_credentials(
     no_provider_credentials: None,
 ) -> None:
     """No credential ⇒ boot still yields a client; only generation fails."""
-    from hachi.core.llm import LLMNotConfiguredError, UnconfiguredLLMClient
-    from hachi.gateway.orchestrator import _make_boot_client
+    from hellaco.core.llm import LLMNotConfiguredError, UnconfiguredLLMClient
+    from hellaco.gateway.orchestrator import _make_boot_client
 
     client = _make_boot_client({"kind": "anthropic", "model": "claude-haiku-4-5"}, None, 4096)
 
@@ -64,7 +64,7 @@ def test_boot_client_is_unconfigured_without_credentials(
     message = str(excinfo.value)
     # The message has to tell the user how to fix it — a bare
     # "ANTHROPIC_API_KEY must be provided" does not.
-    assert "hachi quickstart" in message
+    assert "hellaco quickstart" in message
     assert "ANTHROPIC_API_KEY" in message
 
 
@@ -72,8 +72,8 @@ def test_boot_client_is_real_when_credentials_exist(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A credential in the environment ⇒ a real provider client, as before."""
-    from hachi.core.llm import AnthropicClient
-    from hachi.gateway.orchestrator import _make_boot_client
+    from hellaco.core.llm import AnthropicClient
+    from hellaco.gateway.orchestrator import _make_boot_client
 
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-not-a-real-key")
 
@@ -87,8 +87,8 @@ def test_gateway_create_session_without_credentials(
     no_provider_credentials: None,
 ) -> None:
     """The reported bug: POST /sessions must not 500 on a keyless machine."""
-    from hachi.cli.main import _resolve_gateway_auth_token, _start_gateway_server
-    from hachi.client.gateway import GatewayClient
+    from hellaco.cli.main import _resolve_gateway_auth_token, _start_gateway_server
+    from hellaco.client.gateway import GatewayClient
 
     token = _resolve_gateway_auth_token("127.0.0.1")
     server, base_url, runtime = _start_gateway_server(

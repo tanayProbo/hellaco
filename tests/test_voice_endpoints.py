@@ -46,14 +46,14 @@ def _make_fake_tts_provider(audio: bytes = b"AUDIO") -> MagicMock:
 
 def test_transcribe_returns_text(monkeypatch: pytest.MonkeyPatch) -> None:
     """transcribe() should delegate to the STT provider and return text."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     fake_provider = _make_fake_stt_provider("the quick brown fox")
 
     monkeypatch.setattr(voice_endpoints, "_load_voice_cfg", lambda: None)
     monkeypatch.setattr(voice_endpoints, "_is_voice_configured", lambda _cfg: True)
 
-    with patch("hachi.gateway.voice_endpoints.build_stt_provider", return_value=fake_provider):
+    with patch("hellaco.gateway.voice_endpoints.build_stt_provider", return_value=fake_provider):
         result = voice_endpoints.transcribe(
             b"\x00\x01\x02",
             filename="audio.wav",
@@ -68,7 +68,7 @@ def test_transcribe_raises_voice_config_error_when_unconfigured(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """transcribe() must raise VoiceConfigError when STT is not configured."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     monkeypatch.setattr(voice_endpoints, "_load_voice_cfg", lambda: None)
     monkeypatch.setattr(voice_endpoints, "_is_voice_configured", lambda _cfg: False)
@@ -83,13 +83,13 @@ def test_transcribe_raises_voice_config_error_when_unconfigured(
 
 def test_transcribe_passes_language_through(monkeypatch: pytest.MonkeyPatch) -> None:
     """transcribe() should include the language hint in its return dict."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     fake_provider = _make_fake_stt_provider("bonjour")
     monkeypatch.setattr(voice_endpoints, "_load_voice_cfg", lambda: None)
     monkeypatch.setattr(voice_endpoints, "_is_voice_configured", lambda _cfg: True)
 
-    with patch("hachi.gateway.voice_endpoints.build_stt_provider", return_value=fake_provider):
+    with patch("hellaco.gateway.voice_endpoints.build_stt_provider", return_value=fake_provider):
         result = voice_endpoints.transcribe(
             b"\x00",
             filename="audio.webm",
@@ -108,14 +108,14 @@ def test_transcribe_passes_language_through(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_speak_returns_bytes_and_media_type(monkeypatch: pytest.MonkeyPatch) -> None:
     """speak() should return (bytes, media_type) from the TTS provider."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     fake_provider = _make_fake_tts_provider(b"MP3DATA")
     monkeypatch.setattr(voice_endpoints, "_load_voice_cfg", lambda: None)
     monkeypatch.setattr(voice_endpoints, "_is_voice_configured", lambda _cfg: True)
 
-    with patch("hachi.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider):
-        audio, media_type = voice_endpoints.speak("hello hachi")
+    with patch("hellaco.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider):
+        audio, media_type = voice_endpoints.speak("hello hellaco")
 
     assert audio == b"MP3DATA"
     assert "audio" in media_type
@@ -124,13 +124,13 @@ def test_speak_returns_bytes_and_media_type(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_speak_wav_format_returns_wav_mime(monkeypatch: pytest.MonkeyPatch) -> None:
     """speak() should return audio/wav media_type for fmt='wav'."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     fake_provider = _make_fake_tts_provider(b"WAVDATA")
     monkeypatch.setattr(voice_endpoints, "_load_voice_cfg", lambda: None)
     monkeypatch.setattr(voice_endpoints, "_is_voice_configured", lambda _cfg: True)
 
-    with patch("hachi.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider):
+    with patch("hellaco.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider):
         audio, media_type = voice_endpoints.speak("test", fmt="wav")
 
     assert audio == b"WAVDATA"
@@ -141,7 +141,7 @@ def test_speak_raises_voice_config_error_when_unconfigured(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """speak() must raise VoiceConfigError when TTS is not configured."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     monkeypatch.setattr(voice_endpoints, "_load_voice_cfg", lambda: None)
     monkeypatch.setattr(voice_endpoints, "_is_voice_configured", lambda _cfg: False)
@@ -159,7 +159,7 @@ def test_voice_config_reports_defaults_when_no_section(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """voice_config() should return sane defaults when no [voice] section exists."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     monkeypatch.setattr(voice_endpoints, "_load_voice_cfg", lambda: None)
     monkeypatch.setattr(voice_endpoints, "_is_voice_configured", lambda _cfg: False)
@@ -179,7 +179,7 @@ def test_voice_config_reports_configured_true_when_key_present(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """voice_config() should report configured=True when a key resolves."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     monkeypatch.setattr(voice_endpoints, "_load_voice_cfg", lambda: None)
     monkeypatch.setattr(voice_endpoints, "_is_voice_configured", lambda _cfg: True)
@@ -192,7 +192,7 @@ def test_voice_config_reads_elevenlabs_from_settings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """voice_config() should surface elevenlabs fields from VoiceSettings."""
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     class _FakeCfg:
         stt_provider = "openai"
@@ -220,7 +220,7 @@ def test_voice_config_reads_elevenlabs_from_settings(
 
 def test_elevenlabs_provider_from_config_resolves_env_key() -> None:
     """ElevenLabsSpeechProvider.from_config() should read the API key via env."""
-    from hachi.core.providers.speech import ElevenLabsSpeechProvider
+    from hellaco.core.providers.speech import ElevenLabsSpeechProvider
 
     class _Cfg:
         elevenlabs_api_key_env = "MY_EL_KEY"
@@ -235,7 +235,7 @@ def test_elevenlabs_provider_from_config_resolves_env_key() -> None:
 
 def test_elevenlabs_provider_transcribe_raises_not_implemented() -> None:
     """ElevenLabsSpeechProvider.transcribe() must raise NotImplementedError."""
-    from hachi.core.providers.speech import ElevenLabsSpeechProvider
+    from hellaco.core.providers.speech import ElevenLabsSpeechProvider
 
     provider = ElevenLabsSpeechProvider(api_key="sk-test")
     with pytest.raises(NotImplementedError):
@@ -246,7 +246,7 @@ def test_elevenlabs_provider_synthesize_hits_correct_url(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """ElevenLabsSpeechProvider.synthesize() should POST to the ElevenLabs endpoint."""
-    from hachi.core.providers.speech import ElevenLabsSpeechProvider
+    from hellaco.core.providers.speech import ElevenLabsSpeechProvider
 
     captured: dict[str, Any] = {}
 
@@ -284,7 +284,7 @@ def test_elevenlabs_provider_synthesize_hits_correct_url(
 
 def test_elevenlabs_provider_no_key_raises_runtime_error() -> None:
     """ElevenLabsSpeechProvider.synthesize() must raise RuntimeError when no key."""
-    from hachi.core.providers.speech import ElevenLabsSpeechProvider
+    from hellaco.core.providers.speech import ElevenLabsSpeechProvider
 
     provider = ElevenLabsSpeechProvider(api_key=None)
     with pytest.raises(RuntimeError, match="not configured"):
@@ -298,7 +298,7 @@ def test_elevenlabs_provider_no_key_raises_runtime_error() -> None:
 
 def test_build_stt_provider_returns_openai_compat() -> None:
     """build_stt_provider() should always return an OpenAICompatibleSpeechProvider."""
-    from hachi.core.providers.speech import OpenAICompatibleSpeechProvider, build_stt_provider
+    from hellaco.core.providers.speech import OpenAICompatibleSpeechProvider, build_stt_provider
 
     provider = build_stt_provider(None)
     assert isinstance(provider, OpenAICompatibleSpeechProvider)
@@ -306,7 +306,7 @@ def test_build_stt_provider_returns_openai_compat() -> None:
 
 def test_build_tts_provider_openai_returns_openai_compat() -> None:
     """build_tts_provider() with tts_provider='openai' returns OpenAICompatibleSpeechProvider."""
-    from hachi.core.providers.speech import OpenAICompatibleSpeechProvider, build_tts_provider
+    from hellaco.core.providers.speech import OpenAICompatibleSpeechProvider, build_tts_provider
 
     class _Cfg:
         tts_provider = "openai"
@@ -330,9 +330,9 @@ def test_voice_speak_route_carries_proxy_buffering_headers(
     """POST /voice/speak StreamingResponse must disable proxy buffering (B1)."""
     from fastapi.testclient import TestClient
 
-    from hachi.gateway import voice_endpoints
-    from hachi.gateway.control_plane import GatewayControlPlane
-    from hachi.gateway.fastapi_app import create_gateway_app
+    from hellaco.gateway import voice_endpoints
+    from hellaco.gateway.control_plane import GatewayControlPlane
+    from hellaco.gateway.fastapi_app import create_gateway_app
 
     # Patch speak_stream before app creation so the lazy import inside
     # create_gateway_app picks up the stub.
@@ -347,7 +347,7 @@ def test_voice_speak_route_carries_proxy_buffering_headers(
     cp = GatewayControlPlane()
     app = create_gateway_app(cp)
     with TestClient(app) as client:
-        resp = client.post("/voice/speak", json={"text": "hello hachi"})
+        resp = client.post("/voice/speak", json={"text": "hello hellaco"})
 
     assert resp.status_code == 200
     assert resp.headers.get("x-accel-buffering") == "no"
@@ -356,7 +356,7 @@ def test_voice_speak_route_carries_proxy_buffering_headers(
 
 def test_build_tts_provider_elevenlabs_returns_elevenlabs() -> None:
     """build_tts_provider() with tts_provider='elevenlabs' returns ElevenLabsSpeechProvider."""
-    from hachi.core.providers.speech import ElevenLabsSpeechProvider, build_tts_provider
+    from hellaco.core.providers.speech import ElevenLabsSpeechProvider, build_tts_provider
 
     class _Cfg:
         tts_provider = "elevenlabs"

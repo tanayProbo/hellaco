@@ -15,8 +15,8 @@ pytest.importorskip("opentelemetry")
 
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-import hachi.core.tracing as _tracing
-from hachi.core.obs.trace import (
+import hellaco.core.tracing as _tracing
+from hellaco.core.obs.trace import (
     attach_otel_context,
     copy_otel_context,
     detach_otel_context,
@@ -43,12 +43,12 @@ def _configure() -> InMemorySpanExporter:
 
 def test_trace_middleware_importable():
     """The middleware module must be importable."""
-    from hachi.gateway.middleware.trace import TraceMiddleware  # noqa: F401
+    from hellaco.gateway.middleware.trace import TraceMiddleware  # noqa: F401
 
 
 def test_trace_middleware_is_callable():
     """TraceMiddleware must accept an ASGI app and be callable."""
-    from hachi.gateway.middleware.trace import TraceMiddleware
+    from hellaco.gateway.middleware.trace import TraceMiddleware
 
     async def dummy_app(scope, receive, send):
         pass
@@ -109,7 +109,7 @@ def test_middleware_adds_traceparent_response_header():
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hachi.gateway.middleware.trace import TraceMiddleware
+    from hellaco.gateway.middleware.trace import TraceMiddleware
 
     _configure()  # tracing must be active for traceparent to be injected
 
@@ -131,7 +131,7 @@ def test_middleware_creates_http_request_span():
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hachi.gateway.middleware.trace import TraceMiddleware
+    from hellaco.gateway.middleware.trace import TraceMiddleware
 
     exp = _configure()
 
@@ -157,7 +157,7 @@ def test_middleware_inbound_traceparent_parents_http_span():
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hachi.gateway.middleware.trace import TraceMiddleware
+    from hellaco.gateway.middleware.trace import TraceMiddleware
 
     exp = _configure()
 
@@ -190,7 +190,7 @@ def test_middleware_malformed_traceparent_creates_new_root():
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hachi.gateway.middleware.trace import TraceMiddleware
+    from hellaco.gateway.middleware.trace import TraceMiddleware
 
     exp = _configure()
 
@@ -217,7 +217,7 @@ def test_middleware_noop_when_tracing_off():
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hachi.gateway.middleware.trace import TraceMiddleware
+    from hellaco.gateway.middleware.trace import TraceMiddleware
 
     assert not _tracing.is_active()
 

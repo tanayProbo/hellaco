@@ -6,12 +6,12 @@ export interface StatusMeta {
 }
 
 const STATUS_MAP: Record<string, StatusMeta> = {
-  working:    { bg: 'var(--hachi-working-tint)', fg: 'var(--hachi-working-fg)', dot: 'var(--hachi-working)', text: 'working' },
-  'on-watch': { bg: 'var(--hachi-trust-tint)',   fg: 'var(--hachi-trust)',      dot: 'var(--hachi-trust)',   text: 'on watch' },
-  done:       { bg: 'var(--hachi-success-tint)', fg: 'var(--hachi-success-fg)', dot: 'var(--hachi-success)', text: 'done' },
-  blocked:    { bg: 'var(--hachi-danger-tint)',  fg: 'var(--hachi-danger-fg)',  dot: 'var(--hachi-danger)',  text: 'blocked' },
+  working:    { bg: 'var(--hellaco-working-tint)', fg: 'var(--hellaco-working-fg)', dot: 'var(--hellaco-working)', text: 'working' },
+  'on-watch': { bg: 'var(--hellaco-trust-tint)',   fg: 'var(--hellaco-trust)',      dot: 'var(--hellaco-trust)',   text: 'on watch' },
+  done:       { bg: 'var(--hellaco-success-tint)', fg: 'var(--hellaco-success-fg)', dot: 'var(--hellaco-success)', text: 'done' },
+  blocked:    { bg: 'var(--hellaco-danger-tint)',  fg: 'var(--hellaco-danger-fg)',  dot: 'var(--hellaco-danger)',  text: 'blocked' },
 }
 
 export function statusMeta(st: string): StatusMeta {
-  return STATUS_MAP[st] ?? { bg: 'var(--hachi-surface)', fg: 'var(--hachi-muted)', dot: 'var(--hachi-muted)', text: st }
+  return STATUS_MAP[st] ?? { bg: 'var(--hellaco-surface)', fg: 'var(--hellaco-muted)', dot: 'var(--hellaco-muted)', text: st }
 }

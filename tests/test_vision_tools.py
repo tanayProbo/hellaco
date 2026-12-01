@@ -10,11 +10,11 @@ from __future__ import annotations
 import base64
 from pathlib import Path
 
-from hachi.core.llm import LLMResponse, ToolCall
-from hachi.core.loop import ExecutionLoop, ToolRegistry
-from hachi.core.sub_agent import SubAgentMemory
-from hachi.core.tool_results import ToolResultBlocks
-from hachi.tools.vision_tools import (
+from hellaco.core.llm import LLMResponse, ToolCall
+from hellaco.core.loop import ExecutionLoop, ToolRegistry
+from hellaco.core.sub_agent import SubAgentMemory
+from hellaco.core.tool_results import ToolResultBlocks
+from hellaco.tools.vision_tools import (
     _make_view_image,
     _read_local_image,
     _sniff_image_media_type,
@@ -268,9 +268,9 @@ def test_read_local_image_sniffs_extensionless_blob(tmp_path: Path) -> None:
 
 
 def _fake_paths(tmp_path: Path):
-    from hachi.core.paths import HachiPaths
+    from hellaco.core.paths import HellacoPaths
 
-    return HachiPaths(
+    return HellacoPaths(
         config_dir=tmp_path / "cfg",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -284,7 +284,7 @@ def test_read_local_image_allows_managed_blob_despite_denying_gate(
     """An attachment under the managed blobs dir is readable even when the gate
     denies everything — it is first-party content, not an arbitrary FS path."""
     paths = _fake_paths(tmp_path)
-    monkeypatch.setattr("hachi.core.paths.get_hachi_paths", lambda: paths)
+    monkeypatch.setattr("hellaco.core.paths.get_hellaco_paths", lambda: paths)
 
     paths.blobs_dir.mkdir(parents=True)
     blob = paths.blobs_dir / "deadbeefcafe0001"  # extension-less, inside blobs dir
@@ -299,7 +299,7 @@ def test_read_local_image_allows_managed_blob_despite_denying_gate(
 def test_read_local_image_still_gates_non_blob_paths(tmp_path: Path, monkeypatch) -> None:
     """The managed-blob bypass is scoped: ordinary paths remain gated."""
     paths = _fake_paths(tmp_path)
-    monkeypatch.setattr("hachi.core.paths.get_hachi_paths", lambda: paths)
+    monkeypatch.setattr("hellaco.core.paths.get_hellaco_paths", lambda: paths)
 
     outside = tmp_path / "outside.png"
     outside.write_bytes(_PNG_1X1)

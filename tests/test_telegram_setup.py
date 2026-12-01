@@ -14,8 +14,8 @@ from unittest.mock import MagicMock, patch
 
 from typer.testing import CliRunner
 
-from hachi.channels import telegram_setup as ts
-from hachi.cli.main import app
+from hellaco.channels import telegram_setup as ts
+from hellaco.cli.main import app
 
 runner = CliRunner()
 
@@ -36,9 +36,9 @@ class _FakeVault:
 
 
 def _temp_paths(tmp_path: Path):
-    from hachi.core.paths import HachiPaths
+    from hellaco.core.paths import HellacoPaths
 
-    return HachiPaths(
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -178,13 +178,13 @@ class TestChannelTelegramSetupCmd:
         onboarding = MagicMock()
         onboarding.return_value.needs_setup.return_value = False
         return adapter, (
-            patch("hachi.channels.telegram.TelegramAdapter", adapter_cls),
-            patch("hachi.channels.runner.GatewaySessionRunner"),
-            patch("hachi.channels.ChannelRouter"),
-            patch("hachi.channels.telegram_setup.save_token"),
-            patch("hachi.channels.telegram_setup.save_allowlist"),
-            patch("hachi.channels.telegram_setup.load_allowlist", return_value=["555"]),
-            patch("hachi.core.onboarding.OnboardingService", onboarding),
+            patch("hellaco.channels.telegram.TelegramAdapter", adapter_cls),
+            patch("hellaco.channels.runner.GatewaySessionRunner"),
+            patch("hellaco.channels.ChannelRouter"),
+            patch("hellaco.channels.telegram_setup.save_token"),
+            patch("hellaco.channels.telegram_setup.save_allowlist"),
+            patch("hellaco.channels.telegram_setup.load_allowlist", return_value=["555"]),
+            patch("hellaco.core.onboarding.OnboardingService", onboarding),
         )
 
     def test_setup_persists_token_and_allowlist(self) -> None:
@@ -194,8 +194,8 @@ class TestChannelTelegramSetupCmd:
             patches[0],
             patches[1],
             patches[2],
-            patch("hachi.channels.telegram_setup.save_token") as save_token,
-            patch("hachi.channels.telegram_setup.save_allowlist") as save_allow,
+            patch("hellaco.channels.telegram_setup.save_token") as save_token,
+            patch("hellaco.channels.telegram_setup.save_allowlist") as save_allow,
             patches[5],
             patches[6],
         ):
@@ -225,7 +225,7 @@ class TestChannelTelegramSetupCmd:
             patches[4],
             patches[5],
             patches[6],
-            patch("hachi.channels.telegram_setup.resolve_token", return_value=None),
+            patch("hellaco.channels.telegram_setup.resolve_token", return_value=None),
         ):
             result = runner.invoke(app, ["channel", "telegram"])
         assert result.exit_code == 2
@@ -241,7 +241,7 @@ class TestChannelTelegramSetupCmd:
             patches[5],
             patches[6],
             patch(
-                "hachi.channels.telegram_setup.resolve_token",
+                "hellaco.channels.telegram_setup.resolve_token",
                 return_value="123:" + "A" * 30,
             ),
         ):

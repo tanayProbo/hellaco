@@ -9,7 +9,7 @@
 | **Blocks** | nothing — but **ship it first** (see below) |
 | **Effort** | ~1 hour |
 | **Difficulty** | Low (mechanical) |
-| **Files you will touch** | `src/hachi/tools/delegation_tools.py`, `tests/test_delegation_blocklist_integrity.py` (new), `tests/test_security_hardening.py`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/tools/delegation_tools.py`, `tests/test_delegation_blocklist_integrity.py` (new), `tests/test_security_hardening.py`, `docs/bug-bank.md` |
 
 ---
 
@@ -58,7 +58,7 @@ leaves the identical trap armed for the next tool that gets renamed. Both halves
 
 ### 3.1 The blocklist and its own description of itself
 
-`src/hachi/tools/delegation_tools.py:140-147`
+`src/hellaco/tools/delegation_tools.py:140-147`
 
 ```python
 # These tools are NEVER available to sub-agents.
@@ -71,7 +71,7 @@ leaves the identical trap armed for the next tool that gets renamed. Both halves
 BLOCKED_TOOL_NAMES = frozenset(
 ```
 
-`src/hachi/tools/delegation_tools.py:166-173` — the tail of the set. Note line 166: the author
+`src/hellaco/tools/delegation_tools.py:166-173` — the tail of the set. Note line 166: the author
 **already hit this exact drift class once**, fixed it, and left a comment about it — then missed
 the adjacent case four lines below.
 
@@ -89,7 +89,7 @@ the adjacent case four lines below.
 
 ### 3.2 The real registered names
 
-`src/hachi/tools/schedule_tools.py:86-87` — the constant is named `SCHEDULE_TASK_SCHEMA`, but
+`src/hellaco/tools/schedule_tools.py:86-87` — the constant is named `SCHEDULE_TASK_SCHEMA`, but
 the `"name"` field the registry keys on is `create_schedule`:
 
 ```python
@@ -97,14 +97,14 @@ SCHEDULE_TASK_SCHEMA = {
     "name": "create_schedule",
 ```
 
-`src/hachi/tools/schedule_tools.py:137-138` — same trap:
+`src/hellaco/tools/schedule_tools.py:137-138` — same trap:
 
 ```python
 CANCEL_SCHEDULE_SCHEMA = {
     "name": "delete_schedule",
 ```
 
-`src/hachi/tools/schedule_tools.py:153-157` — the alias, which *is* correctly blocked:
+`src/hellaco/tools/schedule_tools.py:153-157` — the alias, which *is* correctly blocked:
 
 ```python
 _CANCEL_ALIAS_SCHEMA = {
@@ -114,7 +114,7 @@ _CANCEL_ALIAS_SCHEMA = {
 }
 ```
 
-`src/hachi/tools/schedule_tools.py:160-165` — all four are registered:
+`src/hellaco/tools/schedule_tools.py:160-165` — all four are registered:
 
 ```python
 def register_schedule_tools(registry: ToolRegistry, scheduler: Scheduler) -> None:
@@ -125,7 +125,7 @@ def register_schedule_tools(registry: ToolRegistry, scheduler: Scheduler) -> Non
     registry.register(_CANCEL_ALIAS_SCHEMA, _make_cancel_schedule(scheduler))
 ```
 
-**Where the confusion comes from** — `src/hachi/tools/schedule_tools.py:18-19` defines a *Python
+**Where the confusion comes from** — `src/hellaco/tools/schedule_tools.py:18-19` defines a *Python
 function* called `schedule_task`, which is the handler for the tool named `create_schedule`:
 
 ```python
@@ -137,7 +137,7 @@ So `grep schedule_task` hits a real definition. It is the handler's identifier, 
 
 ### 3.3 Where the blocklist is applied — stage 1 of 3
 
-`src/hachi/tools/delegation_tools.py:268-274`, inside `_build_scoped_registry`:
+`src/hellaco/tools/delegation_tools.py:268-274`, inside `_build_scoped_registry`:
 
 ```python
     for schema in parent_registry.get_schemas():
@@ -149,7 +149,7 @@ So `grep schedule_task` hits a real definition. It is the handler's identifier, 
             continue
 ```
 
-`src/hachi/tools/delegation_tools.py:289-291` — surviving tools are copied with the parent's
+`src/hellaco/tools/delegation_tools.py:289-291` — surviving tools are copied with the parent's
 **live handler**, bound to the parent's real `Scheduler`:
 
 ```python
@@ -166,7 +166,7 @@ without unlocking anything.
 
 ### 3.4 `create_schedule` is genuinely on the parent registry
 
-`src/hachi/gateway/orchestrator.py:3256-3259` — the `TOOL_SPECS` entry that mounts it:
+`src/hellaco/gateway/orchestrator.py:3256-3259` — the `TOOL_SPECS` entry that mounts it:
 
 ```python
         ToolSpec(
@@ -180,7 +180,7 @@ without unlocking anything.
 ### 3.5 The exposure bound — state this precisely, do not overstate
 
 Stage 2 of `_build_scoped_registry` is the role `.og`'s `::meta tools:` allowlist
-(`src/hachi/tools/delegation_tools.py:266`, `:277-286`):
+(`src/hellaco/tools/delegation_tools.py:266`, `:277-286`):
 
 ```python
     has_filter = bool(allowed_prefixes or allowed_exact)
@@ -196,7 +196,7 @@ allowlist".** Say it that way in the bug-bank entry too.
 
 ### 3.6 Two further stale entries — you will hit these, so know about them now
 
-An exhaustive AST scan of every tool-schema literal under `src/hachi/` (120 names) against the
+An exhaustive AST scan of every tool-schema literal under `src/hellaco/` (120 names) against the
 17 entries in `BLOCKED_TOOL_NAMES` finds **three** names that match no registered tool:
 
 | Stale entry | Real situation | Security impact |
@@ -206,7 +206,7 @@ An exhaustive AST scan of every tool-schema literal under `src/hachi/` (120 name
 | `core_delete_agent_profile` | No such tool is registered anywhere | None — inert |
 
 The two agent-profile names are inert because the tools genuinely do not exist:
-`src/hachi/tools/memory_tools.py:291` and `:303` define inner functions `save_agent_profile` /
+`src/hellaco/tools/memory_tools.py:291` and `:303` define inner functions `save_agent_profile` /
 `delete_agent_profile` that are **never passed to `registry.register`** — the registration block
 at `:335-660` mounts `core_save_memory`, `core_search_memory`, `core_delete_memory`,
 `core_save_user_profile`, `core_search_user_profile`, `core_delete_user_profile`,
@@ -248,8 +248,8 @@ This one **is** reproducible from a shell, and both commands below were run agai
 
 ```bash
 uv run python -c "
-from hachi.tools.delegation_tools import BLOCKED_TOOL_NAMES
-from hachi.tools.schedule_tools import (SCHEDULE_TASK_SCHEMA, CANCEL_SCHEDULE_SCHEMA,
+from hellaco.tools.delegation_tools import BLOCKED_TOOL_NAMES
+from hellaco.tools.schedule_tools import (SCHEDULE_TASK_SCHEMA, CANCEL_SCHEDULE_SCHEMA,
                                         LIST_SCHEDULES_SCHEMA, _CANCEL_ALIAS_SCHEMA)
 real = [s['name'] for s in (SCHEDULE_TASK_SCHEMA, LIST_SCHEDULES_SCHEMA,
                             CANCEL_SCHEDULE_SCHEMA, _CANCEL_ALIAS_SCHEMA)]
@@ -280,10 +280,10 @@ schedule_task is a registered name  = False
 ```bash
 uv run python -c "
 import tempfile, pathlib
-from hachi.jobs.scheduler import Scheduler, ScheduleStore
-from hachi.core.loop import ToolRegistry
-from hachi.tools.schedule_tools import register_schedule_tools
-from hachi.tools.delegation_tools import _build_scoped_registry
+from hellaco.jobs.scheduler import Scheduler, ScheduleStore
+from hellaco.core.loop import ToolRegistry
+from hellaco.tools.schedule_tools import register_schedule_tools
+from hellaco.tools.delegation_tools import _build_scoped_registry
 store = ScheduleStore(pathlib.Path(tempfile.mkdtemp()) / 'schedules.json')
 parent = ToolRegistry()
 register_schedule_tools(parent, Scheduler(store))
@@ -359,7 +359,7 @@ tests/test_delegation_blocklist_integrity.py.
 ## 6. Steps
 
 1. Write the failing tests first — §7. Run them. Watch them fail. Do not skip this.
-2. In `src/hachi/tools/delegation_tools.py`, replace `"schedule_task"` with `"create_schedule"`
+2. In `src/hellaco/tools/delegation_tools.py`, replace `"schedule_task"` with `"create_schedule"`
    and add `"delete_schedule"`. Add the comment from §5(a) explaining tool-name-vs-constant-name.
 3. In the same file, add `_RESERVED_BLOCKED_NAMES` (§5(b)) directly below `BLOCKED_TOOL_NAMES`,
    with the docstring. Leave the two agent-profile names inside `BLOCKED_TOOL_NAMES` as well —
@@ -397,16 +397,16 @@ import ast
 import pathlib
 import tempfile
 
-from hachi.core.loop import ToolRegistry
-from hachi.jobs.scheduler import ScheduleStore, Scheduler
-from hachi.tools.delegation_tools import (
+from hellaco.core.loop import ToolRegistry
+from hellaco.jobs.scheduler import ScheduleStore, Scheduler
+from hellaco.tools.delegation_tools import (
     _RESERVED_BLOCKED_NAMES,
     BLOCKED_TOOL_NAMES,
     _build_scoped_registry,
 )
-from hachi.tools.schedule_tools import register_schedule_tools
+from hellaco.tools.schedule_tools import register_schedule_tools
 
-_SRC = pathlib.Path(__file__).resolve().parents[1] / "src" / "hachi"
+_SRC = pathlib.Path(__file__).resolve().parents[1] / "src" / "hellaco"
 
 
 def _registered_tool_names() -> set[str]:
@@ -508,7 +508,7 @@ false-positives as stale because `_CANCEL_ALIAS_SCHEMA` inherits `input_schema` 
   `schedule_task` dead entry at `:258`, and fixing it here is a one-line temptation. It belongs to
   [T-39-tool-groups-at-registration.md](T-39-tool-groups-at-registration.md), which deletes those
   tables wholesale. Two tasks editing the same table produces a conflict for no benefit.
-- **Do not "fix" `src/hachi/packs/research-agent/research_agent.og:74`**, which instructs the
+- **Do not "fix" `src/hellaco/packs/research-agent/research_agent.og:74`**, which instructs the
   model to *"Use schedule_task to queue the research"* — a third manifestation of the same drift,
   in a bundled pack. Real, worth a separate task, not this one.
 - **Do not broaden the blocklist** with tools that merely look privileged. Every addition

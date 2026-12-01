@@ -1,5 +1,5 @@
 import { Icon } from '../icons/Icon'
-import { HachiMark } from '../brand/HachiMark'
+import { HellacoMark } from '../brand/HellacoMark'
 
 export interface BudgetWidgetProps {
   spent: number
@@ -15,12 +15,12 @@ export function BudgetWidget({ spent, budget, onClick }: BudgetWidgetProps) {
   return (
     <button
       type="button"
-      className="hachi-budget-widget"
+      className="hellaco-budget-widget"
       onClick={onClick}
       aria-label={`Today's budget: ${spentStr} spent of ${budgetStr}`}
       style={{
         textAlign: 'left',
-        background: 'var(--hachi-cream)',
+        background: 'var(--hellaco-cream)',
         borderRadius: '10px',
         padding: '14px',
         cursor: 'pointer',
@@ -35,7 +35,7 @@ export function BudgetWidget({ spent, budget, onClick }: BudgetWidgetProps) {
           alignItems: 'center',
           gap: '6px',
           fontSize: '13px',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           marginBottom: '8px',
         }}
       >
@@ -55,13 +55,13 @@ export function BudgetWidget({ spent, budget, onClick }: BudgetWidgetProps) {
             fontFamily: 'var(--font-display)',
             fontWeight: '500',
             fontSize: '22px',
-            color: 'var(--hachi-ink)',
+            color: 'var(--hellaco-ink)',
             fontVariantNumeric: 'tabular-nums',
           }}
         >
           {spentStr}
         </span>
-        <span style={{ fontSize: '13px', color: 'var(--hachi-muted)' }}>
+        <span style={{ fontSize: '13px', color: 'var(--hellaco-muted)' }}>
           of {budgetStr}
         </span>
       </div>
@@ -74,7 +74,7 @@ export function BudgetWidget({ spent, budget, onClick }: BudgetWidgetProps) {
         style={{
           height: '4px',
           borderRadius: '999px',
-          background: 'var(--hachi-line)',
+          background: 'var(--hellaco-line)',
           overflow: 'hidden',
         }}
       >
@@ -82,7 +82,7 @@ export function BudgetWidget({ spent, budget, onClick }: BudgetWidgetProps) {
           style={{
             width: `${pct}%`,
             height: '100%',
-            background: 'var(--hachi-brand)',
+            background: 'var(--hellaco-brand)',
             borderRadius: '999px',
             transition: 'width var(--dur-slow) var(--ease)',
           }}
@@ -95,10 +95,10 @@ export function BudgetWidget({ spent, budget, onClick }: BudgetWidgetProps) {
           gap: '7px',
           marginTop: '12px',
           fontSize: '13px',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
         }}
       >
-        <HachiMark size={15} variant="knockout" />
+        <HellacoMark size={15} variant="knockout" />
         you hold the leash
       </div>
     </button>

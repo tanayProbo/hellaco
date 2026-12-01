@@ -9,7 +9,7 @@
 | **Blocks** | [T-48](T-48-memory-package-boundary.md) — land this before the package move |
 | **Effort** | ~3 days |
 | **Difficulty** | High — read §5 before writing anything; the identifier problem is the whole task |
-| **Files you will touch** | `src/hachi/core/memory_vault.py`, `src/hachi/core/memory_writer.py`, `src/hachi/core/memory_graph.py`, `src/hachi/tools/memory_tools.py`, `tests/test_memory_forget_is_durable.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/memory_vault.py`, `src/hellaco/core/memory_writer.py`, `src/hellaco/core/memory_graph.py`, `src/hellaco/tools/memory_tools.py`, `tests/test_memory_forget_is_durable.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -34,8 +34,8 @@ read path — and a test proves the fact does not come back through graph recall
 
 "Forget that" is the single most trust-critical operation a memory product supports.
 Everything else it gets wrong is recoverable by the user; this one is not, because the
-user has no way to observe the failure. The CLI actively conceals it: `hachi memory
-forget <id>` followed by `hachi memory search <text>` reports the fact **gone**,
+user has no way to observe the failure. The CLI actively conceals it: `hellaco memory
+forget <id>` followed by `hellaco memory search <text>` reports the fact **gone**,
 because the CLI builds a bare `MemoryVault()` with no graph index attached
 (`cli/commands/memory.py:30`) and therefore only ever shows the Chroma view. The fact is
 still on disk, still indexed, and still being injected into live turns.
@@ -124,12 +124,12 @@ Note the three-way split: `preference` → `user_collection` **and** `profile.og
 
 | Caller | Anchor | Surface |
 |---|---|---|
-| `delete_memory` agent tool | `src/hachi/tools/memory_tools.py:216` | the LLM's own "forget" tool |
-| `_smart_upsert` consolidation | `src/hachi/tools/memory_tools.py:146` | supersede-on-write (`for did in data.get("delete_ids", [])`) |
-| `hachi memory forget` | `src/hachi/cli/commands/memory.py:165` | CLI (`--from core`) |
-| gateway control plane | `src/hachi/cli/main.py:2314` | sweeps all three collections by name |
-| `ChromaMemoryProvider.delete` | `src/hachi/core/memory_provider.py:158` | ABC delegate — **has no callers**, see [T-49](T-49-memory-provider-seam-decision.md) |
-| TUI cockpit | `src/hachi/tui/cockpit/data.py:427` | REST client method, not a direct vault call |
+| `delete_memory` agent tool | `src/hellaco/tools/memory_tools.py:216` | the LLM's own "forget" tool |
+| `_smart_upsert` consolidation | `src/hellaco/tools/memory_tools.py:146` | supersede-on-write (`for did in data.get("delete_ids", [])`) |
+| `hellaco memory forget` | `src/hellaco/cli/commands/memory.py:165` | CLI (`--from core`) |
+| gateway control plane | `src/hellaco/cli/main.py:2314` | sweeps all three collections by name |
+| `ChromaMemoryProvider.delete` | `src/hellaco/core/memory_provider.py:158` | ABC delegate — **has no callers**, see [T-49](T-49-memory-provider-seam-decision.md) |
+| TUI cockpit | `src/hellaco/tui/cockpit/data.py:427` | REST client method, not a direct vault call |
 
 `cli/main.py:2314` is worth reading — it loops
 `for fn_name in ("delete_fact", "delete_user_fact", "delete_agent_fact")`, so the
@@ -138,7 +138,7 @@ gateway's forget hits all three Chroma collections and none of the `.og` files.
 ### 3.4 There is no `.og` deletion path anywhere in the repo
 
 ```bash
-rg -n "def (delete|remove|unlink|tombstone)" src/hachi/core/memory_writer.py
+rg -n "def (delete|remove|unlink|tombstone)" src/hellaco/core/memory_writer.py
 # (no output)
 ```
 
@@ -178,7 +178,7 @@ Append and update. Never remove.
                 node_id = f"{rel.with_suffix('')}:{node.name}"
 ```
 
-e.g. `"core_memory:deploy-target"`, or `"projects/hachi:api-base-url"`. **A bare
+e.g. `"core_memory:deploy-target"`, or `"projects/hellaco:api-base-url"`. **A bare
 SHA-256 can never equal that.** Both `DELETE` statements match zero rows, every time.
 The comment at `:1099-1100` claiming the ids are equal is simply wrong.
 
@@ -215,13 +215,13 @@ Per turn, `gateway/orchestrator.py:1663-1668`:
 ```python
         if self._graph_recall:
             try:
-                from hachi.core.graph_recall import build_graph_recall_section
-                from hachi.core.paths import get_hachi_paths
+                from hellaco.core.graph_recall import build_graph_recall_section
+                from hellaco.core.paths import get_hellaco_paths
 
                 _graph_section = build_graph_recall_section(
                     user_input=user_input,
                     memory_dir=getattr(self.memory, "memory_dir", None)
-                    or get_hachi_paths().memory_dir,
+                    or get_hellaco_paths().memory_dir,
                     existing_recall=recall_block,
                 )
 ```
@@ -318,7 +318,7 @@ must handle that (§5).
 
 ### 3.10 Why it survived — the CLI shows the fact as gone
 
-`hachi memory search` builds `MemoryVault()` directly (`cli/commands/memory.py:30`)
+`hellaco memory search` builds `MemoryVault()` directly (`cli/commands/memory.py:30`)
 with no graph index attached, so `semantic_search` returns Chroma-only results
 (`memory_vault.py:1124-1125`). Forget-then-search from the terminal looks correct. The
 resurrection only happens inside a booted session where `attach_graph_index` has run
@@ -339,8 +339,8 @@ This writes only into a temp directory and needs no ChromaDB and no gateway:
 ```bash
 python - <<'PY'
 import tempfile, pathlib
-from hachi.core.memory_writer import MemoryNode, MemoryWriter
-from hachi.core.graph_recall import build_graph_recall_section
+from hellaco.core.memory_writer import MemoryNode, MemoryWriter
+from hellaco.core.graph_recall import build_graph_recall_section
 
 d = pathlib.Path(tempfile.mkdtemp())
 
@@ -374,16 +374,16 @@ Note you can drop the `keywords` and change `user_input` to something unrelated 
 
 ```bash
 # The id delete_fact passes: a bare SHA-256 from MemoryVault._generate_id.
-rg -n -A 3 "def _generate_id" src/hachi/core/memory_vault.py
+rg -n -A 3 "def _generate_id" src/hellaco/core/memory_vault.py
 
 # The id MemoryIndex actually stores: "<relative-path-without-suffix>:<node-name>".
-rg -n "node_id = f" src/hachi/core/memory_index.py
+rg -n "node_id = f" src/hellaco/core/memory_index.py
 
 # The DELETE that assumes they are the same.
-rg -n "DELETE FROM mem_fts WHERE node_id" src/hachi/core/memory_vault.py
+rg -n "DELETE FROM mem_fts WHERE node_id" src/hellaco/core/memory_vault.py
 
 # And the rebuild that would undo it anyway.
-rg -n "DELETE FROM mem_fts$|DELETE FROM mem_nodes$" src/hachi/core/memory_index.py
+rg -n "DELETE FROM mem_fts$|DELETE FROM mem_nodes$" src/hellaco/core/memory_index.py
 ```
 
 **You will see now:** `hashlib.sha256(content...).hexdigest()` versus
@@ -398,9 +398,9 @@ does not restore the node.
 ### 4c. What the terminal misleadingly shows — worth seeing once
 
 ```bash
-hachi memory search "Initech"        # note the ID
-hachi memory forget <that-id>
-hachi memory search "Initech"        # reports gone
+hellaco memory search "Initech"        # note the ID
+hellaco memory forget <that-id>
+hellaco memory search "Initech"        # reports gone
 ```
 
 **This is the trap, not the test.** The CLI vault has no graph index attached
@@ -558,8 +558,8 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 # sketch — adapt to the repo's existing fixtures
 from pathlib import Path
 
-from hachi.core.graph_recall import build_graph_recall_section, get_node_index
-from hachi.core.memory_writer import MemoryNode, MemoryWriter
+from hellaco.core.graph_recall import build_graph_recall_section, get_node_index
+from hellaco.core.memory_writer import MemoryNode, MemoryWriter
 
 _SECRET = "the user previously worked at Initech"
 
@@ -606,7 +606,7 @@ def test_tombstone_suppresses_node_even_when_unseeded(tmp_path: Path) -> None:
 
 def test_fts5_delete_uses_the_real_node_id(tmp_path: Path) -> None:
     """The FTS5 delete must target the composite node_id MemoryIndex actually stores."""
-    from hachi.core.memory_index import MemoryIndex
+    from hellaco.core.memory_index import MemoryIndex
 
     _write_fact(tmp_path)
     index = MemoryIndex(memory_dir=tmp_path, db_path=tmp_path / "memory_index.db")
@@ -636,7 +636,7 @@ Notes:
 
 - [ ] The regression test from §7 exists, and `test_forgotten_fact_does_not_resurface_via_graph_recall` failed before the fix.
 - [ ] `MemoryWriter.write_tombstone` exists and is called by all three vault delete methods (`delete_fact`, `delete_user_fact`, `delete_agent_fact`).
-- [ ] `rg -n "sqlite3.connect" src/hachi/core/memory_vault.py` returns **nothing** — the bypass connection is gone (§3.6).
+- [ ] `rg -n "sqlite3.connect" src/hellaco/core/memory_vault.py` returns **nothing** — the bypass connection is gone (§3.6).
 - [ ] `MemoryIndex.refresh()` does not re-insert tombstone-suppressed nodes (test 3 proves it).
 - [ ] The tombstone is written even when `self._graph_index is None` (§5 item 3) — add a test case for `memory.graph=false`.
 - [ ] `tools/memory_tools.py` no longer claims removal from backends it did not reach.
@@ -694,9 +694,9 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ```markdown
 ### BB-N — "Forget" did not forget: deleted facts resurfaced through .og graph recall
 
-- **Symptom:** After `hachi memory forget <id>` (or the agent's `delete_memory` tool),
+- **Symptom:** After `hellaco memory forget <id>` (or the agent's `delete_memory` tool),
   the fact was re-injected into the very next turn's context via the graph-recall
-  block. The CLI concealed it: `hachi memory search` builds a bare `MemoryVault()` with
+  block. The CLI concealed it: `hellaco memory search` builds a bare `MemoryVault()` with
   no graph index attached, so it showed only the Chroma view and reported the fact
   gone. The tool's own docstring and result string told the model the fact had been
   "removed from all backends".

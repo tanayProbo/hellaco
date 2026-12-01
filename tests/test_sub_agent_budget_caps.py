@@ -17,10 +17,10 @@ when a shared CostTracker crosses the cap — not just recording it silently.
 
 from __future__ import annotations
 
-from hachi.core.cost import CostTracker
-from hachi.core.llm import LLMResponse, TokenUsage, ToolCall
-from hachi.core.loop import ToolRegistry
-from hachi.core.sub_agent import SubAgentRuntime, SubAgentStatus
+from hellaco.core.cost import CostTracker
+from hellaco.core.llm import LLMResponse, TokenUsage, ToolCall
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.sub_agent import SubAgentRuntime, SubAgentStatus
 
 _EMPTY_SCHEMA = {"type": "object", "properties": {}}
 

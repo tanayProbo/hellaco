@@ -22,12 +22,12 @@ import pytest
 
 class TestNav:
     def test_twelve_views(self) -> None:
-        from hachi.tui.cockpit.nav import VIEWS
+        from hellaco.tui.cockpit.nav import VIEWS
 
         assert len(VIEWS) == 12
 
     def test_view_order_and_ids(self) -> None:
-        from hachi.tui.cockpit.nav import VIEWS
+        from hellaco.tui.cockpit.nav import VIEWS
 
         expected_ids = [
             "chat", "dashboard", "agents", "tasks", "approvals", "governance",
@@ -37,7 +37,7 @@ class TestNav:
 
     def test_mnemonics_exact(self) -> None:
         """Mnemonics must match the design's help keymap exactly."""
-        from hachi.tui.cockpit.nav import VIEWS
+        from hellaco.tui.cockpit.nav import VIEWS
 
         expected_mnemonics = {
             "chat": "c", "dashboard": "d", "agents": "a", "tasks": "t",
@@ -51,7 +51,7 @@ class TestNav:
             )
 
     def test_altitudes(self) -> None:
-        from hachi.tui.cockpit.nav import VIEWS
+        from hellaco.tui.cockpit.nav import VIEWS
 
         for v in VIEWS:
             if v.view_id == "chat":
@@ -60,13 +60,13 @@ class TestNav:
                 assert v.altitude == "cockpit"
 
     def test_unique_mnemonics(self) -> None:
-        from hachi.tui.cockpit.nav import VIEWS
+        from hellaco.tui.cockpit.nav import VIEWS
 
         mnemonics = [v.mnemonic for v in VIEWS]
         assert len(mnemonics) == len(set(mnemonics)), "duplicate mnemonics"
 
     def test_view_by_mnemonic(self) -> None:
-        from hachi.tui.cockpit.nav import view_by_mnemonic
+        from hellaco.tui.cockpit.nav import view_by_mnemonic
 
         v = view_by_mnemonic("d")
         assert v is not None
@@ -75,7 +75,7 @@ class TestNav:
         assert view_by_mnemonic("z") is None
 
     def test_view_by_id(self) -> None:
-        from hachi.tui.cockpit.nav import view_by_id
+        from hellaco.tui.cockpit.nav import view_by_id
 
         v = view_by_id("agents")
         assert v is not None
@@ -83,7 +83,7 @@ class TestNav:
         assert view_by_id("nonexistent") is None
 
     def test_footer_keys_agents(self) -> None:
-        from hachi.tui.cockpit.nav import footer_keys
+        from hellaco.tui.cockpit.nav import footer_keys
 
         keys = footer_keys("agents")
         key_chars = [fk.key for fk in keys]
@@ -94,7 +94,7 @@ class TestNav:
             assert fk.label
 
     def test_footer_keys_approvals(self) -> None:
-        from hachi.tui.cockpit.nav import footer_keys
+        from hellaco.tui.cockpit.nav import footer_keys
 
         keys = footer_keys("approvals")
         key_chars = [fk.key for fk in keys]
@@ -104,7 +104,7 @@ class TestNav:
         assert "n" in key_chars
 
     def test_footer_keys_chat(self) -> None:
-        from hachi.tui.cockpit.nav import footer_keys
+        from hellaco.tui.cockpit.nav import footer_keys
 
         keys = footer_keys("chat")
         key_chars = [fk.key for fk in keys]
@@ -112,13 +112,13 @@ class TestNav:
         assert "⌃O" in key_chars
 
     def test_footer_keys_unknown_view(self) -> None:
-        from hachi.tui.cockpit.nav import footer_keys
+        from hellaco.tui.cockpit.nav import footer_keys
 
         # Unknown view returns empty list, not an exception
         assert footer_keys("bogus") == []
 
     def test_palette_items_sections(self) -> None:
-        from hachi.tui.cockpit.nav import palette_items
+        from hellaco.tui.cockpit.nav import palette_items
 
         items = palette_items()
         sections = {it.section for it in items}
@@ -127,13 +127,13 @@ class TestNav:
         assert "open" in sections
 
     def test_palette_items_go_to_count(self) -> None:
-        from hachi.tui.cockpit.nav import palette_items
+        from hellaco.tui.cockpit.nav import palette_items
 
         go_items = [it for it in palette_items() if it.section == "go to"]
         assert len(go_items) == 12
 
     def test_palette_items_go_to_covers_all_views(self) -> None:
-        from hachi.tui.cockpit.nav import VIEWS, palette_items
+        from hellaco.tui.cockpit.nav import VIEWS, palette_items
 
         go_labels = {it.label for it in palette_items() if it.section == "go to"}
         # Every view label should appear in go-to items
@@ -141,7 +141,7 @@ class TestNav:
             assert v.label in go_labels, f"{v.label!r} missing from palette go-to"
 
     def test_palette_items_do_section(self) -> None:
-        from hachi.tui.cockpit.nav import palette_items
+        from hellaco.tui.cockpit.nav import palette_items
 
         do_items = [it for it in palette_items() if it.section == "do"]
         assert len(do_items) >= 5
@@ -150,13 +150,13 @@ class TestNav:
         assert any("model" in lb for lb in labels)
 
     def test_palette_items_open_section(self) -> None:
-        from hachi.tui.cockpit.nav import palette_items
+        from hellaco.tui.cockpit.nav import palette_items
 
         open_items = [it for it in palette_items() if it.section == "open"]
         assert len(open_items) >= 3
 
     def test_palette_items_go_to_action_tokens(self) -> None:
-        from hachi.tui.cockpit.nav import palette_items
+        from hellaco.tui.cockpit.nav import palette_items
 
         for it in palette_items():
             if it.section == "go to":
@@ -176,7 +176,7 @@ class TestCockpitDataOffline:
 
     @pytest.fixture()
     def data(self):
-        from hachi.tui.cockpit.data import CockpitData
+        from hellaco.tui.cockpit.data import CockpitData
         return CockpitData(None)
 
     def test_skills(self, data) -> None:
@@ -297,7 +297,7 @@ class TestCockpitDataOffline:
         """Comprehensive check: no CockpitData method raises in offline mode."""
         import inspect
 
-        from hachi.tui.cockpit.data import CockpitData
+        from hellaco.tui.cockpit.data import CockpitData
 
         instance = CockpitData(None)
         methods = [
@@ -354,7 +354,7 @@ class TestCockpitAppPilot:
         """App should mount without raising."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -366,8 +366,8 @@ class TestCockpitAppPilot:
         """g then a should navigate to agents view."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
-            from hachi.tui.cockpit.screen import CockpitScreen
+            from hellaco.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.screen import CockpitScreen
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -383,8 +383,8 @@ class TestCockpitAppPilot:
         """ctrl+o should toggle between chat and cockpit."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
-            from hachi.tui.cockpit.screen import CockpitScreen
+            from hellaco.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.screen import CockpitScreen
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -405,7 +405,7 @@ class TestCockpitAppPilot:
         """j/k on a data view should not raise."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -425,7 +425,7 @@ class TestCockpitAppPilot:
         """? should trigger help stub without crashing."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -438,7 +438,7 @@ class TestCockpitAppPilot:
         """ctrl+r should re-populate the current view without crashing."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -451,7 +451,7 @@ class TestCockpitAppPilot:
         """Colon key should open the palette stub without crashing."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -464,7 +464,7 @@ class TestCockpitAppPilot:
         """i / escape should toggle inspector without crashing."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -481,9 +481,9 @@ class TestCockpitAppPilot:
         """All 12 view widgets should be present in the switcher."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
-            from hachi.tui.cockpit.nav import VIEWS
-            from hachi.tui.cockpit.screen import CockpitScreen
+            from hellaco.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.nav import VIEWS
+            from hellaco.tui.cockpit.screen import CockpitScreen
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:
@@ -499,9 +499,9 @@ class TestCockpitAppPilot:
         """g + mnemonic should navigate to every view."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
-            from hachi.tui.cockpit.nav import VIEWS
-            from hachi.tui.cockpit.screen import CockpitScreen
+            from hellaco.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.nav import VIEWS
+            from hellaco.tui.cockpit.screen import CockpitScreen
 
             app = CockpitApp()
             async with app.run_test(headless=True) as pilot:

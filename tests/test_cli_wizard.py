@@ -17,18 +17,18 @@ import pytest
 from rich.console import Console
 from typer.testing import CliRunner
 
-from hachi.cli import wizard
-from hachi.cli.main import app
-from hachi.cli.wizard import PROVIDER_CATALOG, SelectOption, run_guided_setup, select_option
-from hachi.core.config_loader import load_effective_config
-from hachi.core.onboarding import OnboardingService, ProviderProbeResult
-from hachi.core.paths import HachiPaths
+from hellaco.cli import wizard
+from hellaco.cli.main import app
+from hellaco.cli.wizard import PROVIDER_CATALOG, SelectOption, run_guided_setup, select_option
+from hellaco.core.config_loader import load_effective_config
+from hellaco.core.onboarding import OnboardingService, ProviderProbeResult
+from hellaco.core.paths import HellacoPaths
 
 runner = CliRunner()
 
 
-def _paths(tmp_path: Path) -> HachiPaths:
-    return HachiPaths(
+def _paths(tmp_path: Path) -> HellacoPaths:
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
@@ -182,7 +182,7 @@ def test_run_guided_setup_custom_endpoint_over_http_without_a_key(
     # 1 provider menu, 2 base URL, 3 model id, 4 API key (blank),
     # 5 safety tier (guided), 6 folders (defaults), 7 spend cap (none)
     answers = iter([custom_index, "http://127.0.0.1:1234/v1", "local-model", "", "2", "", ""])
-    monkeypatch.setattr("hachi.cli.wizard.Prompt.ask", lambda *_a, **_kw: next(answers))
+    monkeypatch.setattr("hellaco.cli.wizard.Prompt.ask", lambda *_a, **_kw: next(answers))
 
     probed: list[dict[str, object]] = []
 
@@ -221,7 +221,7 @@ def test_run_guided_setup_custom_endpoint_over_http_without_a_key(
     # into setup on every boot.
     assert OnboardingService(paths=paths).needs_setup() is False
 
-    assert "Hachi is ready!" in buf.getvalue()
+    assert "Hellaco is ready!" in buf.getvalue()
 
 
 def test_quickstart_offers_to_keep_an_already_configured_provider(
@@ -260,7 +260,7 @@ def test_quickstart_offers_to_keep_an_already_configured_provider(
     # 1 provider menu (keep current), 2 safety tier (guided), 3 folders
     # (defaults), 4 spend cap (unlimited).
     answers = iter(["1", "2", "", ""])
-    monkeypatch.setattr("hachi.cli.wizard.Prompt.ask", lambda *_a, **_kw: next(answers))
+    monkeypatch.setattr("hellaco.cli.wizard.Prompt.ask", lambda *_a, **_kw: next(answers))
 
     def _unexpected_probe(**_kwargs: object) -> ProviderProbeResult:
         raise AssertionError("keeping the current provider must not re-probe the endpoint")
@@ -340,7 +340,7 @@ def test_arrow_menu_collapses_itself_when_cancelled(
 
 def test_select_option_numbered_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     console, buf = _console()
-    monkeypatch.setattr("hachi.cli.wizard.Prompt.ask", lambda *_a, **_kw: "2")
+    monkeypatch.setattr("hellaco.cli.wizard.Prompt.ask", lambda *_a, **_kw: "2")
 
     picked = select_option(
         console,
@@ -381,7 +381,7 @@ def test_run_guided_setup_non_interactive_yes_mode(
     assert paths.global_config_toml.exists()
     assert paths.permissions_file.exists()
     assert "tier=sandbox" in paths.permissions_file.read_text(encoding="utf-8")
-    assert "Hachi is ready!" in buf.getvalue()
+    assert "Hellaco is ready!" in buf.getvalue()
 
 
 def test_run_guided_setup_interactive_pastes_key_probes_and_saves_cap(
@@ -392,7 +392,7 @@ def test_run_guided_setup_interactive_pastes_key_probes_and_saves_cap(
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("GOOGLE_AI_API_KEY", raising=False)
     monkeypatch.setattr(
-        "hachi.core.secret_store.create_default_secret_store",
+        "hellaco.core.secret_store.create_default_secret_store",
         lambda *_a, **_kw: SimpleNamespace(
             set=lambda _k, _v: (_ for _ in ()).throw(RuntimeError("no keyring")),
             get=lambda _k: None,
@@ -406,7 +406,7 @@ def test_run_guided_setup_interactive_pastes_key_probes_and_saves_cap(
     # 4. allowed folders -> "" (defaults)
     # 5. session spend cap -> "$2.50"
     answers = iter(["3", "gm-live-key-test", "2", "", "$2.50"])
-    monkeypatch.setattr("hachi.cli.wizard.Prompt.ask", lambda *_a, **_kw: next(answers))
+    monkeypatch.setattr("hellaco.cli.wizard.Prompt.ask", lambda *_a, **_kw: next(answers))
 
     probed: list[dict[str, object]] = []
 
@@ -452,7 +452,7 @@ def test_run_guided_setup_failed_probe_allows_switching_to_ollama_and_picking_mo
     console, _buf = _console()
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr(
-        "hachi.core.secret_store.create_default_secret_store",
+        "hellaco.core.secret_store.create_default_secret_store",
         lambda *_a, **_kw: SimpleNamespace(
             set=lambda _k, _v: (_ for _ in ()).throw(RuntimeError("no keyring")),
             get=lambda _k: None,
@@ -468,7 +468,7 @@ def test_run_guided_setup_failed_probe_allows_switching_to_ollama_and_picking_mo
     # 5. Ollama probe returns 2 local models -> pick "2" (qwen2.5:7b)
     # 6. Pick safety tier "1" (sandbox)
     answers = iter(["1", "sk-bad-key", "2", ollama_index, "2", "1"])
-    monkeypatch.setattr("hachi.cli.wizard.Prompt.ask", lambda *_a, **_kw: next(answers))
+    monkeypatch.setattr("hellaco.cli.wizard.Prompt.ask", lambda *_a, **_kw: next(answers))
 
     def _fake_probe(**kwargs: object) -> ProviderProbeResult:
         if kwargs.get("kind") == "anthropic":
@@ -501,8 +501,8 @@ def test_run_guided_setup_failed_probe_allows_switching_to_ollama_and_picking_mo
 def test_cli_quickstart_custom_provider_scripted(tmp_path: Path, monkeypatch) -> None:
     """The scripted path: --provider custom --base-url ... --model ... --yes."""
     paths = _paths(tmp_path)
-    monkeypatch.setattr("hachi.cli.wizard.get_hachi_paths", lambda: paths)
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.wizard.get_hellaco_paths", lambda: paths)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
 
     res = runner.invoke(
         app,
@@ -530,8 +530,8 @@ def test_cli_quickstart_custom_provider_scripted(tmp_path: Path, monkeypatch) ->
 
 def test_cli_quickstart_custom_provider_requires_an_endpoint(tmp_path: Path, monkeypatch) -> None:
     paths = _paths(tmp_path)
-    monkeypatch.setattr("hachi.cli.wizard.get_hachi_paths", lambda: paths)
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.wizard.get_hellaco_paths", lambda: paths)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
 
     res = runner.invoke(app, ["quickstart", "--provider", "custom", "--yes"])
     assert res.exit_code != 0
@@ -540,8 +540,8 @@ def test_cli_quickstart_custom_provider_requires_an_endpoint(tmp_path: Path, mon
 
 def test_cli_quickstart_rejects_unsafe_endpoint_scheme(tmp_path: Path, monkeypatch) -> None:
     paths = _paths(tmp_path)
-    monkeypatch.setattr("hachi.cli.wizard.get_hachi_paths", lambda: paths)
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.wizard.get_hellaco_paths", lambda: paths)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
 
     res = runner.invoke(
         app,
@@ -574,14 +574,14 @@ def test_quickstart_serve_action_passes_real_values_not_typer_sentinels(
     """
     import inspect
 
-    from hachi.cli import main as main_mod
-    from hachi.cli.wizard import WizardResult
+    from hellaco.cli import main as main_mod
+    from hellaco.cli.wizard import WizardResult
 
     paths = _paths(tmp_path)
-    monkeypatch.setattr("hachi.cli.wizard.get_hachi_paths", lambda: paths)
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.wizard.get_hellaco_paths", lambda: paths)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
     monkeypatch.setattr(
-        "hachi.cli.wizard.run_guided_setup",
+        "hellaco.cli.wizard.run_guided_setup",
         lambda **_kw: WizardResult(
             provider_kind="ollama",
             model="llama3",
@@ -612,8 +612,8 @@ def test_cli_init_and_quickstart_non_interactive(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     paths = _paths(tmp_path)
-    monkeypatch.setattr("hachi.cli.wizard.get_hachi_paths", lambda: paths)
-    monkeypatch.setattr("hachi.cli.main.ensure_workspace", lambda: None)
+    monkeypatch.setattr("hellaco.cli.wizard.get_hellaco_paths", lambda: paths)
+    monkeypatch.setattr("hellaco.cli.main.ensure_workspace", lambda: None)
 
     for cmd in ("quickstart", "init"):
         res = runner.invoke(
@@ -621,7 +621,7 @@ def test_cli_init_and_quickstart_non_interactive(
             [cmd, "--provider", "ollama", "--tier", "guided", "--yes", "--skip-verify"],
         )
         assert res.exit_code == 0, res.output
-        assert "Hachi is ready!" in res.output
+        assert "Hellaco is ready!" in res.output
         assert not OnboardingService(paths=paths).needs_setup()
 
 
@@ -661,17 +661,17 @@ def test_cli_doctor_fix_triggers_wizard_when_setup_needed(
             return {"anthropic_env": False}
 
     called = {"wizard": 0}
-    monkeypatch.setattr("hachi.cli.main.get_hachi_paths", lambda: fake_paths)
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_config)
-    monkeypatch.setattr("hachi.cli.main.OnboardingService", FakeService)
+    monkeypatch.setattr("hellaco.cli.main.get_hellaco_paths", lambda: fake_paths)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_config)
+    monkeypatch.setattr("hellaco.cli.main.OnboardingService", FakeService)
     monkeypatch.setattr(
-        "hachi.cli.main.create_default_secret_store",
+        "hellaco.cli.main.create_default_secret_store",
         lambda paths=None: SimpleNamespace(
             healthcheck=lambda: {"backend": "memory", "status": "ok"}
         ),
     )
     monkeypatch.setattr(
-        "hachi.cli.main._run_quickstart_wizard",
+        "hellaco.cli.main._run_quickstart_wizard",
         lambda **_kw: called.__setitem__("wizard", called["wizard"] + 1),
     )
 

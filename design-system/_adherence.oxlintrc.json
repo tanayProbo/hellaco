@@ -18,7 +18,7 @@
             "group": [
               "components/core/**",
               "components/feedback/**",
-              "components/hachi/**",
+              "components/hellaco/**",
               "ui_kits/cli/**",
               "ui_kits/tui/**",
               "ui_kits/webapp/**"
@@ -71,12 +71,12 @@
         "message": "<Card> doesn't accept that prop. Declared props: padding, children, style."
       },
       {
-        "selector": "JSXOpeningElement[name.name='HachiMark'] > JSXAttribute > JSXIdentifier[name!=/^(?:size|variant|style|key|ref|className|style|children)$/]",
-        "message": "<HachiMark> doesn't accept that prop. Declared props: size, variant, style."
+        "selector": "JSXOpeningElement[name.name='HellacoMark'] > JSXAttribute > JSXIdentifier[name!=/^(?:size|variant|style|key|ref|className|style|children)$/]",
+        "message": "<HellacoMark> doesn't accept that prop. Declared props: size, variant, style."
       },
       {
-        "selector": "JSXOpeningElement[name.name='HachiMark'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:two-tone|knockout)$/]",
-        "message": "<HachiMark> variant must be one of 'two-tone' | 'knockout'."
+        "selector": "JSXOpeningElement[name.name='HellacoMark'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:two-tone|knockout)$/]",
+        "message": "<HellacoMark> variant must be one of 'two-tone' | 'knockout'."
       },
       {
         "selector": "JSXOpeningElement[name.name='Input'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|hint|mono|style|key|ref|className|style|children)$/]",
@@ -149,7 +149,7 @@
       "Card": {
         "replaces": []
       },
-      "HachiMark": {
+      "HellacoMark": {
         "replaces": []
       },
       "Input": {
@@ -191,23 +191,23 @@
       "--font-body",
       "--font-display",
       "--font-mono",
-      "--hachi-brand",
-      "--hachi-brand-hover",
-      "--hachi-brand-tint",
-      "--hachi-canvas",
-      "--hachi-cream",
-      "--hachi-danger",
-      "--hachi-danger-tint",
-      "--hachi-ink",
-      "--hachi-line",
-      "--hachi-muted",
-      "--hachi-success",
-      "--hachi-success-tint",
-      "--hachi-surface",
-      "--hachi-trust",
-      "--hachi-trust-tint",
-      "--hachi-working",
-      "--hachi-working-tint",
+      "--hellaco-brand",
+      "--hellaco-brand-hover",
+      "--hellaco-brand-tint",
+      "--hellaco-canvas",
+      "--hellaco-cream",
+      "--hellaco-danger",
+      "--hellaco-danger-tint",
+      "--hellaco-ink",
+      "--hellaco-line",
+      "--hellaco-muted",
+      "--hellaco-success",
+      "--hellaco-success-tint",
+      "--hellaco-surface",
+      "--hellaco-trust",
+      "--hellaco-trust-tint",
+      "--hellaco-working",
+      "--hellaco-working-tint",
       "--radius-lg",
       "--radius-md",
       "--radius-pill",
@@ -247,23 +247,23 @@
       "--weight-regular"
     ],
     "tokenKinds": {
-      "--hachi-brand": "color",
-      "--hachi-brand-hover": "color",
-      "--hachi-brand-tint": "color",
-      "--hachi-ink": "color",
-      "--hachi-muted": "color",
-      "--hachi-line": "color",
-      "--hachi-canvas": "color",
-      "--hachi-surface": "color",
-      "--hachi-cream": "color",
-      "--hachi-trust": "color",
-      "--hachi-working": "color",
-      "--hachi-success": "color",
-      "--hachi-danger": "color",
-      "--hachi-working-tint": "color",
-      "--hachi-trust-tint": "color",
-      "--hachi-success-tint": "color",
-      "--hachi-danger-tint": "color",
+      "--hellaco-brand": "color",
+      "--hellaco-brand-hover": "color",
+      "--hellaco-brand-tint": "color",
+      "--hellaco-ink": "color",
+      "--hellaco-muted": "color",
+      "--hellaco-line": "color",
+      "--hellaco-canvas": "color",
+      "--hellaco-surface": "color",
+      "--hellaco-cream": "color",
+      "--hellaco-trust": "color",
+      "--hellaco-working": "color",
+      "--hellaco-success": "color",
+      "--hellaco-danger": "color",
+      "--hellaco-working-tint": "color",
+      "--hellaco-trust-tint": "color",
+      "--hellaco-success-tint": "color",
+      "--hellaco-danger-tint": "color",
       "--text-default": "font",
       "--text-muted": "font",
       "--text-on-brand": "font",

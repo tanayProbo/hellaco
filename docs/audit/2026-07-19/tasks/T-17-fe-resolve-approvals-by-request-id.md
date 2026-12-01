@@ -36,7 +36,7 @@ That is optimistic. The needle never matches, so **the first one wins *always* �
 when it is the wrong one, and even when only one approval is pending** (in which case
 it is right by accident, not by design). Combined with
 [T-01](T-01-approver-selection-dead-branch.md), the failure mode a user experiences is:
-click "Allow" on the request to send an email, and Hachi approves whatever unrelated
+click "Allow" on the request to send an email, and Hellaco approves whatever unrelated
 gated action happens to be first in the list. In a product whose pitch is *verifiable
 governance*, resolving the wrong approval is worse than resolving none.
 
@@ -95,7 +95,7 @@ No field filtering, no renaming. **`request_id`, `tool`, `target`, `reason` and
       const request = typeof payload.request === "string" ? payload.request : "Permission requested";
       const action = typeof payload.action === "string" ? payload.action : "";
       const why = typeof payload.why === "string" ? payload.why : "";
-      const msgId = _hachiMsgId ?? 0;
+      const msgId = _hellacoMsgId ?? 0;
       store.hydrate({
         inContext: { msgId, request, action, why },
       });
@@ -259,7 +259,7 @@ rg -n "payload\.(request|action|why)" frontend/src/lib/data/domains/chat.ts
 
 # 2. The keys the backend sends. Expect: request_id / operation / tool / target /
 #    reason / policy_summary — and NONE of request / action / why.
-rg -n -A 10 '"permission.requested"' src/hachi/core/approvals.py src/hachi/core/permissions.py
+rg -n -A 10 '"permission.requested"' src/hellaco/core/approvals.py src/hellaco/core/permissions.py
 
 # 3. request_id is discarded. Expect: NO hit inside the permission.requested case.
 rg -n "request_id" frontend/src/lib/data/domains/chat.ts
@@ -444,7 +444,7 @@ options — pick one and say which in the commit message:
 - [ ] `InContextLeash.requestId` exists and is populated from `payload.request_id`.
 - [ ] With two approvals pending, approving the second issues `POST /approvals/<second id>`.
 - [ ] The leash prompt shows the real tool/target, not `"Permission requested"`.
-- [ ] **No file under `src/hachi/` was modified.** This task is frontend-only.
+- [ ] **No file under `src/hellaco/` was modified.** This task is frontend-only.
 - [ ] `npm run --prefix frontend typecheck` is clean.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).

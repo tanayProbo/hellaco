@@ -27,21 +27,21 @@ from typing import Any  # noqa: UP035 — needed for the Any annotation in test 
 
 import pytest
 
-from hachi.core.eval.corpus import DEFAULT_REPLAY_SUITE
-from hachi.core.eval.replay import (
+from hellaco.core.eval.corpus import DEFAULT_REPLAY_SUITE
+from hellaco.core.eval.replay import (
     ReplayCase,
     ScriptedLLMClient,
     ToolSpec,
     make_replay_turn_fn,
     run_replay_suite,
 )
-from hachi.core.eval.runner import (
+from hellaco.core.eval.runner import (
     EvalCase,
     no_error,
     output_contains,
     tool_called,
 )
-from hachi.core.llm import LLMResponse, ToolCall
+from hellaco.core.llm import LLMResponse, ToolCall
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -295,12 +295,12 @@ def test_multiple_failing_assertions_all_reported() -> None:
 
 def _get_cli_app():
     """Return the Typer app from the CLI main entry point."""
-    from hachi.cli.main import app
+    from hellaco.cli.main import app
     return app
 
 
 def test_eval_run_cli_exits_zero_on_all_pass(monkeypatch: pytest.MonkeyPatch) -> None:
-    """``hachi eval run`` exits 0 when DEFAULT_REPLAY_SUITE all pass."""
+    """``hellaco eval run`` exits 0 when DEFAULT_REPLAY_SUITE all pass."""
     from typer.testing import CliRunner
 
     app = _get_cli_app()
@@ -317,7 +317,7 @@ def test_eval_run_cli_exits_nonzero_on_failing_case(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path,
 ) -> None:
-    """``hachi eval run --suite <failing.py>`` exits non-zero when a case fails.
+    """``hellaco eval run --suite <failing.py>`` exits non-zero when a case fails.
 
     We write a tiny .py suite file containing a deliberately-broken ReplayCase
     (unsatisfiable output_contains assertion) and pass it via --suite so we
@@ -328,9 +328,9 @@ def test_eval_run_cli_exits_nonzero_on_failing_case(
     suite_py = tmp_path / "failing_suite.py"
     suite_py.write_text(
         """\
-from hachi.core.eval.replay import ReplayCase, ToolSpec
-from hachi.core.eval.runner import EvalCase, no_error, output_contains
-from hachi.core.llm import LLMResponse
+from hellaco.core.eval.replay import ReplayCase, ToolSpec
+from hellaco.core.eval.runner import EvalCase, no_error, output_contains
+from hellaco.core.llm import LLMResponse
 
 SUITE = [
     ReplayCase(
@@ -367,9 +367,9 @@ def test_eval_run_cli_suite_option_respects_all_pass_file(tmp_path) -> None:
     suite_py = tmp_path / "passing_suite.py"
     suite_py.write_text(
         """\
-from hachi.core.eval.replay import ReplayCase
-from hachi.core.eval.runner import EvalCase, no_error, output_contains
-from hachi.core.llm import LLMResponse
+from hellaco.core.eval.replay import ReplayCase
+from hellaco.core.eval.runner import EvalCase, no_error, output_contains
+from hellaco.core.llm import LLMResponse
 
 SUITE = [
     ReplayCase(

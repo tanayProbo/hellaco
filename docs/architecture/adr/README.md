@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-This directory holds Hachi's **deep design ADRs** — the major architectural choices that
+This directory holds Hellaco's **deep design ADRs** — the major architectural choices that
 warrant a full Context / Decision / Alternatives / Consequences treatment and a stable,
 citable number.
 

@@ -11,15 +11,15 @@ vi.stubGlobal('localStorage', {
 import { LeashPrompt } from './LeashPrompt'
 
 const BASE_PROPS = {
-  request: 'Hachi wants to run a command',
+  request: 'Hellaco wants to run a command',
   why: 'part of your scheduled task',
   onAllowOnce: vi.fn(),
   onAlwaysAllow: vi.fn(),
   onDecline: vi.fn(),
 }
 
-const RISK_MEDIUM = { label: 'needs care', fg: 'var(--hachi-working-fg)', bg: 'var(--hachi-working-tint)' }
-const RISK_HIGH   = { label: 'high risk',  fg: 'var(--hachi-danger-fg)',  bg: 'var(--hachi-danger-tint)'  }
+const RISK_MEDIUM = { label: 'needs care', fg: 'var(--hellaco-working-fg)', bg: 'var(--hellaco-working-tint)' }
+const RISK_HIGH   = { label: 'high risk',  fg: 'var(--hellaco-danger-fg)',  bg: 'var(--hellaco-danger-tint)'  }
 
 describe('LeashPrompt — button weighting (T10 / BB-85)', () => {
   afterEach(() => {
@@ -31,14 +31,14 @@ describe('LeashPrompt — button weighting (T10 / BB-85)', () => {
     render(<LeashPrompt {...BASE_PROPS} riskPill={RISK_MEDIUM} />)
     const decline = screen.getByRole('button', { name: 'Decline' })
     const allow   = screen.getByRole('button', { name: 'Allow once' })
-    expect(decline.className).not.toContain('hachi-leash-decline-high-btn')
+    expect(decline.className).not.toContain('hellaco-leash-decline-high-btn')
     expect(allow.className).not.toContain('high')
   })
 
   it('high risk: Decline carries the solid-trust class', () => {
     render(<LeashPrompt {...BASE_PROPS} riskPill={RISK_HIGH} />)
     const decline = screen.getByRole('button', { name: 'Decline' })
-    expect(decline.className).toContain('hachi-leash-decline-high-btn')
+    expect(decline.className).toContain('hellaco-leash-decline-high-btn')
   })
 
   it('high risk: Allow once stays outlined (no high class)', () => {

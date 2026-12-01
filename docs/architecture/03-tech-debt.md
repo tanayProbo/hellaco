@@ -56,7 +56,7 @@ severity.
 - **Blocks:** B, I.
 
 ## D6 — No resilience layer (retry / backoff / circuit-breaker) · Severity: High
-- **Where:** a grep for `retry|backoff|tenacity|circuit` across `src/hachi/**` returns
+- **Where:** a grep for `retry|backoff|tenacity|circuit` across `src/hellaco/**` returns
   **zero** application-level matches. `rest_adapter.py` makes single-shot calls
   (timeout 15s, `:307`); `AnthropicClient` timeout defaults to `None` → **SDK default
   600s** (`llm.py:210,226`); `OpenAICompatibleClient` uses 60s (`llm.py:371`).
@@ -91,10 +91,10 @@ severity.
   inherits a silent-failure trap. There is no shared `apply_migrations()` helper.
 - **Blocks:** D, E, migration safety.
 
-## D10 — Two parallel error hierarchies; `HachiError.http_status` is dead at the edge · Severity: Medium
-- **Where:** `core/errors.py:16` defines `HachiError` with an advisory `http_status`, but
+## D10 — Two parallel error hierarchies; `HellacoError.http_status` is dead at the edge · Severity: Medium
+- **Where:** `core/errors.py:16` defines `HellacoError` with an advisory `http_status`, but
   the gateway uses a separate `GatewayProtocolError`/`GatewayUnavailableError`
-  (`control_plane.py:53,57`) and no handler maps `HachiError.http_status`
+  (`control_plane.py:53,57`) and no handler maps `HellacoError.http_status`
   (`fastapi_app.py:397-492`). A domain `ToolError(502)` surfaces as a generic 500. Two
   envelope shapes coexist (`{code,message,details}` vs raw `{detail}`).
 - **Why debt:** error contracts are inconsistent; new error types won't get their intended

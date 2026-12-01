@@ -11,8 +11,8 @@ use_count entry wins (first in the sorted list).
 
 from __future__ import annotations
 
-from hachi.og_engine.engine import SkillEngine
-from hachi.og_engine.parser import OGNode
+from hellaco.og_engine.engine import SkillEngine
+from hellaco.og_engine.parser import OGNode
 
 
 def _engine_with_duplicate_names() -> SkillEngine:

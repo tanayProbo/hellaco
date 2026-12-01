@@ -1,17 +1,17 @@
-# Observability, Telemetry & Diagnostics Platform for Hachi
+# Observability, Telemetry & Diagnostics Platform for Hellaco
 
 ## Context
 
-Hachi needs to be "one of the easiest AI platforms to debug and continuously improve" — able to answer _why did this request fail / why was it slow / which agent, tool, or prompt caused it / who's affected / how do I reproduce it / generate a bug report automatically_. This work builds a production-grade, **OpenTelemetry-first, event-driven, vendor-agnostic** observability platform spanning the Python engine, the FastAPI gateway, and the React frontend.
+Hellaco needs to be "one of the easiest AI platforms to debug and continuously improve" — able to answer _why did this request fail / why was it slow / which agent, tool, or prompt caused it / who's affected / how do I reproduce it / generate a bug report automatically_. This work builds a production-grade, **OpenTelemetry-first, event-driven, vendor-agnostic** observability platform spanning the Python engine, the FastAPI gateway, and the React frontend.
 
-**Key finding from codebase inspection (verified against source):** Hachi already has a _real, well-built OTel foundation that is only partially wired_. OpenTelemetry is already an approved optional dependency (`[tracing]` / `[observability]` extras in `pyproject.toml`). The work is therefore **complete + activate + productionize the existing foundation**, then build the genuinely-missing frontend/diagnostics/consent layers — **not** build from scratch. This avoids reinventing what exists and respects the "don't add a dependency without asking" rule.
+**Key finding from codebase inspection (verified against source):** Hellaco already has a _real, well-built OTel foundation that is only partially wired_. OpenTelemetry is already an approved optional dependency (`[tracing]` / `[observability]` extras in `pyproject.toml`). The work is therefore **complete + activate + productionize the existing foundation**, then build the genuinely-missing frontend/diagnostics/consent layers — **not** build from scratch. This avoids reinventing what exists and respects the "don't add a dependency without asking" rule.
 
 **Intended outcome:** a full end-to-end trace waterfall (browser click → gateway → agent turn → memory/tool/LLM), live metrics, structured JSON logs, an in-app DevTools diagnostics mode, one-click bug reports, and privacy-by-default consent — all exportable to Grafana/Tempo/Loki/Prometheus/Jaeger/Langfuse by collector config alone, with zero app-code change per backend.
 
 ## Review-driven corrections
 
-- **Do not create a second observability source of truth.** Hachi already has `docs/architecture/21-observability.md` and `docs/architecture/adr/0005-observability-correlation-and-injected-exporter.md`; this plan must refresh those, not silently fork them.
-- **Do not conflate Hachi turn correlation with OTel distributed trace ids.** Once W3C `traceparent` is supported, the exported OTel `trace_id` is transport-driven; `turn_id` remains Hachi's durable join key for diagnostics, bug reports, and read-model correlation.
+- **Do not create a second observability source of truth.** Hellaco already has `docs/architecture/21-observability.md` and `docs/architecture/adr/0005-observability-correlation-and-injected-exporter.md`; this plan must refresh those, not silently fork them.
+- **Do not conflate Hellaco turn correlation with OTel distributed trace ids.** Once W3C `traceparent` is supported, the exported OTel `trace_id` is transport-driven; `turn_id` remains Hellaco's durable join key for diagnostics, bug reports, and read-model correlation.
 - **Do not add a second `agent.turn` root span in `core/loop.py`.** The turn root already exists in `gateway/orchestrator.py::_chat_impl`; Phase 2 should add missing children and sink demotion, not duplicate the root.
 - **Do not assume the EventBus is always active.** `ObservabilitySink` only runs when the bus funnel is enabled; the plan must define the degraded behavior or boot warning when observability is enabled but `events.bus_funnel=false`.
 - **Do not add dead config knobs.** `sampling_ratio`, `mode`, or consent fields only land when their behavior is actually wired; otherwise this plan would recreate the same config drift it is trying to fix.
@@ -36,7 +36,7 @@ Two critique points were themselves wrong on inspection and are **not** adopted:
 | D2  | **Frontend telemetry SDK**       | **`@opentelemetry/*` web SDK**                                                       | When P6 lands, use OTel JS web SDK (W3C `traceparent`, auto-instrumentation). New npm deps are pre-authorized by this choice.                                                                         |
 | D3  | **Session replay**               | **Lightweight timeline**                                                             | Breadcrumb + zustand-state + network + console + error timeline keyed by `turn_id` (with `otel_trace_id` as a secondary correlation field when present). No DOM capture, no new dep.                  |
 | D4  | **Backend export**               | **No new backend deps**                                                              | Traces + metrics and, optionally, logs ship over OTLP using the already-approved `[observability]` extra; Tempo/Loki/Prometheus/Jaeger/Langfuse remain collector configuration, not app-code choices. |
-| D5  | **Trace identity model**         | **Separate `turn_id` from the exported OTel `trace_id`**                             | `turn_id` remains the durable Hachi join key; OTel `trace_id` follows W3C parentage when a remote parent exists. Envelopes/logs must expose both where available.                                     |
+| D5  | **Trace identity model**         | **Separate `turn_id` from the exported OTel `trace_id`**                             | `turn_id` remains the durable Hellaco join key; OTel `trace_id` follows W3C parentage when a remote parent exists. Envelopes/logs must expose both where available.                                     |
 | D6  | **Observability docs authority** | **Refresh the existing architecture set, do not add a parallel source-of-truth doc** | Update `docs/architecture/21-observability.md`, ADR-0005, and `docs/guides/configuration.md`; only add a new umbrella doc if `21-observability.md` is explicitly reduced to a stub/link.              |
 | D7  | **EventBus dependency**          | **Observability tolerates `events.bus_funnel=false`, but warns and degrades**        | Direct spans/metrics/logging still work; sink-derived span enrichment and event-bus-driven telemetry are unavailable until the bus is re-enabled.                                                     |
 
@@ -44,33 +44,33 @@ Two critique points were themselves wrong on inspection and are **not** adopted:
 
 All verified by reading the files:
 
-- **`src/hachi/core/tracing.py`** — own `TracerProvider`; `setup_tracing`, `configure_from_env` (`HACHI_TRACING`→console), **`setup_from_config(kind, endpoint)`** (console/otlp/langfuse), `span()` context manager, `add_span_attributes()`. BatchSpanProcessor (non-blocking). Graceful no-op when SDK absent.
-- **`src/hachi/core/obs/trace.py`** — `TraceContext(trace_id=turn_id, session_id, principal=sha256(token)[:16], surface)`; `bind()` sets contextvars + OTel baggage; `copy_otel_context`/`attach_otel_context` for thread-pool span nesting. Important constraint: this `trace_id` is Hachi's current turn-correlation id, not a future distributed-trace id once Phase 4 lands.
-- **`src/hachi/core/obs/metrics.py`** — 6-instrument facade (`setup_metrics`, `record_turn/tool_call/provider_error/route_selection`, `TurnTimer`). **Dormant** (never called outside the module).
-- **`src/hachi/core/obs/sink.py`** — `ObservabilitySink` subscribed to EventBus `"*"` at boot; mirrors 9 events into **empty marker spans** (`sink.py:114-118`).
-- **`src/hachi/core/obs/logging_setup.py`** — `setup_logging`, `traced_logger` (injects trace_id). **Not adopted anywhere yet** — the bootstrap exists, but no entrypoint calls it.
-- **`src/hachi/core/event_bus.py`** — thread-safe pub/sub, sync + async(JobQueue), pattern matching. `RuntimeEvent(name, payload, timestamp)`.
-- **`src/hachi/core/runtime_events.py`** — 42-event taxonomy (verified count of event-name constants); payloads redacted upstream.
-- **`src/hachi/core/cost.py`** — `CostTracker.record`, `cache_metrics`, per-model/provider/feature snapshots; `daily_spend` ledger.
-- **`src/hachi/core/session_store.py`** — `interaction_log` (per-turn audit: turn_id, tokens, cost, rating) + `daily_spend`.
-- **`src/hachi/core/loop.py`** — real spans `span("tool.call")` and `span("llm.generate")`; thread-pool OTel handoff via `copy_otel_context` / `attach_otel_context`.
-- **`src/hachi/gateway/orchestrator.py::_chat_impl`** — already opens the `agent.turn` root span and binds the per-turn `TraceContext`; this is the existing owner of the turn root.
-- **`src/hachi/gateway/orchestrator.py`** — `boot_agent`: `configure_from_env()` is called, EventBus is built, the sink is subscribed when the bus funnel is active, and `ResolvedConfig` is only materialized much later in boot.
-- **`src/hachi/gateway/fastapi_app.py`** — `create_gateway_app`, CORS, route wiring, a sync `POST /sessions/{id}/messages` path, and an async SSE `GET /sessions/{id}/stream` path. That sync-route thread hop is the load-bearing Phase 4 propagation seam.
+- **`src/hellaco/core/tracing.py`** — own `TracerProvider`; `setup_tracing`, `configure_from_env` (`HELLACO_TRACING`→console), **`setup_from_config(kind, endpoint)`** (console/otlp/langfuse), `span()` context manager, `add_span_attributes()`. BatchSpanProcessor (non-blocking). Graceful no-op when SDK absent.
+- **`src/hellaco/core/obs/trace.py`** — `TraceContext(trace_id=turn_id, session_id, principal=sha256(token)[:16], surface)`; `bind()` sets contextvars + OTel baggage; `copy_otel_context`/`attach_otel_context` for thread-pool span nesting. Important constraint: this `trace_id` is Hellaco's current turn-correlation id, not a future distributed-trace id once Phase 4 lands.
+- **`src/hellaco/core/obs/metrics.py`** — 6-instrument facade (`setup_metrics`, `record_turn/tool_call/provider_error/route_selection`, `TurnTimer`). **Dormant** (never called outside the module).
+- **`src/hellaco/core/obs/sink.py`** — `ObservabilitySink` subscribed to EventBus `"*"` at boot; mirrors 9 events into **empty marker spans** (`sink.py:114-118`).
+- **`src/hellaco/core/obs/logging_setup.py`** — `setup_logging`, `traced_logger` (injects trace_id). **Not adopted anywhere yet** — the bootstrap exists, but no entrypoint calls it.
+- **`src/hellaco/core/event_bus.py`** — thread-safe pub/sub, sync + async(JobQueue), pattern matching. `RuntimeEvent(name, payload, timestamp)`.
+- **`src/hellaco/core/runtime_events.py`** — 42-event taxonomy (verified count of event-name constants); payloads redacted upstream.
+- **`src/hellaco/core/cost.py`** — `CostTracker.record`, `cache_metrics`, per-model/provider/feature snapshots; `daily_spend` ledger.
+- **`src/hellaco/core/session_store.py`** — `interaction_log` (per-turn audit: turn_id, tokens, cost, rating) + `daily_spend`.
+- **`src/hellaco/core/loop.py`** — real spans `span("tool.call")` and `span("llm.generate")`; thread-pool OTel handoff via `copy_otel_context` / `attach_otel_context`.
+- **`src/hellaco/gateway/orchestrator.py::_chat_impl`** — already opens the `agent.turn` root span and binds the per-turn `TraceContext`; this is the existing owner of the turn root.
+- **`src/hellaco/gateway/orchestrator.py`** — `boot_agent`: `configure_from_env()` is called, EventBus is built, the sink is subscribed when the bus funnel is active, and `ResolvedConfig` is only materialized much later in boot.
+- **`src/hellaco/gateway/fastapi_app.py`** — `create_gateway_app`, CORS, route wiring, a sync `POST /sessions/{id}/messages` path, and an async SSE `GET /sessions/{id}/stream` path. That sync-route thread hop is the load-bearing Phase 4 propagation seam.
 - **`frontend/src/lib/data/client.ts`** — single `request()` HTTP chokepoint and the injected-callback pattern `registerReconnectCallback` (reuse this to avoid client↔store cycles).
-- **`src/hachi/jobs/queue.py`** — durable `SQLiteJobQueue` + `ResidentWorkerThread` (backpressure/batching substrate).
+- **`src/hellaco/jobs/queue.py`** — durable `SQLiteJobQueue` + `ResidentWorkerThread` (backpressure/batching substrate).
 - **`docs/architecture/21-observability.md` + `docs/architecture/adr/0005-observability-correlation-and-injected-exporter.md`** — existing architecture/docs authority that this plan must amend, not bypass.
 
 ## Gaps this closes
 
 - **G0 (design drift):** the current plan would create a second observability source of truth alongside `docs/architecture/21-observability.md` and ADR-0005.
-- **G1 (bug):** `[observability]` config is dead — `setup_from_config`/`setup_metrics` are never called at boot; only `HACHI_TRACING` env works. `settings.py:199` docstring _falsely_ claims the gateway calls `setup_from_config` (behavior drift).
+- **G1 (bug):** `[observability]` config is dead — `setup_from_config`/`setup_metrics` are never called at boot; only `HELLACO_TRACING` env works. `settings.py:199` docstring _falsely_ claims the gateway calls `setup_from_config` (behavior drift).
 - **G2:** ObservabilitySink emits zero-duration marker spans → no real trace waterfall.
 - **G2b:** sink-based enrichment disappears when `events.bus_funnel=false`; the degraded mode is currently undocumented.
 - **G3:** Metrics are fully dormant — no `record_*` call sites, no config-driven metric exporter.
 - **G4:** No gateway request-tracing middleware, no W3C `traceparent`, no request metrics, and the current `trace_id == turn_id` language becomes wrong as soon as a remote parent trace exists.
 - **G5:** Logging bootstrap is dead code; adding a JSON formatter alone will not affect runtime until real entrypoints call `setup_logging()`.
-- **G6:** No canonical event envelope unifying backend + frontend, and no explicit separation between Hachi correlation ids (`turn_id`, `session_id`) and distributed-trace ids (`otel_trace_id`, `span_id`).
+- **G6:** No canonical event envelope unifying backend + frontend, and no explicit separation between Hellaco correlation ids (`turn_id`, `session_id`) and distributed-trace ids (`otel_trace_id`, `span_id`).
 - **G7–G10 (next pass):** frontend telemetry is greenfield; no `/telemetry` ingest or `/diagnostics` API; no in-app DevTools; no bug-report bundle; no central consent UI.
 
 ---
@@ -89,7 +89,7 @@ If a new `docs/architecture/observability.md` is still desired later, `21-observ
 
 Sections + key content:
 
-1. **Overview & goals** — "Hachi emits structured events; telemetry observes them." Goals + non-goals (v1 excludes rrweb full-DOM replay).
+1. **Overview & goals** — "Hellaco emits structured events; telemetry observes them." Goals + non-goals (v1 excludes rrweb full-DOM replay).
 2. **Current architecture** — Mermaid: CLI/TUI/Gateway → `boot_agent` → ExecutionLoop → tools(thread pool)/LLM/memory/router/cost/session_store; EventBus spine; principal boundary (bearer→sha256); existing `agent.turn` root in the orchestrator.
 3. **Existing telemetry** — credit + document the foundation above (tracing/trace/metrics/sink/logging_setup/event_bus/cost/session_store, real spans in the loop and orchestrator).
 4. **Gaps** — G0–G10 (the "why").
@@ -99,7 +99,7 @@ Sections + key content:
 8. **Rollout plan** — the phase table (all phases; each independently deployable, default-off).
 9. **Folder structure** — target tree (below).
 10. **Event schema** — envelope field table + `RuntimeEvent`→envelope mapping + `schemaVersion` + explicit backward-compat note that today's runtime-event `payload.trace_id` maps to `turn_id`, not exported OTel `trace_id`.
-11. **Trace model** — span tree, attribute conventions, `traceparent` propagation, and the split between `turn_id` (Hachi correlation) and `otel_trace_id`/`otel_span_id` (distributed tracing). For web, `http.request ⊃ agent.turn`; for CLI/TUI, `agent.turn` remains the root.
+11. **Trace model** — span tree, attribute conventions, `traceparent` propagation, and the split between `turn_id` (Hellaco correlation) and `otel_trace_id`/`otel_span_id` (distributed tracing). For web, `http.request ⊃ agent.turn`; for CLI/TUI, `agent.turn` remains the root.
 12. **Metrics** — full instrument catalog + recording seams + cardinality budget.
 13. **Logging strategy** — JSON formatter + `TraceContextFilter` + actual bootstrap wiring in gateway/CLI/TUI entrypoints; optional OTel logs bridge only after JSON logging is verified stable.
 14. **Privacy model** — per-category consent, emit-time redaction, principal hashing where actually plumbed, self-hosted = local-only, and an explicit allowlist of safe span/log fields (no prompt bodies, no retrieved memory bodies, no raw bearer, no secret-looking tool args by default).
@@ -147,7 +147,7 @@ Every phase is **default-off** (gated by `ObservabilitySettings`), independently
 ### Phase 3 — Metrics activation + full instrument catalog
 
 - **Goal:** wire the dormant metrics (G3). **No new dep** — OTLP metric exporter (`opentelemetry.exporter.otlp.proto.http.metric_exporter`) ships in the already-approved `[observability]` extra (D4).
-- **Files:** `core/obs/metrics.py` — add `setup_from_config(kind, endpoint)` mirroring tracing (lazy OTLP import + graceful `ImportError`→warn); add only instruments with a real recording seam in this pass: `hachi.turn.latency_ms`, `hachi.tool.latency_ms`, `hachi.llm.latency_ms`, `hachi.memory.latency_ms`, `hachi.tokens.total`(model,kind), `hachi.cost.usd.total`(model,provider,feature), `hachi.provider_errors.total`, `hachi.route_selections.total`, `hachi.cache.hits.total` + `hachi.cache.calls.total`, `hachi.jobs.queue_depth`(observable gauge). `core/loop.py` — `record_turn` at turn exit, `record_tool_call` at the `tool.call` wrapper, `record_route_selection` at the actual routing seam (`_resolve_turn_client`), and latency histograms where the work occurs. `core/cost.py` — token/cost counters in `CostTracker.record` (lazy import; no-op unconfigured), and increment the two cache counters where `cache_metrics()` already runs. `gateway/orchestrator.py::boot_agent` — call `metrics.register_gauge_source("hachi.jobs.queue_depth", <callable returning depth>)` with the live `SQLiteJobQueue` after it is created; `jobs/queue.py` — expose a cheap `depth()` accessor for that callable.
+- **Files:** `core/obs/metrics.py` — add `setup_from_config(kind, endpoint)` mirroring tracing (lazy OTLP import + graceful `ImportError`→warn); add only instruments with a real recording seam in this pass: `hellaco.turn.latency_ms`, `hellaco.tool.latency_ms`, `hellaco.llm.latency_ms`, `hellaco.memory.latency_ms`, `hellaco.tokens.total`(model,kind), `hellaco.cost.usd.total`(model,provider,feature), `hellaco.provider_errors.total`, `hellaco.route_selections.total`, `hellaco.cache.hits.total` + `hellaco.cache.calls.total`, `hellaco.jobs.queue_depth`(observable gauge). `core/loop.py` — `record_turn` at turn exit, `record_tool_call` at the `tool.call` wrapper, `record_route_selection` at the actual routing seam (`_resolve_turn_client`), and latency histograms where the work occurs. `core/cost.py` — token/cost counters in `CostTracker.record` (lazy import; no-op unconfigured), and increment the two cache counters where `cache_metrics()` already runs. `gateway/orchestrator.py::boot_agent` — call `metrics.register_gauge_source("hellaco.jobs.queue_depth", <callable returning depth>)` with the live `SQLiteJobQueue` after it is created; `jobs/queue.py` — expose a cheap `depth()` accessor for that callable.
 - **Gauge wiring (S1/S2 — resolve the statefulness/layering gap, don't hand-wave it):** an observable gauge callback must close over a _live_ instance, but `metrics.py` must not import `gateway`/`jobs` (import-linter). So `metrics.py` exposes a **`register_gauge_source(name, callback)`** seam; **boot** (which legitimately imports both layers) hands it the live queue's `depth()` callable — dependency flows core←gateway, no new cross-layer import from core. **`cache.hit_ratio` is demoted from an observable gauge to a counter pair** (`cache.hits.total`/`cache.calls.total`) computed at query time, because `cost.py::cache_metrics` is a _per-call pure function_ with no running accumulator for a pull-based gauge to read — a hit-ratio gauge would need new mutable state this pass shouldn't add. If no gauge source is registered (e.g. CLI/TUI with no queue), the instrument simply reports nothing.
 - **Design:** cheap counters/histograms live at the _same seams as the spans_; this slice does **not** invent an EventBus metrics sink. Cost/token metrics in `cost.py` fire for every provider path; the one observable gauge uses an OTel async callback (no hot-path cost) fed by the registered source. `metrics.py` is imported _by_ loop/cost/boot, imports none of them (no cycle, no layer break).
 - **Cardinality budget:** never id/free-text labels — only surface/tool/model/provider/capability/kind/error.
@@ -161,8 +161,8 @@ Every phase is **default-off** (gated by `ObservabilitySettings`), independently
 - **Files (NEW):** `gateway/middleware/trace.py` — implemented as **pure ASGI** (a Starlette `@app.middleware("http")` function or a raw ASGI class), **not `BaseHTTPMiddleware`** (decided, not "preferred": `BaseHTTPMiddleware` is known to buffer/break `StreamingResponse`, and the SSE path at `fastapi_app.py:1104` is exactly that). Extract `traceparent`/`tracestate` (`TraceContextTextMapPropagator`) → start `span(SPAN_HTTP_REQUEST)` as the HTTP root (child of the remote span when a traceparent is present) → record request attrs/metrics → inject `traceparent` into the **response** headers. **Do not bind a turn-scoped `TraceContext` here**: the middleware does not reliably know `turn_id` or `session_id`, and forcing placeholders would create fake correlation data. **Special-case SSE** `GET /sessions/{id}/stream`: handshake span only — NOT the infinite generator. `gateway/fastapi_app.py` — register the middleware right after CORS (order CORS → trace → auth). `gateway/orchestrator.py` — keep `TraceContext` turn-scoped at `_chat_impl`.
 - **Handoff (conditional on Step A — do not assert the happy path):** _If_ the OTel context survives the hop, `agent.turn` nests under `http.request` automatically and no extra code is needed. _If it does not_ (the likely case for a sync route on a threadpool), fix propagation explicitly at the `post_message` dispatch seam by capturing the middleware's OTel context and re-attaching it around the `send_message` call (reuse the loop's existing `copy_otel_context`/`attach_otel_context` pattern, `loop.py:1194`/`:510`). **Do not** invent a fake root in `control_plane.py`.
 - **Idempotency-replay branch (D-G7):** `post_message` returns early on an idempotency-key hit (`fastapi_app.py:955`) _before_ `send_message`, so a replayed request produces an `http.request` span but **no `agent.turn`** (the turn never ran). This is correct, but it means "every `POST /messages` has `http.request ⊃ agent.turn`" is **false for replays** — the trace model and the Phase 4 tests must state and assert this branch explicitly rather than assuming a turn always follows.
-- **Design:** two correlation layers — W3C `traceparent` / exported OTel `trace_id` (cross-process) + Hachi `turn_id` (turn-local diagnostics join key). `TraceContext` stays turn-scoped. Principal hashing on the HTTP span is allowed; do not claim turn-level `TraceContext.principal` fidelity until that value is explicitly plumbed into the chat path.
-- **No OpenAPI change — prove it, don't assert it (S3, BB-4):** no routes added; the middleware adds a response header only. Run the repo's generator (`uv run hachi gateway-openapi --output openapi/hachi-openapi.json`) and confirm a **zero diff**; note the header in the doc. If the diff is non-empty, treat it as a Phase 4 finding, not noise.
+- **Design:** two correlation layers — W3C `traceparent` / exported OTel `trace_id` (cross-process) + Hellaco `turn_id` (turn-local diagnostics join key). `TraceContext` stays turn-scoped. Principal hashing on the HTTP span is allowed; do not claim turn-level `TraceContext.principal` fidelity until that value is explicitly plumbed into the chat path.
+- **No OpenAPI change — prove it, don't assert it (S3, BB-4):** no routes added; the middleware adds a response header only. Run the repo's generator (`uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json`) and confirm a **zero diff**; note the header in the doc. If the diff is non-empty, treat it as a Phase 4 finding, not noise.
 - **Tests (TestClient + in-memory exporter):** first commit Step A's hop-survival test; then `POST .../messages` (fresh key) → `http.request` root ⊃ `agent.turn`; **idempotent replay → `http.request` present, no `agent.turn`**; response carries `traceparent`; inbound `traceparent` → the HTTP root is parented to the remote id and `agent.turn` sits under the HTTP span; SSE handshake span closes (no eternal span); malformed traceparent → new root, no raise; unauthenticated → span present + 401.
 - **Rollback:** remove the middleware registration (early-returns to no-op when tracing inactive).
 
@@ -183,7 +183,7 @@ Every phase is **default-off** (gated by `ObservabilitySettings`), independently
 Per D1 (backend-complete now). Summarized so the plan is complete:
 
 - **Phase 6 — Frontend telemetry SDK** using **`@opentelemetry/*` web SDK** (D2): instrument `client.ts::request()` via a `registerTelemetryCallback` seam (mirroring `registerReconnectCallback`), `sse.ts`, a React `ErrorBoundary` + `window.onerror`/`unhandledrejection`, `PerformanceObserver` web-vitals, zustand breadcrumbs; W3C `traceparent` propagation to the gateway; batched + IndexedDB-buffered + consent-gated OTLP export. New npm deps authorized by D2.
-- **Phase 7 — Gateway `POST /telemetry` ingest + read-only `GET /diagnostics/*` API** — auth + dev-flag gated (404 when off); ingest re-emits onto the EventBus so sink/metrics process uniformly; heavy work offloaded to `SQLiteJobQueue`. **New routes ⇒ OpenAPI regen** (`hachi gateway-openapi` + `npm run generate:api`, BB-4).
+- **Phase 7 — Gateway `POST /telemetry` ingest + read-only `GET /diagnostics/*` API** — auth + dev-flag gated (404 when off); ingest re-emits onto the EventBus so sink/metrics process uniformly; heavy work offloaded to `SQLiteJobQueue`. **New routes ⇒ OpenAPI regen** (`hellaco gateway-openapi` + `npm run generate:api`, BB-4).
 - **Phase 8 — In-app DevTools `/diagnostics` route** (gated, code-split): live logs, trace explorer/timeline, agent graph, tool exec, model calls, errors, metrics, network, config, search — read-only from the P7 API + live SSE. **Lightweight replay** (D3) from breadcrumbs keyed by `turn_id` (with `otel_trace_id` as a secondary pivot). **One-click bug report** bundle joined to backend `interaction_log`/traces/logs by `turn_id`, shaped to seed a `docs/bug-bank.md` entry + failing test.
 
 ---
@@ -201,14 +201,14 @@ Per D1 (backend-complete now). Summarized so the plan is complete:
 ## Folder structure (target)
 
 ```
-src/hachi/core/obs/
+src/hellaco/core/obs/
   trace.py          (exists)
   metrics.py        (+ setup_from_config, + new instruments)   [P3]
   sink.py           (demoted to attribute/event stamping)      [P2]
   logging_setup.py  (+ JSON formatter, + TraceContextFilter)   [P5]
   envelope.py       (NEW — TelemetryEnvelope)                  [P1]
   spans.py          (NEW — span-name/attr constants)           [P1]
-src/hachi/gateway/
+src/hellaco/gateway/
   middleware/trace.py   (NEW — request root span + traceparent) [P4]
   routes/telemetry.py   (NEW — ingest)                          [P7, next]
   routes/diagnostics.py (NEW — read-only DevTools API)          [P7, next]
@@ -225,7 +225,7 @@ docs/guides/configuration.md             (keep config truth aligned) [Deliverabl
 
 1. **Unit/integration tests** per phase, using the existing conventions: in-memory span exporter with `setup_tracing(exporter=InMemorySpanExporter(), batch=False, force=True)` and `tracing._reset_for_tests()` / `metrics._reset_for_tests()` in autouse fixtures (pattern already in `tests/test_tracing.py`); in-memory metric reader for P3; `caplog` for P5; FastAPI `TestClient` for P4. Guard OTel-dependent tests with `pytest.importorskip`.
    - **Flakiness discipline (D-G1):** `setup_from_config` forces `BatchSpanProcessor` (`tracing.py:131,141`), which exports asynchronously on a timer — reading `get_finished_spans()` right after a real boot is a flake. **Rule:** boot-path tests (Phase 0) assert only activation/config (`is_active()`, exporter kind), never span _contents_; every span-content assertion (Phases 2/4) goes through the in-memory `batch=False`/`SimpleSpanProcessor` seam so export is synchronous. Never mix the two in one test.
-2. **Manual smoke:** `HACHI_TRACING=true uv run hachi run` → confirm the console span waterfall (`agent.turn ⊃ memory.recall/llm.generate/tool.call`) for a real turn; then enable the gateway path and confirm `http.request ⊃ agent.turn ⊃ ...` on `POST /sessions/{id}/messages`; then set `[observability] enabled=true, exporter="otlp", endpoint=...` and confirm spans/metrics reach an OTLP collector (e.g. local Tempo/Prometheus via docker-compose) with **no app-code change**.
+2. **Manual smoke:** `HELLACO_TRACING=true uv run hellaco run` → confirm the console span waterfall (`agent.turn ⊃ memory.recall/llm.generate/tool.call`) for a real turn; then enable the gateway path and confirm `http.request ⊃ agent.turn ⊃ ...` on `POST /sessions/{id}/messages`; then set `[observability] enabled=true, exporter="otlp", endpoint=...` and confirm spans/metrics reach an OTLP collector (e.g. local Tempo/Prometheus via docker-compose) with **no app-code change**.
 3. **The gate (must be GREEN before proposing a push):**
    ```
    uv run python scripts/preflight.py            # full: ruff, mypy-gate, skill-lint, import-linter, eval, FULL pytest, frontend

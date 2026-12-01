@@ -106,13 +106,13 @@ function SpendCapInput({ label, value, onCommit }: SpendCapInputProps) {
 
   return (
     <div style={{ flex: 1 }}>
-      <label htmlFor={inputId} style={{ display: 'block', fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 6 }}>
+      <label htmlFor={inputId} style={{ display: 'block', fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 6 }}>
         {label}
       </label>
       {editing ? (
         <>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 15, color: 'var(--hachi-muted)' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 15, color: 'var(--hellaco-muted)' }}>
               $
             </span>
             <input
@@ -133,17 +133,17 @@ function SpendCapInput({ label, value, onCommit }: SpendCapInputProps) {
                 height: 42,
                 padding: '0 14px',
                 borderRadius: 10,
-                border: error ? '0.5px solid var(--hachi-danger)' : '0.5px solid var(--hachi-trust)',
-                background: 'var(--hachi-canvas)',
+                border: error ? '0.5px solid var(--hellaco-danger)' : '0.5px solid var(--hellaco-trust)',
+                background: 'var(--hellaco-canvas)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: 15,
-                color: 'var(--hachi-ink)',
+                color: 'var(--hellaco-ink)',
                 outline: 'none',
               }}
             />
           </div>
           {error && (
-            <div id={errorId} role="alert" style={{ fontSize: 11.5, color: 'var(--hachi-danger)', marginTop: 4 }}>
+            <div id={errorId} role="alert" style={{ fontSize: 11.5, color: 'var(--hellaco-danger)', marginTop: 4 }}>
               {error}
             </div>
           )}
@@ -151,7 +151,7 @@ function SpendCapInput({ label, value, onCommit }: SpendCapInputProps) {
       ) : (
         <button
           type="button"
-          className="hachi-spend-cap-display-btn"
+          className="hellaco-spend-cap-display-btn"
           id={inputId}
           onClick={() => setEditing(true)}
           title="Click to edit"
@@ -163,17 +163,17 @@ function SpendCapInput({ label, value, onCommit }: SpendCapInputProps) {
             height: 42,
             padding: '0 14px',
             borderRadius: 10,
-            border: '0.5px solid var(--hachi-line)',
-            background: 'var(--hachi-canvas)',
+            border: '0.5px solid var(--hellaco-line)',
+            background: 'var(--hellaco-canvas)',
             fontFamily: 'var(--font-mono)',
             fontSize: 15,
-            color: 'var(--hachi-ink)',
+            color: 'var(--hellaco-ink)',
             cursor: 'pointer',
             textAlign: 'left',
           }}
         >
           ${value.toFixed(2)}
-          <span style={{ color: 'var(--hachi-muted)', fontSize: 12 }}>
+          <span style={{ color: 'var(--hellaco-muted)', fontSize: 12 }}>
             <Icon name="pencil" size={13} />
           </span>
         </button>
@@ -204,19 +204,19 @@ function tok(v: number | undefined): string {
 const tableHeadStyle: React.CSSProperties = {
   fontSize: 11,
   fontWeight: 500,
-  color: 'var(--hachi-muted)',
+  color: 'var(--hellaco-muted)',
   textTransform: 'uppercase',
   letterSpacing: '0.04em',
   padding: '6px 0',
-  borderBottom: '0.5px solid var(--hachi-line)',
+  borderBottom: '0.5px solid var(--hellaco-line)',
 };
 
 const tableCellStyle: React.CSSProperties = {
   fontSize: 12.5,
   padding: '7px 0',
-  borderBottom: '0.5px solid var(--hachi-line)',
+  borderBottom: '0.5px solid var(--hellaco-line)',
   fontFamily: 'var(--font-mono)',
-  color: 'var(--hachi-ink)',
+  color: 'var(--hellaco-ink)',
 };
 
 const tableLastCellStyle: React.CSSProperties = {
@@ -227,7 +227,7 @@ const tableLastCellStyle: React.CSSProperties = {
 function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
   if (loading) {
     return (
-      <div style={{ fontSize: 12, color: 'var(--hachi-muted)', padding: '8px 0' }}>
+      <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', padding: '8px 0' }}>
         Loading breakdown…
       </div>
     );
@@ -241,7 +241,7 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
 
   if (!hasModels && !hasModalities && !hasCumulative && !hasSession) {
     return (
-      <div style={{ fontSize: 12, color: 'var(--hachi-muted)', fontStyle: 'italic' }}>
+      <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', fontStyle: 'italic' }}>
         No breakdown data yet — start a conversation to see per-model costs.
       </div>
     );
@@ -253,7 +253,7 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
       {/* Per-model */}
       {hasModels && (
         <div>
-          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--hachi-muted)', marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--hellaco-muted)', marginBottom: 6 }}>
             Per model (today)
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -274,8 +274,8 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
                     <td style={{ ...cell, fontFamily: 'var(--font-body)', fontWeight: 500, maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {row.model}
                     </td>
-                    <td style={{ ...cell, textAlign: 'right', color: 'var(--hachi-muted)' }}>{tok(row.input_tokens)}</td>
-                    <td style={{ ...cell, textAlign: 'right', color: 'var(--hachi-muted)' }}>{tok(row.output_tokens)}</td>
+                    <td style={{ ...cell, textAlign: 'right', color: 'var(--hellaco-muted)' }}>{tok(row.input_tokens)}</td>
+                    <td style={{ ...cell, textAlign: 'right', color: 'var(--hellaco-muted)' }}>{tok(row.output_tokens)}</td>
                     <td style={{ ...cell, textAlign: 'right' }}>{usd(row.cost_usd)}</td>
                   </tr>
                 );
@@ -288,7 +288,7 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
       {/* Per-feature (R10) */}
       {data?.by_feature && Object.keys(data.by_feature).length > 0 && (
         <div>
-          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--hachi-muted)', marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--hellaco-muted)', marginBottom: 6 }}>
             By feature (this session)
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -309,8 +309,8 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
                     <td style={{ ...cell, fontFamily: 'var(--font-body)', fontWeight: 500, textTransform: 'capitalize' }}>
                       {feature}
                     </td>
-                    <td style={{ ...cell, textAlign: 'right', color: 'var(--hachi-muted)' }}>{tok(entry.total_tokens)}</td>
-                    <td style={{ ...cell, textAlign: 'right', color: 'var(--hachi-muted)' }}>{entry.call_count}</td>
+                    <td style={{ ...cell, textAlign: 'right', color: 'var(--hellaco-muted)' }}>{tok(entry.total_tokens)}</td>
+                    <td style={{ ...cell, textAlign: 'right', color: 'var(--hellaco-muted)' }}>{entry.call_count}</td>
                     <td style={{ ...cell, textAlign: 'right' }}>{usd(entry.estimated_cost_usd)}</td>
                   </tr>
                 );
@@ -323,7 +323,7 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
       {/* Per-modality */}
       {hasModalities && (
         <div>
-          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--hachi-muted)', marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--hellaco-muted)', marginBottom: 6 }}>
             By modality (today)
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -335,14 +335,14 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 2,
-                    background: 'var(--hachi-canvas)',
-                    border: '0.5px solid var(--hachi-line)',
+                    background: 'var(--hellaco-canvas)',
+                    border: '0.5px solid var(--hellaco-line)',
                     borderRadius: 9,
                     padding: '7px 14px',
                     minWidth: 80,
                   }}
                 >
-                  <span style={{ fontSize: 11, color: 'var(--hachi-muted)', textTransform: 'capitalize' }}>
+                  <span style={{ fontSize: 11, color: 'var(--hellaco-muted)', textTransform: 'capitalize' }}>
                     {key}
                   </span>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 500 }}>
@@ -362,16 +362,16 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
             <div
               style={{
                 display: 'flex', flexDirection: 'column', gap: 2,
-                background: 'var(--hachi-canvas)', border: '0.5px solid var(--hachi-line)',
+                background: 'var(--hellaco-canvas)', border: '0.5px solid var(--hellaco-line)',
                 borderRadius: 9, padding: '7px 14px', minWidth: 110,
               }}
             >
-              <span style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>This session</span>
+              <span style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>This session</span>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 500 }}>
                 {usd(data!.session!.cost_usd)}
               </span>
               {typeof data!.session!.turns === 'number' && (
-                <span style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>
+                <span style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>
                   {data!.session!.turns} turn{data!.session!.turns !== 1 ? 's' : ''}
                 </span>
               )}
@@ -381,11 +381,11 @@ function SpendBreakdown({ data, loading }: SpendBreakdownProps) {
             <div
               style={{
                 display: 'flex', flexDirection: 'column', gap: 2,
-                background: 'var(--hachi-canvas)', border: '0.5px solid var(--hachi-line)',
+                background: 'var(--hellaco-canvas)', border: '0.5px solid var(--hellaco-line)',
                 borderRadius: 9, padding: '7px 14px', minWidth: 110,
               }}
             >
-              <span style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>All time</span>
+              <span style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>All time</span>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 500 }}>
                 {usd(data!.cumulative_usd)}
               </span>
@@ -456,28 +456,28 @@ export default function SpendSection() {
 
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 16 }}>
-          <span style={{ color: 'var(--hachi-ink)', display: 'inline-flex' }}>
+          <span style={{ color: 'var(--hellaco-ink)', display: 'inline-flex' }}>
             <Icon name="dollar" size={18} />
           </span>
           <h3 style={sectionHeadingStyle}>Spend &amp; limits</h3>
         </div>
 
         <div
-          className="hachi-spend-cap-row"
+          className="hellaco-spend-cap-row"
           style={{ display: 'flex', gap: 14, marginBottom: 18 }}
         >
           <SpendCapInput label="Per-task cap" value={taskCap} onCommit={handleTaskCap} />
           <SpendCapInput label="Daily cap" value={dailyCap} onCommit={handleDailyCap} />
         </div>
 
-        <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 8 }}>
+        <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 8 }}>
           Today, against ${dailyCap.toFixed(2)}
         </div>
         <div
           style={{
             height: 6,
             borderRadius: 999,
-            background: 'var(--hachi-line)',
+            background: 'var(--hellaco-line)',
             overflow: 'hidden',
             marginBottom: 8,
           }}
@@ -486,13 +486,13 @@ export default function SpendSection() {
             style={{
               width: `${pct}%`,
               height: '100%',
-              background: 'var(--hachi-brand)',
+              background: 'var(--hellaco-brand)',
               borderRadius: 999,
               transition: 'width var(--dur) var(--ease)',
             }}
           />
         </div>
-        <div style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>
+        <div style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>
           What's costing money: model calls {spentStr} · tools $0.00
         </div>
       </div>
@@ -500,7 +500,7 @@ export default function SpendSection() {
       {/* C-SPEND breakdown */}
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 14 }}>
-          <span style={{ color: 'var(--hachi-ink)', display: 'inline-flex' }}>
+          <span style={{ color: 'var(--hellaco-ink)', display: 'inline-flex' }}>
             <Icon name="bar-chart" size={17} />
           </span>
           <h3 style={sectionHeadingStyle}>Breakdown</h3>

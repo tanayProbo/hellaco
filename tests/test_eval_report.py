@@ -7,7 +7,7 @@ accidental regression in the aggregation logic is caught immediately.
 
 from __future__ import annotations
 
-from hachi.core.eval.report import _is_errored, build_failure_report
+from hellaco.core.eval.report import _is_errored, build_failure_report
 
 # ---------------------------------------------------------------------------
 # Helpers — build minimal row dicts

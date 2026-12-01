@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — live-data bootstrap entry
+// Hellaco Web App — live-data bootstrap entry
 //
 // Only the three domains that feed always-visible sidebar elements
 // (budget/spend, session list, provider/leash) are loaded eagerly at

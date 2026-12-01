@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — approvals + permission audit domain
+// Hellaco Web App — approvals + permission audit domain
 // Wires: GET /approvals, POST /approvals/{request_id}, GET /permissions/audit
 // ============================================================
 
@@ -104,7 +104,7 @@ function adaptApproval(raw: GatewayPendingApproval): Approval {
   const tool = raw.tool ?? "";
   const target = raw.target ?? "";
 
-  // The gateway's PermissionRequest model (src/hachi/core/permissions.py) has no
+  // The gateway's PermissionRequest model (src/hellaco/core/permissions.py) has no
   // expiry/timeout/ttl/expires_at field — the 180 s server-side timeout is enforced
   // via threading.Event.wait() and never communicated to the client. We cannot
   // fabricate a meaningful countdown. expiresAt=0 / totalMs=0 signals "no expiry
@@ -114,7 +114,7 @@ function adaptApproval(raw: GatewayPendingApproval): Approval {
     id: stableNumericId(raw.request_id),
     icon: deriveIcon(operation, tool),
     request: `${tool || operation}`,
-    why: raw.reason ?? "Hachi needs this to continue",
+    why: raw.reason ?? "Hellaco needs this to continue",
     action: `${tool || operation} → ${target}`,
     op: operation,
     policy: raw.policy_summary ?? "asks first",

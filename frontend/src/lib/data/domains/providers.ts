@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — multi-provider admin domain
+// Hellaco Web App — multi-provider admin domain
 //
 // Wires:
 //   GET  /config/providers

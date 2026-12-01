@@ -8,10 +8,10 @@ Covers:
 
 from __future__ import annotations
 
-from hachi.core.providers.base import ProviderHealth
-from hachi.core.providers.registry import ProviderRegistry
-from hachi.core.routing.capability import Capability
-from hachi.core.settings import ResolvedConfig
+from hellaco.core.providers.base import ProviderHealth
+from hellaco.core.providers.registry import ProviderRegistry
+from hellaco.core.routing.capability import Capability
+from hellaco.core.settings import ResolvedConfig
 
 # ---------------------------------------------------------------------------
 # Fake provider
@@ -96,7 +96,7 @@ class TestProviderRegistry:
         assert reg is not None
 
     def test_anthropic_provider_capabilities(self) -> None:
-        from hachi.core.providers.anthropic_provider import AnthropicProvider
+        from hellaco.core.providers.anthropic_provider import AnthropicProvider
 
         p = AnthropicProvider()
         caps = p.capabilities()
@@ -105,7 +105,7 @@ class TestProviderRegistry:
         assert Capability.VISION in caps
 
     def test_anthropic_provider_models(self) -> None:
-        from hachi.core.providers.anthropic_provider import AnthropicProvider
+        from hellaco.core.providers.anthropic_provider import AnthropicProvider
 
         p = AnthropicProvider()
         models = p.models()
@@ -113,7 +113,7 @@ class TestProviderRegistry:
         assert any("claude" in mid for mid in ids)
 
     def test_openai_compat_provider_capabilities(self) -> None:
-        from hachi.core.providers.openai_compat_provider import OpenAICompatProvider
+        from hellaco.core.providers.openai_compat_provider import OpenAICompatProvider
 
         p = OpenAICompatProvider(kind="openai")
         caps = p.capabilities()
@@ -121,7 +121,7 @@ class TestProviderRegistry:
         assert Capability.VISION in caps
 
     def test_openai_compat_groq_no_vision(self) -> None:
-        from hachi.core.providers.openai_compat_provider import OpenAICompatProvider
+        from hellaco.core.providers.openai_compat_provider import OpenAICompatProvider
 
         p = OpenAICompatProvider(kind="groq")
         caps = p.capabilities()

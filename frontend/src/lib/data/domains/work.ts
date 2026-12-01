@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Work domain loader
+// Hellaco Web App — Work domain loader
 // Wires jobs + schedules to the real gateway.
 //
 // Endpoints:

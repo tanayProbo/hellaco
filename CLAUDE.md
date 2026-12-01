@@ -1,6 +1,6 @@
-# CLAUDE.md — Hachi (agent rules)
+# CLAUDE.md — Hellaco (agent rules)
 
-How you (Claude Code) must work in **Hachi**, an autonomous agent engine whose skills are
+How you (Claude Code) must work in **Hellaco**, an autonomous agent engine whose skills are
 ObjectGraph (`.og`) files. Core loop: **CLI → Orchestrator → ExecutionLoop → ToolRegistry → LLM**.
 These rules win where they conflict with your defaults. If a rule makes a task impossible,
 STOP and ask — never silently work around it.
@@ -29,7 +29,7 @@ Run it yourself and report the **actual** result. Other key commands:
 ```bash
 uv sync --extra dev      # install dev deps
 uv run pytest -q         # full suite — the contract (Rule 2)
-uv run hachi run         # Textual TUI
+uv run hellaco run         # Textual TUI
 ```
 
 Windows: if a `.exe` shim breaks pytest/mypy (OS error 4551), fall back to `python -m pytest` /
@@ -47,7 +47,7 @@ Windows: if a `.exe` shim breaks pytest/mypy (OS error 4551), fall back to `pyth
    test to go green; fix the **code**. **For every bug: write a FAILING regression test first,
    then fix, then lock it with an entry in `docs/bug-bank.md` (the regression law).** Tests must
    assert real, observed behavior. Run the **FULL** `pytest` suite before claiming done and
-   report actual pass/fail counts — scoped runs miss Hachi's cross-module regressions.
+   report actual pass/fail counts — scoped runs miss Hellaco's cross-module regressions.
 3. **Stay in scope.** Change only what the task needs — no drive-by refactors, renames, or
    reformats. **Never run a repo-wide `ruff format`** (it reflows ~100 files; the auto-format
    hook handles touched files). Never delete functionality, edge-case handling, validation, or
@@ -63,7 +63,7 @@ Windows: if a `.exe` shim breaks pytest/mypy (OS error 4551), fall back to `pyth
 - No `subprocess` with `shell=True`.
 - No interactive credential prompts during Textual boot — resolve credentials lazily at call time.
 - No `.env` autoload in the core/library import path — the CLI edge merges it, gated by
-  `HACHI_DISABLE_DOTENV_AUTOLOAD`; resolve creds lazily at call time (BB-2). No mutation of
+  `HELLACO_DISABLE_DOTENV_AUTOLOAD`; resolve creds lazily at call time (BB-2). No mutation of
   shared loop state per turn — use `TurnContext` (frozen dataclass).
 - Prefer queued background work (`jobs/queue.py`) over fire-and-forget threads.
 

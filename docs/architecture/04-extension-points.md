@@ -88,7 +88,7 @@ that already exists.
 - **Used by:** D, C.
 
 ### S10 — Persistent run / blob state location
-- **Seam:** `paths.py` (`HachiPaths`, `:19-83`) is the single source of truth for on-disk
+- **Seam:** `paths.py` (`HellacoPaths`, `:19-83`) is the single source of truth for on-disk
   locations — add `blobs_dir`/`runs_db` here. `SessionStore`'s WAL + backup +
   `_migrate_schema` (`session_store.py:108,537`) is the reusable durable-store template;
   `CheckpointManager` (`checkpoints.py`) is the atomic-bytes-on-disk template.
@@ -111,7 +111,7 @@ that already exists.
   `GatewayControlPlane` (`control_plane.py`) + wire in `_build_gateway_control_plane`
   (`cli/main.py:1936`); add a `response_model` to stay in-contract (debt D11); re-export
   OpenAPI + regen frontend.
-- **Error:** subclass `HachiError` (`errors.py:58`) — caveat: also register a handler to
+- **Error:** subclass `HellacoError` (`errors.py:58`) — caveat: also register a handler to
   get the status (debt D10).
 - **Approver:** implement the `ActionApprover` protocol; wire a branch at
   `orchestrator.py:1529`.

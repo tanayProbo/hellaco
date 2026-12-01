@@ -29,18 +29,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const height = size === 'lg' ? '44px' : '40px';
   const px = size === 'lg' ? 'var(--space-5)' : 'var(--space-4)';
 
-  const variantClass = `hachi-btn-${variant}`;
+  const variantClass = `hellaco-btn-${variant}`;
 
   const variantStyles: CSSProperties = (() => {
     switch (variant) {
       case 'primary':
-        return { color: 'var(--hachi-canvas)', border: 'none' };
+        return { color: 'var(--hellaco-canvas)', border: 'none' };
       case 'secondary':
-        return { color: 'var(--hachi-trust)', border: '0.5px solid var(--hachi-trust)' };
+        return { color: 'var(--hellaco-trust)', border: '0.5px solid var(--hellaco-trust)' };
       case 'ghost':
         return { border: 'none' };
       case 'danger':
-        return { color: 'var(--hachi-canvas)', border: 'none' };
+        return { color: 'var(--hellaco-canvas)', border: 'none' };
     }
   })();
 

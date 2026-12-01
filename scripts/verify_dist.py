@@ -34,11 +34,11 @@ def verify_wheel(wheel_path: Path) -> list[str]:
 
     with zipfile.ZipFile(wheel_path, "r") as zf:
         names = zf.namelist()
-        py_files = [n for n in names if n.startswith("hachi/") and n.endswith(".py")]
-        og_files = [n for n in names if n.startswith("hachi/default_skills/") and n.endswith(".og")]
+        py_files = [n for n in names if n.startswith("hellaco/") and n.endswith(".py")]
+        og_files = [n for n in names if n.startswith("hellaco/default_skills/") and n.endswith(".og")]
         if len(py_files) < MIN_PYTHON_FILES:
             errors.append(
-                f"{wheel_path.name}: only {len(py_files)} Python files under hachi/ "
+                f"{wheel_path.name}: only {len(py_files)} Python files under hellaco/ "
                 f"(expected >= {MIN_PYTHON_FILES})"
             )
         if len(og_files) < MIN_OG_SKILLS:
@@ -47,9 +47,9 @@ def verify_wheel(wheel_path: Path) -> list[str]:
                 f"(expected >= {MIN_OG_SKILLS})"
             )
         for required in (
-            "hachi/cli/main.py",
-            "hachi/cli/wizard.py",
-            "hachi/default_skills/brain.og",
+            "hellaco/cli/main.py",
+            "hellaco/cli/wizard.py",
+            "hellaco/default_skills/brain.og",
         ):
             if required not in names:
                 errors.append(f"{wheel_path.name}: missing required file {required}")
@@ -59,8 +59,8 @@ def verify_wheel(wheel_path: Path) -> list[str]:
             errors.append(f"{wheel_path.name}: missing dist-info/entry_points.txt")
         else:
             ep_text = zf.read(ep_files[0]).decode("utf-8", errors="replace")
-            if "hachi = hachi.cli.main:app" not in ep_text:
-                errors.append(f"{wheel_path.name}: missing `hachi` console script entry point")
+            if "hellaco = hellaco.cli.main:app" not in ep_text:
+                errors.append(f"{wheel_path.name}: missing `hellaco` console script entry point")
 
         if any(".anvaya" in n for n in names):
             errors.append(f"{wheel_path.name}: leaked .anvaya/ scratch files into wheel")
@@ -73,17 +73,17 @@ def verify_sdist(sdist_path: Path) -> list[str]:
     errors: list[str] = []
     with tarfile.open(sdist_path, "r:gz") as tf:
         names = tf.getnames()
-        py_files = [n for n in names if "/src/hachi/" in n and n.endswith(".py")]
-        og_files = [n for n in names if "/src/hachi/default_skills/" in n and n.endswith(".og")]
+        py_files = [n for n in names if "/src/hellaco/" in n and n.endswith(".py")]
+        og_files = [n for n in names if "/src/hellaco/default_skills/" in n and n.endswith(".og")]
         if len(py_files) < MIN_PYTHON_FILES:
             errors.append(
-                f"{sdist_path.name}: only {len(py_files)} Python files under src/hachi/ "
+                f"{sdist_path.name}: only {len(py_files)} Python files under src/hellaco/ "
                 f"(expected >= {MIN_PYTHON_FILES})"
             )
         if len(og_files) < MIN_OG_SKILLS:
             errors.append(
                 f"{sdist_path.name}: only {len(og_files)} .og skills under "
-                f"src/hachi/default_skills/ (expected >= {MIN_OG_SKILLS})"
+                f"src/hellaco/default_skills/ (expected >= {MIN_OG_SKILLS})"
             )
         if any(".anvaya" in n for n in names):
             errors.append(f"{sdist_path.name}: leaked .anvaya/ scratch files into sdist")
@@ -113,7 +113,7 @@ def verify_dist_dir(dist_dir: Path) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Verify built Hachi PyPI artifacts.")
+    parser = argparse.ArgumentParser(description="Verify built Hellaco PyPI artifacts.")
     parser.add_argument("dist_dir", nargs="?", default="dist", help="Directory containing dist/*")
     args = parser.parse_args(argv)
 

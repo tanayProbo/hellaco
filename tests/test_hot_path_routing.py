@@ -17,13 +17,13 @@ from typing import Any
 
 import pytest
 
-from hachi.core.llm import LLMResponse, TokenUsage
-from hachi.core.loop import ExecutionLoop, ToolRegistry
-from hachi.core.routing.capability import Capability
-from hachi.core.routing.classifier import classify_turn_capability
-from hachi.core.routing.descriptor import ModelDescriptor, Pricing
-from hachi.core.routing.router import NoRouteError, ResolvedModel
-from hachi.core.sub_agent import SubAgentMemory
+from hellaco.core.llm import LLMResponse, TokenUsage
+from hellaco.core.loop import ExecutionLoop, ToolRegistry
+from hellaco.core.routing.capability import Capability
+from hellaco.core.routing.classifier import classify_turn_capability
+from hellaco.core.routing.descriptor import ModelDescriptor, Pricing
+from hellaco.core.routing.router import NoRouteError, ResolvedModel
+from hellaco.core.sub_agent import SubAgentMemory
 
 # ---------------------------------------------------------------------------
 # Test doubles — reused across all scenarios
@@ -414,7 +414,7 @@ class TestNoRouteErrorFallback:
             base_system_prompt="test",
             router=raising_router,
         )
-        with caplog.at_level(logging.WARNING, logger="hachi.core.loop"):
+        with caplog.at_level(logging.WARNING, logger="hellaco.core.loop"):
             loop.run()
 
         assert any("routing" in r.getMessage().lower() for r in caplog.records), (
@@ -441,7 +441,7 @@ class TestNoRouteErrorFallback:
             base_system_prompt="test",
             router=_BrokenRouter(),
         )
-        with caplog.at_level(logging.WARNING, logger="hachi.core.loop"):
+        with caplog.at_level(logging.WARNING, logger="hellaco.core.loop"):
             loop.run()
 
         assert any("routing" in r.getMessage().lower() for r in caplog.records), (

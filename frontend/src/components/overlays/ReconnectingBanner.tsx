@@ -1,7 +1,7 @@
 // ============================================================
 // ReconnectingBanner — calm top status pill shown while socket
 // reconnects. Auto-recovers via simulateReconnect in the store.
-// Prototype markup: Hachi Web App.dc.html lines 1453–1459
+// Prototype markup: Hellaco Web App.dc.html lines 1453–1459
 // ============================================================
 
 import React, { CSSProperties } from 'react';
@@ -22,8 +22,8 @@ export function ReconnectingBanner() {
     display: 'flex',
     alignItems: 'center',
     gap: 10,
-    background: 'var(--hachi-working-tint)',
-    border: '0.5px solid var(--hachi-line)',
+    background: 'var(--hellaco-working-tint)',
+    border: '0.5px solid var(--hellaco-line)',
     borderRadius: 999,
     padding: '9px 16px',
     boxShadow: '0 6px 20px rgba(28,26,32,.1)',
@@ -32,14 +32,14 @@ export function ReconnectingBanner() {
 
   const textStyle: CSSProperties = {
     fontSize: 13,
-    color: 'var(--hachi-working-fg)',
+    color: 'var(--hellaco-working-fg)',
     fontWeight: 500,
   };
 
   return (
     <div style={pillStyle} role="status" aria-live="polite">
       <LoyalLoop size={18} />
-      <span style={textStyle}>Reconnecting to Hachi on your machine…</span>
+      <span style={textStyle}>Reconnecting to Hellaco on your machine…</span>
     </div>
   );
 }

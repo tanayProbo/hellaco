@@ -13,7 +13,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~2 hours (Option A) · ~half a day (Option B) |
 | **Difficulty** | Low (mechanical) — the only judgement is picking Option A vs B in §5 |
-| **Files you will touch** | `src/hachi/gateway/fastapi_app.py`, `tests/test_gateway_sse.py` (+ `src/hachi/gateway/control_plane.py` under Option B) |
+| **Files you will touch** | `src/hellaco/gateway/fastapi_app.py`, `tests/test_gateway_sse.py` (+ `src/hellaco/gateway/control_plane.py` under Option B) |
 
 ---
 
@@ -28,7 +28,7 @@ connection will stop *that connection* and nothing else, while the explicit Stop
 
 ## 2. Why this matters
 
-Hachi's pitch is an agent that runs unattended and keeps a trustworthy record of what it did. A turn
+Hellaco's pitch is an agent that runs unattended and keeps a trustworthy record of what it did. A turn
 that silently dies because a network hiccup closed one of possibly several event streams is the exact
 opposite: work is lost, the transcript ends mid-thought, and nothing in the audit trail explains why.
 The cancel-on-disconnect was added so the Stop button would really stop the server-side worker thread
@@ -43,7 +43,7 @@ thing.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-### 3.1 The bug — `stream_session_events`, `src/hachi/gateway/fastapi_app.py:1155-1159`
+### 3.1 The bug — `stream_session_events`, `src/hellaco/gateway/fastapi_app.py:1155-1159`
 
 Inside the `event_stream()` generator of the route handler `stream_session_events`
 (declared at `fastapi_app.py:1109-1116`, path `GET /sessions/{session_id}/stream`):
@@ -60,7 +60,7 @@ Inside the `event_stream()` generator of the route handler `stream_session_event
 `session_id` is a **path parameter** — every viewer of the same conversation passes the same value.
 There is nothing between them that narrows the interrupt to the disconnecting viewer.
 
-### 3.2 The replacement already exists — `interrupt_session`, `src/hachi/gateway/fastapi_app.py:984-998`
+### 3.2 The replacement already exists — `interrupt_session`, `src/hellaco/gateway/fastapi_app.py:984-998`
 
 ```python
     @sessions.post("/{session_id}/interrupt", response_model=SessionInterruptResponse)
@@ -95,7 +95,7 @@ deleting the disconnect hook **loses no user capability**.
 
 Do **not** touch these. They are the safety net that makes Option A safe.
 
-### 3.4 The second disconnect site — DO NOT TOUCH — `src/hachi/gateway/fastapi_app.py:1727-1731`
+### 3.4 The second disconnect site — DO NOT TOUCH — `src/hellaco/gateway/fastapi_app.py:1727-1731`
 
 Inside `_openai_event_stream` (the OpenAI-compat streaming path):
 
@@ -112,7 +112,7 @@ request — `session_key = f"openai-{chat_id}"` at `:1668`, where `chat_id` is a
 One request, one session, one connection: connection-local and session-global are the *same scope*
 there, so cancelling on disconnect is right. See §9.
 
-### 3.5 No refcounting exists today — `src/hachi/gateway/control_plane.py`
+### 3.5 No refcounting exists today — `src/hellaco/gateway/control_plane.py`
 
 `GatewayControlPlane` already owns the per-session connection registry and its lock (declared at
 `control_plane.py:242-244`):
@@ -126,7 +126,7 @@ there, so cancelling on disconnect is right. See §9.
 used under the lock in `create_session` at `:314-327`, and cleaned up in `close_session` at `:509-540`
 (which also prunes `_api_sessions` entries pointing at the id, `:518-523`).
 
-A repo-wide grep for `refcount|ref_count|active_streams|viewer_count|subscriber` over `src/hachi/`
+A repo-wide grep for `refcount|ref_count|active_streams|viewer_count|subscriber` over `src/hellaco/`
 returns **only** unrelated `EventBus` subscriber machinery (`core/event_bus.py`, `core/settings.py:180-183`,
 `gateway/orchestrator.py:2595`, `:2707`). **There is no stream refcount anywhere.** If you choose
 Option B you are building it from scratch.
@@ -148,13 +148,13 @@ There are three levels of proof. **Level 1 is genuinely demonstrable and is the 
 
 ### Level 1 — the two-viewer repro (real, end-to-end)
 
-This needs a running gateway and a long-running turn. `HACHI_GATEWAY_NO_AUTH=1` removes the bearer
+This needs a running gateway and a long-running turn. `HELLACO_GATEWAY_NO_AUTH=1` removes the bearer
 requirement so `curl` is enough.
 
 ```bash
 # Terminal 1 — start the gateway (no auth, so curl needs no token)
-cd /d/OpenGigantic/hachi
-HACHI_GATEWAY_NO_AUTH=1 uv run hachi serve --port 8787
+cd /d/OpenGigantic/hellaco
+HELLACO_GATEWAY_NO_AUTH=1 uv run hellaco serve --port 8787
 
 # Terminal 2 — create a session and keep its id
 SID=$(curl -s -X POST localhost:8787/sessions \
@@ -187,7 +187,7 @@ response. Viewer A's disconnect cancelled the shared turn.
 and the turn runs to completion. Only an explicit
 `curl -X POST localhost:8787/sessions/$SID/interrupt` stops it.
 
-> If `hachi serve` is not usable in your environment, Level 1 is still the definition of correct
+> If `hellaco serve` is not usable in your environment, Level 1 is still the definition of correct
 > behaviour — fall back to Level 2 and say so in your report rather than skipping verification.
 
 ### Level 2 — the automated proof (what §7 turns into a permanent test)
@@ -281,7 +281,7 @@ that viewer B is still watching.**
 Assuming **Option A**. (For Option B, replace steps 3–4 with the refcount work in §5 and add tests for
 `attach_stream`/`detach_stream`/`close_session` cleanup.)
 
-1. Read `src/hachi/gateway/fastapi_app.py` around `:1109-1198` and confirm the disconnect branch is
+1. Read `src/hellaco/gateway/fastapi_app.py` around `:1109-1198` and confirm the disconnect branch is
    still at `:1155-1159`. Confirm the second, correct site is still at `:1727-1731` — you are not
    touching it.
 2. Write the regression test from §7 into `tests/test_gateway_sse.py`. **Run it. Watch it fail.**
@@ -363,7 +363,7 @@ def test_stream_disconnect_does_not_interrupt_other_viewers() -> None:
 
 - [ ] The regression test from §7 exists, and failed before the fix with `interrupted == ['<sid>']`.
 - [ ] `control_plane.interrupt(...)` no longer appears inside `stream_session_events` in
-      `src/hachi/gateway/fastapi_app.py`.
+      `src/hellaco/gateway/fastapi_app.py`.
 - [ ] The disconnect branch still `break`s, so an abandoned connection stops streaming (no writes to a
       dead socket, no leaked generator).
 - [ ] The second disconnect site in `_openai_event_stream` (`~:1727-1731`) is **byte-for-byte

@@ -18,15 +18,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hachi.core.resilience import RetryPolicy
-from hachi.core.routing.capability import Capability
-from hachi.core.routing.descriptor import ModelDescriptor, Pricing
-from hachi.core.routing.policy import RoutingPolicy
-from hachi.core.routing.registry import ModelRegistry
-from hachi.core.routing.router import ModelRouter
-from hachi.core.routing.snapshot import RoutingSnapshot
-from hachi.core.routing.validate import RoutingValidationResult, validate_routing
-from hachi.gateway.routing_store import RoutingConfigStore
+from hellaco.core.resilience import RetryPolicy
+from hellaco.core.routing.capability import Capability
+from hellaco.core.routing.descriptor import ModelDescriptor, Pricing
+from hellaco.core.routing.policy import RoutingPolicy
+from hellaco.core.routing.registry import ModelRegistry
+from hellaco.core.routing.router import ModelRouter
+from hellaco.core.routing.snapshot import RoutingSnapshot
+from hellaco.core.routing.validate import RoutingValidationResult, validate_routing
+from hellaco.gateway.routing_store import RoutingConfigStore
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -253,7 +253,7 @@ class TestValidateRouting:
         assert any("default_model" in issue for issue in result.issues)
 
     def test_unknown_capability_key_fails(self) -> None:
-        from hachi.core.routing.policy import RoutingPolicy
+        from hellaco.core.routing.policy import RoutingPolicy
 
         # model_construct() bypasses pydantic so we can hand validate_routing()
         # a raw-string capability key and confirm it is caught at the rule level.
@@ -267,7 +267,7 @@ class TestValidateRouting:
         assert any("not_a_real_cap" in issue for issue in result.issues)
 
     def test_valid_capability_keys_pass(self) -> None:
-        from hachi.core.routing.policy import RoutingPolicy
+        from hellaco.core.routing.policy import RoutingPolicy
 
         policy = RoutingPolicy(
             default_model="claude-haiku-4-5",
@@ -292,7 +292,7 @@ class TestExecutionLoopSnapshotAdoption:
     """Verify the loop pulls a new snapshot at _resolve_turn_client, not mid-turn."""
 
     def _make_loop(self, routing_store: RoutingConfigStore | None = None) -> Any:
-        from hachi.core.loop import ExecutionLoop, ToolRegistry
+        from hellaco.core.loop import ExecutionLoop, ToolRegistry
 
         # Use plain MagicMock (no spec) — these tests exercise routing_store wiring
         # only; they never run a full loop turn so the memory interface is irrelevant.

@@ -143,7 +143,7 @@ A8/A9/A10/A13 are dispositioned as honest deferrals/mitigations (not silent).
 
 ---
 
-## Part 3 — Where this is more than Hachi needs today (§4a honesty)
+## Part 3 — Where this is more than Hellaco needs today (§4a honesty)
 
 The backlog is nine platforms; a solo/early product does not need all of it now. What I am
 **designing now but deliberately not building until a consumer exists** (each a documented seam):
@@ -226,7 +226,7 @@ Honest list of what remains *after* the amendments (tracked, not hidden):
 
 The design **survives its own critique as amended.** Nine of the thirteen attacks forced concrete
 design changes (Part 2); the remainder are dispositioned as honest, seam-backed deferrals. The
-architecture is correct, additive, extensible, and matched to Hachi's actual single-node scale with
+architecture is correct, additive, extensible, and matched to Hellaco's actual single-node scale with
 explicit seams to grow. **Gate C: ready for Phase 4 implementation** — to begin with slice 2.1
 (provider + routing + resilience) per the [rollout plan](28-rollout-plan.md), behind config, with
 the gates in [27](27-testing-strategy.md).

@@ -9,14 +9,14 @@
 | **Blocks** | [T-13](T-13-feature-liveness-smoke.md) |
 | **Effort** | ~1–2 hours |
 | **Difficulty** | Low (mechanical) — the correct accessor already exists and is used by three other modules |
-| **Files you will touch** | `src/hachi/core/runtime/job_handlers.py`, `tests/test_file_extracted_event.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/runtime/job_handlers.py`, `tests/test_file_extracted_event.py` (new), `docs/bug-bank.md` |
 
 ---
 
 ## 1. Brief
 
 `_emit_file_extracted` tries to reach the process EventBus by importing a module-level
-name `_shared` from `hachi.gateway.orchestrator`. **That name does not exist at module
+name `_shared` from `hellaco.gateway.orchestrator`. **That name does not exist at module
 level** — it is a function-local variable inside `boot_agent`. The `ImportError` is
 swallowed, so the function falls through to constructing a brand-new
 subscriber-less `EventBus()` and publishes into it. `file.extracted` reaches nobody, ever.
@@ -44,21 +44,21 @@ every other lazy cross-layer lookup in the codebase.
 
 ### 3.1 The broken emitter
 
-`src/hachi/core/runtime/job_handlers.py:424-456` — `_emit_file_extracted`:
+`src/hellaco/core/runtime/job_handlers.py:424-456` — `_emit_file_extracted`:
 
 ```python
 def _emit_file_extracted(file_id: str, name: str, media_type: str, sidecar_id: str) -> None:
     """Publish ``file.extracted`` via a fresh in-process EventBus call."""
     try:
-        from hachi.core.event_bus import EventBus
-        from hachi.core.runtime_events import FILE_EXTRACTED, RuntimeEvent, now_iso
+        from hellaco.core.event_bus import EventBus
+        from hellaco.core.runtime_events import FILE_EXTRACTED, RuntimeEvent, now_iso
 
         # Fresh bus with no subscribers — publish propagates to any wired bus
         # only if it was injected.  We re-use the shared _shared bus when
         # available (best-effort; not required for correctness).
         bus: Any = None
         try:
-            from hachi.gateway.orchestrator import _shared  # type: ignore[attr-defined]
+            from hellaco.gateway.orchestrator import _shared  # type: ignore[attr-defined]
 
             bus = getattr(_shared, "event_bus", None)
         except Exception:
@@ -86,16 +86,16 @@ it, and moved on. That comment is the tell.
 
 ### 3.2 `_shared` is not a module-level name — AST-verified
 
-`hachi/gateway/orchestrator.py`'s module-level assignments are, in full:
+`hellaco/gateway/orchestrator.py`'s module-level assignments are, in full:
 `_SWEEP_INTERVAL_SECONDS` (`:2146`), `logger` (`:137`), `_CORE_TOOL_NAMES` (`:206`),
 `_GROUP_BY_TOOL_NAME` (`:246`) — plus imports. There is **no module-level `_shared`**.
 
-Its only binding is function-local, `src/hachi/gateway/orchestrator.py:2790-2792`:
+Its only binding is function-local, `src/hellaco/gateway/orchestrator.py:2790-2792`:
 
 ```python
-    from hachi.gateway.shared_services import ProcessSharedServices
+    from hellaco.gateway.shared_services import ProcessSharedServices
 
-    _shared = ProcessSharedServices.get_or_create(config, str(get_hachi_paths().data_dir))
+    _shared = ProcessSharedServices.get_or_create(config, str(get_hellaco_paths().data_dir))
 ```
 
 Verify it yourself:
@@ -103,7 +103,7 @@ Verify it yourself:
 ```bash
 uv run python -c "
 import ast
-t = ast.parse(open('src/hachi/gateway/orchestrator.py', encoding='utf-8').read())
+t = ast.parse(open('src/hellaco/gateway/orchestrator.py', encoding='utf-8').read())
 names = [x.id for n in t.body if isinstance(n, ast.Assign) for x in n.targets if isinstance(x, ast.Name)]
 print(names)
 print('_shared at module level?', '_shared' in names)
@@ -116,7 +116,7 @@ So the import at `:435` **always** raises `ImportError`, is swallowed at `:438-4
 
 ### 3.3 The correct accessor — already used three times
 
-`src/hachi/gateway/shared_services.py:111-125`:
+`src/hellaco/gateway/shared_services.py:111-125`:
 
 ```python
     @classmethod
@@ -133,14 +133,14 @@ So the import at `:435` **always** raises `ImportError`, is swallowed at `:438-4
             return next(reversed(_INSTANCES.values()))
 ```
 
-Existing callers: `src/hachi/core/cost.py:104`, `src/hachi/gateway/fastapi_app.py:430`,
-`src/hachi/gateway/fastapi_app.py:1017`.
+Existing callers: `src/hellaco/core/cost.py:104`, `src/hellaco/gateway/fastapi_app.py:430`,
+`src/hellaco/gateway/fastapi_app.py:1017`.
 
-**Copy the shape at `src/hachi/core/cost.py:101-108`:**
+**Copy the shape at `src/hellaco/core/cost.py:101-108`:**
 
 ```python
     try:
-        from hachi.gateway.shared_services import ProcessSharedServices
+        from hellaco.gateway.shared_services import ProcessSharedServices
 
         shared = ProcessSharedServices.instance()
         if shared is not None:
@@ -157,7 +157,7 @@ line is its own bug and is [T-10](T-10-shared-session-store.md)'s subject. `even
 
 ### 3.4 The bus that should receive it
 
-`src/hachi/gateway/orchestrator.py:2793-2796`, immediately after `_shared` is bound:
+`src/hellaco/gateway/orchestrator.py:2793-2796`, immediately after `_shared` is bound:
 
 ```python
     # Slice 2.2: publish the EventBus on the shared singleton so resume.py and
@@ -171,20 +171,20 @@ The comment names the intended mechanism explicitly: **`ProcessSharedServices.in
 (`orchestrator.py:2727-2730`) — so `shared.event_bus` being `None` is a legitimate
 configuration state, not an error, and your fix must distinguish the two.
 
-`FILE_EXTRACTED = "file.extracted"` — `src/hachi/core/runtime_events.py:60`.
+`FILE_EXTRACTED = "file.extracted"` — `src/hellaco/core/runtime_events.py:60`.
 
 ## 4. Reproduce the failure
 
 The import failure is directly reproducible:
 
 ```bash
-uv run python -c "from hachi.gateway.orchestrator import _shared"
+uv run python -c "from hellaco.gateway.orchestrator import _shared"
 ```
 
 **You will see now:**
 
 ```
-ImportError: cannot import name '_shared' from 'hachi.gateway.orchestrator'
+ImportError: cannot import name '_shared' from 'hellaco.gateway.orchestrator'
 ```
 
 **You should see after the fix:** the same error from this command — `_shared` is
@@ -203,16 +203,16 @@ observe zero deliveries.
 def _emit_file_extracted(file_id: str, name: str, media_type: str, sidecar_id: str) -> None:
     """Publish ``file.extracted`` on the process-shared EventBus.
 
-    Layering: ``hachi.core.*`` must not import ``hachi.gateway`` at module scope
+    Layering: ``hellaco.core.*`` must not import ``hellaco.gateway`` at module scope
     (import-linter "the engine must not import the gateway service"). The lazy,
     inside-function import below is the sanctioned seam — it is listed in
     pyproject's ignore_imports for this module. Do NOT hoist it.
     """
-    from hachi.core.runtime_events import FILE_EXTRACTED, RuntimeEvent, now_iso
+    from hellaco.core.runtime_events import FILE_EXTRACTED, RuntimeEvent, now_iso
 
     bus: Any = None
     try:
-        from hachi.gateway.shared_services import ProcessSharedServices
+        from hellaco.gateway.shared_services import ProcessSharedServices
 
         shared = ProcessSharedServices.instance()
         if shared is not None:
@@ -267,12 +267,12 @@ ignore.
 
 **Layering — do NOT hoist the import.** `pyproject.toml` `[tool.importlinter]`, contract
 *"the engine must not import the gateway service (freeze known seams)"* (`:213-237`),
-lists `hachi.core.runtime.job_handlers -> hachi.gateway.orchestrator` in
-`ignore_imports`. Your fix points at `hachi.gateway.shared_services` instead. **Check
+lists `hellaco.core.runtime.job_handlers -> hellaco.gateway.orchestrator` in
+`ignore_imports`. Your fix points at `hellaco.gateway.shared_services` instead. **Check
 whether that edge is already allowed**: the same list contains
-`hachi.core.cost -> hachi.gateway.shared_services` and
-`hachi.core.runtime.resume -> hachi.gateway.shared_services`, but **not**
-`hachi.core.runtime.job_handlers -> hachi.gateway.shared_services`. Because
+`hellaco.core.cost -> hellaco.gateway.shared_services` and
+`hellaco.core.runtime.resume -> hellaco.gateway.shared_services`, but **not**
+`hellaco.core.runtime.job_handlers -> hellaco.gateway.shared_services`. Because
 `allow_indirect_imports = "true"` and the contract checks direct edges, you will likely
 need to add that entry — run `uv run lint-imports` and let it tell you. If you must add
 it, add it **next to the existing seams with the same SEAM comment**, and say so in the
@@ -315,10 +315,10 @@ import logging
 
 import pytest
 
-from hachi.core.event_bus import EventBus
-from hachi.core.runtime_events import FILE_EXTRACTED, RuntimeEvent
-from hachi.core.runtime.job_handlers import _emit_file_extracted
-from hachi.gateway.shared_services import ProcessSharedServices
+from hellaco.core.event_bus import EventBus
+from hellaco.core.runtime_events import FILE_EXTRACTED, RuntimeEvent
+from hellaco.core.runtime.job_handlers import _emit_file_extracted
+from hellaco.gateway.shared_services import ProcessSharedServices
 
 
 @pytest.fixture
@@ -364,15 +364,15 @@ def test_file_extracted_warns_when_no_shared_bus(caplog) -> None:
 The second test is the "make it loud" half and is **not optional** — it is what stops
 this regressing into a silent drop again.
 
-Check `EventBus.subscribe`'s real signature at `src/hachi/core/event_bus.py:87-93`
+Check `EventBus.subscribe`'s real signature at `src/hellaco/core/event_bus.py:87-93`
 (`pattern`, `handler`, `mode="sync"`, `name=None`) before writing the sketch — the
 handler receives a `RuntimeEvent`.
 
 ## 8. Acceptance criteria
 
 - [ ] The regression tests from §7 exist, and failed before the fix.
-- [ ] `grep -rn "from hachi.gateway.orchestrator import _shared" src/` returns nothing.
-- [ ] `grep -n "EventBus()" src/hachi/core/runtime/job_handlers.py` returns nothing (the
+- [ ] `grep -rn "from hellaco.gateway.orchestrator import _shared" src/` returns nothing.
+- [ ] `grep -n "EventBus()" src/hellaco/core/runtime/job_handlers.py` returns nothing (the
       throwaway bus is gone).
 - [ ] A subscriber on `ProcessSharedServices.instance().event_bus` receives
       `file.extracted`.
@@ -385,7 +385,7 @@ handler receives a `RuntimeEvent`.
 
 ## 9. Out of scope — do NOT
 
-- **Do not hoist the `hachi.gateway.shared_services` import to module scope.** It is
+- **Do not hoist the `hellaco.gateway.shared_services` import to module scope.** It is
   forbidden by the import-linter contract at `pyproject.toml:213-237` and would fail the
   gate. The lazy in-function import is the sanctioned pattern.
 - **Do not "fix" the layering properly** by introducing a control-plane protocol owned by
@@ -429,7 +429,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
   subscriber invocation — after an attachment finished text extraction. No error was
   logged, because the publish itself "succeeded".
 - **Root cause:** `_emit_file_extracted` (`core/runtime/job_handlers.py`) did
-  `from hachi.gateway.orchestrator import _shared` inside a try/except. `_shared` is not
+  `from hellaco.gateway.orchestrator import _shared` inside a try/except. `_shared` is not
   a module-level name in `orchestrator.py` (AST-verified: the only module-level assigns
   are `logger`, `_SWEEP_INTERVAL_SECONDS`, `_CORE_TOOL_NAMES`, `_GROUP_BY_TOOL_NAME`) —
   it is a local inside `boot_agent`. The `ImportError` was swallowed, `bus` stayed

@@ -1,12 +1,12 @@
 // ============================================================
 // SetupWizard — 5-step onboarding modal + edit-provider mode
-// Prototype markup: Hachi Web App.dc.html lines 1337–1426
+// Prototype markup: Hellaco Web App.dc.html lines 1337–1426
 // Logic: lines 2139–2158 (setup actions), 2434–2449 (setup renderVals)
 // ============================================================
 
 import React, { CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../../lib/store/store';
-import { HachiMark } from '../brand/HachiMark';
+import { HellacoMark } from '../brand/HellacoMark';
 import { Icon } from '../icons/Icon';
 import { ConnectorLogo } from '../icons/ConnectorLogo';
 import { Switch } from '../ui/Switch';
@@ -40,17 +40,17 @@ const SAFETY_LEVELS = [
   {
     k: 'guarded' as const,
     name: 'Guarded',
-    desc: 'Hachi asks before almost everything. Best while you\'re getting to know it.',
+    desc: 'Hellaco asks before almost everything. Best while you\'re getting to know it.',
   },
   {
     k: 'standard' as const,
     name: 'Standard',
-    desc: 'Hachi handles routine, safe work on its own and asks before anything that leaves your machine or deletes things.',
+    desc: 'Hellaco handles routine, safe work on its own and asks before anything that leaves your machine or deletes things.',
   },
   {
     k: 'open' as const,
     name: 'Open',
-    desc: 'Hachi acts without asking. For trusted, sandboxed work only.',
+    desc: 'Hellaco acts without asking. For trusted, sandboxed work only.',
   },
 ];
 
@@ -117,22 +117,22 @@ export function SetupWizard() {
   // Key border colour derived from validation state.
   const keyBorder = (() => {
     switch (keyValidation.status) {
-      case 'valid':        return 'var(--hachi-success)';
+      case 'valid':        return 'var(--hellaco-success)';
       case 'format-error':
-      case 'invalid':      return 'var(--hachi-danger)';
-      default:             return 'var(--hachi-line)';
+      case 'invalid':      return 'var(--hellaco-danger)';
+      default:             return 'var(--hellaco-line)';
     }
   })();
 
   // In onboard mode: show 5 progress dots. In edit-provider: just one dot.
   const setupDots = isEditProvider
-    ? ['var(--hachi-brand)']
+    ? ['var(--hellaco-brand)']
     : [0, 1, 2, 3, 4].map((i) =>
         i === step
-          ? 'var(--hachi-brand)'
+          ? 'var(--hellaco-brand)'
           : i < step
-          ? 'var(--hachi-brand-tint)'
-          : 'var(--hachi-line)'
+          ? 'var(--hellaco-brand-tint)'
+          : 'var(--hellaco-line)'
       );
 
   // A key is "ok" when the user already has one configured server-side, or
@@ -179,8 +179,8 @@ export function SetupWizard() {
     maxHeight: 'min(88vh, 720px)',
     display: 'flex',
     flexDirection: 'column',
-    background: 'var(--hachi-surface)',
-    border: '0.5px solid var(--hachi-line)',
+    background: 'var(--hellaco-surface)',
+    border: '0.5px solid var(--hellaco-line)',
     borderRadius: 18,
     overflow: 'hidden',
     boxShadow: '0 24px 60px rgba(28,26,32,.24)',
@@ -191,7 +191,7 @@ export function SetupWizard() {
     alignItems: 'center',
     gap: 10,
     padding: '18px 22px',
-    borderBottom: '0.5px solid var(--hachi-line)',
+    borderBottom: '0.5px solid var(--hellaco-line)',
   };
 
   const bodyStyle: CSSProperties = {
@@ -206,26 +206,26 @@ export function SetupWizard() {
     alignItems: 'center',
     gap: 10,
     padding: '16px 22px',
-    borderTop: '0.5px solid var(--hachi-line)',
+    borderTop: '0.5px solid var(--hellaco-line)',
     flexShrink: 0,
   };
 
   return (
-    <div className="hachi-setup-backdrop" style={backdropStyle} aria-hidden="false">
+    <div className="hellaco-setup-backdrop" style={backdropStyle} aria-hidden="false">
       <div
         ref={trapRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="setup-wizard-title"
-        className="hachi-setup-panel"
+        className="hellaco-setup-panel"
         style={panelStyle}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div style={headerStyle}>
-          <HachiMark size={26} />
+          <HellacoMark size={26} />
           <span id="setup-wizard-title" style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: 18, flex: 1 }}>
-            {isEditProvider ? 'Change provider' : 'Set up Hachi'}
+            {isEditProvider ? 'Change provider' : 'Set up Hellaco'}
           </span>
           <div style={{ display: 'flex', gap: 5 }}>
             {setupDots.map((color, i) => (
@@ -239,7 +239,7 @@ export function SetupWizard() {
         </div>
 
         {/* Body — step-specific content */}
-        <div className="hachi-setup-body" style={bodyStyle}>
+        <div className="hellaco-setup-body" style={bodyStyle}>
           {isEditProvider ? (
             /* Edit-provider mode: always show only the provider/key step */
             <Step1
@@ -299,13 +299,13 @@ export function SetupWizard() {
 function Step0() {
   return (
     <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '14px 0' }}>
-      <HachiMark size={64} />
+      <HellacoMark size={64} />
       <div>
         <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: 24, marginBottom: 6 }}>
           A good dog, on your machine
         </div>
-        <div style={{ fontSize: 15, color: 'var(--hachi-muted)', lineHeight: '23px', maxWidth: 400 }}>
-          Hachi does long, autonomous work locally — and asks before anything risky. You hold the leash. This takes about three minutes.
+        <div style={{ fontSize: 15, color: 'var(--hellaco-muted)', lineHeight: '23px', maxWidth: 400 }}>
+          Hellaco does long, autonomous work locally — and asks before anything risky. You hold the leash. This takes about three minutes.
         </div>
       </div>
     </div>
@@ -332,15 +332,15 @@ function Step1({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: 18 }}>Connect an AI provider</div>
-      <div style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>Hachi uses your own key. It is stored securely and never shown back to you.</div>
+      <div style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>Hellaco uses your own key. It is stored securely and never shown back to you.</div>
       <div>
-        <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginBottom: 6 }}>Provider</div>
-        <div style={{ display: 'flex', alignItems: 'center', height: 44, padding: '0 14px', borderRadius: 10, border: '0.5px solid var(--hachi-line)', background: 'var(--hachi-canvas)', fontSize: 14 }}>
+        <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginBottom: 6 }}>Provider</div>
+        <div style={{ display: 'flex', alignItems: 'center', height: 44, padding: '0 14px', borderRadius: 10, border: '0.5px solid var(--hellaco-line)', background: 'var(--hellaco-canvas)', fontSize: 14 }}>
           Anthropic · Claude
         </div>
       </div>
       <div>
-        <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginBottom: 6 }}>API key</div>
+        <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginBottom: 6 }}>API key</div>
         {/* Show a "key already configured" indicator when the env boolean is true and user hasn't started typing */}
         {keyAlreadySet && !setupKey && (
           <div style={{
@@ -350,10 +350,10 @@ function Step1({
             height: 44,
             padding: '0 14px',
             borderRadius: 10,
-            border: '0.5px solid var(--hachi-success)',
-            background: 'var(--hachi-success-tint)',
+            border: '0.5px solid var(--hellaco-success)',
+            background: 'var(--hellaco-success-tint)',
             fontSize: 14,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             marginBottom: 6,
           }}>
             <Icon name="check" size={15} />
@@ -374,11 +374,11 @@ function Step1({
               padding: '0 14px',
               borderRadius: 10,
               border: `0.5px solid ${keyBorder}`,
-              background: 'var(--hachi-canvas)',
+              background: 'var(--hellaco-canvas)',
               font: 'inherit',
               fontFamily: 'var(--font-mono)',
               fontSize: 14,
-              color: 'var(--hachi-ink)',
+              color: 'var(--hellaco-ink)',
               outline: 'none',
               boxSizing: 'border-box',
               opacity: isChecking ? 0.6 : 1,
@@ -394,9 +394,9 @@ function Step1({
                 height: 44,
                 padding: '0 14px',
                 borderRadius: 10,
-                border: '0.5px solid var(--hachi-line)',
-                background: 'var(--hachi-canvas)',
-                color: 'var(--hachi-trust)',
+                border: '0.5px solid var(--hellaco-line)',
+                background: 'var(--hellaco-canvas)',
+                color: 'var(--hellaco-trust)',
                 font: '500 13px var(--font-body)',
                 cursor: isChecking ? 'default' : 'pointer',
                 flexShrink: 0,
@@ -411,31 +411,31 @@ function Step1({
 
         {/* Validation feedback */}
         {keyValidation.status === 'checking' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hachi-muted)', marginTop: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 8 }}>
             <Icon name="clock" size={15} />
             Checking with the gateway…
           </div>
         )}
         {keyValidation.status === 'valid' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hachi-success-fg)', marginTop: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hellaco-success-fg)', marginTop: 8 }}>
             <Icon name="check" size={15} />
             Gateway confirmed — key is valid.
           </div>
         )}
         {keyValidation.status === 'format-error' && (
-          <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hachi-danger)', marginTop: 8 }}>
+          <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hellaco-danger)', marginTop: 8 }}>
             <Icon name="alert" size={15} />
             {keyValidation.message}
           </div>
         )}
         {keyValidation.status === 'invalid' && (
-          <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hachi-danger)', marginTop: 8 }}>
+          <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hellaco-danger)', marginTop: 8 }}>
             <Icon name="alert" size={15} />
             {keyValidation.message}
           </div>
         )}
         {keyValidation.status === 'network-error' && (
-          <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hachi-muted)', marginTop: 8 }}>
+          <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 8 }}>
             <Icon name="alert" size={15} />
             {keyValidation.message}
           </div>
@@ -455,7 +455,7 @@ function Step2({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: 18 }}>Choose a safety level</div>
-      <div style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>You can change this any time. Hachi always shows what it's doing.</div>
+      <div style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>You can change this any time. Hellaco always shows what it's doing.</div>
       <div
         role="radiogroup"
         aria-label="Safety level"
@@ -493,14 +493,14 @@ function Step2({
 function SafetyOption({ dataKey, name, desc, selected, onClick }: {
   dataKey: string; name: string; desc: string; selected: boolean; onClick: () => void;
 }) {
-  const bg     = selected ? 'var(--hachi-brand-tint)' : 'var(--hachi-canvas)';
-  const dotBorder = selected ? 'var(--hachi-brand)' : 'var(--hachi-line)';
-  const dotBg     = selected ? 'var(--hachi-brand)' : 'transparent';
+  const bg     = selected ? 'var(--hellaco-brand-tint)' : 'var(--hellaco-canvas)';
+  const dotBorder = selected ? 'var(--hellaco-brand)' : 'var(--hellaco-line)';
+  const dotBg     = selected ? 'var(--hellaco-brand)' : 'transparent';
 
   return (
     <button
       type="button"
-      className="hachi-safety-option"
+      className="hellaco-safety-option"
       data-safety-level={dataKey}
       role="radio"
       aria-checked={selected}
@@ -513,7 +513,7 @@ function SafetyOption({ dataKey, name, desc, selected, onClick }: {
         textAlign: 'left',
         padding: 14,
         borderRadius: 12,
-        border: selected ? '1px solid var(--hachi-brand)' : undefined,
+        border: selected ? '1px solid var(--hellaco-brand)' : undefined,
         background: bg,
         cursor: 'pointer',
         font: 'inherit',
@@ -532,7 +532,7 @@ function SafetyOption({ dataKey, name, desc, selected, onClick }: {
       }} />
       <div>
         <div style={{ fontWeight: 500, fontSize: 14 }}>{name}</div>
-        <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginTop: 2 }}>{desc}</div>
+        <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 2 }}>{desc}</div>
       </div>
     </button>
   );
@@ -572,18 +572,18 @@ function Step3({ integrations }: { integrations: { id: string; icon: string; nam
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: 18 }}>Connect your accounts</div>
-      <div style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>
-        Optional — you can do this any time in Integrations. Hachi only ever uses what you connect.
+      <div style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>
+        Optional — you can do this any time in Integrations. Hellaco only ever uses what you connect.
       </div>
 
       {connectables.length === 0 ? (
         <div style={{
           padding: 16,
           borderRadius: 12,
-          border: '0.5px solid var(--hachi-line)',
-          background: 'var(--hachi-canvas)',
+          border: '0.5px solid var(--hellaco-line)',
+          background: 'var(--hellaco-canvas)',
           fontSize: 13,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
         }}>
           No integrations available yet — configure them any time in the Integrations tab.
         </div>
@@ -613,11 +613,11 @@ function ConnectRow({
 }: {
   id: string; title: string; sub: string; connected: boolean; pending: boolean; onConnect: () => void;
 }) {
-  const bg = connected ? 'var(--hachi-success-tint)' : 'var(--hachi-canvas)';
+  const bg = connected ? 'var(--hellaco-success-tint)' : 'var(--hellaco-canvas)';
 
   return (
     <div
-      className="hachi-connect-row"
+      className="hellaco-connect-row"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -625,7 +625,7 @@ function ConnectRow({
         textAlign: 'left',
         padding: 14,
         borderRadius: 12,
-        border: connected ? '1px solid var(--hachi-success)' : undefined,
+        border: connected ? '1px solid var(--hellaco-success)' : undefined,
         background: bg,
         transition: 'border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease)',
       }}
@@ -634,7 +634,7 @@ function ConnectRow({
         width: 40,
         height: 40,
         borderRadius: 10,
-        background: 'var(--hachi-cream)',
+        background: 'var(--hellaco-cream)',
         display: 'grid',
         placeItems: 'center',
         flexShrink: 0,
@@ -643,10 +643,10 @@ function ConnectRow({
       </div>
       <div style={{ flex: 1 }}>
         <div style={{ fontWeight: 500, fontSize: 14 }}>{title}</div>
-        <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginTop: 1 }}>{sub}</div>
+        <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 1 }}>{sub}</div>
       </div>
       {connected ? (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--hachi-success-fg)', fontWeight: 500 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--hellaco-success-fg)', fontWeight: 500 }}>
           <Icon name="check" size={15} />
           connected
         </span>
@@ -659,9 +659,9 @@ function ConnectRow({
             height: 32,
             padding: '0 12px',
             borderRadius: 8,
-            border: '0.5px solid var(--hachi-trust)',
+            border: '0.5px solid var(--hellaco-trust)',
             background: 'transparent',
-            color: 'var(--hachi-trust)',
+            color: 'var(--hellaco-trust)',
             font: '500 12px var(--font-body)',
             cursor: pending ? 'default' : 'pointer',
             opacity: pending ? 0.6 : 1,
@@ -685,10 +685,10 @@ function Step4({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: 18 }}>Your first routine</div>
-      <div style={{ fontSize: 13, color: 'var(--hachi-muted)' }}>A suggestion to get value on day one. You can edit or skip it.</div>
+      <div style={{ fontSize: 13, color: 'var(--hellaco-muted)' }}>A suggestion to get value on day one. You can edit or skip it.</div>
       <div style={{
-        background: 'var(--hachi-cream)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-cream)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 12,
         padding: 16,
         display: 'flex',
@@ -699,17 +699,17 @@ function Step4({
           width: 40,
           height: 40,
           borderRadius: 10,
-          background: 'var(--hachi-surface)',
+          background: 'var(--hellaco-surface)',
           display: 'grid',
           placeItems: 'center',
-          color: 'var(--hachi-trust)',
+          color: 'var(--hellaco-trust)',
         }}>
           <Icon name="calendar" size={20} />
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 500, fontSize: 15 }}>Morning briefing</div>
-          <div style={{ fontSize: 13, color: 'var(--hachi-muted)', marginTop: 3, lineHeight: '20px' }}>
-            Every weekday at 8:00, Hachi summarises your inbox and calendar and flags anything urgent. ≈ $0.04 per run.
+          <div style={{ fontSize: 13, color: 'var(--hellaco-muted)', marginTop: 3, lineHeight: '20px' }}>
+            Every weekday at 8:00, Hellaco summarises your inbox and calendar and flags anything urgent. ≈ $0.04 per run.
           </div>
         </div>
       </div>
@@ -728,12 +728,12 @@ function CloseBtn({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className="hachi-ghost-icon-btn-bg"
+      className="hellaco-ghost-icon-btn-bg"
       onClick={onClick}
       aria-label="Close setup wizard"
       style={{
         border: 'none',
-        color: 'var(--hachi-muted)',
+        color: 'var(--hellaco-muted)',
         cursor: 'pointer',
         display: 'inline-flex',
         padding: 4,
@@ -750,14 +750,14 @@ function GhostBtn({ onClick, children }: { onClick: () => void; children: React.
   return (
     <button
       type="button"
-      className="hachi-ghost-icon-btn-bg"
+      className="hellaco-ghost-icon-btn-bg"
       onClick={onClick}
       style={{
         height: 40,
         padding: '0 16px',
         borderRadius: 10,
         border: 'none',
-        color: 'var(--hachi-muted)',
+        color: 'var(--hellaco-muted)',
         font: '500 14px var(--font-body)',
         cursor: 'pointer',
         transition: 'background var(--dur-fast) var(--ease)',
@@ -772,7 +772,7 @@ function PrimaryBtn({ onClick, children, disabled }: { onClick: () => void; chil
   return (
     <button
       type="button"
-      className="hachi-mcp-submit-btn"
+      className="hellaco-mcp-submit-btn"
       onClick={onClick}
       disabled={disabled}
       style={{
@@ -780,8 +780,8 @@ function PrimaryBtn({ onClick, children, disabled }: { onClick: () => void; chil
         padding: '0 22px',
         borderRadius: 10,
         border: '0.5px solid transparent',
-        background: disabled ? 'var(--hachi-line)' : 'var(--hachi-brand-hover)',
-        color: disabled ? 'var(--hachi-muted)' : 'var(--hachi-canvas)',
+        background: disabled ? 'var(--hellaco-line)' : 'var(--hellaco-brand-hover)',
+        color: disabled ? 'var(--hellaco-muted)' : 'var(--hellaco-canvas)',
         font: '500 14px var(--font-body)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         transition: 'background var(--dur-fast) var(--ease)',

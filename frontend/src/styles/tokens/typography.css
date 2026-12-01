@@ -1,6 +1,6 @@
-/* Hachi · typography
+/* Hellaco · typography
  * Two weights only: regular 400, medium 500. Sentence case everywhere; never ALL CAPS.
- * Wordmark is lowercase "hachi". */
+ * Wordmark is lowercase "hellaco". */
 :root {
   /* — families — */
   --font-display: "General Sans", "Hanken Grotesk", "Mont", system-ui, sans-serif;

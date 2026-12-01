@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Interactions domain loader (eval loop)
+// Hellaco Web App — Interactions domain loader (eval loop)
 // Endpoints:
 //   GET  /interactions?session_id=<optional>&limit=<int>  → InteractionListResponse
 //   PUT  /interactions/{id}/rating  body {rating, notes?}  → {ok: boolean}

@@ -11,7 +11,7 @@ export interface NavItemProps {
 }
 
 export function NavItem({ label, icon, active, badge, route, onNavigate }: NavItemProps) {
-  const iconColor = active ? 'var(--hachi-brand)' : 'var(--hachi-muted)'
+  const iconColor = active ? 'var(--hellaco-brand)' : 'var(--hellaco-muted)'
   const fontWeight = active ? '500' : '400'
 
   return (
@@ -19,7 +19,7 @@ export function NavItem({ label, icon, active, badge, route, onNavigate }: NavIt
       to={route as never}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
-      className="hachi-nav-item"
+      className="hellaco-nav-item"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -29,7 +29,7 @@ export function NavItem({ label, icon, active, badge, route, onNavigate }: NavIt
         borderRadius: '10px',
         border: 'none',
         background: 'transparent',
-        color: 'var(--hachi-ink)',
+        color: 'var(--hellaco-ink)',
         font: 'inherit',
         fontWeight,
         fontSize: '14px',
@@ -53,8 +53,8 @@ export function NavItem({ label, icon, active, badge, route, onNavigate }: NavIt
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: '999px',
-            background: 'var(--hachi-brand)',
-            color: 'var(--hachi-canvas)',
+            background: 'var(--hellaco-brand)',
+            color: 'var(--hellaco-canvas)',
             fontSize: '11px',
             fontWeight: '500',
             fontVariantNumeric: 'tabular-nums',

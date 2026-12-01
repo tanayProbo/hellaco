@@ -59,12 +59,12 @@ const selectStyleSm: React.CSSProperties = {
   height: 36,
   padding: '0 10px',
   borderRadius: 9,
-  border: '0.5px solid var(--hachi-line)',
-  background: 'var(--hachi-canvas)',
+  border: '0.5px solid var(--hellaco-line)',
+  background: 'var(--hellaco-canvas)',
   fontFamily: 'var(--font-body)',
   fontWeight: 500,
   fontSize: 13,
-  color: 'var(--hachi-ink)',
+  color: 'var(--hellaco-ink)',
   outline: 'none',
   cursor: 'pointer',
   boxSizing: 'border-box',
@@ -157,25 +157,25 @@ function ProviderCard({
   }
 
   // Resolve the status line: testing → connected/failed → needs-key → idle.
-  let dotColor = 'var(--hachi-line)';
+  let dotColor = 'var(--hellaco-line)';
   let statusText = 'Not tested';
-  let statusColor = 'var(--hachi-muted)';
+  let statusColor = 'var(--hellaco-muted)';
   if (testing) {
-    dotColor = 'var(--hachi-working)';
+    dotColor = 'var(--hellaco-working)';
     statusText = 'Testing…';
-    statusColor = 'var(--hachi-working)';
+    statusColor = 'var(--hellaco-working)';
   } else if (status === true) {
-    dotColor = 'var(--hachi-success)';
+    dotColor = 'var(--hellaco-success)';
     statusText = 'Connected';
-    statusColor = 'var(--hachi-success)';
+    statusColor = 'var(--hellaco-success)';
   } else if (status === false) {
-    dotColor = 'var(--hachi-danger)';
+    dotColor = 'var(--hellaco-danger)';
     statusText = 'Connection failed';
-    statusColor = 'var(--hachi-danger)';
+    statusColor = 'var(--hellaco-danger)';
   } else if (!provider.configured && !noKey) {
-    dotColor = 'var(--hachi-working)';
+    dotColor = 'var(--hellaco-working)';
     statusText = 'Needs API key';
-    statusColor = 'var(--hachi-working)';
+    statusColor = 'var(--hellaco-working)';
   } else if (noKey) {
     statusText = 'Local';
   }
@@ -187,9 +187,9 @@ function ProviderCard({
     height: 28,
     padding: '0 10px',
     borderRadius: 8,
-    border: '0.5px solid var(--hachi-line)',
-    background: 'var(--hachi-surface)',
-    color: 'var(--hachi-ink)',
+    border: '0.5px solid var(--hellaco-line)',
+    background: 'var(--hellaco-surface)',
+    color: 'var(--hellaco-ink)',
     font: '500 12px var(--font-body)',
     cursor: 'pointer',
   };
@@ -197,8 +197,8 @@ function ProviderCard({
   return (
     <div
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 13,
         padding: 14,
         display: 'flex',
@@ -244,8 +244,8 @@ function ProviderCard({
               fontWeight: 500,
               padding: '2px 8px',
               borderRadius: 999,
-              background: 'var(--hachi-brand-tint)',
-              color: 'var(--hachi-brand)',
+              background: 'var(--hellaco-brand-tint)',
+              color: 'var(--hellaco-brand)',
             }}
           >
             Primary
@@ -257,9 +257,9 @@ function ProviderCard({
               padding: '2px 7px',
               borderRadius: 6,
               fontFamily: 'var(--font-mono)',
-              background: 'var(--hachi-canvas)',
-              color: 'var(--hachi-muted)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-canvas)',
+              color: 'var(--hellaco-muted)',
+              border: '0.5px solid var(--hellaco-line)',
             }}
           >
             {provider.kind}
@@ -277,7 +277,7 @@ function ProviderCard({
       <div
         style={{
           fontSize: 12,
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -288,7 +288,7 @@ function ProviderCard({
         title={provider.base_url ? `${provider.model} · ${provider.base_url}` : provider.model}
       >
         {provider.model && (
-          <span style={{ fontFamily: 'var(--font-body)', fontWeight: 500, color: 'var(--hachi-ink)', flexShrink: 0 }}>
+          <span style={{ fontFamily: 'var(--font-body)', fontWeight: 500, color: 'var(--hellaco-ink)', flexShrink: 0 }}>
             {provider.model}
           </span>
         )}
@@ -306,7 +306,7 @@ function ProviderCard({
         <div
           style={{
             fontSize: 11.5,
-            color: 'var(--hachi-danger)',
+            color: 'var(--hellaco-danger)',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
@@ -331,10 +331,10 @@ function ProviderCard({
             type="button"
             style={{
               ...actionBtn,
-              color: 'var(--hachi-danger)',
+              color: 'var(--hellaco-danger)',
               marginLeft: 'auto',
-              background: confirmRemove ? 'var(--hachi-danger-tint)' : actionBtn.background,
-              border: confirmRemove ? '0.5px solid var(--hachi-danger)' : actionBtn.border,
+              background: confirmRemove ? 'var(--hellaco-danger-tint)' : actionBtn.background,
+              border: confirmRemove ? '0.5px solid var(--hellaco-danger)' : actionBtn.border,
             }}
             aria-label={confirmRemove ? `Confirm remove ${displayName}` : `Remove ${displayName}`}
             title={confirmRemove ? 'Click again to confirm removal' : 'Remove provider'}
@@ -392,8 +392,8 @@ function RoutingPanel({
 
       <div
         style={{
-          background: 'var(--hachi-canvas)',
-          border: '0.5px solid var(--hachi-line)',
+          background: 'var(--hellaco-canvas)',
+          border: '0.5px solid var(--hellaco-line)',
           borderRadius: 12,
           padding: 14,
           marginBottom: 16,
@@ -407,19 +407,19 @@ function RoutingPanel({
           placeholder="— keep current —"
           style={{ height: 40 }}
         />
-        <div style={{ fontSize: 11, color: 'var(--hachi-muted)', marginTop: 7 }}>
+        <div style={{ fontSize: 11, color: 'var(--hellaco-muted)', marginTop: 7 }}>
           Used for everything unless a task below overrides it.
         </div>
       </div>
 
       {routing.capabilities.length > 0 && (
         <>
-          <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 8 }}>
+          <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 8 }}>
             Use a different model for…
           </div>
           <div
             style={{
-              border: '0.5px solid var(--hachi-line)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 12,
               overflow: 'hidden',
             }}
@@ -436,23 +436,23 @@ function RoutingPanel({
                     alignItems: 'center',
                     gap: 11,
                     padding: '11px 13px',
-                    borderBottom: isLast ? undefined : '0.5px solid var(--hachi-line)',
+                    borderBottom: isLast ? undefined : '0.5px solid var(--hellaco-line)',
                     opacity: isStub ? 0.5 : 1,
                   }}
                   title={isStub ? 'Not configurable yet — routing for this capability is not implemented.' : undefined}
                 >
-                  <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex', flexShrink: 0 }}>
+                  <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex', flexShrink: 0 }}>
                     <Icon name={meta.icon} size={17} />
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 500 }}>{row.label}</div>
                     {isStub ? (
-                      <div style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>
+                      <div style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>
                         not configurable yet
                       </div>
                     ) : (
                       meta.desc && (
-                        <div style={{ fontSize: 11, color: 'var(--hachi-muted)' }}>{meta.desc}</div>
+                        <div style={{ fontSize: 11, color: 'var(--hellaco-muted)' }}>{meta.desc}</div>
                       )
                     )}
                   </div>
@@ -462,13 +462,13 @@ function RoutingPanel({
                         style={{
                           height: 36,
                           borderRadius: 9,
-                          border: '0.5px solid var(--hachi-line)',
-                          background: 'var(--hachi-canvas)',
+                          border: '0.5px solid var(--hellaco-line)',
+                          background: 'var(--hellaco-canvas)',
                           display: 'flex',
                           alignItems: 'center',
                           paddingLeft: 10,
                           fontSize: 12,
-                          color: 'var(--hachi-muted)',
+                          color: 'var(--hellaco-muted)',
                           userSelect: 'none',
                         }}
                         aria-disabled="true"
@@ -503,8 +503,8 @@ function RoutingPanel({
             padding: '0 16px',
             borderRadius: 10,
             border: 'none',
-            background: 'var(--hachi-brand-hover)',
-            color: 'var(--hachi-canvas)',
+            background: 'var(--hellaco-brand-hover)',
+            color: 'var(--hellaco-canvas)',
             font: '500 13px var(--font-body)',
             cursor: saving ? 'default' : 'pointer',
             opacity: saving ? 0.6 : 1,
@@ -610,7 +610,7 @@ export default function ProviderSettings() {
   }
 
   const addCardStyle: React.CSSProperties = {
-    border: '1px dashed var(--hachi-line)',
+    border: '1px dashed var(--hellaco-line)',
     borderRadius: 13,
     padding: 14,
     minHeight: 92,
@@ -618,7 +618,7 @@ export default function ProviderSettings() {
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    color: 'var(--hachi-brand)',
+    color: 'var(--hellaco-brand)',
     background: 'transparent',
     cursor: 'pointer',
     font: '500 13px var(--font-body)',
@@ -632,7 +632,7 @@ export default function ProviderSettings() {
       />
 
       {loading ? (
-        <div style={{ ...cardStyle, color: 'var(--hachi-muted)', fontSize: 14 }}>Loading…</div>
+        <div style={{ ...cardStyle, color: 'var(--hellaco-muted)', fontSize: 14 }}>Loading…</div>
       ) : loadError ? (
         <div style={cardStyle}>
           <Banner message={loadError} type="error" />
@@ -644,9 +644,9 @@ export default function ProviderSettings() {
                 height: 34,
                 padding: '0 14px',
                 borderRadius: 10,
-                border: '0.5px solid var(--hachi-line)',
-                background: 'var(--hachi-canvas)',
-                color: 'var(--hachi-ink)',
+                border: '0.5px solid var(--hellaco-line)',
+                background: 'var(--hellaco-canvas)',
+                color: 'var(--hellaco-ink)',
                 font: '500 13px var(--font-body)',
                 cursor: 'pointer',
               }}
@@ -661,7 +661,7 @@ export default function ProviderSettings() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
               <h3 style={{ ...sectionHeadingStyle, fontSize: 15 }}>Providers</h3>
-              <span style={{ fontSize: 12, color: 'var(--hachi-muted)' }}>
+              <span style={{ fontSize: 12, color: 'var(--hellaco-muted)' }}>
                 {providers.length} connected
               </span>
             </div>

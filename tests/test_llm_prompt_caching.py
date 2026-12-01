@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hachi.core.llm import AnthropicClient, Message
+from hellaco.core.llm import AnthropicClient, Message
 
 
 def _client() -> AnthropicClient:

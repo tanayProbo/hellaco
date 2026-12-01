@@ -10,7 +10,7 @@ import pytest
 
 pytest.importorskip("opentelemetry")
 
-from hachi.core.obs import metrics as _metrics
+from hellaco.core.obs import metrics as _metrics
 
 
 @pytest.fixture(autouse=True)
@@ -74,14 +74,14 @@ def test_setup_from_config_idempotent():
 
 def test_register_gauge_source_called_silently_when_no_meter():
     """register_gauge_source is a no-op when meter is not set up."""
-    _metrics.register_gauge_source("hachi.jobs.queue_depth", lambda: 5)
+    _metrics.register_gauge_source("hellaco.jobs.queue_depth", lambda: 5)
     # Must not raise; meter is None at this point.
 
 
 def test_register_gauge_source_with_active_meter():
     """After setup, gauge callback is registerable without error."""
     _metrics.setup_from_config("console")
-    _metrics.register_gauge_source("hachi.jobs.queue_depth", lambda: 42)
+    _metrics.register_gauge_source("hellaco.jobs.queue_depth", lambda: 42)
     # Must not raise.
 
 

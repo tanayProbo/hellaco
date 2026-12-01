@@ -9,7 +9,7 @@
 | **Blocks** | [T-44](T-44-boot-agent-staged-builders.md) — *land this first; it shrinks T-44's tail* |
 | **Effort** | ~2 days |
 | **Difficulty** | Low (mechanical) |
-| **Files you will touch** | `src/hachi/gateway/orchestrator.py`, `tests/test_agent_session_shutdown.py`, `tests/test_agent_session_construction.py` (new) |
+| **Files you will touch** | `src/hellaco/gateway/orchestrator.py`, `tests/test_agent_session_shutdown.py`, `tests/test_agent_session_construction.py` (new) |
 
 ---
 
@@ -51,7 +51,7 @@ boundaries T-44 needs to draw, at `:3467` and `:3656-3657`, 190 lines apart.
 ### 3.1 The ten stashes
 
 ```bash
-grep -n "session\._[a-z_]* = " src/hachi/gateway/orchestrator.py
+grep -n "session\._[a-z_]* = " src/hellaco/gateway/orchestrator.py
 ```
 
 | # | Line | Statement |
@@ -78,7 +78,7 @@ and a comment that literally says who sets them. `orchestrator.py:577-602`:
 
 ```python
         # Rolling calendar-day spend cap (P1-3).  Set by boot_agent from [limits] config /
-        # HACHI_MAX_DAILY_COST_USD env.  None means unlimited (default — safe fail-open).
+        # HELLACO_MAX_DAILY_COST_USD env.  None means unlimited (default — safe fail-open).
         self._max_daily_cost_usd: float | None = None
         ...
         # P4-05: scheduler reference — set by boot_agent after ScheduleRunner starts.
@@ -234,20 +234,20 @@ path. Do not fabricate a repro; demonstrate it directly instead:
 
 ```bash
 # 1. The ten stashes, and how far apart they are.
-grep -n "session\._[a-z_]* = " src/hachi/gateway/orchestrator.py
+grep -n "session\._[a-z_]* = " src/hellaco/gateway/orchestrator.py
 
 # 2. Seven are pre-declared; three are not.
-sed -n '573,604p' src/hachi/gateway/orchestrator.py
-grep -n "_sub_agent_client\|_browser_controller\|_schedule_runner" src/hachi/gateway/orchestrator.py \
+sed -n '573,604p' src/hellaco/gateway/orchestrator.py
+grep -n "_sub_agent_client\|_browser_controller\|_schedule_runner" src/hellaco/gateway/orchestrator.py \
   | awk -F: '$1>520 && $1<610'          # → nothing: absent from __init__
 
 # 3. Which is why shutdown reads them defensively.
-sed -n '1816,1820p;1896,1900p;1913,1915p' src/hachi/gateway/orchestrator.py
+sed -n '1816,1820p;1896,1900p;1913,1915p' src/hellaco/gateway/orchestrator.py
 
 # 4. Prove the latent leak: a constructed-not-booted session skips cleanup silently.
 python - <<'PY'
 import inspect
-from hachi.gateway.orchestrator import AgentSession
+from hellaco.gateway.orchestrator import AgentSession
 src = inspect.getsource(AgentSession.__init__)
 for name in ("_sub_agent_client", "_browser_controller", "_schedule_runner"):
     print(f"{name:22} declared in __init__: {name in src}")
@@ -378,7 +378,7 @@ from unittest.mock import MagicMock
 
 
 def _constructed_session(**kwargs):
-    from hachi.gateway.orchestrator import AgentSession
+    from hellaco.gateway.orchestrator import AgentSession
 
     return AgentSession(
         loop=MagicMock(),
@@ -434,9 +434,9 @@ def test_daily_cap_promotion_preserves_falsy_collapse() -> None:
       `AssertionError`.
 - [ ] `AgentSession.__init__` accepts all **ten** promoted values as keyword-only parameters
       with the defaults from §3.2.
-- [ ] `grep -c "session\._[a-z_]* = " src/hachi/gateway/orchestrator.py` → **0**.
+- [ ] `grep -c "session\._[a-z_]* = " src/hellaco/gateway/orchestrator.py` → **0**.
 - [ ] All four defensive reads are gone:
-      `grep -n 'getattr(self, "_sub_agent_client"\|getattr(self, "_browser_controller"\|getattr(self, "_schedule_runner"' src/hachi/gateway/orchestrator.py` → nothing.
+      `grep -n 'getattr(self, "_sub_agent_client"\|getattr(self, "_browser_controller"\|getattr(self, "_schedule_runner"' src/hellaco/gateway/orchestrator.py` → nothing.
 - [ ] `boot_agent` passes `max_daily_cost_usd or None`, preserving §3.5.
 - [ ] `_schedule_runner.start()` still runs before the session is constructed, and you
       verified the ordering rather than assuming it (§6 step 6).

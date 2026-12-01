@@ -6,7 +6,7 @@ import ipaddress
 
 import pytest
 
-from hachi.core.net_guard import ValidationResult, validate_outbound_url
+from hellaco.core.net_guard import ValidationResult, validate_outbound_url
 
 
 @pytest.mark.parametrize(
@@ -151,9 +151,9 @@ def test_gateway_and_core_guards_agree(monkeypatch: pytest.MonkeyPatch) -> None:
     detect divergence — it only re-stated its own table. The gateway now
     delegates to core, and this asserts that.
     """
-    from hachi.gateway._net_guard import is_safe_outbound_url
+    from hellaco.gateway._net_guard import is_safe_outbound_url
 
-    monkeypatch.delenv("HACHI_REST_ALLOW_PRIVATE", raising=False)
+    monkeypatch.delenv("HELLACO_REST_ALLOW_PRIVATE", raising=False)
     for url in _CORPUS:
         # ValidationResult unpacks as (ok, reason) but is not indexable.
         core_ok, _reason = validate_outbound_url(url)
@@ -165,28 +165,28 @@ def test_gateway_and_core_guards_agree(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_gateway_allow_private_hatch(monkeypatch: pytest.MonkeyPatch) -> None:
     """A tailnet Ollama endpoint must remain reachable via the documented opt-in."""
-    from hachi.gateway._net_guard import is_safe_outbound_url
+    from hellaco.gateway._net_guard import is_safe_outbound_url
 
-    monkeypatch.delenv("HACHI_REST_ALLOW_PRIVATE", raising=False)
+    monkeypatch.delenv("HELLACO_REST_ALLOW_PRIVATE", raising=False)
     assert is_safe_outbound_url("http://100.64.0.1:11434/") is False
     assert is_safe_outbound_url("http://100.64.0.1:11434/", allow_private=True) is True
 
 
 def test_gateway_honours_rest_allow_private_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    """`HACHI_REST_ALLOW_PRIVATE` is honoured here, as the channel senders do."""
-    from hachi.gateway._net_guard import is_safe_outbound_url
+    """`HELLACO_REST_ALLOW_PRIVATE` is honoured here, as the channel senders do."""
+    from hellaco.gateway._net_guard import is_safe_outbound_url
 
     for value in ("1", "true", "TRUE", "yes"):
-        monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", value)
+        monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", value)
         assert is_safe_outbound_url("http://100.64.0.1:11434/") is True, value
 
-    monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", "0")
+    monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", "0")
     assert is_safe_outbound_url("http://100.64.0.1:11434/") is False
 
 
 def test_gateway_guard_loopback_exemption_is_preserved() -> None:
     """Ollama on localhost must keep working — the documented allow_loopback case."""
-    from hachi.gateway._net_guard import is_safe_outbound_url
+    from hellaco.gateway._net_guard import is_safe_outbound_url
 
     assert is_safe_outbound_url("http://127.0.0.1:11434/") is False
     assert is_safe_outbound_url("http://127.0.0.1:11434/", allow_loopback=True) is True

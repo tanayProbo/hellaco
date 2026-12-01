@@ -27,7 +27,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INSTALL_SH = REPO_ROOT / "install.sh"
 INSTALL_PS1 = REPO_ROOT / "install.ps1"
-SHIM = REPO_ROOT / "hachi"
+SHIM = REPO_ROOT / "hellaco"
 
 
 # ── install.sh ───────────────────────────────────────────────────────────────
@@ -78,17 +78,17 @@ def test_shell_installer_verifies_uv_is_on_path_after_install() -> None:
 
 def test_shell_installer_supports_a_pinned_ref() -> None:
     text = INSTALL_SH.read_text(encoding="utf-8")
-    assert "HACHI_REF" in text
+    assert "HELLACO_REF" in text
     assert "--branch" in text
 
 
 def test_shell_installer_supports_pypi_and_source_fallback_and_no_setup() -> None:
     text = INSTALL_SH.read_text(encoding="utf-8")
     assert "uv tool install" in text
-    assert "hachi-og" in text
-    assert "HACHI_FROM_SOURCE" in text
-    assert "HACHI_NO_SETUP" in text
-    assert "HACHI_VERSION" in text
+    assert "hellaco-og" in text
+    assert "HELLACO_FROM_SOURCE" in text
+    assert "HELLACO_NO_SETUP" in text
+    assert "HELLACO_VERSION" in text
 
 
 def test_shell_installer_has_valid_bash_syntax() -> None:
@@ -106,12 +106,12 @@ def test_shell_installer_has_valid_bash_syntax() -> None:
 
 _UV_STUB = """#!/usr/bin/env bash
 # Minimal stand-in for `uv`: enough for install.sh's PyPI path to succeed and
-# drop a `hachi` executable on disk, without touching the network.
+# drop a `hellaco` executable on disk, without touching the network.
 if [ "${1:-}" = "tool" ] && [ "${2:-}" = "install" ]; then
   mkdir -p "$HOME/.local/bin"
-  printf '#!/usr/bin/env bash\\nexit 0\\n' > "$HOME/.local/bin/hachi"
-  chmod +x "$HOME/.local/bin/hachi"
-  echo "Installed 1 executable: hachi"
+  printf '#!/usr/bin/env bash\\nexit 0\\n' > "$HOME/.local/bin/hellaco"
+  chmod +x "$HOME/.local/bin/hellaco"
+  echo "Installed 1 executable: hellaco"
   exit 0
 fi
 if [ "${1:-}" = "--version" ]; then echo "uv 0.0.0-stub"; exit 0; fi
@@ -128,7 +128,7 @@ def test_shell_installer_does_not_mistake_its_own_path_export_for_user_config(
 
     ``install_from_pypi`` prepends ``$BIN_DIR`` to ``PATH`` for the rest of the
     script. Step 4 then tested that same ``$PATH``, concluded "already on PATH",
-    and skipped the shell-profile write — so on a fresh machine `hachi` was
+    and skipped the shell-profile write — so on a fresh machine `hellaco` was
     reported as configured while every *new* terminal still lacked it.
     """
     stub_dir = tmp_path / "stub"
@@ -157,10 +157,10 @@ def test_shell_installer_does_not_mistake_its_own_path_export_for_user_config(
     )
 
     assert result.returncode == 0, result.stderr
-    assert "Installed 1 executable: hachi" in result.stdout, "the stub PyPI install should succeed"
+    assert "Installed 1 executable: hellaco" in result.stdout, "the stub PyPI install should succeed"
     assert "is already on PATH" not in result.stdout, (
         "step 4 read the PATH the installer itself extended; new shells would still "
-        f"not find hachi.\n--- output ---\n{result.stdout}"
+        f"not find hellaco.\n--- output ---\n{result.stdout}"
     )
     assert "is not on PATH yet" in result.stdout, (
         "the user was never told ~/.local/bin still needs adding to their profile"
@@ -206,13 +206,13 @@ def test_powershell_installer_has_no_non_ascii() -> None:
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX permission bits do not exist on Windows")
 def test_posix_launcher_is_executable() -> None:
     mode = SHIM.stat().st_mode
-    assert mode & stat.S_IXUSR, "the repo-root `hachi` launcher must be executable"
+    assert mode & stat.S_IXUSR, "the repo-root `hellaco` launcher must be executable"
 
 
 def test_posix_launcher_resolves_both_venv_layouts() -> None:
     """It previously hard-coded .venv/Scripts (Windows) from a bash script."""
     text = SHIM.read_text(encoding="utf-8")
-    assert ".venv/bin/hachi" in text
+    assert ".venv/bin/hellaco" in text
     assert ".venv/Scripts" in text
     # It must not exec the Windows layout unconditionally.
     exec_lines = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("exec ")]
@@ -254,10 +254,10 @@ def test_powershell_installer_preserves_the_live_path() -> None:
 def test_powershell_installer_installs_global_shim_and_supports_pypi() -> None:
     text = INSTALL_PS1.read_text(encoding="utf-8")
     assert "uv tool install" in text
-    assert "hachi-og" in text
-    assert "hachi.cmd" in text
+    assert "hellaco-og" in text
+    assert "hellaco.cmd" in text
     assert 'SetEnvironmentVariable("Path"' in text
-    assert "HACHI_NO_SETUP" in text
+    assert "HELLACO_NO_SETUP" in text
 
 
 @pytest.mark.skipif(
@@ -270,8 +270,8 @@ def test_posix_launcher_actually_runs() -> None:
     The previous version of this test only checked os.access(..., X_OK) — the
     same thing the preceding test asserts — and so never executed anything.
 
-    Windows is excluded deliberately: `hachi` is a bash script, and the filesystem
-    has no POSIX execute bit. The Windows launcher is `hachi.bat`, covered
+    Windows is excluded deliberately: `hellaco` is a bash script, and the filesystem
+    has no POSIX execute bit. The Windows launcher is `hellaco.bat`, covered
     separately. Without this guard the assertion fails with WinError 193.
     """
     import subprocess
@@ -285,4 +285,4 @@ def test_posix_launcher_actually_runs() -> None:
         check=False,
     )
     assert result.returncode == 0, f"shim failed: {result.stdout} {result.stderr}"
-    assert "hachi" in (result.stdout + result.stderr).lower()
+    assert "hellaco" in (result.stdout + result.stderr).lower()

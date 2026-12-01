@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~2-3 days |
 | **Difficulty** | Medium — the code change is small; the care is in amending two existing tests correctly (§7) and not over-reaching into history replay (§9) |
-| **Files you will touch** | `src/hachi/core/runtime_read_models.py`, `src/hachi/gateway/orchestrator.py`, `src/hachi/cli/main.py`, `src/hachi/gateway/control_plane.py`, `src/hachi/gateway/fastapi_app.py`, `openapi/hachi-openapi.json`, `frontend/src/lib/data/schema.d.ts`, `tests/test_runtime_read_models.py`, `tests/test_gateway_runtime_validation.py` |
+| **Files you will touch** | `src/hellaco/core/runtime_read_models.py`, `src/hellaco/gateway/orchestrator.py`, `src/hellaco/cli/main.py`, `src/hellaco/gateway/control_plane.py`, `src/hellaco/gateway/fastapi_app.py`, `openapi/hellaco-openapi.json`, `frontend/src/lib/data/schema.d.ts`, `tests/test_runtime_read_models.py`, `tests/test_gateway_runtime_validation.py` |
 
 ---
 
@@ -39,7 +39,7 @@ point.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-### 3.1 The trim — `RuntimeReadModelStore.append_event`, `src/hachi/core/runtime_read_models.py:240-251`
+### 3.1 The trim — `RuntimeReadModelStore.append_event`, `src/hellaco/core/runtime_read_models.py:240-251`
 
 ```python
     def append_event(self, event: RuntimeEvent) -> None:
@@ -59,7 +59,7 @@ point.
 Sequence numbers keep counting up (`self._sequence`), but the buffer only retains the last 2,000. So
 after 2,001 appends the oldest surviving event has sequence `2`, not `1`.
 
-### 3.2 The silent clamp — `RuntimeReadModelStore.read_events_since`, `src/hachi/core/runtime_read_models.py:426-440`
+### 3.2 The silent clamp — `RuntimeReadModelStore.read_events_since`, `src/hellaco/core/runtime_read_models.py:426-440`
 
 ```python
     def read_events_since(self, after: int, limit: int = 100) -> tuple[RuntimeEventSnapshot, ...]:
@@ -89,8 +89,8 @@ codebase.** You are adding the first one.
 
 Five hops. **Every one of them drops `base` today**, so you must thread the value through all of them.
 
-1. **`src/hachi/core/runtime_read_models.py:426`** — `read_events_since` (above). Knows `base`.
-2. **`src/hachi/gateway/orchestrator.py:1069-1073`** — `AgentSession.snapshot_events_since`:
+1. **`src/hellaco/core/runtime_read_models.py:426`** — `read_events_since` (above). Knows `base`.
+2. **`src/hellaco/gateway/orchestrator.py:1069-1073`** — `AgentSession.snapshot_events_since`:
    ```python
        def snapshot_events_since(
            self, after: int, limit: int = 100
@@ -98,7 +98,7 @@ Five hops. **Every one of them drops `base` today**, so you must thread the valu
            """Sequenced events past ``after`` — the single source for gateway polling."""
            return self._read_models.read_events_since(after, limit=limit)
    ```
-3. **`src/hachi/cli/main.py:440-450`** — `_InProcessGatewayRuntime.read_events`, which converts
+3. **`src/hellaco/cli/main.py:440-450`** — `_InProcessGatewayRuntime.read_events`, which converts
    snapshots into the gateway's `GatewayEvent` DTO:
    ```python
        def read_events(self, session_id: str, after: int, limit: int) -> list[GatewayEvent]:
@@ -113,8 +113,8 @@ Five hops. **Every one of them drops `base` today**, so you must thread the valu
                for snap in snapshots
            ]
    ```
-   Wired into the control plane at **`src/hachi/cli/main.py:2968`**: `read_events=runtime.read_events if runtime else None`.
-4. **`src/hachi/gateway/control_plane.py:554-573`** — the live branch of `read_session_events`, which
+   Wired into the control plane at **`src/hellaco/cli/main.py:2968`**: `read_events=runtime.read_events if runtime else None`.
+4. **`src/hellaco/gateway/control_plane.py:554-573`** — the live branch of `read_session_events`, which
    builds the response dict:
    ```python
            if is_live:
@@ -130,7 +130,7 @@ Five hops. **Every one of them drops `base` today**, so you must thread the valu
                    "next_sequence": next_sequence,
                }
    ```
-5. **`src/hachi/gateway/fastapi_app.py:1160-1163`** — the SSE loop consuming it:
+5. **`src/hellaco/gateway/fastapi_app.py:1160-1163`** — the SSE loop consuming it:
    ```python
                        try:
                            batch = control_plane.read_session_events(
@@ -139,7 +139,7 @@ Five hops. **Every one of them drops `base` today**, so you must thread the valu
    ```
    and the REST twin `get_session_events` at `fastapi_app.py:1092-1107`.
 
-### 3.4 The response model — `src/hachi/gateway/fastapi_app.py:132-135`
+### 3.4 The response model — `src/hellaco/gateway/fastapi_app.py:132-135`
 
 ```python
 class SessionEventsResponse(BaseModel):
@@ -205,7 +205,7 @@ assertion that is still valid.
 
 ### 3.6 The client-side premise the design rests on is false
 
-The route docstring at `src/hachi/gateway/fastapi_app.py:1119-1121`:
+The route docstring at `src/hellaco/gateway/fastapi_app.py:1119-1121`:
 
 ```python
         """Server-Sent Events stream of runtime events — replaces client polling.
@@ -238,7 +238,7 @@ Fix the stale docstring as part of this task (it is two lines and directly misle
 
 ### 3.7 Follow-up, NOT part of this task: history replay uses a second sequence space
 
-`GatewayControlPlane._synthesize_history_events` (`src/hachi/gateway/control_plane.py:588-649`) rebuilds
+`GatewayControlPlane._synthesize_history_events` (`src/hellaco/gateway/control_plane.py:588-649`) rebuilds
 events from the stored transcript at **message granularity**, in a **separate sequence space starting
 at 0**:
 
@@ -267,8 +267,8 @@ deterministically at the unit level, which is what the tests in §7 do permanent
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
 uv run python -c "
-from hachi.core.runtime_read_models import RuntimeReadModelStore
-from hachi.core.settings import RuntimeEvent
+from hellaco.core.runtime_read_models import RuntimeReadModelStore
+from hellaco.core.settings import RuntimeEvent
 
 store = RuntimeReadModelStore()
 for i in range(2100):
@@ -283,7 +283,7 @@ print('anything in the return value that says so?', batch[0])
 ```
 
 > Confirm `RuntimeEvent`'s import path and constructor signature before running — grep
-> `class RuntimeEvent` (it is re-exported via `hachi.core.settings`, and `runtime_read_models.py`
+> `class RuntimeEvent` (it is re-exported via `hellaco.core.settings`, and `runtime_read_models.py`
 > consumes it). If the constructor differs, adapt; the point of the snippet is the three printed lines,
 > not the import.
 
@@ -350,7 +350,7 @@ existing tuple contract intact, so the test amendments are additive assertions r
 Then carry it through §3.3's hops 2→5 and into `SessionEventsResponse`. Hop 3
 (`_InProcessGatewayRuntime.read_events`) returns a `list[GatewayEvent]` with no room for a scalar, so
 add a sibling runtime method (e.g. `read_events_base(session_id) -> int`) and wire it as a new
-`GatewayControlPlane` constructor kwarg next to `read_events` at `src/hachi/cli/main.py:2968` —
+`GatewayControlPlane` constructor kwarg next to `read_events` at `src/hellaco/cli/main.py:2968` —
 following the existing `Callable | None` handler pattern used by every other seam in that constructor.
 Default it to `None` and emit `base_sequence: 0` when unwired, so the many tests that build a
 `GatewayControlPlane` by hand keep working.
@@ -361,25 +361,25 @@ does not auto-reconnect.
 
 ## 6. Steps
 
-1. Add `oldest_sequence()` to `RuntimeReadModelStore` (`src/hachi/core/runtime_read_models.py`, next to
+1. Add `oldest_sequence()` to `RuntimeReadModelStore` (`src/hellaco/core/runtime_read_models.py`, next to
    `read_events_since`).
 2. Amend the two tests in `tests/test_runtime_read_models.py` per §7 — **first**, and watch the new
    assertions fail.
-3. Add `snapshot_events_base()` to `AgentSession` (`src/hachi/gateway/orchestrator.py`, next to
+3. Add `snapshot_events_base()` to `AgentSession` (`src/hellaco/gateway/orchestrator.py`, next to
    `snapshot_events_since` at `:1069`) delegating to `oldest_sequence()`.
-4. Add `read_events_base(session_id)` to `_InProcessGatewayRuntime` (`src/hachi/cli/main.py`, next to
+4. Add `read_events_base(session_id)` to `_InProcessGatewayRuntime` (`src/hellaco/cli/main.py`, next to
    `read_events` at `:440`).
 5. Add a `read_events_base: Callable[[str], int] | None = None` constructor kwarg to
-   `GatewayControlPlane` (`src/hachi/gateway/control_plane.py`), store it as `self._read_events_base`,
+   `GatewayControlPlane` (`src/hellaco/gateway/control_plane.py`), store it as `self._read_events_base`,
    and include `"base_sequence"` in the **live** branch of `read_session_events` (`:554-573`).
    Emit `0` when the handler is `None`.
 6. In the **history** branch (`:575-586`), emit `base_sequence: 0` explicitly. History replay has its
    own sequence space (§3.7) and no trim, so there is nothing meaningful to report — but the field must
    be present so the response shape is uniform.
-7. Wire `read_events_base=runtime.read_events_base if runtime else None` at `src/hachi/cli/main.py:2968`.
-8. Add `base_sequence: int` to `SessionEventsResponse` (`src/hachi/gateway/fastapi_app.py:132-135`) with
+7. Wire `read_events_base=runtime.read_events_base if runtime else None` at `src/hellaco/cli/main.py:2968`.
+8. Add `base_sequence: int` to `SessionEventsResponse` (`src/hellaco/gateway/fastapi_app.py:132-135`) with
    a docstring stating the gap rule from §5.
-9. Fix the stale `EventSource` docstring at `src/hachi/gateway/fastapi_app.py:1119-1121`.
+9. Fix the stale `EventSource` docstring at `src/hellaco/gateway/fastapi_app.py:1119-1121`.
 10. Amend `tests/test_gateway_runtime_validation.py:133` per §7.
 11. **BB-4:** regenerate the OpenAPI spec and the frontend types (§12).
 12. Add the bug-bank entry (§11) and run the full gate (§10).
@@ -462,7 +462,7 @@ def test_read_events_since_exposes_gap_after_trim() -> None:
 - [ ] `GET /sessions/{session_id}/events` returns `base_sequence` on both the live and history branches.
 - [ ] The SSE stream route's response path is unaffected in shape (it emits `id:`/`event:`/`data:`
       frames, not the JSON envelope) — but its docstring no longer claims `EventSource` auto-reconnect.
-- [ ] `openapi/hachi-openapi.json` contains `base_sequence` in `SessionEventsResponse`, and
+- [ ] `openapi/hellaco-openapi.json` contains `base_sequence` in `SessionEventsResponse`, and
       `frontend/src/lib/data/schema.d.ts` was regenerated (BB-4, §12).
 - [ ] `npm run --prefix frontend check:api` exits clean.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
@@ -502,7 +502,7 @@ def test_read_events_since_exposes_gap_after_trim() -> None:
 uv run pytest -q tests/test_runtime_read_models.py tests/test_gateway_runtime_validation.py tests/test_gateway_sse.py
 
 # BB-4 — MANDATORY after the response-shape change, or CI fails
-uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
 npm run --prefix frontend generate:api
 
 uv run python scripts/preflight.py --quick   # inner loop
@@ -549,7 +549,7 @@ re-check the file, the highest entry was `BB-88`, and coordinate if
   operations in the whole spec with a real typed schema, so your change *will* produce an OpenAPI diff.
   You **must** run both:
   ```bash
-  uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+  uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
   npm run --prefix frontend generate:api
   ```
   or `scripts/preflight.py`'s "openapi <-> frontend contract" step (`scripts/preflight.py:124-131`)

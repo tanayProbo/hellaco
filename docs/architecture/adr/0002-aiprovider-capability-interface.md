@@ -11,7 +11,7 @@ The `anthropic` SDK is cleanly confined to `core/llm.py` and `BaseLLMClient` (`l
 sound text/stream contract. But `create_llm_client()` (`:644`) is a hardcoded `kind` if-ladder,
 `ResolvedConfig.providers` (`settings.py:130`) is inert, and non-LLM modalities (speech, search,
 embeddings, storage) have no provider contract at all. Initiative I requires vendors to
-**advertise capabilities** and Hachi to **route by capability across modalities**, while keeping
+**advertise capabilities** and Hellaco to **route by capability across modalities**, while keeping
 the clean vendor-SDK boundary.
 
 ## Decision

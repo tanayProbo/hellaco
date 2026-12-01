@@ -21,7 +21,7 @@ Usage
 
 Notes
 -----
-* Set ``HACHI_DISABLE_DOTENV_AUTOLOAD=1`` before imports to avoid BB-2 (core .env load).
+* Set ``HELLACO_DISABLE_DOTENV_AUTOLOAD=1`` before imports to avoid BB-2 (core .env load).
   Live mode loads creds from ``config_dir/.env`` lazily at call time (BB-8).
 * No new runtime dependencies.  Token approximation is ≈4 UTF-8 bytes per token (adequate
   for a ±15 % tolerance CI guard; not billing-grade).
@@ -36,8 +36,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# BB-2: prevent .env autoload in the core import path.  Must come before any hachi import.
-os.environ.setdefault("HACHI_DISABLE_DOTENV_AUTOLOAD", "1")
+# BB-2: prevent .env autoload in the core import path.  Must come before any hellaco import.
+os.environ.setdefault("HELLACO_DISABLE_DOTENV_AUTOLOAD", "1")
 
 _REPO_ROOT = Path(__file__).parent.parent
 _BASELINE_FILE = _REPO_ROOT / "docs" / "audit" / "2026-06-28" / "COST_BASELINE.json"
@@ -117,11 +117,11 @@ def build_core_registry():  # noqa: ANN201 — avoids circular import in type hi
     The schemas are identical to what the real boot sequence registers, so token
     counts are accurate.
     """
-    from hachi.core.loop import ToolRegistry
-    from hachi.gateway.orchestrator import _CORE_TOOL_NAMES, _GROUP_BY_TOOL_NAME
-    from hachi.tools.memory_tools import register_memory_tools, register_session_tools
-    from hachi.tools.og_tools import USE_TOOLS_SCHEMA, _make_use_tools, register_og_tools
-    from hachi.tools.os_tools import register_os_tools
+    from hellaco.core.loop import ToolRegistry
+    from hellaco.gateway.orchestrator import _CORE_TOOL_NAMES, _GROUP_BY_TOOL_NAME
+    from hellaco.tools.memory_tools import register_memory_tools, register_session_tools
+    from hellaco.tools.og_tools import USE_TOOLS_SCHEMA, _make_use_tools, register_og_tools
+    from hellaco.tools.os_tools import register_os_tools
 
     registry = ToolRegistry()
 
@@ -140,7 +140,7 @@ def build_core_registry():  # noqa: ANN201 — avoids circular import in type hi
 
     # Browser tools — browse_web is a core tool; controller is lazy (no browser launched).
     try:
-        from hachi.tools.browser_tools import register_browser_tools
+        from hellaco.tools.browser_tools import register_browser_tools
 
         register_browser_tools(registry, gate=None)
     except Exception:
@@ -177,10 +177,10 @@ def count_prompt_tokens(
         Dict with ``system_tokens``, ``tool_tokens``, ``user_tokens``, ``total_tokens``,
         ``core_tool_count``, and ``method`` (always ``"offline"``) fields.
     """
-    from hachi.core.paths import get_hachi_paths
+    from hellaco.core.paths import get_hellaco_paths
 
     if brain_content is None:
-        brain_file = get_hachi_paths().brain_file
+        brain_file = get_hellaco_paths().brain_file
         brain_content = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
 
     if registry is None:
@@ -212,9 +212,9 @@ def count_prompt_tokens(
 
 def _load_config_env() -> None:
     """Load creds from config_dir/.env at call time (BB-8)."""
-    from hachi.core.paths import get_hachi_paths
+    from hellaco.core.paths import get_hellaco_paths
 
-    env_path = get_hachi_paths().config_dir / ".env"
+    env_path = get_hellaco_paths().config_dir / ".env"
     if not env_path.exists():
         return
     for line in env_path.read_text(encoding="utf-8").splitlines():
@@ -235,12 +235,12 @@ def measure_live() -> dict[str, Any]:
     """
     _load_config_env()
 
-    from hachi.core.config_loader import load_effective_config
-    from hachi.core.cost import CostTracker
-    from hachi.core.llm import create_llm_client
-    from hachi.core.loop import ExecutionLoop
-    from hachi.core.paths import get_hachi_paths
-    from hachi.core.sub_agent import SubAgentMemory
+    from hellaco.core.config_loader import load_effective_config
+    from hellaco.core.cost import CostTracker
+    from hellaco.core.llm import create_llm_client
+    from hellaco.core.loop import ExecutionLoop
+    from hellaco.core.paths import get_hellaco_paths
+    from hellaco.core.sub_agent import SubAgentMemory
 
     config = load_effective_config()
     raw = config.model_dump(mode="python")
@@ -252,7 +252,7 @@ def measure_live() -> dict[str, Any]:
 
     registry = build_core_registry()
 
-    brain_file = get_hachi_paths().brain_file
+    brain_file = get_hellaco_paths().brain_file
     brain_content = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
 
     cost_tracker = CostTracker()
@@ -274,7 +274,7 @@ def measure_live() -> dict[str, Any]:
     model_id = getattr(client, "model", provider_config.get("model", "unknown"))
 
     # Cache metrics from the tracker (uses the same pricing look-up path).
-    from hachi.core.llm import TokenUsage
+    from hellaco.core.llm import TokenUsage
 
     cache_usage = TokenUsage(
         input_tokens=snap.input_tokens,

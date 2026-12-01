@@ -1,4 +1,4 @@
-"""Shared helpers for Hachi's Claude Code hooks.
+"""Shared helpers for Hellaco's Claude Code hooks.
 
 Stdlib only, cross-platform. Each hook is invoked as
 `python ${CLAUDE_PROJECT_DIR}/.claude/hooks/<name>.py` with the event payload on

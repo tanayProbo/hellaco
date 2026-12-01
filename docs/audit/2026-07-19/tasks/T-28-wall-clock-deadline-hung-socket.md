@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 day |
 | **Difficulty** | High (needs design judgement — read §5 and §9) |
-| **Files you will touch** | `src/hachi/core/loop.py`, one test file |
+| **Files you will touch** | `src/hellaco/core/loop.py`, one test file |
 
 ---
 
@@ -46,7 +46,7 @@ be building the second line of defence with no first line.**
 
 ### 3.1 The defect
 
-`src/hachi/core/loop.py:664-697` — `_stream_generate`. Its own docstring promises the
+`src/hellaco/core/loop.py:664-697` — `_stream_generate`. Its own docstring promises the
 behaviour it does not deliver:
 
 ```python
@@ -87,7 +87,7 @@ The `_cancel_event` check at `:693` has the **identical** defect. Both are one p
 
 ### 3.2 The deadline itself is fine
 
-`src/hachi/core/loop.py:878-883`:
+`src/hellaco/core/loop.py:878-883`:
 
 ```python
         # Wall-clock deadline for this run() call (None when disabled).
@@ -109,7 +109,7 @@ raised, not what happens after.
 ### 3.3 The module is synchronous — asyncio is not available in place
 
 ```
-$ grep -c "async def" src/hachi/core/loop.py   → 0
+$ grep -c "async def" src/hellaco/core/loop.py   → 0
 ```
 
 `_stream_generate` is a plain method driving a plain generator. There is no event loop to
@@ -239,7 +239,7 @@ check is wrong.
 
 ## 6. Steps
 
-1. **Confirm T-23 has landed.** `grep -n "timeout" src/hachi/core/llm.py` — `create_llm_client`
+1. **Confirm T-23 has landed.** `grep -n "timeout" src/hellaco/core/llm.py` — `create_llm_client`
    must pass a timeout to `AnthropicClient`. If it does not, stop and do T-23 first.
 2. **Write the regression test from §7 first.** Run it. Watch it hang, then fail on the
    test-level timeout.
@@ -287,7 +287,7 @@ from __future__ import annotations
 import threading
 import time
 
-from hachi.core.llm import BaseLLMClient, LLMResponse
+from hellaco.core.llm import BaseLLMClient, LLMResponse
 
 
 class _HungStreamLLM(BaseLLMClient):

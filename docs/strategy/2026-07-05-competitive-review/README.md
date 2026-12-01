@@ -1,10 +1,10 @@
-# Hachi Competitive Strategy Review — 2026-07-05
+# Hellaco Competitive Strategy Review — 2026-07-05
 
-> **Scope.** A product/strategy exercise: ground-truth on what Hachi does *today*, current-state
+> **Scope.** A product/strategy exercise: ground-truth on what Hellaco does *today*, current-state
 > research on five competitor products, a feature-by-feature gap analysis, and a positioning
 > recommendation. **No code changes** — analysis only.
 >
-> **Method.** Hachi claims come from a full read-only codebase audit cross-checked against
+> **Method.** Hellaco claims come from a full read-only codebase audit cross-checked against
 > [`docs/audit/2026-07-03/`](../../audit/2026-07-03/PRODUCTION_READINESS.md). Competitor claims are
 > cited to primary sources (link + fetch date) in [SOURCES.md](SOURCES.md). OpenClaw and Hermes
 > findings were **adversarially verified 3-0** against live docs (2026-07-05); Claude Code / Cursor /
@@ -19,7 +19,7 @@
 
 | File | Contents |
 |---|---|
-| [01-hachi-ground-truth.md](01-hachi-ground-truth.md) | What Hachi actually does today, area by area, with a maturity verdict and the ship-blockers |
+| [01-hellaco-ground-truth.md](01-hellaco-ground-truth.md) | What Hellaco actually does today, area by area, with a maturity verdict and the ship-blockers |
 | [02-competitive-landscape.md](02-competitive-landscape.md) | OpenClaw, Hermes, Claude Code, GitHub Copilot, Cursor — architecture, governance, memory, licensing, momentum, pain points |
 | [03-gap-analysis.md](03-gap-analysis.md) | Feature gap matrix + must-have / good-to-have / god-tier classification |
 | [04-first-principles-and-bets.md](04-first-principles-and-bets.md) | First-principles pass, founder-thesis stress test, positioning statement, and the strategic bets |
@@ -36,7 +36,7 @@ product-design lesson only.
 
 ## Executive summary (unvarnished)
 
-Hachi is a genuinely well-engineered agent **engine** — a real ReAct loop, a novel typed `.og` skill
+Hellaco is a genuinely well-engineered agent **engine** — a real ReAct loop, a novel typed `.og` skill
 format with working three-pass retrieval, call-time permission gating, multi-provider routing across
 seven backends, a durable job queue, a hardened loopback gateway, and 4,151 passing tests — wrapped in
 a **claim-vs-code gap large enough to block launch**. The features the brand rests on are broken or
@@ -49,7 +49,7 @@ Worse for strategy: **the two grounding assumptions the founder's wedge depends 
 today's competitor docs.** OpenClaw now ships native memory (`MEMORY.md` + hybrid semantic search);
 Hermes now ships governance (approval-gated memory/skill writes + an append-only Kanban audit log). So
 "owner control + visibility" is no longer an empty quadrant to occupy — it is becoming **table stakes** —
-and Hachi is currently *behind* on both axes it claims to win. The thesis is not dead, but it must be
+and Hellaco is currently *behind* on both axes it claims to win. The thesis is not dead, but it must be
 re-cut deeper (verifiable/portable/owned governance + reliable memory) and, above all, the present-tense
 claims must be made true before they are pitched.
 
@@ -69,7 +69,7 @@ stakes* — all five ship approval controls and some audit surface today.
 
 ## Positioning recommendation
 
-> **"Hachi is the personal AI agent you can actually trust to run itself — it remembers reliably, it acts
+> **"Hellaco is the personal AI agent you can actually trust to run itself — it remembers reliably, it acts
 > only inside limits you set once, and it hands you a receipt for everything it did."**
 
 ### Top strategic bets

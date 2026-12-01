@@ -1,6 +1,6 @@
 ﻿// ============================================================
 // Live run — /run
-// Prototype markup: Hachi Web App.dc.html lines 1239–1310
+// Prototype markup: Hellaco Web App.dc.html lines 1239–1310
 // Logic: lines 1927–2012, 2452–2471 (openRun, runTick, runAllowLeash,
 //         runDenyLeash, stopRun, closeRun, _finishRun, renderVals run block)
 //
@@ -26,10 +26,10 @@ import { fmtUSD } from "../lib/ui/format";
 // Mirror prototype stepMeta — icon + color per step state.
 function stepMeta(state: string): { icon: string; color: string } {
   const map: Record<string, { icon: string; color: string }> = {
-    done: { icon: "circle-check", color: "var(--hachi-success)" },
-    working: { icon: "play", color: "var(--hachi-working)" },
-    failed: { icon: "circle-alert", color: "var(--hachi-danger)" },
-    pending: { icon: "minus", color: "var(--hachi-muted)" },
+    done: { icon: "circle-check", color: "var(--hellaco-success)" },
+    working: { icon: "play", color: "var(--hellaco-working)" },
+    failed: { icon: "circle-alert", color: "var(--hellaco-danger)" },
+    pending: { icon: "minus", color: "var(--hellaco-muted)" },
   };
   return map[state] ?? map.pending;
 }
@@ -37,12 +37,12 @@ function stepMeta(state: string): { icon: string; color: string } {
 // Mirror prototype packMeta — dot/text/fg per pack member status.
 function packMeta(status: string): { dot: string; text: string; fg: string } {
   if (status === "done") {
-    return { dot: "var(--hachi-success)", text: "done", fg: "var(--hachi-success-fg)" };
+    return { dot: "var(--hellaco-success)", text: "done", fg: "var(--hellaco-success-fg)" };
   }
   if (status === "working") {
-    return { dot: "var(--hachi-working)", text: "on it", fg: "var(--hachi-working-fg)" };
+    return { dot: "var(--hellaco-working)", text: "on it", fg: "var(--hellaco-working-fg)" };
   }
-  return { dot: "var(--hachi-line)", text: "queued", fg: "var(--hachi-muted)" };
+  return { dot: "var(--hellaco-line)", text: "queued", fg: "var(--hellaco-muted)" };
 }
 
 // ============================================================
@@ -80,10 +80,10 @@ function RunSurface({ onBack }: RunSurfaceProps) {
   const rsm = statusMeta(runPhase);
 
   const statusText = runDone
-    ? "Hachi is resting"
+    ? "Hellaco is resting"
     : runLeash
-    ? "Hachi is blocked — needs you"
-    : "Hachi is working";
+    ? "Hellaco is blocked — needs you"
+    : "Hellaco is working";
 
   const spentStr = fmtUSD(runSpent);
   const budgetStr = fmtUSD(runView?.budget ?? 1.0);
@@ -107,8 +107,8 @@ function RunSurface({ onBack }: RunSurfaceProps) {
       color: mm.color,
       textColor:
         stp.state === "pending"
-          ? "var(--hachi-muted)"
-          : "var(--hachi-ink)",
+          ? "var(--hellaco-muted)"
+          : "var(--hellaco-ink)",
     };
   });
 
@@ -139,12 +139,12 @@ function RunSurface({ onBack }: RunSurfaceProps) {
     padding: "0 32px",
     height: 68,
     flexShrink: 0,
-    borderBottom: "0.5px solid var(--hachi-line)",
+    borderBottom: "0.5px solid var(--hellaco-line)",
   };
 
   const backBtnStyle: CSSProperties = {
     border: "none",
-    color: "var(--hachi-muted)",
+    color: "var(--hellaco-muted)",
     cursor: "pointer",
     display: "inline-flex",
     padding: 6,
@@ -172,9 +172,9 @@ function RunSurface({ onBack }: RunSurfaceProps) {
     height: 36,
     padding: "0 14px",
     borderRadius: 10,
-    border: "1px solid var(--hachi-trust)",
+    border: "1px solid var(--hellaco-trust)",
     background: "transparent",
-    color: "var(--hachi-trust)",
+    color: "var(--hellaco-trust)",
     font: "500 13px var(--font-body)",
     cursor: "pointer",
     transition: "background var(--dur-fast) var(--ease)",
@@ -183,7 +183,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
   const leftPanelStyle: CSSProperties = {
     width: 312,
     flexShrink: 0,
-    borderRight: "0.5px solid var(--hachi-line)",
+    borderRight: "0.5px solid var(--hellaco-line)",
     overflow: "auto",
     padding: "22px 22px 32px",
     display: "flex",
@@ -193,7 +193,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
 
   const sectionLabelStyle: CSSProperties = {
     fontSize: 12,
-    color: "var(--hachi-muted)",
+    color: "var(--hellaco-muted)",
     marginBottom: 10,
   };
 
@@ -201,8 +201,8 @@ function RunSurface({ onBack }: RunSurfaceProps) {
     display: "flex",
     alignItems: "flex-start",
     gap: 10,
-    background: "var(--hachi-surface)",
-    border: "0.5px solid var(--hachi-line)",
+    background: "var(--hellaco-surface)",
+    border: "0.5px solid var(--hellaco-line)",
     borderRadius: 12,
     padding: "11px 13px",
   };
@@ -210,10 +210,10 @@ function RunSurface({ onBack }: RunSurfaceProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       {/* ---- header ---- */}
-      <div className="hachi-run-header" style={headerStyle}>
+      <div className="hellaco-run-header" style={headerStyle}>
         {/* back button */}
         <button
-          className="hachi-ghost-icon-btn-bg"
+          className="hellaco-ghost-icon-btn-bg"
           onClick={onBack}
           style={backBtnStyle}
           aria-label="Back"
@@ -229,7 +229,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
             fontWeight: 500,
             fontSize: 20,
             lineHeight: "24px",
-            color: "var(--hachi-ink)",
+            color: "var(--hellaco-ink)",
           }}
         >
           {title}
@@ -255,7 +255,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
             alignItems: "center",
             gap: 8,
             fontSize: 13,
-            color: "var(--hachi-muted)",
+            color: "var(--hellaco-muted)",
           }}
         >
           <span>{statusText}</span>
@@ -267,7 +267,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
         <span
           style={{
             fontSize: 13,
-            color: "var(--hachi-muted)",
+            color: "var(--hellaco-muted)",
             fontVariantNumeric: "tabular-nums",
           }}
         >
@@ -277,7 +277,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
         {/* stop button */}
         {canStop && (
           <button
-            className="hachi-stop-run-btn"
+            className="hellaco-stop-run-btn"
             onClick={stopRun}
             style={stopBtnStyle}
           >
@@ -288,9 +288,9 @@ function RunSurface({ onBack }: RunSurfaceProps) {
       </div>
 
       {/* ---- body ---- */}
-      <div className="hachi-run-body" style={{ flex: 1, minHeight: 0, display: "flex" }}>
+      <div className="hellaco-run-body" style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {/* ==== left panel: plan + the pack ==== */}
-        <div className="hachi-scroll hachi-run-left" style={leftPanelStyle}>
+        <div className="hellaco-scroll hellaco-run-left" style={leftPanelStyle}>
           {/* Plan section — hidden in live mode when no steps are emitted */}
           {hasPlan && (
             <div>
@@ -304,7 +304,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
                       alignItems: "center",
                       gap: 11,
                       padding: "9px 0",
-                      borderBottom: "0.5px solid var(--hachi-line)",
+                      borderBottom: "0.5px solid var(--hellaco-line)",
                     }}
                   >
                     <span
@@ -341,13 +341,13 @@ function RunSurface({ onBack }: RunSurfaceProps) {
             >
               <span
                 style={{
-                  color: "var(--hachi-trust)",
+                  color: "var(--hellaco-trust)",
                   display: "inline-flex",
                 }}
               >
                 <Icon name="paw" size={15} />
               </span>
-              <span style={{ fontSize: 12, color: "var(--hachi-muted)" }}>
+              <span style={{ fontSize: 12, color: "var(--hellaco-muted)" }}>
                 The pack · {packLabel}
               </span>
             </div>
@@ -381,7 +381,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
                         style={{
                           fontFamily: "var(--font-mono)",
                           fontSize: 13,
-                          color: "var(--hachi-ink)",
+                          color: "var(--hellaco-ink)",
                         }}
                       >
                         {p.name}
@@ -390,7 +390,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
                         <span
                           style={{
                             fontSize: 11,
-                            color: "var(--hachi-muted)",
+                            color: "var(--hellaco-muted)",
                             fontVariantNumeric: "tabular-nums",
                           }}
                         >
@@ -401,7 +401,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
                     <div
                       style={{
                         fontSize: 12,
-                        color: "var(--hachi-muted)",
+                        color: "var(--hellaco-muted)",
                         marginTop: 2,
                       }}
                     >
@@ -430,7 +430,7 @@ function RunSurface({ onBack }: RunSurfaceProps) {
                 gap: 7,
                 marginTop: 13,
                 fontSize: 12,
-                color: "var(--hachi-muted)",
+                color: "var(--hellaco-muted)",
                 lineHeight: "18px",
               }}
             >
@@ -465,20 +465,20 @@ function RunSurface({ onBack }: RunSurfaceProps) {
           >
             <span
               style={{
-                color: "var(--hachi-muted)",
+                color: "var(--hellaco-muted)",
                 display: "inline-flex",
               }}
             >
               <Icon name="terminal" size={15} />
             </span>
-            <span style={{ fontSize: 13, color: "var(--hachi-muted)" }}>
+            <span style={{ fontSize: 13, color: "var(--hellaco-muted)" }}>
               Live output
             </span>
           </div>
 
           {/* scrollable terminal wrapper — no overflow here; Terminal manages its own scroll */}
           <div
-            className="hachi-run-output"
+            className="hellaco-run-output"
             style={{
               flex: 1,
               minHeight: 0,
@@ -608,8 +608,8 @@ function LiveRun() {
   };
 
   const cardStyle: CSSProperties = {
-    background: "var(--hachi-surface)",
-    border: "0.5px solid var(--hachi-line)",
+    background: "var(--hellaco-surface)",
+    border: "0.5px solid var(--hellaco-line)",
     borderRadius: 16,
     padding: "36px 40px",
     maxWidth: 520,
@@ -630,12 +630,12 @@ function LiveRun() {
     fontFamily: "var(--font-display)",
     fontWeight: 500,
     fontSize: 20,
-    color: "var(--hachi-ink)",
+    color: "var(--hellaco-ink)",
   };
 
   const bodyStyle: CSSProperties = {
     fontSize: 14,
-    color: "var(--hachi-muted)",
+    color: "var(--hellaco-muted)",
     lineHeight: "22px",
     margin: 0,
   };
@@ -647,7 +647,7 @@ function LiveRun() {
     height: 40,
     padding: "0 18px",
     borderRadius: 10,
-    background: "var(--hachi-trust)",
+    background: "var(--hellaco-trust)",
     color: "#fff",
     font: "500 14px var(--font-body)",
     border: "none",
@@ -660,19 +660,19 @@ function LiveRun() {
     <div style={containerStyle}>
       <div style={cardStyle}>
         <div style={iconRowStyle}>
-          <span style={{ color: "var(--hachi-working)", display: "inline-flex" }}>
+          <span style={{ color: "var(--hellaco-working)", display: "inline-flex" }}>
             <Icon name="terminal" size={22} />
           </span>
           <h1 style={titleStyle}>No active run</h1>
         </div>
 
         <p style={bodyStyle}>
-          Start a task in the conversation and watch Hachi work here — live
+          Start a task in the conversation and watch Hellaco work here — live
           sub-agent output, the pack, and budget as it happens.
         </p>
 
         <button
-          className="hachi-open-conversation-btn"
+          className="hellaco-open-conversation-btn"
           style={chatBtnStyle}
           onClick={() => void navigate({ to: "/conversation" })}
         >

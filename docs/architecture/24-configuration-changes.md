@@ -34,7 +34,7 @@ allowed_types = ["application/pdf", "text/csv", "text/plain", "image/png", ...]
 storage_backend = "local"
 virus_scan = "noop"
 
-[voice]                                    # F (19) — absorbs HACHI_STT_*/HACHI_TTS_* (env fallback)
+[voice]                                    # F (19) — absorbs HELLACO_STT_*/HELLACO_TTS_* (env fallback)
 stt_provider = "openai-compatible"
 tts_provider = "openai-compatible"
 
@@ -43,11 +43,11 @@ exporter = "console"                       # console | otlp | langfuse
 log_level = "INFO"
 ```
 
-## 2. Env-var convention (unchanged `HACHI_*`)
+## 2. Env-var convention (unchanged `HELLACO_*`)
 
 New vars follow the established pattern with config precedence
-(`defaults→global→project→env→cli`, `config_loader.py:174`): `HACHI_LOG_LEVEL`,
-`HACHI_OBS_EXPORTER`, `HACHI_SEARCH_PROVIDER`, plus the existing `HACHI_STT_*`/`HACHI_TTS_*` now
+(`defaults→global→project→env→cli`, `config_loader.py:174`): `HELLACO_LOG_LEVEL`,
+`HELLACO_OBS_EXPORTER`, `HELLACO_SEARCH_PROVIDER`, plus the existing `HELLACO_STT_*`/`HELLACO_TTS_*` now
 folded under `[voice]` with env fallback. Provider API keys remain **name-indirected** — only the
 env-var *name* is written to TOML; secrets stay in `SecretStore` (`update_provider`,
 `cli/main.py:502`).
@@ -69,6 +69,6 @@ longer rejected by the gateway.
 ## 5. What could break (and the guard)
 
 - **Typo'd keys silently dropped** (existing `extra="ignore"` behavior — debt D15-minor).
-  *Guard:* `hachi doctor` gains a config-lint that warns on unknown top-level keys (non-fatal).
+  *Guard:* `hellaco doctor` gains a config-lint that warns on unknown top-level keys (non-fatal).
 - **Precedence surprises** with the new sections. *Guard:* a precedence test fixes
   env-over-file-over-default for each new section.

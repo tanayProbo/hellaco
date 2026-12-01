@@ -55,18 +55,18 @@ export function Input({
   };
 
   const borderColor = hasError
-    ? 'var(--hachi-danger)'
+    ? 'var(--hellaco-danger)'
     : focused
-    ? 'var(--hachi-brand)'
-    : 'var(--hachi-line)';
+    ? 'var(--hellaco-brand)'
+    : 'var(--hellaco-line)';
 
   const inputStyle: CSSProperties = {
     height: '40px',
     padding: '0 var(--space-3)',
     borderRadius: 'var(--radius-md)',
-    background: disabled ? 'var(--hachi-cream)' : 'var(--hachi-surface)',
+    background: disabled ? 'var(--hellaco-cream)' : 'var(--hellaco-surface)',
     border: `0.5px solid ${borderColor}`,
-    outline: focused ? `2px solid ${hasError ? 'var(--hachi-danger-tint)' : 'var(--hachi-brand-tint)'}` : 'none',
+    outline: focused ? `2px solid ${hasError ? 'var(--hellaco-danger-tint)' : 'var(--hellaco-brand-tint)'}` : 'none',
     outlineOffset: '2px',
     font: mono ? 'var(--text-mono)' : 'var(--text-body)',
     color: 'var(--text-default)',
@@ -85,7 +85,7 @@ export function Input({
         <label htmlFor={inputId} style={labelStyle}>
           {label}
           {required && (
-            <span aria-hidden="true" style={{ color: 'var(--hachi-danger)' }}>
+            <span aria-hidden="true" style={{ color: 'var(--hellaco-danger)' }}>
               {' '}*
             </span>
           )}
@@ -107,7 +107,7 @@ export function Input({
         aria-describedby={describedBy}
       />
       {hasError ? (
-        <span id={errorId} role="alert" style={{ font: 'var(--text-small)', color: 'var(--hachi-danger)' }}>
+        <span id={errorId} role="alert" style={{ font: 'var(--text-small)', color: 'var(--hellaco-danger)' }}>
           {error}
         </span>
       ) : helperText ? (

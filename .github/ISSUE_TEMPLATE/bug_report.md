@@ -18,7 +18,7 @@ What you expected to happen instead.
 **Environment**
 - OS:
 - Python version:
-- Hachi version (`hachi --version` or commit SHA):
+- Hellaco version (`hellaco --version` or commit SHA):
 
 **Logs / output**
 Paste any relevant error output or stack trace.

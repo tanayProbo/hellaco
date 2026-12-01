@@ -22,7 +22,7 @@ export function JumpToLatest({ onClick, label = '↓ Latest' }: JumpToLatestProp
     >
       <button
         type="button"
-        className="hachi-jump-pill"
+        className="hellaco-jump-pill"
         onClick={onClick}
         aria-label="Jump to latest message"
         style={{
@@ -32,7 +32,7 @@ export function JumpToLatest({ onClick, label = '↓ Latest' }: JumpToLatestProp
           gap: 6,
           padding: '6px 14px',
           borderRadius: 999,
-          border: '0.5px solid var(--hachi-line)',
+          border: '0.5px solid var(--hellaco-line)',
           font: '500 13px var(--font-body)',
           cursor: 'pointer',
           boxShadow: '0 2px 8px rgba(28,26,32,.12)',

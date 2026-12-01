@@ -1,16 +1,16 @@
-"""`hachi serve` frontend routing — the web UI must actually be reachable.
+"""`hellaco serve` frontend routing — the web UI must actually be reachable.
 
 Two defects found by running the real server:
 
 * **P-32** — `GET /` returned the gateway's service descriptor JSON even when the
   SPA was mounted, because the descriptor route is registered before the static
   mount and therefore wins the match. Every user following the "Web UI:
-  http://…" URL that `hachi serve` prints got JSON and concluded the UI was broken.
+  http://…" URL that `hellaco serve` prints got JSON and concluded the UI was broken.
 * **P-33** — Starlette's `StaticFiles(html=True)` resolves directory-like paths to
   `index.html`, but it does **not** fall back for arbitrary deep paths. Every SPA
   route (`/conversation`, `/memory`, …) 404'd on refresh or direct link.
 
-The pre-existing test that "covered" this asserted `"Hachi" in response.text`,
+The pre-existing test that "covered" this asserted `"Hellaco" in response.text`,
 which the JSON descriptor also satisfies — so it passed against the broken
 behaviour and never verified the SPA at all.
 """
@@ -23,8 +23,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from hachi.gateway.control_plane import GatewayControlPlane
-from hachi.gateway.fastapi_app import create_gateway_app
+from hellaco.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.fastapi_app import create_gateway_app
 
 SPA_MARKER = "<!--SPA-ROOT-MARKER-->"
 
@@ -36,7 +36,7 @@ def dist(tmp_path: Path) -> Path:
     (d / "index.html").write_text(f"<html><body>{SPA_MARKER}</body></html>", encoding="utf-8")
     assets = d / "assets"
     assets.mkdir()
-    (assets / "app.js").write_text("console.log('hachi')", encoding="utf-8")
+    (assets / "app.js").write_text("console.log('hellaco')", encoding="utf-8")
     return d
 
 
@@ -121,7 +121,7 @@ def test_service_descriptor_remains_reachable_at_status(client) -> None:
     resp = client.get("/status")
     assert resp.status_code == 200
     payload = json.loads(resp.text)
-    assert payload["service"] == "Hachi Gateway"
+    assert payload["service"] == "Hellaco Gateway"
     assert payload["health"] == "/health"
 
 
@@ -138,4 +138,4 @@ def test_root_serves_descriptor_when_no_frontend_mounted() -> None:
     with TestClient(app, raise_server_exceptions=False) as c:
         resp = c.get("/")
     assert resp.status_code == 200
-    assert json.loads(resp.text)["service"] == "Hachi Gateway"
+    assert json.loads(resp.text)["service"] == "Hellaco Gateway"

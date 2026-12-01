@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from hachi.tools.config_tools import (
+from hellaco.tools.config_tools import (
     _apply_config_patch,
     _make_add_mcp_server,
     _make_get_agent_config,
@@ -63,7 +63,7 @@ def _fake_gate(tier: str = "guided") -> MagicMock:
 
 def _skills_dir_patch(tmp_path: Path) -> patch:
     return patch(
-        "hachi.gateway.workspace.get_skills_dir",
+        "hellaco.gateway.workspace.get_skills_dir",
         return_value=tmp_path,
     )
 
@@ -241,8 +241,8 @@ env_API_URL: https://api.example.com
     og_file.write_text(og_content, encoding="utf-8")
 
     with (
-        patch("hachi.gateway.workspace.get_skills_dir", return_value=tmp_path),
-        patch("hachi.og_engine.engine.SkillEngine") as MockEngine,
+        patch("hellaco.gateway.workspace.get_skills_dir", return_value=tmp_path),
+        patch("hellaco.og_engine.engine.SkillEngine") as MockEngine,
     ):
         mock_engine = MagicMock()
         MockEngine.return_value = mock_engine
@@ -302,7 +302,7 @@ def test_validate_mcp_args_passes_clean() -> None:
 
 
 def test_safe_config_snapshot_excludes_credentials() -> None:
-    from hachi.core.settings import ProviderSettings, ResolvedConfig
+    from hellaco.core.settings import ProviderSettings, ResolvedConfig
 
     config = ResolvedConfig(
         provider=ProviderSettings(
@@ -322,7 +322,7 @@ def test_safe_config_snapshot_excludes_credentials() -> None:
 
 
 def test_apply_config_patch_valid_key() -> None:
-    from hachi.core.settings import AgentSettings, ResolvedConfig
+    from hellaco.core.settings import AgentSettings, ResolvedConfig
 
     config = ResolvedConfig(agent=AgentSettings(name="old-name"))
     updated, err = _apply_config_patch(config, "agent.name", "new-name")
@@ -336,7 +336,7 @@ def test_apply_config_patch_valid_key() -> None:
 
 
 def test_apply_config_patch_blocked_tier() -> None:
-    from hachi.core.settings import ResolvedConfig
+    from hellaco.core.settings import ResolvedConfig
 
     config = ResolvedConfig()
     _, err = _apply_config_patch(config, "permissions.tier", "autonomous")
@@ -350,7 +350,7 @@ def test_apply_config_patch_blocked_tier() -> None:
 
 
 def test_apply_config_patch_unknown_key() -> None:
-    from hachi.core.settings import ResolvedConfig
+    from hellaco.core.settings import ResolvedConfig
 
     config = ResolvedConfig()
     _, err = _apply_config_patch(config, "provider.unknown_field", "value")
@@ -364,7 +364,7 @@ def test_apply_config_patch_unknown_key() -> None:
 
 
 def test_apply_config_patch_bool_coercion() -> None:
-    from hachi.core.settings import MemorySettings, ResolvedConfig
+    from hellaco.core.settings import MemorySettings, ResolvedConfig
 
     config = ResolvedConfig(memory=MemorySettings(enable_session_history=True))
     updated, err = _apply_config_patch(config, "memory.enable_session_history", "false")
@@ -378,7 +378,7 @@ def test_apply_config_patch_bool_coercion() -> None:
 
 
 def test_apply_config_patch_list_coercion() -> None:
-    from hachi.core.settings import ProviderSettings, ResolvedConfig
+    from hellaco.core.settings import ProviderSettings, ResolvedConfig
 
     config = ResolvedConfig(provider=ProviderSettings(allowed_models=[]))
     updated, err = _apply_config_patch(
@@ -395,7 +395,7 @@ def test_apply_config_patch_list_coercion() -> None:
 
 
 def test_get_agent_config_returns_json() -> None:
-    from hachi.core.settings import ResolvedConfig
+    from hellaco.core.settings import ResolvedConfig
 
     config = ResolvedConfig()
 
@@ -415,7 +415,7 @@ def test_get_agent_config_returns_json() -> None:
 
 
 def test_set_agent_config_persists() -> None:
-    from hachi.core.settings import AgentSettings, ResolvedConfig
+    from hellaco.core.settings import AgentSettings, ResolvedConfig
 
     config = ResolvedConfig(agent=AgentSettings(name="old"))
     written: list = []
@@ -439,7 +439,7 @@ def test_set_agent_config_persists() -> None:
 
 
 def test_set_agent_config_blocked_no_write() -> None:
-    from hachi.core.settings import ResolvedConfig
+    from hellaco.core.settings import ResolvedConfig
 
     written: list = []
 
@@ -489,12 +489,12 @@ def _build_real_registry(
     """Return a (registry, written_configs) tuple with real tool registrations.
 
     The config tools are wired to an in-memory ResolvedConfig so no real
-    ~/.hachi/settings.toml is touched.  MCP-management tools are wired to
+    ~/.hellaco/settings.toml is touched.  MCP-management tools are wired to
     ``tmp_path`` when provided.
     """
-    from hachi.core.loop import ToolRegistry
-    from hachi.core.settings import ResolvedConfig
-    from hachi.tools.config_tools import (
+    from hellaco.core.loop import ToolRegistry
+    from hellaco.core.settings import ResolvedConfig
+    from hellaco.tools.config_tools import (
         GET_AGENT_CONFIG_SCHEMA,
         SET_AGENT_CONFIG_SCHEMA,
         _make_get_agent_config,
@@ -527,8 +527,8 @@ class TestToolCallableIntegration:
 
     def test_get_agent_config_via_tool_registry(self) -> None:
         """get_agent_config() called with an empty JSON input dict returns valid JSON."""
-        from hachi.core.llm import ToolCall
-        from hachi.core.settings import AgentSettings, ProviderSettings, ResolvedConfig
+        from hellaco.core.llm import ToolCall
+        from hellaco.core.settings import AgentSettings, ProviderSettings, ResolvedConfig
 
         cfg = ResolvedConfig(
             provider=ProviderSettings(model="claude-haiku-4-5"),
@@ -554,8 +554,8 @@ class TestToolCallableIntegration:
 
     def test_set_agent_config_agent_name_via_tool_registry(self) -> None:
         """set_agent_config(key='agent.name', value='hal') updates config and replies."""
-        from hachi.core.llm import ToolCall
-        from hachi.core.settings import AgentSettings, ResolvedConfig
+        from hellaco.core.llm import ToolCall
+        from hellaco.core.settings import AgentSettings, ResolvedConfig
 
         cfg = ResolvedConfig(agent=AgentSettings(name="old"))
         registry, written = _build_real_registry(config_override=cfg)
@@ -578,8 +578,8 @@ class TestToolCallableIntegration:
 
     def test_set_agent_config_blocked_key_returns_error_not_exception(self) -> None:
         """set_agent_config on a blocked key returns an error string — never raises."""
-        from hachi.core.llm import ToolCall
-        from hachi.core.settings import ResolvedConfig
+        from hellaco.core.llm import ToolCall
+        from hellaco.core.settings import ResolvedConfig
 
         registry, written = _build_real_registry(config_override=ResolvedConfig())
 
@@ -602,8 +602,8 @@ class TestToolCallableIntegration:
 
     def test_set_agent_config_unknown_key_returns_error_not_exception(self) -> None:
         """set_agent_config on a key not in the allowlist returns an error string."""
-        from hachi.core.llm import ToolCall
-        from hachi.core.settings import ResolvedConfig
+        from hellaco.core.llm import ToolCall
+        from hellaco.core.settings import ResolvedConfig
 
         registry, written = _build_real_registry(config_override=ResolvedConfig())
 
@@ -625,10 +625,10 @@ class TestToolCallableIntegration:
 
     def test_set_then_get_round_trip(self) -> None:
         """set_agent_config followed by get_agent_config reflects the written value."""
-        from hachi.core.llm import ToolCall
-        from hachi.core.loop import ToolRegistry
-        from hachi.core.settings import AgentSettings, ResolvedConfig
-        from hachi.tools.config_tools import (
+        from hellaco.core.llm import ToolCall
+        from hellaco.core.loop import ToolRegistry
+        from hellaco.core.settings import AgentSettings, ResolvedConfig
+        from hellaco.tools.config_tools import (
             GET_AGENT_CONFIG_SCHEMA,
             SET_AGENT_CONFIG_SCHEMA,
             _make_get_agent_config,

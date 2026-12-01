@@ -11,7 +11,7 @@ New assertion kinds tested here:
 
 from __future__ import annotations
 
-from hachi.core.eval.runner import (
+from hellaco.core.eval.runner import (
     EvalAssertion,
     OutputNotContainsAssertion,
     ToolCallCountAssertion,

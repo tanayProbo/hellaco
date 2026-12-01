@@ -54,8 +54,8 @@ function RootLayout() {
         flexDirection: isMobile ? 'column' : 'row',
         height: '100dvh',
         overflow: 'hidden',
-        background: 'var(--hachi-canvas)',
-        color: 'var(--hachi-ink)',
+        background: 'var(--hellaco-canvas)',
+        color: 'var(--hellaco-ink)',
         fontFamily: 'var(--font-body)',
         fontSize: '14px',
       }}

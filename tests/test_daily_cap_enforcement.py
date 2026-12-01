@@ -15,9 +15,9 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import patch
 
-from hachi.core.cost import today_utc_str
-from hachi.core.session_store import SessionStore
-from hachi.gateway.orchestrator import AgentSession
+from hellaco.core.cost import today_utc_str
+from hellaco.core.session_store import SessionStore
+from hellaco.gateway.orchestrator import AgentSession
 
 # ---------------------------------------------------------------------------
 # Helpers

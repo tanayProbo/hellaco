@@ -10,8 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-from hachi.core.session_store import SessionStore
-from hachi.gateway.orchestrator import AgentSession
+from hellaco.core.session_store import SessionStore
+from hellaco.gateway.orchestrator import AgentSession
 
 
 def _store(tmp_path: Path) -> SessionStore:

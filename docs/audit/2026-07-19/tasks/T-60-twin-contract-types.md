@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 day |
 | **Difficulty** | Low (mechanical) — but read §3.5 before you assume it is cosmetic |
-| **Files you will touch** | `src/hachi/core/providers/base.py`, `src/hachi/core/providers/search.py`, `src/hachi/core/providers/__init__.py`, `src/hachi/core/resilience.py`, `tests/test_twin_contract_types.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/providers/base.py`, `src/hellaco/core/providers/search.py`, `src/hellaco/core/providers/__init__.py`, `src/hellaco/core/resilience.py`, `tests/test_twin_contract_types.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -109,8 +109,8 @@ method names match.
 class ProviderHealth:
     """Health snapshot for one provider.
 
-    Produced by :class:`~hachi.core.resilience.HealthRecorder` and consumed by
-    :class:`~hachi.core.routing.router.ModelRouter` to skip open-breaker providers.
+    Produced by :class:`~hellaco.core.resilience.HealthRecorder` and consumed by
+    :class:`~hellaco.core.routing.router.ModelRouter` to skip open-breaker providers.
     """
 
     provider: str
@@ -202,15 +202,15 @@ definition count — say that plainly rather than inventing a failing command.
 ```bash
 # 1. Four concepts, eight definitions.
 grep -n "class SearchResult\|class ExtractResult\|class SearchProvider" \
-  src/hachi/core/providers/base.py src/hachi/core/providers/search.py
-grep -n "class ProviderHealth" src/hachi/core/providers/base.py src/hachi/core/resilience.py
+  src/hellaco/core/providers/base.py src/hellaco/core/providers/search.py
+grep -n "class ProviderHealth" src/hellaco/core/providers/base.py src/hellaco/core/resilience.py
 
 # 2. They have drifted, so they are not interchangeable.
-grep -n "score" src/hachi/core/providers/base.py src/hachi/core/providers/search.py
-grep -n "breaker" src/hachi/core/providers/base.py src/hachi/core/resilience.py
+grep -n "score" src/hellaco/core/providers/base.py src/hellaco/core/providers/search.py
+grep -n "breaker" src/hellaco/core/providers/base.py src/hellaco/core/resilience.py
 
 # 3. The live crossing (§3.5).
-grep -n "update_health" src/hachi/core/routing/router.py src/hachi/core/providers/anthropic_provider.py
+grep -n "update_health" src/hellaco/core/routing/router.py src/hellaco/core/providers/anthropic_provider.py
 
 # 4. Why nothing catches it: none of these files is in the blocking gate.
 grep -c "providers/base.py\|providers/search.py\|resilience.py\|routing/router.py" mypy-strict-gate.ini
@@ -247,7 +247,7 @@ judgement call left to the implementer:**
 
    Check the import direction first: `core/resilience.py` importing
    `core/providers/base.py` is a `core → core` edge and fine, **but** `providers/base.py`
-   imports `hachi.core.llm` (`base.py:15`) and `hachi.core.routing.*` (`:16-17`). If
+   imports `hellaco.core.llm` (`base.py:15`) and `hellaco.core.routing.*` (`:16-17`). If
    `resilience.py` is imported *by* any of those, you have a cycle — verify before you
    commit to this direction, and if there is one, move `ProviderHealth` to a third,
    dependency-free module rather than forcing it.
@@ -255,14 +255,14 @@ judgement call left to the implementer:**
 3. `base.py`'s docstring at `:24-25` ("Produced by `HealthRecorder`…") becomes **true**
    for the first time. Keep it.
 
-4. Observable outcome: no behaviour change whatsoever. `hachi eval run` unchanged,
+4. Observable outcome: no behaviour change whatsoever. `hellaco eval run` unchanged,
    every provider test unchanged.
 
 ## 6. Steps
 
 1. Write the regression test from §7 and watch it **fail**. Do not skip this.
 2. **`ProviderHealth` first** (it is the one with the live crossing). Delete
-   `core/resilience.py:115-132`; add `from hachi.core.providers.base import ProviderHealth`.
+   `core/resilience.py:115-132`; add `from hellaco.core.providers.base import ProviderHealth`.
    Copy the `Literal[...]` annotation onto `base.py:33`. Run
    `uv run pytest tests/test_multi_provider.py tests/test_provider_registry.py tests/test_routing_router.py -q`.
 3. Verify no import cycle: `uv run lint-imports` must stay green (it is a **blocking**
@@ -294,7 +294,7 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
   matching fields is the bug (§3.5), so a field-equality test would pass today and pin
   nothing.
 - **It must FAIL before your fix** with something like
-  `AssertionError: HealthRecorder produces <class 'hachi.core.resilience.ProviderHealth'> but ProviderRegistry.health() is annotated with <class 'hachi.core.providers.base.ProviderHealth'>`.
+  `AssertionError: HealthRecorder produces <class 'hellaco.core.resilience.ProviderHealth'> but ProviderRegistry.health() is annotated with <class 'hellaco.core.providers.base.ProviderHealth'>`.
 
 ```python
 # sketch — adapt to the repo's existing fixtures
@@ -311,8 +311,8 @@ def test_health_recorder_produces_the_canonical_provider_health() -> None:
     because the field names happened to line up; the classes were unrelated and
     had already drifted (breaker: str vs Literal[...]).
     """
-    from hachi.core.providers.base import ProviderHealth as CanonicalHealth
-    from hachi.core.resilience import HealthRecorder, ProviderHealth as ResilienceHealth
+    from hellaco.core.providers.base import ProviderHealth as CanonicalHealth
+    from hellaco.core.resilience import HealthRecorder, ProviderHealth as ResilienceHealth
 
     assert ResilienceHealth is CanonicalHealth, (
         f"two ProviderHealth classes still exist: {ResilienceHealth!r} vs {CanonicalHealth!r}"
@@ -328,8 +328,8 @@ def test_health_recorder_produces_the_canonical_provider_health() -> None:
 
 def test_contract_types_have_exactly_one_definition() -> None:
     """SearchResult / ExtractResult / SearchProvider must resolve to one class each."""
-    from hachi.core.providers import ExtractResult, SearchProvider, SearchResult
-    from hachi.core.providers import search as search_mod
+    from hellaco.core.providers import ExtractResult, SearchProvider, SearchResult
+    from hellaco.core.providers import search as search_mod
 
     assert SearchResult is search_mod.SearchResult
     assert ExtractResult is search_mod.ExtractResult
@@ -414,8 +414,8 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   deleting one Protocol will **not** produce an isinstance failure that points at your
   mistake — the failure will be a wrong-shaped result much later. This is why §7 asserts
   class identity with `is`.
-- **Import cycle risk is real.** `core/providers/base.py` imports `hachi.core.llm`
-  (`:15`) and `hachi.core.routing.capability` / `.descriptor` (`:16-17`). Making
+- **Import cycle risk is real.** `core/providers/base.py` imports `hellaco.core.llm`
+  (`:15`) and `hellaco.core.routing.capability` / `.descriptor` (`:16-17`). Making
   `core/resilience.py` import from `providers/base.py` pulls all of that into
   `resilience`'s import graph. `uv run lint-imports` is blocking — run it *before* you
   finish, not after.

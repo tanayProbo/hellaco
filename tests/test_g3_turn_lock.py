@@ -16,7 +16,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 # We import the class under test directly; no real LLM / ChromaDB involved.
-from hachi.cli.main import _InProcessGatewayRuntime
+from hellaco.cli.main import _InProcessGatewayRuntime
 
 # ---------------------------------------------------------------------------
 # Helpers

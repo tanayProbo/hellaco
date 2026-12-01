@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~2 days |
 | **Difficulty** | High (needs design judgement — read §5 and §9) |
-| **Files you will touch** | `src/hachi/core/loop.py`, `src/hachi/core/resilience.py`, `tests/test_resilience.py`, `tests/test_multi_provider.py`, one new test file |
+| **Files you will touch** | `src/hellaco/core/loop.py`, `src/hellaco/core/resilience.py`, `tests/test_resilience.py`, `tests/test_multi_provider.py`, one new test file |
 
 ---
 
@@ -49,7 +49,7 @@ transient` predicates alive, it has not done the job.
 
 ### 3.1 Layer 1 — the loop
 
-`src/hachi/core/loop.py:58-62`:
+`src/hellaco/core/loop.py:58-62`:
 
 ```python
 # Transient HTTP statuses worth retrying on (rate limit, overloaded, gateway errors).
@@ -105,7 +105,7 @@ Backoff: **1.0 s, 2.0 s.**
 
 ### 3.2 Layer 2 — resilience
 
-`src/hachi/core/resilience.py:33-50` — detection strategy #2: **exception class-name
+`src/hellaco/core/resilience.py:33-50` — detection strategy #2: **exception class-name
 substring matching, falling back to a status attribute**. A different, smaller status set:
 
 ```python
@@ -197,7 +197,7 @@ DEFAULT_MAX_RETRIES = 2
         max_retries: int = DEFAULT_MAX_RETRIES,
 ```
 
-Hachi never overrides it (`core/llm.py:273` passes only `api_key` and `timeout`). So **every
+Hellaco never overrides it (`core/llm.py:273` passes only `api_key` and `timeout`). So **every
 single one of the calls counted below is up to 3 HTTP requests**, with the SDK's own
 `INITIAL_RETRY_DELAY = 0.5` / `MAX_RETRY_DELAY = 8.0` backoff (`_constants.py:13-14`) on top
 of everything in §3.1–3.3.
@@ -247,8 +247,8 @@ And with §3.4, those 21 calls are up to **63 HTTP requests**.
 ### 3.6 Both sleeps block a real OS thread
 
 ```
-$ grep -c "async def" src/hachi/core/loop.py         → 0
-$ grep -c "async def" src/hachi/core/resilience.py   → 0
+$ grep -c "async def" src/hellaco/core/loop.py         → 0
+$ grep -c "async def" src/hellaco/core/resilience.py   → 0
 ```
 
 Both modules are fully synchronous, so `time.sleep` is not blocking an event loop *directly*.
@@ -267,8 +267,8 @@ It is provable two ways, both real.
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
 python - <<'PY'
 import sys; sys.path.insert(0, "src")
-from hachi.core.loop import _is_retryable_llm_error
-from hachi.core.resilience import _is_transient
+from hellaco.core.loop import _is_retryable_llm_error
+from hellaco.core.resilience import _is_transient
 
 class Overloaded(Exception):
     status_code = 529          # what Anthropic returns under load
@@ -307,7 +307,7 @@ fake client. Do not try to demonstrate it against a real provider.
    class-name matching *and* status matching — over the **union** of the status sets
    (`{408, 409, 429, 500, 502, 503, 504, 529}`), keeping `_RETRYABLE_HINTS` message matching
    as the last resort for exceptions carrying neither. Dropping 529 would be a behaviour
-   regression on the provider Hachi ships with by default.
+   regression on the provider Hellaco ships with by default.
 
    It lives in `core/resilience.py` (`core/loop.py` already imports from `core/resilience`'s
    neighbourhood; `resilience.py:26` imports *from* `llm.py`, so keep the new symbol in
@@ -386,8 +386,8 @@ Two tests. The first is the honest, durable one; the second is the taxonomy pin.
 - **It must assert:** for HTTP 529 and 408 (and one class-name-only case such as
   `ReadTimeout`), the loop's predicate and the resilience predicate return the **same**
   answer. After the fix that is trivially true because there is one function — so assert it
-  as "the loop module exposes no second predicate", e.g. that `hachi.core.loop` has no
-  `_is_retryable_llm_error` attribute and `hachi.core.resilience.is_transient` is what it uses.
+  as "the loop module exposes no second predicate", e.g. that `hellaco.core.loop` has no
+  `_is_retryable_llm_error` attribute and `hellaco.core.resilience.is_transient` is what it uses.
 - **It must FAIL before your fix** with: `True != False` for status 529.
 
 ```python
@@ -441,8 +441,8 @@ def test_one_transient_taxonomy_for_loop_and_resilience(status: int) -> None:
     resilience._TRANSIENT_STATUS_CODES did not — so failover behaviour for an
     Anthropic 529 depended on which layer observed the error first.
     """
-    import hachi.core.loop as loop_mod
-    from hachi.core.resilience import is_transient
+    import hellaco.core.loop as loop_mod
+    from hellaco.core.resilience import is_transient
 
     exc = RuntimeError("boom")
     exc.status_code = status
@@ -556,7 +556,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N` — highest
 ## 12. Known traps
 
 - **Import direction.** `core/resilience.py:26` already does
-  `from hachi.core.llm import BaseLLMClient, LLMResponse, Message`. Put the shared
+  `from hellaco.core.llm import BaseLLMClient, LLMResponse, Message`. Put the shared
   `is_transient` in `resilience.py` and import it into `loop.py`. Do **not** put it in
   `llm.py` and import from `resilience.py` — and never make `llm.py` import
   `resilience.py`.

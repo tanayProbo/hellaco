@@ -1,6 +1,6 @@
 ﻿// ============================================================
 // Route: / — Home ("Today")
-// Prototype markup: Hachi Web App.dc.html lines 87–211
+// Prototype markup: Hellaco Web App.dc.html lines 87–211
 // Logic: lines 2189–2201 (renderVals home section)
 // ============================================================
 
@@ -8,7 +8,7 @@ import React, { useState, FormEvent } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useStore } from '../lib/store/store';
 import { Icon } from '../components/icons/Icon';
-import { HachiMark } from '../components/brand/HachiMark';
+import { HellacoMark } from '../components/brand/HellacoMark';
 import { LeashPrompt } from '../components/brand/LeashPrompt';
 import { useCountdown } from '../lib/hooks/useCountdown';
 import type { Integration } from '../lib/data/types';
@@ -25,9 +25,9 @@ interface RiskMeta {
 
 function riskMeta(r: RiskKey | string): RiskMeta {
   const map: Record<string, RiskMeta> = {
-    low: { label: 'low risk', fg: 'var(--hachi-success-fg)', bg: 'var(--hachi-success-tint)' },
-    medium: { label: 'needs care', fg: 'var(--hachi-working-fg)', bg: 'var(--hachi-working-tint)' },
-    high: { label: 'high risk', fg: 'var(--hachi-danger-fg)', bg: 'var(--hachi-danger-tint)' },
+    low: { label: 'low risk', fg: 'var(--hellaco-success-fg)', bg: 'var(--hellaco-success-tint)' },
+    medium: { label: 'needs care', fg: 'var(--hellaco-working-fg)', bg: 'var(--hellaco-working-tint)' },
+    high: { label: 'high risk', fg: 'var(--hellaco-danger-fg)', bg: 'var(--hellaco-danger-tint)' },
   };
   return map[r] || map['medium'];
 }
@@ -84,14 +84,14 @@ function RunCardHome({ title, status, progress, meta, spent, budget, onClick }: 
 
   return (
     <div
-      className="hachi-runcard-home"
+      className="hellaco-runcard-home"
       onClick={onClick}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: '16px',
         padding: '18px',
         display: 'flex',
@@ -134,7 +134,7 @@ function RunCardHome({ title, status, progress, meta, spent, budget, onClick }: 
         style={{
           height: '4px',
           borderRadius: '999px',
-          background: 'var(--hachi-line)',
+          background: 'var(--hellaco-line)',
           overflow: 'hidden',
         }}
       >
@@ -142,7 +142,7 @@ function RunCardHome({ title, status, progress, meta, spent, budget, onClick }: 
           style={{
             width: `${pct}%`,
             height: '100%',
-            background: 'var(--hachi-brand)',
+            background: 'var(--hellaco-brand)',
             borderRadius: '999px',
             transition: 'width var(--dur-slow) var(--ease)',
           }}
@@ -156,7 +156,7 @@ function RunCardHome({ title, status, progress, meta, spent, budget, onClick }: 
           alignItems: 'center',
           justifyContent: 'space-between',
           fontSize: '13px',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
         }}
       >
         <span>{meta}</span>
@@ -195,7 +195,7 @@ function Home() {
 
   // computed
   const working = runs.some((r) => r.status === 'working') || streaming;
-  const hachiText = working ? 'Hachi is working' : 'Hachi is on watch';
+  const hellacoText = working ? 'Hellaco is working' : 'Hellaco is on watch';
 
   // first-run: no sessions yet
   const isFirstRun = sessions.length === 0;
@@ -272,7 +272,7 @@ function Home() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* header */}
       <div
-        className="hachi-home-header"
+        className="hellaco-home-header"
         style={{
           position: 'relative',
           display: 'flex',
@@ -280,7 +280,7 @@ function Home() {
           padding: '0 32px',
           height: '68px',
           flexShrink: 0,
-          borderBottom: '0.5px solid var(--hachi-line)',
+          borderBottom: '0.5px solid var(--hellaco-line)',
         }}
       >
         <h1
@@ -300,17 +300,17 @@ function Home() {
             left: '50%',
             transform: 'translateX(-50%)',
             fontSize: '13px',
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             pointerEvents: 'none',
           }}
         >
-          {hachiText}
+          {hellacoText}
         </span>
       </div>
 
       {/* scrollable body */}
       <div
-        className="hachi-scroll hachi-home-body"
+        className="hellaco-scroll hellaco-home-body"
         style={{ flex: 1, overflow: 'auto', padding: '28px 32px 64px' }}
       >
         <div
@@ -325,8 +325,8 @@ function Home() {
           {/* ---- Start something ---- */}
           <div
             style={{
-              background: 'var(--hachi-surface)',
-              border: '0.5px solid var(--hachi-line)',
+              background: 'var(--hellaco-surface)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: '16px',
               padding: '22px',
             }}
@@ -339,7 +339,7 @@ function Home() {
                 marginBottom: '14px',
               }}
             >
-              <HachiMark size={26} />
+              <HellacoMark size={26} />
               <span
                 style={{
                   fontFamily: 'var(--font-display)',
@@ -353,31 +353,31 @@ function Home() {
 
             <form
               onSubmit={handleHomeSubmit}
-              className="hachi-home-ask-form"
+              className="hellaco-home-ask-form"
               style={{ display: 'flex', gap: '10px', alignItems: 'stretch' }}
             >
               <input
                 value={homeInput}
                 onChange={(e) => setHomeInput(e.target.value)}
-                placeholder="Ask Hachi to do something…"
-                className="hachi-home-ask-input"
+                placeholder="Ask Hellaco to do something…"
+                className="hellaco-home-ask-input"
                 style={{
                   flex: 1,
                   minWidth: 0,
                   height: '46px',
                   padding: '0 16px',
                   borderRadius: '10px',
-                  border: '0.5px solid var(--hachi-line)',
-                  background: 'var(--hachi-canvas)',
+                  border: '0.5px solid var(--hellaco-line)',
+                  background: 'var(--hellaco-canvas)',
                   font: 'inherit',
                   fontSize: '15px',
-                  color: 'var(--hachi-ink)',
+                  color: 'var(--hellaco-ink)',
                   outline: 'none',
                 }}
               />
               <button
                 type="submit"
-                className="hachi-ask-hachi-btn"
+                className="hellaco-ask-hellaco-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -386,15 +386,15 @@ function Home() {
                   padding: '0 20px',
                   borderRadius: '10px',
                   border: '0.5px solid transparent',
-                  background: 'var(--hachi-brand-hover)',
-                  color: 'var(--hachi-canvas)',
+                  background: 'var(--hellaco-brand-hover)',
+                  color: 'var(--hellaco-canvas)',
                   font: '500 14px var(--font-body)',
                   cursor: 'pointer',
                   transition: 'background var(--dur-fast) var(--ease)',
                 }}
               >
                 <Icon name="arrow-up" size={16} />
-                Ask Hachi
+                Ask Hellaco
               </button>
             </form>
 
@@ -410,7 +410,7 @@ function Home() {
               {starters.map((s) => (
                 <button
                   key={s.label}
-                  className="hachi-starter-chip"
+                  className="hellaco-starter-chip"
                   onClick={s.go}
                   style={{
                     display: 'inline-flex',
@@ -419,9 +419,9 @@ function Home() {
                     minHeight: '44px',
                     padding: '7px 13px',
                     borderRadius: '999px',
-                    border: '0.5px solid var(--hachi-line)',
-                    background: 'var(--hachi-canvas)',
-                    color: 'var(--hachi-ink)',
+                    border: '0.5px solid var(--hellaco-line)',
+                    background: 'var(--hellaco-canvas)',
+                    color: 'var(--hellaco-ink)',
                     font: 'inherit',
                     fontSize: '13px',
                     cursor: 'pointer',
@@ -429,7 +429,7 @@ function Home() {
                   }}
                 >
                   <span
-                    style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}
+                    style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}
                   >
                     <Icon name={s.icon} size={14} />
                   </span>
@@ -451,7 +451,7 @@ function Home() {
                 }}
               >
                 <span
-                  style={{ color: 'var(--hachi-brand)', display: 'inline-flex' }}
+                  style={{ color: 'var(--hellaco-brand)', display: 'inline-flex' }}
                 >
                   <Icon name="leash" size={17} />
                 </span>
@@ -465,7 +465,7 @@ function Home() {
                 >
                   What needs you
                 </h2>
-                <span style={{ fontSize: '13px', color: 'var(--hachi-muted)' }}>
+                <span style={{ fontSize: '13px', color: 'var(--hellaco-muted)' }}>
                   {pendingCountStr} waiting on the leash
                 </span>
               </div>
@@ -482,7 +482,7 @@ function Home() {
                 {approvals.length > 3 && (
                   <button
                     type="button"
-                    className="hachi-more-approvals-link"
+                    className="hellaco-more-approvals-link"
                     onClick={() => navigate({ to: '/approvals' as any })}
                   >
                     + {approvals.length - 3} more waiting on the leash →
@@ -502,12 +502,12 @@ function Home() {
                 fontSize: '16px',
               }}
             >
-              What Hachi is doing now
+              What Hellaco is doing now
             </h2>
 
             {hasDoing && (
               <div
-                className="hachi-run-grid"
+                className="hellaco-run-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fill, minmax(min(420px, 100%), 1fr))',
@@ -534,7 +534,7 @@ function Home() {
             )}
 
             {noDoing && !isFirstRun && (
-              <div style={{ fontSize: '14px', color: 'var(--hachi-muted)' }}>
+              <div style={{ fontSize: '14px', color: 'var(--hellaco-muted)' }}>
                 Nothing running right now.
               </div>
             )}
@@ -551,7 +551,7 @@ function Home() {
 
           {/* ---- On watch + Finished recently : two columns ---- */}
           <div
-            className="hachi-two-col"
+            className="hellaco-two-col"
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
@@ -572,8 +572,8 @@ function Home() {
               </h2>
               <div
                 style={{
-                  background: 'var(--hachi-surface)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-surface)',
+                  border: '0.5px solid var(--hellaco-line)',
                   borderRadius: '16px',
                   overflow: 'hidden',
                 }}
@@ -583,7 +583,7 @@ function Home() {
                     style={{
                       padding: '14px 16px',
                       fontSize: '13px',
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                     }}
                   >
                     No routines on watch yet.
@@ -594,7 +594,7 @@ function Home() {
                   ))
                 )}
                 <button
-                  className="hachi-ghost-icon-btn-bg"
+                  className="hellaco-ghost-icon-btn-bg"
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   onClick={() => navigate({ to: '/work' as any })}
                   style={{
@@ -602,7 +602,7 @@ function Home() {
                     padding: '13px',
                     paddingLeft: '16px',
                     border: 'none',
-                    color: 'var(--hachi-trust)',
+                    color: 'var(--hellaco-trust)',
                     font: '500 13px var(--font-body)',
                     cursor: 'pointer',
                     textAlign: 'left',
@@ -628,8 +628,8 @@ function Home() {
               </h2>
               <div
                 style={{
-                  background: 'var(--hachi-surface)',
-                  border: '0.5px solid var(--hachi-line)',
+                  background: 'var(--hellaco-surface)',
+                  border: '0.5px solid var(--hellaco-line)',
                   borderRadius: '16px',
                   overflow: 'hidden',
                 }}
@@ -639,7 +639,7 @@ function Home() {
                     style={{
                       padding: '14px 16px',
                       fontSize: '13px',
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                     }}
                   >
                     Nothing finished yet today.
@@ -679,24 +679,24 @@ function RoutineRow({ routine: w }: RoutineRowProps) {
         alignItems: 'center',
         gap: '12px',
         padding: '14px 16px',
-        borderBottom: '0.5px solid var(--hachi-line)',
+        borderBottom: '0.5px solid var(--hellaco-line)',
       }}
     >
       <span
-        style={{ color: 'var(--hachi-trust)', display: 'inline-flex' }}
+        style={{ color: 'var(--hellaco-trust)', display: 'inline-flex' }}
       >
         <Icon name="repeat" size={17} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 500, fontSize: '14px' }}>{w.title}</div>
-        <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginTop: '2px' }}>
+        <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginTop: '2px' }}>
           {w.schedule} · next {w.next}
         </div>
       </div>
       <span
         style={{
           fontSize: '12px',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           fontVariantNumeric: 'tabular-nums',
         }}
       >
@@ -724,24 +724,24 @@ function FinishedRow({ item: f }: FinishedRowProps) {
         alignItems: 'center',
         gap: '12px',
         padding: '14px 16px',
-        borderBottom: '0.5px solid var(--hachi-line)',
+        borderBottom: '0.5px solid var(--hellaco-line)',
       }}
     >
       <span
-        style={{ color: 'var(--hachi-success)', display: 'inline-flex' }}
+        style={{ color: 'var(--hellaco-success)', display: 'inline-flex' }}
       >
         <Icon name="circle-check" size={17} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 500, fontSize: '14px' }}>{f.title}</div>
-        <div style={{ fontSize: '12px', color: 'var(--hachi-muted)', marginTop: '2px' }}>
+        <div style={{ fontSize: '12px', color: 'var(--hellaco-muted)', marginTop: '2px' }}>
           {f.note} · {f.when}
         </div>
       </div>
       <span
         style={{
           fontSize: '12px',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           fontVariantNumeric: 'tabular-nums',
         }}
       >
@@ -762,8 +762,8 @@ function FirstRunPanel({ onStart, onSetup }: FirstRunPanelProps) {
   return (
     <div
       style={{
-        background: 'var(--hachi-surface)',
-        border: '0.5px solid var(--hachi-line)',
+        background: 'var(--hellaco-surface)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: '16px',
         padding: '28px 24px',
         display: 'flex',
@@ -773,7 +773,7 @@ function FirstRunPanel({ onStart, onSetup }: FirstRunPanelProps) {
         textAlign: 'center',
       }}
     >
-      <HachiMark size={40} />
+      <HellacoMark size={40} />
       <div>
         <div
           style={{
@@ -783,16 +783,16 @@ function FirstRunPanel({ onStart, onSetup }: FirstRunPanelProps) {
             marginBottom: '8px',
           }}
         >
-          Welcome — Hachi is ready
+          Welcome — Hellaco is ready
         </div>
-        <div style={{ fontSize: '14px', color: 'var(--hachi-muted)', maxWidth: '380px' }}>
-          Give Hachi a task and watch it work. Connect integrations to unlock more capabilities.
+        <div style={{ fontSize: '14px', color: 'var(--hellaco-muted)', maxWidth: '380px' }}>
+          Give Hellaco a task and watch it work. Connect integrations to unlock more capabilities.
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
         <button
-          className="hachi-mcp-submit-btn"
+          className="hellaco-mcp-submit-btn"
           onClick={onStart}
           style={{
             display: 'inline-flex',
@@ -802,8 +802,8 @@ function FirstRunPanel({ onStart, onSetup }: FirstRunPanelProps) {
             padding: '0 20px',
             borderRadius: '10px',
             border: '0.5px solid transparent',
-            background: 'var(--hachi-brand-hover)',
-            color: 'var(--hachi-canvas)',
+            background: 'var(--hellaco-brand-hover)',
+            color: 'var(--hellaco-canvas)',
             font: '500 14px var(--font-body)',
             cursor: 'pointer',
             transition: 'background var(--dur-fast) var(--ease)',
@@ -813,7 +813,7 @@ function FirstRunPanel({ onStart, onSetup }: FirstRunPanelProps) {
           Start your first task
         </button>
         <button
-          className="hachi-ghost-icon-btn-bg"
+          className="hellaco-ghost-icon-btn-bg"
           onClick={onSetup}
           style={{
             display: 'inline-flex',
@@ -822,9 +822,9 @@ function FirstRunPanel({ onStart, onSetup }: FirstRunPanelProps) {
             height: '42px',
             padding: '0 20px',
             borderRadius: '10px',
-            border: '0.5px solid var(--hachi-line)',
-            background: 'var(--hachi-canvas)',
-            color: 'var(--hachi-ink)',
+            border: '0.5px solid var(--hellaco-line)',
+            background: 'var(--hellaco-canvas)',
+            color: 'var(--hellaco-ink)',
             font: '500 14px var(--font-body)',
             cursor: 'pointer',
             transition: 'background var(--dur-fast) var(--ease)',

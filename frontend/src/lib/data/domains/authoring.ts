@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Authoring domain loader
+// Hellaco Web App — Authoring domain loader
 //
 // Endpoints:
 //   GET  /authoring/targets                             → GatewayTarget[] → AuthTarget[]
@@ -93,7 +93,7 @@ registerLoader("authoring", loadAuthoring);
  * Also hydrates the store's authSource so the editor reflects the loaded content.
  * Never throws — on error returns empty content and a non-null error message.
  *
- * HACHI-019: returns a `fetchError` field so callers can surface inline errors
+ * HELLACO-019: returns a `fetchError` field so callers can surface inline errors
  * rather than silently falling back to a generic placeholder.
  */
 export async function loadAuthoringSource(
@@ -105,7 +105,7 @@ export async function loadAuthoringSource(
     return { source: existing.map((l) => l[1]).join("\n"), diff: [] };
   }
 
-  // HACHI-019: only fetch when the name is in the live targets set.
+  // HELLACO-019: only fetch when the name is in the live targets set.
   // This prevents 400 errors for stale/fixture targets like deep_research.og.
   const liveTargets = useStore.getState().authTargets;
   if (liveTargets.length > 0 && !liveTargets.some((t) => t.name === name)) {

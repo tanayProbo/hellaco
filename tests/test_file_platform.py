@@ -21,8 +21,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hachi.core.event_bus import EventBus
-from hachi.core.files.store import (
+from hellaco.core.event_bus import EventBus
+from hellaco.core.files.store import (
     FileMetaStore,
     FilePipeline,
     LocalStorageProvider,
@@ -32,8 +32,8 @@ from hachi.core.files.store import (
     _build_extractor_chain,
     find_extractor,
 )
-from hachi.core.migrations import apply_migrations
-from hachi.core.runtime_events import FILE_UPLOADED, RuntimeEvent
+from hellaco.core.migrations import apply_migrations
+from hellaco.core.runtime_events import FILE_UPLOADED, RuntimeEvent
 
 # ---------------------------------------------------------------------------
 # Helpers / fixtures
@@ -250,14 +250,14 @@ class TestExtractorDegradation:
 
     def test_handle_auto_extract_graceful_no_extractor(self, tmp_path: Path) -> None:
         """handle_auto_extract returns a degraded result without crashing."""
-        from hachi.core.runtime.job_handlers import handle_auto_extract
+        from hellaco.core.runtime.job_handlers import handle_auto_extract
 
         # First ingest a file so the meta store is set up.
         pipeline = _make_pipeline(tmp_path)
         meta = pipeline.ingest("f.pdf", "application/pdf", io.BytesIO(b"%PDF-1.4 fake"))
 
-        # get_hachi_paths is a local import inside handle_auto_extract; patch at source.
-        with patch("hachi.core.paths.get_hachi_paths") as mock_paths:
+        # get_hellaco_paths is a local import inside handle_auto_extract; patch at source.
+        with patch("hellaco.core.paths.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.files_db = tmp_path / "files.db"
             mock_paths.return_value.blobs_dir = tmp_path / "blobs"
             mock_paths.return_value.chroma_dir = tmp_path / "chroma"
@@ -360,13 +360,13 @@ class TestSecurity:
         meta = pipeline.ingest("safe.txt", "text/plain", _text_stream("some text"))
 
         # Simulate handle_auto_extract with a text file.
-        # get_hachi_paths and guard_untrusted are local imports inside the handler;
+        # get_hellaco_paths and guard_untrusted are local imports inside the handler;
         # patch at the source module level so they're intercepted.
-        from hachi.core.runtime.job_handlers import handle_auto_extract
+        from hellaco.core.runtime.job_handlers import handle_auto_extract
 
         with (
-            patch("hachi.core.paths.get_hachi_paths") as mock_paths,
-            patch("hachi.core.untrusted_content.guard_untrusted") as mock_guard,
+            patch("hellaco.core.paths.get_hellaco_paths") as mock_paths,
+            patch("hellaco.core.untrusted_content.guard_untrusted") as mock_guard,
         ):
             mock_paths.return_value.files_db = tmp_path / "files.db"
             mock_paths.return_value.blobs_dir = tmp_path / "blobs"
@@ -392,7 +392,7 @@ class TestSecurity:
         """read_attachment rejects empty / traversal file_ids."""
         import json
 
-        from hachi.tools.file_tools import _read_attachment
+        from hellaco.tools.file_tools import _read_attachment
 
         result = json.loads(_read_attachment(file_id="../evil"))
         assert "error" in result
@@ -435,7 +435,7 @@ class TestReactive:
 
     def test_auto_extract_handler_registered_dispatches(self, tmp_path: Path) -> None:
         """handle_auto_extract as EventBus subscriber (inline) completes without error."""
-        from hachi.core.runtime.job_handlers import handle_auto_extract
+        from hellaco.core.runtime.job_handlers import handle_auto_extract
 
         bus = EventBus()
 
@@ -448,10 +448,10 @@ class TestReactive:
         bus.subscribe(FILE_UPLOADED, _handler, mode="sync", name="extract")
 
         # Ingest a simple text file.
-        # get_hachi_paths is a local import; patch at source module.
+        # get_hellaco_paths is a local import; patch at source module.
         pipeline = _make_pipeline(tmp_path, bus=bus)
 
-        with patch("hachi.core.paths.get_hachi_paths") as mock_paths:
+        with patch("hellaco.core.paths.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.files_db = tmp_path / "files.db"
             mock_paths.return_value.blobs_dir = tmp_path / "blobs"
             mock_paths.return_value.chroma_dir = tmp_path / "chroma"
@@ -462,12 +462,12 @@ class TestReactive:
 
     def test_handle_auto_extract_text_produces_extracted_status(self, tmp_path: Path) -> None:
         """For a plain-text file, handle_auto_extract should transition to 'extracted'."""
-        from hachi.core.runtime.job_handlers import handle_auto_extract
+        from hellaco.core.runtime.job_handlers import handle_auto_extract
 
         pipeline = _make_pipeline(tmp_path)
         meta = pipeline.ingest("txt.txt", "text/plain", _text_stream("extractable content"))
 
-        with patch("hachi.core.paths.get_hachi_paths") as mock_paths:
+        with patch("hellaco.core.paths.get_hellaco_paths") as mock_paths:
             mock_paths.return_value.files_db = tmp_path / "files.db"
             mock_paths.return_value.blobs_dir = tmp_path / "blobs"
             mock_paths.return_value.chroma_dir = tmp_path / "chroma"
@@ -493,7 +493,7 @@ class TestReactive:
 
     def test_file_extracted_event_emitted_after_extraction(self, tmp_path: Path) -> None:
         """After extraction, a file.extracted event should be emitted."""
-        from hachi.core.runtime.job_handlers import handle_auto_extract
+        from hellaco.core.runtime.job_handlers import handle_auto_extract
 
         pipeline = _make_pipeline(tmp_path)
         meta = pipeline.ingest("e.txt", "text/plain", _text_stream("emit test"))
@@ -501,8 +501,8 @@ class TestReactive:
         extracted_events: list[Any] = []
 
         with (
-            patch("hachi.core.paths.get_hachi_paths") as mock_paths,
-            patch("hachi.core.runtime.job_handlers._emit_file_extracted") as mock_emit,
+            patch("hellaco.core.paths.get_hellaco_paths") as mock_paths,
+            patch("hellaco.core.runtime.job_handlers._emit_file_extracted") as mock_emit,
         ):
             mock_paths.return_value.files_db = tmp_path / "files.db"
             mock_paths.return_value.blobs_dir = tmp_path / "blobs"
@@ -530,7 +530,7 @@ class TestReactive:
 class TestSearchAttachments:
     """search_attachments tests with mocked Chroma via sys.modules injection.
 
-    _search_attachments imports chromadb and get_hachi_paths inside the function body
+    _search_attachments imports chromadb and get_hellaco_paths inside the function body
     (lazy local imports).  We inject mock modules via sys.modules so the import
     statement inside the function body resolves to our mock objects.
     """
@@ -561,9 +561,9 @@ class TestSearchAttachments:
 
         with (
             patch.dict(sys.modules, {"chromadb": mock_chromadb}),
-            patch("hachi.core.paths.get_hachi_paths", return_value=mock_paths_obj),
+            patch("hellaco.core.paths.get_hellaco_paths", return_value=mock_paths_obj),
         ):
-            from hachi.tools.file_tools import _search_attachments
+            from hellaco.tools.file_tools import _search_attachments
 
             result = json.loads(_search_attachments("pandas", top_k=3))
 
@@ -586,9 +586,9 @@ class TestSearchAttachments:
 
         with (
             patch.dict(sys.modules, {"chromadb": mock_chromadb}),
-            patch("hachi.core.paths.get_hachi_paths", return_value=mock_paths_obj),
+            patch("hellaco.core.paths.get_hellaco_paths", return_value=mock_paths_obj),
         ):
-            from hachi.tools.file_tools import _search_attachments
+            from hellaco.tools.file_tools import _search_attachments
 
             result = json.loads(_search_attachments("query"))
 
@@ -608,7 +608,7 @@ class TestSearchAttachments:
         # "chromadb not installed"). See the _restore_chromadb_modules fixture.
         saved = sys.modules.pop("chromadb", None)
         try:
-            from hachi.tools.file_tools import _search_attachments as _sa
+            from hellaco.tools.file_tools import _search_attachments as _sa
 
             result = json.loads(_sa("query"))
         finally:
@@ -630,7 +630,7 @@ class TestSearchAttachments:
 
 class TestFileMetaStore:
     def test_save_and_get(self, tmp_path: Path) -> None:
-        from hachi.core.files.store import FileMeta
+        from hellaco.core.files.store import FileMeta
 
         store = _make_store(tmp_path)
         meta = FileMeta(
@@ -652,7 +652,7 @@ class TestFileMetaStore:
         assert store.get("nonexistent") is None
 
     def test_list_all_returns_records(self, tmp_path: Path) -> None:
-        from hachi.core.files.store import FileMeta
+        from hellaco.core.files.store import FileMeta
 
         store = _make_store(tmp_path)
         for i in range(3):
@@ -670,7 +670,7 @@ class TestFileMetaStore:
         assert len(all_metas) == 3
 
     def test_update_status(self, tmp_path: Path) -> None:
-        from hachi.core.files.store import FileMeta
+        from hellaco.core.files.store import FileMeta
 
         store = _make_store(tmp_path)
         meta = FileMeta(
@@ -729,9 +729,9 @@ class TestPaths:
     def test_blobs_dir_is_under_data_dir(self) -> None:
         from pathlib import Path
 
-        from hachi.core.paths import HachiPaths
+        from hellaco.core.paths import HellacoPaths
 
-        paths = HachiPaths(
+        paths = HellacoPaths(
             config_dir=Path("/tmp/cfg"),
             data_dir=Path("/tmp/data"),
             cache_dir=Path("/tmp/cache"),
@@ -742,9 +742,9 @@ class TestPaths:
     def test_files_db_is_under_state_dir(self) -> None:
         from pathlib import Path
 
-        from hachi.core.paths import HachiPaths
+        from hellaco.core.paths import HellacoPaths
 
-        paths = HachiPaths(
+        paths = HellacoPaths(
             config_dir=Path("/tmp/cfg"),
             data_dir=Path("/tmp/data"),
             cache_dir=Path("/tmp/cache"),
@@ -760,7 +760,7 @@ class TestPaths:
 
 class TestFileSettings:
     def test_default_file_settings_created(self) -> None:
-        from hachi.core.settings import ResolvedConfig
+        from hellaco.core.settings import ResolvedConfig
 
         cfg = ResolvedConfig()
         assert cfg.files.max_size_bytes == 50 * 1024 * 1024
@@ -770,7 +770,7 @@ class TestFileSettings:
         assert cfg.files.index_on_extract is True
 
     def test_file_settings_extra_ignore(self) -> None:
-        from hachi.core.settings import FileSettings
+        from hellaco.core.settings import FileSettings
 
         fs = FileSettings(**{"unknown_key": "value", "max_size_bytes": 1024})  # type: ignore[arg-type]
         assert fs.max_size_bytes == 1024
@@ -785,7 +785,7 @@ class TestRegisteredFileToolsPermissionGate:
     """
 
     def _make_gate(self, tmp_path: Path) -> Any:
-        from hachi.core.permissions import PermissionGate, generate_permissions_og
+        from hellaco.core.permissions import PermissionGate, generate_permissions_og
 
         allowed = tmp_path / "allowed"
         allowed.mkdir(parents=True, exist_ok=True)
@@ -795,8 +795,8 @@ class TestRegisteredFileToolsPermissionGate:
         return PermissionGate(pf), allowed
 
     def test_registered_tools_do_not_crash_on_call(self, tmp_path: Path) -> None:
-        from hachi.core.loop import ToolRegistry
-        from hachi.tools.file_tools import register_file_tools
+        from hellaco.core.loop import ToolRegistry
+        from hellaco.tools.file_tools import register_file_tools
 
         gate, allowed = self._make_gate(tmp_path)
         registry = ToolRegistry()
@@ -808,8 +808,8 @@ class TestRegisteredFileToolsPermissionGate:
         assert isinstance(result, str)
 
     def test_registered_tools_honor_a_denied_permission(self, tmp_path: Path) -> None:
-        from hachi.core.loop import ToolRegistry
-        from hachi.tools.file_tools import register_file_tools
+        from hellaco.core.loop import ToolRegistry
+        from hellaco.tools.file_tools import register_file_tools
 
         gate, _allowed = self._make_gate(tmp_path)
         registry = ToolRegistry()

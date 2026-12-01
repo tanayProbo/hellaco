@@ -20,7 +20,7 @@ import { cardStyle, sectionHeadingStyle, PanelHeader } from './shared';
 import { Input } from '../ui/Input';
 
 const OPENAI_VOICES = ['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'];
-const SAMPLE_TEXT = "Hi, I'm Hachi. This is how I'll sound.";
+const SAMPLE_TEXT = "Hi, I'm Hellaco. This is how I'll sound.";
 
 export default function VoiceSettings() {
   const [config, setConfig] = useState<VoiceConfig | null>(null);
@@ -149,8 +149,8 @@ export default function VoiceSettings() {
   if (loading) {
     return (
       <div>
-        <PanelHeader title="Voice" subtitle="Talk to Hachi, and let it talk back." />
-        <div style={{ ...cardStyle, fontSize: 13, color: 'var(--hachi-muted)' }}>
+        <PanelHeader title="Voice" subtitle="Talk to Hellaco, and let it talk back." />
+        <div style={{ ...cardStyle, fontSize: 13, color: 'var(--hellaco-muted)' }}>
           Loading voice configâ€¦
         </div>
       </div>
@@ -159,7 +159,7 @@ export default function VoiceSettings() {
 
   return (
     <div>
-      <PanelHeader title="Voice" subtitle="Talk to Hachi, and let it talk back." />
+      <PanelHeader title="Voice" subtitle="Talk to Hellaco, and let it talk back." />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         {/* Status hero */}
@@ -169,8 +169,8 @@ export default function VoiceSettings() {
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: configured ? 'var(--hachi-success-tint)' : 'var(--hachi-cream)',
-              color: configured ? 'var(--hachi-success)' : 'var(--hachi-muted)',
+              background: configured ? 'var(--hellaco-success-tint)' : 'var(--hellaco-cream)',
+              color: configured ? 'var(--hellaco-success)' : 'var(--hellaco-muted)',
               display: 'grid',
               placeItems: 'center',
               flexShrink: 0,
@@ -182,7 +182,7 @@ export default function VoiceSettings() {
             <div style={{ fontSize: 15, fontWeight: 500 }}>
               {configured ? 'Voice is ready' : "Voice isn't set up yet"}
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--hachi-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: 12.5, color: 'var(--hellaco-muted)', marginTop: 2 }}>
               {configured
                 ? `Listening with Whisper Â· speaking with ${spokenVoice} (${ttsProvider})`
                 : 'Add an API key under Advanced to enable speech.'}
@@ -198,9 +198,9 @@ export default function VoiceSettings() {
               height: 34,
               padding: '0 14px',
               borderRadius: 10,
-              border: '0.5px solid var(--hachi-line)',
-              background: 'var(--hachi-canvas)',
-              color: 'var(--hachi-ink)',
+              border: '0.5px solid var(--hellaco-line)',
+              background: 'var(--hellaco-canvas)',
+              color: 'var(--hellaco-ink)',
               font: '500 13px var(--font-body)',
               cursor: 'pointer',
               flexShrink: 0,
@@ -211,15 +211,15 @@ export default function VoiceSettings() {
           </button>
         </div>
 
-        {/* Hachi's voice (TTS) */}
+        {/* Hellaco's voice (TTS) */}
         <div style={cardStyle}>
-          <h3 style={{ ...sectionHeadingStyle, marginBottom: 14 }}>Hachi's voice</h3>
+          <h3 style={{ ...sectionHeadingStyle, marginBottom: 14 }}>Hellaco's voice</h3>
 
-          <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 8 }}>Provider</div>
+          <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 8 }}>Provider</div>
           <div
             style={{
               display: 'inline-flex',
-              border: '0.5px solid var(--hachi-line)',
+              border: '0.5px solid var(--hellaco-line)',
               borderRadius: 10,
               overflow: 'hidden',
               marginBottom: 18,
@@ -238,9 +238,9 @@ export default function VoiceSettings() {
                   style={{
                     padding: '8px 18px',
                     border: 'none',
-                    borderLeft: i > 0 ? '0.5px solid var(--hachi-line)' : 'none',
-                    background: sel ? 'var(--hachi-brand)' : 'var(--hachi-surface)',
-                    color: sel ? '#fff' : 'var(--hachi-muted)',
+                    borderLeft: i > 0 ? '0.5px solid var(--hellaco-line)' : 'none',
+                    background: sel ? 'var(--hellaco-brand)' : 'var(--hellaco-surface)',
+                    color: sel ? '#fff' : 'var(--hellaco-muted)',
                     font: `${sel ? 500 : 400} 13px var(--font-body)`,
                     cursor: 'pointer',
                   }}
@@ -271,9 +271,9 @@ export default function VoiceSettings() {
                   height: 32,
                   padding: '0 13px',
                   borderRadius: 9,
-                  border: '0.5px solid var(--hachi-line)',
-                  background: 'var(--hachi-canvas)',
-                  color: 'var(--hachi-ink)',
+                  border: '0.5px solid var(--hellaco-line)',
+                  background: 'var(--hellaco-canvas)',
+                  color: 'var(--hellaco-ink)',
                   font: '500 12.5px var(--font-body)',
                   cursor: 'pointer',
                 }}
@@ -284,7 +284,7 @@ export default function VoiceSettings() {
             </div>
           ) : (
             <>
-              <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginBottom: 8 }}>
+              <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginBottom: 8 }}>
                 Voice <span style={{ opacity: 0.8 }}>â€” click one to hear it</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -306,9 +306,9 @@ export default function VoiceSettings() {
                         gap: 7,
                         padding: '7px 12px',
                         borderRadius: 9,
-                        border: `1px solid ${sel ? 'var(--hachi-brand)' : 'var(--hachi-line)'}`,
-                        background: sel ? 'var(--hachi-brand-tint)' : 'var(--hachi-canvas)',
-                        color: sel ? 'var(--hachi-brand)' : 'var(--hachi-ink)',
+                        border: `1px solid ${sel ? 'var(--hellaco-brand)' : 'var(--hellaco-line)'}`,
+                        background: sel ? 'var(--hellaco-brand-tint)' : 'var(--hellaco-canvas)',
+                        color: sel ? 'var(--hellaco-brand)' : 'var(--hellaco-ink)',
                         font: `${sel ? 500 : 400} 12.5px var(--font-body)`,
                         cursor: 'pointer',
                         textTransform: 'capitalize',
@@ -317,7 +317,7 @@ export default function VoiceSettings() {
                       <Icon
                         name={isPlaying ? 'volume-2' : 'play'}
                         size={13}
-                        style={{ color: sel ? 'var(--hachi-brand)' : 'var(--hachi-muted)' }}
+                        style={{ color: sel ? 'var(--hellaco-brand)' : 'var(--hellaco-muted)' }}
                       />
                       {v}
                     </button>
@@ -328,7 +328,7 @@ export default function VoiceSettings() {
           )}
 
           {previewError && (
-            <div style={{ fontSize: 12, color: 'var(--hachi-danger)', marginTop: 12 }}>
+            <div style={{ fontSize: 12, color: 'var(--hellaco-danger)', marginTop: 12 }}>
               {previewError}
             </div>
           )}
@@ -338,7 +338,7 @@ export default function VoiceSettings() {
         <div style={cardStyle}>
           <h3 style={{ ...sectionHeadingStyle, marginBottom: 14 }}>Understanding you</h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-            <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+            <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
               <Icon name="mic" size={18} />
             </span>
             <div style={{ flex: 1, fontSize: 13 }}>
@@ -349,8 +349,8 @@ export default function VoiceSettings() {
               style={{
                 fontSize: 11,
                 fontWeight: 500,
-                color: 'var(--hachi-trust)',
-                background: 'var(--hachi-trust-tint)',
+                color: 'var(--hellaco-trust)',
+                background: 'var(--hellaco-trust-tint)',
                 padding: '3px 9px',
                 borderRadius: 999,
                 flexShrink: 0,
@@ -379,12 +379,12 @@ export default function VoiceSettings() {
               textAlign: 'left',
             }}
           >
-            <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+            <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
               <Icon name="settings" size={17} />
             </span>
             <div style={{ flex: 1 }}>
               <div style={{ ...sectionHeadingStyle, fontSize: 15 }}>Advanced</div>
-              <div style={{ fontSize: 12, color: 'var(--hachi-muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: 'var(--hellaco-muted)', marginTop: 2 }}>
                 API key env vars, models, custom endpoints
               </div>
             </div>
@@ -393,7 +393,7 @@ export default function VoiceSettings() {
 
           {advancedOpen && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 18 }}>
-              <div style={{ fontSize: 12.5, color: 'var(--hachi-muted)' }}>
+              <div style={{ fontSize: 12.5, color: 'var(--hellaco-muted)' }}>
                 Keys are referenced by the name of the environment variable that holds them â€” they
                 are never stored in settings directly.
               </div>
@@ -402,7 +402,7 @@ export default function VoiceSettings() {
                 style={{
                   fontSize: 11,
                   fontWeight: 600,
-                  color: 'var(--hachi-muted)',
+                  color: 'var(--hellaco-muted)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
                 }}
@@ -436,7 +436,7 @@ export default function VoiceSettings() {
                     style={{
                       fontSize: 11,
                       fontWeight: 600,
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',
                       marginTop: 4,
@@ -465,7 +465,7 @@ export default function VoiceSettings() {
                     style={{
                       fontSize: 11,
                       fontWeight: 600,
-                      color: 'var(--hachi-muted)',
+                      color: 'var(--hellaco-muted)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',
                       marginTop: 4,
@@ -497,8 +497,8 @@ export default function VoiceSettings() {
               padding: '0 18px',
               borderRadius: 10,
               border: 'none',
-              background: 'var(--hachi-brand-hover)',
-              color: 'var(--hachi-canvas)',
+              background: 'var(--hellaco-brand-hover)',
+              color: 'var(--hellaco-canvas)',
               font: '500 13px var(--font-body)',
               cursor: saving ? 'default' : 'pointer',
               opacity: saving ? 0.6 : 1,
@@ -506,8 +506,8 @@ export default function VoiceSettings() {
           >
             {saving ? 'Savingâ€¦' : 'Save voice settings'}
           </button>
-          {saveOk && <span style={{ fontSize: 13, color: 'var(--hachi-trust)' }}>Saved</span>}
-          {saveError && <span style={{ fontSize: 13, color: 'var(--hachi-danger)' }}>{saveError}</span>}
+          {saveOk && <span style={{ fontSize: 13, color: 'var(--hellaco-trust)' }}>Saved</span>}
+          {saveError && <span style={{ fontSize: 13, color: 'var(--hellaco-danger)' }}>{saveError}</span>}
         </div>
       </div>
     </div>

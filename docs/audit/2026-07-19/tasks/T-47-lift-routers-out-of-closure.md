@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week |
 | **Difficulty** | High (needs design judgement — read §3.4 and §9) |
-| **Files you will touch** | `src/hachi/gateway/routers/` (new package), `src/hachi/gateway/fastapi_app.py`, `src/hachi/gateway/deps.py` (new), `tests/test_gateway_router_extraction.py` (new) |
+| **Files you will touch** | `src/hellaco/gateway/routers/` (new package), `src/hellaco/gateway/fastapi_app.py`, `src/hellaco/gateway/deps.py` (new), `tests/test_gateway_router_extraction.py` (new) |
 
 ---
 
@@ -44,7 +44,7 @@ is the whole reason this spec exists.
 
 ### 3.1 The closure
 
-`src/hachi/gateway/fastapi_app.py:441` —
+`src/hellaco/gateway/fastapi_app.py:441` —
 
 ```python
 def create_gateway_app(
@@ -57,7 +57,7 @@ def create_gateway_app(
 ```
 
 Body runs to `:3059` — **2,619 lines**, **86 %** of the module. `control_plane` alone is
-referenced **93 times** inside it (`grep -c "control_plane\." src/hachi/gateway/fastapi_app.py`).
+referenced **93 times** inside it (`grep -c "control_plane\." src/hellaco/gateway/fastapi_app.py`).
 
 **Only 7 functions are at module scope**, and none is a route:
 
@@ -72,7 +72,7 @@ referenced **93 times** inside it (`grep -c "control_plane\." src/hachi/gateway/
 | `_resolve_session_store` | 420 |
 
 ```bash
-grep -n "^def \|^async def " src/hachi/gateway/fastapi_app.py
+grep -n "^def \|^async def " src/hellaco/gateway/fastapi_app.py
 ```
 
 ### 3.2 The 19 routers already exist
@@ -107,9 +107,9 @@ All declared inside the closure; all mounted at `:2996-3014` via `app.include_ro
 Regenerate:
 
 ```bash
-grep -n "APIRouter(" src/hachi/gateway/fastapi_app.py
+grep -n "APIRouter(" src/hellaco/gateway/fastapi_app.py
 grep -oE "@(system|sessions|runtime_ops|config|setup|openai_compat|channels_router|approvals_router|skills_router|memory_router|og_router|authoring_router|spend_router|integrations_router|integrations_callback_router|runs_router|files_router|voice_router|interactions_router)\.(get|post|put|delete|patch)" \
-  src/hachi/gateway/fastapi_app.py | sed 's/@//;s/\..*//' | sort | uniq -c | sort -rn
+  src/hellaco/gateway/fastapi_app.py | sed 's/@//;s/\..*//' | sort | uniq -c | sort -rn
 ```
 
 ### 3.3 `runtime_ops` carries no prefix and should split further
@@ -159,7 +159,7 @@ also have no prefix, or you will silently re-path everything under it.
 ```
 
 Its docstring at `:556` documents a security contract with four distinct modes (token set /
-`HACHI_GATEWAY_NO_AUTH=1` / `bind_host=None` unit-test path / non-loopback hard error), and it
+`HELLACO_GATEWAY_NO_AUTH=1` / `bind_host=None` unit-test path / non-loopback hard error), and it
 is **also called directly** inside handlers for session-ownership checks — `:776`, `:795`,
 `:817`, `:953`, `:977`, `:997`, and more:
 
@@ -180,7 +180,7 @@ Before you lift anything, enumerate every free variable each router's handlers r
 
 ```bash
 # Locals bound inside create_gateway_app — each is a candidate capture.
-awk 'NR>=441 && NR<=3059' src/hachi/gateway/fastapi_app.py \
+awk 'NR>=441 && NR<=3059' src/hellaco/gateway/fastapi_app.py \
   | grep -nE "^    [a-z_][a-z_0-9]* = " | awk -F'[: ]' '{print $1+440, $2}'
 ```
 
@@ -195,22 +195,22 @@ not invent a repro. Here is how to see the problem:
 
 ```bash
 # 1. One function holds 86% of the module.
-wc -l src/hachi/gateway/fastapi_app.py                                              # 3059
-awk 'NR>=441 && NR<=3059' src/hachi/gateway/fastapi_app.py | wc -l                  # 2619
+wc -l src/hellaco/gateway/fastapi_app.py                                              # 3059
+awk 'NR>=441 && NR<=3059' src/hellaco/gateway/fastapi_app.py | wc -l                  # 2619
 
 # 2. The routers ALREADY exist — CF-6's "introduce routers" framing is stale.
-grep -c "APIRouter(" src/hachi/gateway/fastapi_app.py                               # 19
+grep -c "APIRouter(" src/hellaco/gateway/fastapi_app.py                               # 19
 
 # 3. …but every one is declared inside the closure, so none is importable.
 python -c "
-from hachi.gateway import fastapi_app
+from hellaco.gateway import fastapi_app
 print([n for n in dir(fastapi_app) if 'router' in n.lower()])"                       # []
 
 # 4. Only 7 module-level functions exist, and none is a route.
-grep -c "^def \|^async def " src/hachi/gateway/fastapi_app.py                       # 8 (incl. create_gateway_app)
+grep -c "^def \|^async def " src/hellaco/gateway/fastapi_app.py                       # 8 (incl. create_gateway_app)
 
 # 5. The capture volume.
-grep -c "control_plane\." src/hachi/gateway/fastapi_app.py                          # 93
+grep -c "control_plane\." src/hellaco/gateway/fastapi_app.py                          # 93
 ```
 
 **You will see now:** step 3 prints `[]` — not one router can be imported or tested in
@@ -225,7 +225,7 @@ A `routers/` package of module-scope routers, and a `deps.py` providing what the
 capture.
 
 ```python
-# src/hachi/gateway/deps.py (new)
+# src/hellaco/gateway/deps.py (new)
 """FastAPI dependency providers for the gateway.
 
 Replaces closure capture in create_gateway_app. The app stores its
@@ -237,7 +237,7 @@ from __future__ import annotations
 
 from fastapi import Depends, Request
 
-from hachi.gateway.control_plane import GatewayControlPlane
+from hellaco.gateway.control_plane import GatewayControlPlane
 
 
 def get_control_plane(request: Request) -> GatewayControlPlane:
@@ -257,10 +257,10 @@ CallerHash = Annotated[str | None, Depends(require_auth)]
 ```
 
 ```python
-# src/hachi/gateway/routers/config.py (new) — 22 routes
+# src/hellaco/gateway/routers/config.py (new) — 22 routes
 from fastapi import APIRouter, Depends
 
-from hachi.gateway.deps import get_control_plane, require_auth
+from hellaco.gateway.deps import get_control_plane, require_auth
 
 router = APIRouter(prefix="/config", tags=["config"], dependencies=[Depends(require_auth)])
 
@@ -314,7 +314,7 @@ def create_gateway_app(control_plane, auth_token=None, *, bind_host=None, fronte
 
 1. Export the current OpenAPI spec and commit it as a test fixture:
    ```bash
-   uv run hachi gateway export-openapi > tests/fixtures/openapi_baseline.json   # confirm the real command
+   uv run hellaco gateway export-openapi > tests/fixtures/openapi_baseline.json   # confirm the real command
    ```
    If no such command exists, generate it in-test from `create_gateway_app(...).openapi()`.
 2. Write the tests from §7. They must pass.
@@ -322,7 +322,7 @@ def create_gateway_app(control_plane, auth_token=None, *, bind_host=None, fronte
 
 ### Commit 2 — `deps.py`, unused
 
-4. Create `src/hachi/gateway/deps.py` with `get_control_plane` and `require_auth`.
+4. Create `src/hellaco/gateway/deps.py` with `get_control_plane` and `require_auth`.
 5. In `create_gateway_app`, populate `app.state` (`control_plane`, `auth_token`,
    `auth_enabled`) **and leave the existing closure intact**. Nothing consumes `deps.py` yet.
 6. Add the auth-parity test from §7 comparing `deps.require_auth` against the closure's
@@ -330,7 +330,7 @@ def create_gateway_app(control_plane, auth_token=None, *, bind_host=None, fronte
 
 ### Commits 3–6 — lift routers, largest-first
 
-Per router: create `src/hachi/gateway/routers/<name>.py`, **move the handler bodies verbatim**,
+Per router: create `src/hellaco/gateway/routers/<name>.py`, **move the handler bodies verbatim**,
 replace each captured name with a `Depends` parameter, delete the in-closure declaration, and
 add the module-scope router to the `include_router` list.
 
@@ -389,7 +389,7 @@ def test_openapi_spec_is_unchanged(control_plane) -> None:
     Any path, method, status code, or model change is out of scope for T-47
     and triggers BB-4 (spec + frontend types must be regenerated).
     """
-    from hachi.gateway.fastapi_app import create_gateway_app
+    from hellaco.gateway.fastapi_app import create_gateway_app
 
     spec = create_gateway_app(control_plane).openapi()
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
@@ -405,7 +405,7 @@ def test_protected_routes_reject_a_missing_token(control_plane) -> None:
     `dependencies=[Depends(_require_auth)]` silently, and no shape test
     would notice. See T-47 §3.4.
     """
-    from hachi.gateway.fastapi_app import create_gateway_app
+    from hellaco.gateway.fastapi_app import create_gateway_app
 
     app = create_gateway_app(control_plane, auth_token="s3cret", bind_host="127.0.0.1")
     client = TestClient(app)
@@ -426,7 +426,7 @@ def test_auth_parity_across_all_four_modes(monkeypatch) -> None:
     Four modes from the docstring at fastapi_app.py:556:
       (1) token configured, valid credential      → caller digest
       (2) token configured, missing/bad           → 401
-      (3) HACHI_GATEWAY_NO_AUTH=1                 → None, no enforcement
+      (3) HELLACO_GATEWAY_NO_AUTH=1                 → None, no enforcement
       (4) auth_token=None and bind_host=None      → None, no enforcement (unit-test path)
     """
     ...
@@ -440,9 +440,9 @@ def test_auth_parity_across_all_four_modes(monkeypatch) -> None:
 - [ ] The characterization tests from §7 exist; the OpenAPI baseline was captured from
       unmodified `main`.
 - [ ] `test_openapi_spec_is_unchanged` passes at **every** commit, not only the last.
-- [ ] `python -c "from hachi.gateway import routers; print(len(routers.ALL_ROUTERS))"` reports
+- [ ] `python -c "from hellaco.gateway import routers; print(len(routers.ALL_ROUTERS))"` reports
       the full set, and each router is importable without calling `create_gateway_app`.
-- [ ] `grep -c "APIRouter(" src/hachi/gateway/fastapi_app.py` → **0** (all moved).
+- [ ] `grep -c "APIRouter(" src/hellaco/gateway/fastapi_app.py` → **0** (all moved).
 - [ ] `runtime_ops` is split into 7 prefix-less routers and **no route path changed**
       (proven by the OpenAPI test).
 - [ ] `deps.require_auth` passes the four-mode parity test; no protected route is reachable

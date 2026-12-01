@@ -1,6 +1,6 @@
 // ============================================================
-// Hachi Web App — data types
-// Source: logic class state (Hachi Web App.dc.html lines 1476–1722)
+// Hellaco Web App — data types
+// Source: logic class state (Hellaco Web App.dc.html lines 1476–1722)
 // ============================================================
 
 export type SafetyLevel = "guarded" | "standard" | "open";
@@ -37,7 +37,7 @@ export type ApprovalDecision =
   | "allowed once"
   | "always allowed"
   | "declined"
-  | "timed out — Hachi stayed put";
+  | "timed out — Hellaco stayed put";
 
 export interface HistoryItem {
   id: number;
@@ -331,14 +331,14 @@ export interface RoutineProposal {
 
 export interface ChatMessage {
   id: number;
-  role: "you" | "hachi";
+  role: "you" | "hellaco";
   text: string;
   cards: ActionCard[];
   routine?: RoutineProposal | null;
   attachments?: Pick<PendingAttachment, "name" | "mediaType" | "size">[];
   /** Unix-ms when the message was created; absent for historical messages with no server timestamp. */
   ts?: number;
-  /** Structural error flag — true when the hachi bubble represents a failed turn. */
+  /** Structural error flag — true when the hellaco bubble represents a failed turn. */
   error?: boolean;
 }
 

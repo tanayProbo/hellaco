@@ -30,9 +30,9 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-from hachi.cli.main import app
-from hachi.core import secret_scanner
-from hachi.core.secret_scanner import (
+from hellaco.cli.main import app
+from hellaco.core import secret_scanner
+from hellaco.core.secret_scanner import (
     TreeScanError,
     scan_tree,
     secret_fingerprint,
@@ -271,14 +271,14 @@ def _audit_fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         def __init__(self, _permissions_file: Path) -> None:
             self._term = SimpleNamespace(allow_all=False)
 
-    monkeypatch.setattr("hachi.cli.main.load_effective_config", lambda: fake_config)
-    monkeypatch.setattr("hachi.cli.main.get_permissions_file", lambda: permissions_file)
-    monkeypatch.setattr("hachi.cli.main.PermissionGate", FakePermissionGate)
+    monkeypatch.setattr("hellaco.cli.main.load_effective_config", lambda: fake_config)
+    monkeypatch.setattr("hellaco.cli.main.get_permissions_file", lambda: permissions_file)
+    monkeypatch.setattr("hellaco.cli.main.PermissionGate", FakePermissionGate)
     monkeypatch.setenv("GOOGLE_CLIENT_ID", "test-client-id")
     monkeypatch.delenv("GOOGLE_CLIENT_SECRET", raising=False)
-    monkeypatch.setenv("HACHI_REST_ALLOWLIST", "api.example.com")
-    monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", "false")
-    monkeypatch.delenv("HACHI_SANDBOX_BACKEND", raising=False)
+    monkeypatch.setenv("HELLACO_REST_ALLOWLIST", "api.example.com")
+    monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", "false")
+    monkeypatch.delenv("HELLACO_SANDBOX_BACKEND", raising=False)
 
 
 def test_cli_nonexistent_tree_root_is_an_error(

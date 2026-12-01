@@ -7,7 +7,7 @@ exist** (the good seams), the **abstractions that are missing**, and closes with
 **readiness scorecard for each of the nine backlog initiatives (A–I)** — the
 centerpiece that sets up Gate B.
 
-## 1. Existing capabilities (what Hachi can do today)
+## 1. Existing capabilities (what Hellaco can do today)
 
 - Multi-turn ReAct agent loop with streaming, tool calling, sub-agent delegation,
   budget/iteration/wall-clock guards (`core/loop.py`).
@@ -154,7 +154,7 @@ additive. **Rework**: code exists but is mis-shaped or dishonest and must change
   `turn_id`/`session_id` stamped on tool/usage/sub-agent events; cost-on-span attribution;
   any metrics; a user/principal identity dimension; default-on structured logging.
 - **Verdict:** Langfuse attaches additively (exporter swap **or** event subscriber). The
-  work is **coverage + correlation**, not the seam. Dormant-by-default today (`HACHI_TRACING`).
+  work is **coverage + correlation**, not the seam. Dormant-by-default today (`HELLACO_TRACING`).
 
 ### I — Multi-Provider AI Ecosystem → **Rework (superset of B)**
 - **Exists:** `BaseLLMClient` for LLMs; voice provider seam; the named-provider config

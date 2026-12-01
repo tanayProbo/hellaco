@@ -4,12 +4,12 @@ from __future__ import annotations
 import socket
 from pathlib import Path
 
-from hachi.core.paths import HachiPaths
+from hellaco.core.paths import HellacoPaths
 
 
-def _make_paths(tmp_path: Path) -> HachiPaths:
-    """Return a HachiPaths instance rooted in a temp directory."""
-    return HachiPaths(
+def _make_paths(tmp_path: Path) -> HellacoPaths:
+    """Return a HellacoPaths instance rooted in a temp directory."""
+    return HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",

@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import pytest
 
-from hachi.core.loop import SuspendWorkflow
-from hachi.tools.workflow_tools import register_workflow_tools
+from hellaco.core.loop import SuspendWorkflow
+from hellaco.tools.workflow_tools import register_workflow_tools
 
 # ---------------------------------------------------------------------------
 # SuspendWorkflow exception contract
@@ -150,7 +150,7 @@ class TestRegisterWorkflowTools:
 
 def _suspending_session(tmp_path, suspend):
     """A minimally-constructed AgentSession wired for _persist_suspended_run_if_any."""
-    from hachi.gateway.orchestrator import AgentSession
+    from hellaco.gateway.orchestrator import AgentSession
 
     sess = AgentSession.__new__(AgentSession)
     sess._session_id = "sess-9"
@@ -165,9 +165,9 @@ class TestSuspendProducer:
     GET /runs have zero inputs."""
 
     def test_persist_creates_waiting_run_and_arms(self, tmp_path) -> None:
-        from hachi.core.runtime.state import RunStatus, WaitKind
-        from hachi.core.runtime.store import RunStateStore
-        from hachi.core.runtime.waits import WaitConditionRegistry
+        from hellaco.core.runtime.state import RunStatus, WaitKind
+        from hellaco.core.runtime.store import RunStateStore
+        from hellaco.core.runtime.waits import WaitConditionRegistry
 
         store = RunStateStore(db_path=tmp_path / "runs.db")
         registry = WaitConditionRegistry()
@@ -176,8 +176,8 @@ class TestSuspendProducer:
             SuspendWorkflow("await boss", wait_kind="event", wait_key="email:boss"),
         )
         with (
-            patch("hachi.core.runtime.store.RunStateStore", return_value=store),
-            patch("hachi.core.runtime.waits.get_wait_registry", return_value=registry),
+            patch("hellaco.core.runtime.store.RunStateStore", return_value=store),
+            patch("hellaco.core.runtime.waits.get_wait_registry", return_value=registry),
         ):
             sess._persist_suspended_run_if_any(turn_id="t1")
 
@@ -193,9 +193,9 @@ class TestSuspendProducer:
         assert registry.resolve("email:boss", {}) == run.run_id
 
     def test_unknown_wait_kind_defaults_to_user(self, tmp_path) -> None:
-        from hachi.core.runtime.state import WaitKind
-        from hachi.core.runtime.store import RunStateStore
-        from hachi.core.runtime.waits import WaitConditionRegistry
+        from hellaco.core.runtime.state import WaitKind
+        from hellaco.core.runtime.store import RunStateStore
+        from hellaco.core.runtime.waits import WaitConditionRegistry
 
         store = RunStateStore(db_path=tmp_path / "runs.db")
         registry = WaitConditionRegistry()
@@ -203,18 +203,18 @@ class TestSuspendProducer:
             tmp_path, SuspendWorkflow("hmm", wait_kind="bogus", wait_key="k")
         )
         with (
-            patch("hachi.core.runtime.store.RunStateStore", return_value=store),
-            patch("hachi.core.runtime.waits.get_wait_registry", return_value=registry),
+            patch("hellaco.core.runtime.store.RunStateStore", return_value=store),
+            patch("hellaco.core.runtime.waits.get_wait_registry", return_value=registry),
         ):
             sess._persist_suspended_run_if_any(turn_id="t2")
         run = store.waiting()[0]
         assert run.wait is not None and run.wait.kind == WaitKind.USER
 
     def test_noop_when_not_suspended(self, tmp_path) -> None:
-        from hachi.core.runtime.store import RunStateStore
+        from hellaco.core.runtime.store import RunStateStore
 
         store = RunStateStore(db_path=tmp_path / "runs.db")
         sess = _suspending_session(tmp_path, None)
-        with patch("hachi.core.runtime.store.RunStateStore", return_value=store):
+        with patch("hellaco.core.runtime.store.RunStateStore", return_value=store):
             sess._persist_suspended_run_if_any(turn_id="t3")
         assert store.waiting() == []

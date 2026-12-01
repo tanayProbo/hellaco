@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.core.permissions import (
+from hellaco.core.permissions import (
     InteractivePermissionGate,
     PermissionDecision,
     PermissionGate,

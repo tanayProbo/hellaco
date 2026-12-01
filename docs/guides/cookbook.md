@@ -1,4 +1,4 @@
-# Hachi Cookbook
+# Hellaco Cookbook
 
 Practical, copy-paste recipes for the most common tasks.
 Each recipe shows the exact commands to run and what you will see.
@@ -30,20 +30,20 @@ Each recipe shows the exact commands to run and what you will see.
 ```bash
 # Install with uv (Python 3.11+ required)
 pip install uv          # or brew install uv / scoop install uv
-uv tool install hachi-og
+uv tool install hellaco-og
 
 # Run the interactive setup wizard
-hachi setup --tier lightning
+hellaco setup --tier lightning
 ```
 
 The wizard asks for your API key (Anthropic by default), writes
-`~/.config/hachi/settings.toml`, and verifies the connection.
+`~/.config/hellaco/settings.toml`, and verifies the connection.
 
 **Skip the wizard** — set env vars instead:
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
-hachi run          # starts immediately
+hellaco run          # starts immediately
 ```
 
 ---
@@ -51,7 +51,7 @@ hachi run          # starts immediately
 ## 2. Chat with the agent (TUI)
 
 ```bash
-hachi run
+hellaco run
 ```
 
 The Textual TUI opens. Type your message and press **Enter**.
@@ -68,13 +68,13 @@ The Textual TUI opens. Type your message and press **Enter**.
 
 ```bash
 # Interactively pick a past session to resume (numbered list):
-hachi run --resume
+hellaco run --resume
 
 # Or jump straight back into the most recent session:
-hachi run --continue
+hellaco run --continue
 
 # List sessions first if you want to see what's there:
-hachi session list
+hellaco session list
 ```
 
 ---
@@ -83,10 +83,10 @@ hachi session list
 
 ```bash
 # Pipe a prompt in
-echo "Summarise CHANGELOG.md in three bullet points" | hachi run --once
+echo "Summarise CHANGELOG.md in three bullet points" | hellaco run --once
 
 # Or pass it directly
-hachi run --once "What files changed in the last git commit?"
+hellaco run --once "What files changed in the last git commit?"
 ```
 
 `--once` runs a single turn, prints the response, and exits — no TUI.
@@ -96,7 +96,7 @@ Useful in shell scripts and CI.
 
 ## 4. Switch model providers
 
-Edit `~/.config/hachi/settings.toml`:
+Edit `~/.config/hellaco/settings.toml`:
 
 ```toml
 [provider]
@@ -155,7 +155,7 @@ client_id     = "YOUR_OAUTH_CLIENT_ID"
 client_secret = "YOUR_OAUTH_CLIENT_SECRET"
 ```
 
-First `hachi run` triggers a browser OAuth consent screen. Credentials
+First `hellaco run` triggers a browser OAuth consent screen. Credentials
 are stored in the system keychain — you only authenticate once.
 
 ### Example prompts
@@ -194,7 +194,7 @@ The agent can build `.pptx` files directly — no PowerPoint required.
 ### Install the optional dependency
 
 ```bash
-uv tool install "hachi-og[presentations]"
+uv tool install "hellaco-og[presentations]"
 # or inside the dev repo:
 uv sync --extra presentations
 ```
@@ -207,14 +207,14 @@ uv sync --extra presentations
   Use the professional theme and save to ~/Desktop/Q3_Pitch.pptx
 
 > Build a dark-themed onboarding presentation with slides:
-  Welcome | What is Hachi | First steps | Getting help
+  Welcome | What is Hellaco | First steps | Getting help
   Include presenter notes on each slide.
 ```
 
 ### Direct tool call (for scripting)
 
 ```python
-# Using the Hachi Python SDK (coming soon) or via agent tool call:
+# Using the Hellaco Python SDK (coming soon) or via agent tool call:
 {
   "tool": "generate_presentation",
   "title": "Q3 Roadmap",
@@ -243,7 +243,7 @@ Output defaults to `~/Downloads/<title>.pptx` when no path is given.
 
 ## 7. Import conversation history
 
-Bring your ChatGPT, Gemini, or Hermes history into Hachi so the agent
+Bring your ChatGPT, Gemini, or Hermes history into Hellaco so the agent
 remembers your past conversations.
 
 ### Export from each platform
@@ -258,23 +258,23 @@ remembers your past conversations.
 
 ```bash
 # Auto-detect format
-hachi memory import ~/Downloads/conversations.json
+hellaco memory import ~/Downloads/conversations.json
 
 # Explicit format
-hachi memory import ~/Downloads/conversations.json --format chatgpt
+hellaco memory import ~/Downloads/conversations.json --format chatgpt
 
 # Dry run — shows what would be imported without writing anything
-hachi memory import ~/Downloads/conversations.json --dry-run
+hellaco memory import ~/Downloads/conversations.json --dry-run
 
 # Import history only (skip MemoryVault semantic indexing)
-hachi memory import ~/Downloads/conversations.json --no-memory
+hellaco memory import ~/Downloads/conversations.json --no-memory
 
 # JSON output for scripting
-hachi memory import ~/Downloads/conversations.json --json
+hellaco memory import ~/Downloads/conversations.json --json
 ```
 
 Each conversation becomes a searchable session and a MemoryVault fact.
-After import, `hachi session list` shows the imported conversations
+After import, `hellaco session list` shows the imported conversations
 with their original titles.
 
 ---
@@ -283,25 +283,25 @@ with their original titles.
 
 ```bash
 # List recent sessions (most recent first)
-hachi session list
+hellaco session list
 
 # Show a session transcript
-hachi session show <session-id>
+hellaco session show <session-id>
 
 # Search across all sessions
-hachi session search "OAuth bug"
+hellaco session search "OAuth bug"
 
 # Export a session to JSON
-hachi session export <session-id> > session.json
+hellaco session export <session-id> > session.json
 
 # Delete a session
-hachi session delete <session-id>
+hellaco session delete <session-id>
 
 # Backfill titles for sessions that have none
-hachi session retitle
+hellaco session retitle
 
 # Force-regenerate titles for all sessions
-hachi session retitle --force
+hellaco session retitle --force
 ```
 
 ---
@@ -337,7 +337,7 @@ Place long reference content here — it is only loaded on demand.
 
 ```bash
 # Copy to the skills directory
-cp my-skill.og "$(hachi doctor --json | jq -r '.skills_dir')/my-skill.og"
+cp my-skill.og "$(hellaco doctor --json | jq -r '.skills_dir')/my-skill.og"
 
 # Or ask the agent to save it inline:
 # > Save the following as a skill called my-skill: ...
@@ -386,14 +386,14 @@ your history.
 > Run the test suite every hour and notify me if it fails
 ```
 
-Schedules are persisted in `~/.local/share/hachi/schedules.db` and
+Schedules are persisted in `~/.local/share/hellaco/schedules.db` and
 survive restarts.
 
 **CLI management:**
 
 ```bash
-hachi schedule list
-hachi schedule remove <schedule-id>
+hellaco schedule list
+hellaco schedule remove <schedule-id>
 ```
 
 ---
@@ -401,41 +401,41 @@ hachi schedule remove <schedule-id>
 ## 11b. Run the agent as an always-on background daemon
 
 By default, scheduled tasks only fire when you manually run
-`hachi schedule run-due`. Install the daemon so they fire automatically
+`hellaco schedule run-due`. Install the daemon so they fire automatically
 24/7, even when no terminal is open.
 
 ```bash
 # Install the gateway as a background service (auto-starts on login)
-hachi daemon install
+hellaco daemon install
 
 # Check the daemon is running
-hachi daemon status
+hellaco daemon status
 
 # Temporarily stop it (does NOT uninstall)
-hachi daemon stop
-hachi daemon start
+hellaco daemon stop
+hellaco daemon start
 
 # Remove completely
-hachi daemon uninstall
+hellaco daemon uninstall
 ```
 
 The daemon binds to `127.0.0.1:8787` by default. Use `--host`/`--port` to
 change:
 
 ```bash
-hachi daemon install --host 0.0.0.0 --port 8888
+hellaco daemon install --host 0.0.0.0 --port 8888
 ```
 
 Logs go to `{state_dir}/gateway.log` — find the path with
-`hachi doctor --json | jq -r '.state_dir'`.
+`hellaco doctor --json | jq -r '.state_dir'`.
 
 **Platform:** macOS (launchd) · Linux (systemd --user) · Windows (Task Scheduler).
 
 ---
 
-## 11c. Chat with Hachi on WhatsApp
+## 11c. Chat with Hellaco on WhatsApp
 
-Hachi can receive and reply to WhatsApp messages via a local webhook server
+Hellaco can receive and reply to WhatsApp messages via a local webhook server
 compatible with both the **Meta Cloud API** and **Twilio**.
 
 ### Quick start (Meta Cloud API)
@@ -447,7 +447,7 @@ export META_WHATSAPP_PHONE_ID=<phone-number-id>
 export META_WHATSAPP_VERIFY_TOKEN=mysecret   # any string you choose
 
 # 2. Start the webhook server
-hachi channel whatsapp --port 8080 --verify-token "$META_WHATSAPP_VERIFY_TOKEN"
+hellaco channel whatsapp --port 8080 --verify-token "$META_WHATSAPP_VERIFY_TOKEN"
 
 # 3. Expose it publicly (ngrok, Cloudflare Tunnel, etc.)
 ngrok http 8080
@@ -461,7 +461,7 @@ export TWILIO_ACCOUNT_SID=ACxxx
 export TWILIO_AUTH_TOKEN=<auth-token>
 export TWILIO_WHATSAPP_FROM=whatsapp:+14155238886
 
-hachi channel whatsapp --port 8080
+hellaco channel whatsapp --port 8080
 # Point Twilio Sandbox → "When a message comes in" to https://<your-host>/
 ```
 
@@ -469,7 +469,7 @@ hachi channel whatsapp --port 8080
 
 ```bash
 # Only allow messages from these E.164 numbers
-hachi channel whatsapp --allow "+447911123456,+14155238886"
+hellaco channel whatsapp --allow "+447911123456,+14155238886"
 ```
 
 ---
@@ -496,7 +496,7 @@ stt_provider = "openai"
 
 ```
 > Read aloud: "Your standup is in 5 minutes."
-> Generate a voice file for the following and save to ~/welcome.mp3: Welcome to Hachi!
+> Generate a voice file for the following and save to ~/welcome.mp3: Welcome to Hellaco!
 ```
 
 ```toml
@@ -509,7 +509,7 @@ tts_voice    = "nova"   # alloy | echo | fable | onyx | nova | shimmer
 
 ## 13. Permissions & security tiers
 
-Hachi ships three tiers that gate what the agent can do:
+Hellaco ships three tiers that gate what the agent can do:
 
 | Tier | What's allowed |
 |------|---------------|
@@ -528,9 +528,9 @@ allowed_paths = ["~/projects", "~/Downloads"]
 **Audit what the agent can access:**
 
 ```bash
-hachi security-audit
-hachi security-audit --json          # machine-readable output
-hachi security-audit --fail-on-high  # exit 1 if any HIGH findings
+hellaco security-audit
+hellaco security-audit --json          # machine-readable output
+hellaco security-audit --fail-on-high  # exit 1 if any HIGH findings
 ```
 
 ---
@@ -539,17 +539,17 @@ hachi security-audit --fail-on-high  # exit 1 if any HIGH findings
 
 ```bash
 # Full diagnostics — checks API keys, paths, DB, permissions
-hachi doctor
+hellaco doctor
 
 # JSON output for scripting
-hachi doctor --json
+hellaco doctor --json
 ```
 
 **Common issues:**
 
 | Symptom | Fix |
 |---------|-----|
-| `ANTHROPIC_API_KEY not set` | Export the key or run `hachi setup` |
+| `ANTHROPIC_API_KEY not set` | Export the key or run `hellaco setup` |
 | `ChromaDB unavailable` | `uv sync --extra memory` |
 | `python-pptx not found` | `uv sync --extra presentations` |
 | `Google OAuth failed` | Check `client_id`/`client_secret` in settings.toml |
@@ -560,6 +560,6 @@ hachi doctor --json
 
 ## Getting help
 
-- Run `hachi --help` or `hachi <command> --help` for CLI docs.
+- Run `hellaco --help` or `hellaco <command> --help` for CLI docs.
 - In the TUI, type `/help` for a list of slash commands.
-- Open an issue: https://github.com/OpenGigantic/hachi/issues
+- Open an issue: https://github.com/OpenGigantic/hellaco/issues

@@ -1,4 +1,4 @@
-"""Tests for the `hachi skill report` CLI command.
+"""Tests for the `hellaco skill report` CLI command.
 
 The report surfaces the .og self-optimization data (usage tracking + staleness)
 that the engine already collects. These tests isolate both the skills directory
@@ -11,7 +11,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from hachi.cli.main import app
+from hellaco.cli.main import app
 
 runner = CliRunner()
 
@@ -20,30 +20,30 @@ FIXTURE = Path(__file__).parent / "fixtures" / "sample_skill.og"
 
 def _isolate(monkeypatch, tmp_path: Path) -> Path:
     """Point the CLI at a temp skills dir and isolate the usage store under tmp home."""
-    import hachi.og_engine.engine as engine_mod
-    from hachi.core.paths import HachiPaths
+    import hellaco.og_engine.engine as engine_mod
+    from hellaco.core.paths import HellacoPaths
 
     skills_dir = tmp_path / "skills"
     skills_dir.mkdir()
     shutil.copy(FIXTURE, skills_dir / "sample_skill.og")
 
     monkeypatch.setattr(
-        "hachi.gateway.workspace.get_skills_dir",
+        "hellaco.gateway.workspace.get_skills_dir",
         lambda: skills_dir,
     )
     # Redirect Path.home() so any home-dir lookups stay inside tmp_path.
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-    # Also redirect get_hachi_paths so state_dir is under tmp_path (not a system dir).
+    # Also redirect get_hellaco_paths so state_dir is under tmp_path (not a system dir).
     state_dir = tmp_path / "state"
     state_dir.mkdir(parents=True, exist_ok=True)
-    mock_paths = HachiPaths(
+    mock_paths = HellacoPaths(
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
         cache_dir=tmp_path / "cache",
         state_dir=state_dir,
     )
-    monkeypatch.setattr(engine_mod, "get_hachi_paths", lambda: mock_paths)
+    monkeypatch.setattr(engine_mod, "get_hellaco_paths", lambda: mock_paths)
     return skills_dir
 
 

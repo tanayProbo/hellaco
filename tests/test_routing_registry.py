@@ -7,10 +7,10 @@ GATE tests:
 
 from __future__ import annotations
 
-from hachi.core.cost import MODEL_PRICING
-from hachi.core.routing.capability import Capability
-from hachi.core.routing.descriptor import ModelDescriptor, Pricing
-from hachi.core.routing.registry import ModelRegistry
+from hellaco.core.cost import MODEL_PRICING
+from hellaco.core.routing.capability import Capability
+from hellaco.core.routing.descriptor import ModelDescriptor, Pricing
+from hellaco.core.routing.registry import ModelRegistry
 
 # ---------------------------------------------------------------------------
 # Pricing parity guard (doc 14 §7)
@@ -68,7 +68,7 @@ class TestPricingParity:
         import json
         from pathlib import Path
 
-        path = Path(__file__).parent.parent / "src" / "hachi" / "data" / "model-registry.json"
+        path = Path(__file__).parent.parent / "src" / "hellaco" / "data" / "model-registry.json"
         entries = json.loads(path.read_text(encoding="utf-8"))
         missing = [
             e["id"]
@@ -173,7 +173,7 @@ class TestCurrentOpenAIModels:
             assert mid in ids, f"{mid} missing from BUNDLED_MODEL_DEFAULTS"
 
     def test_new_openai_models_have_pricing(self) -> None:
-        from hachi.core.cost import MODEL_PRICING
+        from hellaco.core.cost import MODEL_PRICING
 
         reg = self._reg()
         for mid in self.NEW_OPENAI_MODELS:
@@ -189,7 +189,7 @@ class TestCurrentOpenAIModels:
 
     def test_gpt_4_1_prefix_collision_resolved(self) -> None:
         """Longest-prefix-wins must not mis-price gpt-4.1-mini as gpt-4.1."""
-        from hachi.core.cost import MODEL_PRICING
+        from hellaco.core.cost import MODEL_PRICING
 
         assert "gpt-4.1" in MODEL_PRICING, "gpt-4.1 must have an explicit pricing entry"
         assert "gpt-4.1-mini" in MODEL_PRICING, "gpt-4.1-mini must have an explicit pricing entry"
@@ -200,7 +200,7 @@ class TestCurrentOpenAIModels:
 
     def test_o3_mini_has_independent_price_from_o3(self) -> None:
         """o3-mini must not silently inherit o3's pricing via prefix match."""
-        from hachi.core.cost import MODEL_PRICING
+        from hellaco.core.cost import MODEL_PRICING
 
         assert "o3-mini" in MODEL_PRICING, (
             "o3-mini must have an explicit entry; otherwise it prefix-matches 'o3' and gets "
@@ -209,8 +209,8 @@ class TestCurrentOpenAIModels:
 
     def test_drift_guard_covers_new_models(self) -> None:
         """Every model in BUNDLED_MODEL_DEFAULTS must have a MODEL_PRICING prefix match."""
-        from hachi.core.cost import MODEL_PRICING
-        from hachi.core.routing.descriptor import BUNDLED_MODEL_DEFAULTS
+        from hellaco.core.cost import MODEL_PRICING
+        from hellaco.core.routing.descriptor import BUNDLED_MODEL_DEFAULTS
 
         unpriced = []
         for desc in BUNDLED_MODEL_DEFAULTS:
@@ -219,5 +219,5 @@ class TestCurrentOpenAIModels:
                 unpriced.append(desc.id)
         assert not unpriced, (
             f"Models in BUNDLED_MODEL_DEFAULTS with no MODEL_PRICING prefix: {unpriced}. "
-            "Add them to src/hachi/data/model-registry.json."
+            "Add them to src/hellaco/data/model-registry.json."
         )

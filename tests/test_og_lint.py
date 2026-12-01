@@ -1,4 +1,4 @@
-"""Tests for the .og skill linter (engine.lint_og_file + `hachi skill lint`).
+"""Tests for the .og skill linter (engine.lint_og_file + `hellaco skill lint`).
 
 The linter enforces the conventions the 3-pass loader depends on: routable nodes
 (index entry + keywords), a within-budget ::dense block, real Pass-3 content, and no
@@ -9,8 +9,8 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from hachi.cli.main import app
-from hachi.og_engine.engine import lint_og_file
+from hellaco.cli.main import app
+from hellaco.og_engine.engine import lint_og_file
 
 runner = CliRunner()
 

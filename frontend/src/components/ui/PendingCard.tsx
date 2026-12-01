@@ -23,7 +23,7 @@ export function PendingCard({ label = 'Checking…' }: PendingCardProps) {
         justifyContent: 'center',
         minHeight: 120,
         gap: 12,
-        color: 'var(--text-muted, var(--hachi-muted))',
+        color: 'var(--text-muted, var(--hellaco-muted))',
         fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
         fontSize: 13,
       }}

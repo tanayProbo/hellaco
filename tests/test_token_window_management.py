@@ -8,7 +8,7 @@ Verifies:
   4. After compaction the estimated tokens are back under budget (or as close as
      tool-pair-safety allows).
   5. _MAX_ACTIVE_TOKENS constant exists and _max_active_tokens is settable via the
-     constructor arg and the HACHI_MAX_ACTIVE_TOKENS env var.
+     constructor arg and the HELLACO_MAX_ACTIVE_TOKENS env var.
   6. The post-compaction loop is bounded: a history where EVERY slice still exceeds the
      budget does not loop forever (exits after _MAX_COMPACT_PASSES).
 """
@@ -18,8 +18,8 @@ from __future__ import annotations
 import os
 from unittest.mock import patch
 
-from hachi.core.llm import Message
-from hachi.core.memory import _MAX_ACTIVE_TOKENS, MemoryManager
+from hellaco.core.llm import Message
+from hellaco.core.memory import _MAX_ACTIVE_TOKENS, MemoryManager
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -251,15 +251,15 @@ def test_max_active_tokens_constructor_override() -> None:
 
 
 def test_max_active_tokens_env_override() -> None:
-    """HACHI_MAX_ACTIVE_TOKENS env var must override the module default."""
-    with patch.dict(os.environ, {"HACHI_MAX_ACTIVE_TOKENS": "5000"}):
+    """HELLACO_MAX_ACTIVE_TOKENS env var must override the module default."""
+    with patch.dict(os.environ, {"HELLACO_MAX_ACTIVE_TOKENS": "5000"}):
         mm = MemoryManager()
     assert mm._max_active_tokens == 5000
 
 
 def test_max_active_tokens_constructor_beats_env() -> None:
     """Explicit constructor arg takes priority over env var."""
-    with patch.dict(os.environ, {"HACHI_MAX_ACTIVE_TOKENS": "5000"}):
+    with patch.dict(os.environ, {"HELLACO_MAX_ACTIVE_TOKENS": "5000"}):
         mm = MemoryManager(max_active_tokens=8000)
     assert mm._max_active_tokens == 8000
 

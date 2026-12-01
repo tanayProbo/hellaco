@@ -16,10 +16,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hachi.core.browser import BrowserController, BrowserUnavailable
-from hachi.core.loop import ToolRegistry
-from hachi.core.net_guard import ValidationResult, validate_outbound_url
-from hachi.tools.browser_tools import _make_browse_web
+from hellaco.core.browser import BrowserController, BrowserUnavailable
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.net_guard import ValidationResult, validate_outbound_url
+from hellaco.tools.browser_tools import _make_browse_web
 
 # ---------------------------------------------------------------------------
 # (a) net_guard coverage — metadata and private IPs
@@ -71,7 +71,7 @@ class TestNetGuardSsrfCoverage:
 class TestRestAdapterSsrfDelegation:
     """UniversalRestAdapter._validate_outbound_url must go through net_guard.
 
-    BB-53: an unset ``HACHI_REST_ALLOWLIST`` must fail CLOSED (deny all hosts),
+    BB-53: an unset ``HELLACO_REST_ALLOWLIST`` must fail CLOSED (deny all hosts),
     not fail open. These tests exercise net_guard's own IP/scheme checks, so
     they pass an explicit allowlist covering the host under test — this is the
     secure equivalent of "no allowlist configured" for a test that wants to
@@ -81,7 +81,7 @@ class TestRestAdapterSsrfDelegation:
     def _make_adapter(
         self, allow_private: bool = False, allowed_hosts: list[str] | None = None
     ) -> object:
-        from hachi.core.rest_adapter import UniversalRestAdapter
+        from hellaco.core.rest_adapter import UniversalRestAdapter
 
         registry = ToolRegistry()
         adapter = UniversalRestAdapter(
@@ -135,7 +135,7 @@ class TestRestAdapterSsrfDelegation:
         """_validate_outbound_url must invoke net_guard, not its own IP logic."""
         adapter = self._make_adapter()
         with patch(
-            "hachi.core.rest_adapter._net_guard_validate",
+            "hellaco.core.rest_adapter._net_guard_validate",
             return_value=ValidationResult(ok=False, reason="mocked-block"),
         ) as mock_guard:
             error, _ = adapter._validate_outbound_url("http://1.1.1.1/", includes_secret=False)
@@ -144,20 +144,20 @@ class TestRestAdapterSsrfDelegation:
 
     def test_allowlist_checked_before_net_guard(self) -> None:
         """When an allowlist is configured, a host not on it is rejected before net_guard."""
-        from hachi.core.rest_adapter import UniversalRestAdapter
+        from hellaco.core.rest_adapter import UniversalRestAdapter
 
         registry = ToolRegistry()
         adapter = UniversalRestAdapter(registry, allowed_hosts=["api.allowed.com"])
         error, _ = adapter._validate_outbound_url("http://other-host.com/", includes_secret=False)
         assert error is not None
-        assert "HACHI_REST_ALLOWLIST" in error
+        assert "HELLACO_REST_ALLOWLIST" in error
 
     def test_unset_allowlist_env_fails_closed(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """BB-53: with HACHI_REST_ALLOWLIST unset, requests to an arbitrary public host
+        """BB-53: with HELLACO_REST_ALLOWLIST unset, requests to an arbitrary public host
         must be DENIED (fail closed), not permitted (fail open)."""
-        from hachi.core.rest_adapter import UniversalRestAdapter
+        from hellaco.core.rest_adapter import UniversalRestAdapter
 
-        monkeypatch.delenv("HACHI_REST_ALLOWLIST", raising=False)
+        monkeypatch.delenv("HELLACO_REST_ALLOWLIST", raising=False)
         registry = ToolRegistry()
         adapter = UniversalRestAdapter(registry)
         assert adapter.allowed_hosts == []
@@ -166,10 +166,10 @@ class TestRestAdapterSsrfDelegation:
             "http://arbitrary-public-host.example.com/", includes_secret=False
         )
         assert error is not None, (
-            "An unset HACHI_REST_ALLOWLIST must deny outbound requests to any host, "
+            "An unset HELLACO_REST_ALLOWLIST must deny outbound requests to any host, "
             "not silently allow them"
         )
-        assert "HACHI_REST_ALLOWLIST" in error
+        assert "HELLACO_REST_ALLOWLIST" in error
 
 
 # ---------------------------------------------------------------------------
@@ -293,7 +293,7 @@ def test_browse_web_surfaces_aborted_private_redirect(monkeypatch) -> None:
 
 def test_browse_web_private_redirect_allow_private_succeeds(monkeypatch) -> None:
     """With allow_private=True the redirect to a private address should NOT be aborted."""
-    monkeypatch.setenv("HACHI_REST_ALLOW_PRIVATE", "true")
+    monkeypatch.setenv("HELLACO_REST_ALLOW_PRIVATE", "true")
 
     ctrl = FakeControllerWithRedirectSimulation(redirect_target="http://10.0.0.5/internal")
     browse = _make_browse_web(ctrl, _gate("guided"))

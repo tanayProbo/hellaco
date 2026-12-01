@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from hachi.core.loop import (
+from hellaco.core.loop import (
     _PRE_GEN_TRIM_THRESHOLD,
     _TOOL_OUTPUT_MAX_CHARS,
     _compress_tool_output,
 )
-from hachi.core.memory import _TOOL_RESULT_CLEAR_TOKENS
+from hellaco.core.memory import _TOOL_RESULT_CLEAR_TOKENS
 
 
 class TestToolOutputCompression:
@@ -68,12 +68,12 @@ class TestPreGenTrimThreshold:
         assert _PRE_GEN_TRIM_THRESHOLD > _TOOL_RESULT_CLEAR_TOKENS
 
     def test_threshold_is_below_max_active_tokens(self) -> None:
-        from hachi.core.memory import _MAX_ACTIVE_TOKENS
+        from hellaco.core.memory import _MAX_ACTIVE_TOKENS
 
         assert _PRE_GEN_TRIM_THRESHOLD < _MAX_ACTIVE_TOKENS
 
     def test_memory_clear_accepts_aggressive_params(self) -> None:
-        from hachi.core.memory import MemoryManager
+        from hellaco.core.memory import MemoryManager
 
         mgr = MemoryManager()
         # Should not raise with the aggressive R9 params
@@ -82,8 +82,8 @@ class TestPreGenTrimThreshold:
 
     def test_pre_gen_trim_reduces_token_count_when_history_is_large(self) -> None:
         """Integration: large tool results in older messages are trimmed by R9 params."""
-        from hachi.core.llm import Message
-        from hachi.core.memory import MemoryManager
+        from hellaco.core.llm import Message
+        from hellaco.core.memory import MemoryManager
 
         mgr = MemoryManager()
         # Build up enough large tool-result messages to exceed the threshold

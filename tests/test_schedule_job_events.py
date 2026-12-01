@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from hachi.jobs.scheduler import Schedule, ScheduleKind, ScheduleStore, deliver_result
+from hellaco.jobs.scheduler import Schedule, ScheduleKind, ScheduleStore, deliver_result
 
 
 def _make_schedule(name: str = "inbox-summary") -> Schedule:

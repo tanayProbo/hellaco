@@ -1,5 +1,5 @@
 """
-Unit tests for ``hachi.client.sse`` — SSE frame parsing.
+Unit tests for ``hellaco.client.sse`` — SSE frame parsing.
 
 Tests feed synthetic byte sequences directly to ``_parse_sse_frames``
 to verify the parsing logic without any network calls.
@@ -11,7 +11,7 @@ import json
 import threading
 from collections.abc import Generator
 
-from hachi.client.sse import RuntimeEvent, _parse_sse_frames
+from hellaco.client.sse import RuntimeEvent, _parse_sse_frames
 
 
 def _bytes_iter(*chunks: str) -> Generator[bytes, None, None]:

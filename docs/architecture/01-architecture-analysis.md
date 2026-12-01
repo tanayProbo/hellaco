@@ -5,7 +5,7 @@
 
 ## 1. System overview
 
-Hachi is an autonomous agent engine whose runtime spine is:
+Hellaco is an autonomous agent engine whose runtime spine is:
 
 ```
 CLI / TUI / Channels / Daemon
@@ -44,7 +44,7 @@ tool by name. This is the codebase's strongest architectural property.
 
 ## 3. Module graph & dependency direction
 
-Top-level packages under `src/hachi/`: `core`, `gateway`, `tools`, `og_engine`, `jobs`,
+Top-level packages under `src/hellaco/`: `core`, `gateway`, `tools`, `og_engine`, `jobs`,
 `channels`, `integrations`, `cli`, `tui`, `client`, `sdk`, plus `daemon.py`.
 
 ```
@@ -56,7 +56,7 @@ cli / tui / channels / daemon  ──▶  gateway  ──▶  tools  ──▶  
 ```
 
 - **`core` is the stable base.** A grep for upward edges (`core → {gateway,tools,tui,cli}`)
-  finds **exactly one**: `core/onboarding.py:17 → hachi.gateway.workspace.install_optional_skill_pack`.
+  finds **exactly one**: `core/onboarding.py:17 → hellaco.gateway.workspace.install_optional_skill_pack`.
   That is the only layering violation, and it is a leaf utility — easily inverted.
 - **`og_engine` is nearly free-standing** — its sole `core` import is `core.paths`
   (`og_engine/engine.py:31`). Good isolation of the `.og` "moat."

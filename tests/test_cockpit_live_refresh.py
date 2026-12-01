@@ -38,7 +38,7 @@ def _can_start_live_gateway() -> bool:
     try/except; returns False if anything is missing or misconfigured.
     """
     try:
-        from hachi.cli.main import (  # noqa: F401
+        from hellaco.cli.main import (  # noqa: F401
             _resolve_gateway_auth_token,
             _start_gateway_server,
         )
@@ -74,7 +74,7 @@ class TestAutoRefreshOffline:
         """_auto_refresh should complete silently in offline mode."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             async with CockpitApp().run_test(headless=True) as pilot:
                 # Navigate to connections so the active view is a data view.
@@ -94,7 +94,7 @@ class TestAutoRefreshOffline:
         """
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             async with CockpitApp().run_test(headless=True) as pilot:
                 await pilot.press("g")
@@ -139,7 +139,7 @@ class TestAutoRefreshOffline:
         """
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             async with CockpitApp().run_test(headless=True) as pilot:
                 await pilot.press("g")
@@ -171,7 +171,7 @@ class TestDecideTopOffline:
         """Pressing y on approvals view calls decide_top + refreshes trust bar."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             async with CockpitApp().run_test(headless=True) as pilot:
                 await pilot.press("g")
@@ -200,7 +200,7 @@ class TestDecideTopOffline:
         """deny action also produces a toast."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             async with CockpitApp().run_test(headless=True) as pilot:
                 await pilot.press("g")
@@ -233,7 +233,7 @@ class TestToggleCapabilityOffline:
         """toggle_capability on a placeholder capability row does not raise."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             async with CockpitApp().run_test(headless=True) as pilot:
                 await pilot.press("g")
@@ -267,7 +267,7 @@ class TestAuthoringActionsOffline:
         """authoring_apply on governance view does not raise in offline mode."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             async with CockpitApp().run_test(headless=True) as pilot:
                 await pilot.press("g")
@@ -295,7 +295,7 @@ class TestAuthoringActionsOffline:
         """authoring_revert on governance view does not raise in offline mode."""
 
         async def _body() -> None:
-            from hachi.tui.cockpit.app import CockpitApp
+            from hellaco.tui.cockpit.app import CockpitApp
 
             async with CockpitApp().run_test(headless=True) as pilot:
                 await pilot.press("g")
@@ -334,9 +334,9 @@ class TestCapabilityToggleLive:
 
     def test_capability_toggle_round_trip(self) -> None:
         """Enable a capability via toggle_capability; re-fetch confirms the flip."""
-        from hachi.cli.main import _resolve_gateway_auth_token, _start_gateway_server
-        from hachi.client.gateway import GatewayClient
-        from hachi.tui.cockpit.data import CockpitData
+        from hellaco.cli.main import _resolve_gateway_auth_token, _start_gateway_server
+        from hellaco.client.gateway import GatewayClient
+        from hellaco.tui.cockpit.data import CockpitData
 
         server = None
         try:

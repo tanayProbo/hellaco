@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hachi-blink-security.svg" alt="SECURITY.md - Hachi the last agent" width="480">
+  <img src="docs/assets/hellaco-blink-security.svg" alt="SECURITY.md - Hellaco the last agent" width="480">
 </p>
 
 # Security Policy
@@ -10,7 +10,7 @@
 |---------|-----------|
 | Latest on `main` | Yes |
 
-Hachi is currently pre-1.0 (development release). Security fixes are applied
+Hellaco is currently pre-1.0 (development release). Security fixes are applied
 to the `main` branch only; no backport branches exist yet.
 
 ## Reporting a Vulnerability
@@ -41,15 +41,15 @@ Security issues we consider in-scope:
 
 - **Permission gate bypass** — any path that executes an OS command or filesystem
   write outside the declared roots in `device-permissions.og`
-  (`src/hachi/tools/permissions.py`)
+  (`src/hellaco/tools/permissions.py`)
 - **Credential/secret exposure** — credentials leaking via logs, API responses,
-  error messages, or the session transcript (`src/hachi/core/session_store.py`)
-- **Gateway authentication bypass** — `src/hachi/gateway/fastapi_app.py`
+  error messages, or the session transcript (`src/hellaco/core/session_store.py`)
+- **Gateway authentication bypass** — `src/hellaco/gateway/fastapi_app.py`
   bearer-token gate skipped under any condition
 - **Session isolation failures** — one user's session data readable by another
   session or by the gateway's event stream
 - **Sub-agent privilege escalation** — a delegated sub-agent exceeding its declared
-  scope (`src/hachi/core/sub_agent.py` `PermissionScope`)
+  scope (`src/hellaco/core/sub_agent.py` `PermissionScope`)
 - **Dependency confusion / supply-chain** — malicious `.ogpack` installable without
   user consent (when the pack marketplace ships in P2)
 
@@ -57,12 +57,12 @@ Out of scope (use regular GitHub issues):
 
 - Rate limiting / DoS against a locally-hosted gateway
 - Issues requiring physical access to the machine
-- Social-engineering attacks against the user (Hachi is a local-first tool)
+- Social-engineering attacks against the user (Hellaco is a local-first tool)
 
 ## Trust model
 
-**Hachi is a single-operator product.** One trusted operator per machine / VPS. It is NOT
-multi-tenant. Do NOT expose a shared Hachi gateway to multiple distinct users or tenants.
+**Hellaco is a single-operator product.** One trusted operator per machine / VPS. It is NOT
+multi-tenant. Do NOT expose a shared Hellaco gateway to multiple distinct users or tenants.
 
 ### Memory isolation (AUDIT P1-1)
 
@@ -71,7 +71,7 @@ shared per install. The `MemoryVault` accepts an `account_id` parameter that nam
 collections with a per-account prefix (ADV-023), but this parameter is **intentionally unplumbed**
 in the current release — `boot_agent` constructs the vault with no `account_id`, and the
 `principal` field in `TraceContext` is a hardcoded `"session"` placeholder
-(`src/hachi/gateway/orchestrator.py`).
+(`src/hellaco/gateway/orchestrator.py`).
 
 **Under the single-operator trust model this is safe** because only one authenticated principal
 exists in a normal install.
@@ -86,7 +86,7 @@ contamination.
    gets a separate shared-vault singleton.
 
 The `account_id` seam is already built into `MemoryVault.__init__` — it just needs to be wired
-from the authentication layer. See `src/hachi/core/memory_vault.py` docstring (ADV-023) and
+from the authentication layer. See `src/hellaco/core/memory_vault.py` docstring (ADV-023) and
 `DECISIONS.md` "P1-1 — document the single-tenant constraint" for the full design note.
 
 Multi-tenant account isolation is tracked as a 12-month roadmap item (AUDIT P1-1 action b).
@@ -97,14 +97,14 @@ Multi-tenant account isolation is tracked as a 12-month roadmap item (AUDIT P1-1
   by a pure-Python parser; they do not execute code at install time. This is a
   deliberate design constraint (`docs/strategy/05-agent-platform.md` §6).
 - **PermissionGate** enforces filesystem roots and shell-command allowlists at
-  call time, not at prompt time (`src/hachi/tools/permissions.py`).
+  call time, not at prompt time (`src/hellaco/tools/permissions.py`).
 - **Credentials** are stored in the system keyring via `keyring`; the `.env`
-  fallback path is documented as development-only (`src/hachi/core/llm.py:50–52`).
+  fallback path is documented as development-only (`src/hellaco/core/llm.py:50–52`).
 - **Memory quarantine** — writes from untrusted content are quarantined and require
   explicit user approval before entering long-term storage
-  (`src/hachi/core/memory_vault.py` `MemoryGuard`).
+  (`src/hellaco/core/memory_vault.py` `MemoryGuard`).
 - **Docker non-root runtime** — the published container image runs as UID 10001
-  (`hachi` user, no supplementary groups). The gateway process never requires root
+  (`hellaco` user, no supplementary groups). The gateway process never requires root
   and has no `sudo`/`setuid` paths.
 
 ## CI Security Gates
@@ -115,7 +115,7 @@ Every push and pull request runs the following automated security checks:
 |-------|------|---------|-------------------|
 | Dependency CVE scan | `pip-audit` | push + PR | Advisory on `main`; **blocking on PRs** |
 | SAST (medium+ severity) | `bandit -ll` | push + PR | Advisory until src/ medium findings resolved |
-| Application security audit | `hachi security-audit` | push + PR | Blocking on `--fail-on-high`; `--fail-on-medium` on PRs |
+| Application security audit | `hellaco security-audit` | push + PR | Blocking on `--fail-on-high`; `--fail-on-medium` on PRs |
 
 ### Dependency CVE posture (last audited 2026-11-16)
 
@@ -126,7 +126,7 @@ Every push and pull request runs the following automated security checks:
 | `starlette` | **1.3.1** | No outstanding advisories reported for this version |
 | `chromadb` | **1.5.9 — no fixed release exists** | Four unpatched advisories; see scope analysis below |
 
-`aiohttp` is transitive (chromadb → kubernetes) and is held by `uv.lock`; Hachi
+`aiohttp` is transitive (chromadb → kubernetes) and is held by `uv.lock`; Hellaco
 never imports it. `cryptography` is a direct dependency and its declared floor
 was raised to `>=50.0.0` so the **published metadata** excludes the vulnerable
 version, not merely our own lock file.
@@ -143,7 +143,7 @@ advisories, two of them critical:
 | `CVE-2026-45830` | Cross-**tenant** read/write/delete on a server deployment |
 | `CVE-2026-45831` | `SimpleRBACAuthorizationProvider` does not scope permissions by tenant/database/collection |
 
-**All four are defects in chromadb's HTTP server API (`/api/v2/...`).** Hachi
+**All four are defects in chromadb's HTTP server API (`/api/v2/...`).** Hellaco
 does not use that surface:
 
 - it constructs **`chromadb.PersistentClient` only** — embedded, in-process, no

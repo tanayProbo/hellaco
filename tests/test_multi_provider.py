@@ -22,16 +22,16 @@ from typing import Any
 
 import pytest
 
-from hachi.core.cost import CostSnapshot, CostTracker, ModelCostSnapshot
-from hachi.core.llm import BaseLLMClient, LLMResponse, Message, TokenUsage
-from hachi.core.providers.base import ProviderHealth
-from hachi.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
-from hachi.core.routing.budget import budget_constraints
-from hachi.core.routing.capability import Capability
-from hachi.core.routing.descriptor import ModelDescriptor, Pricing
-from hachi.core.routing.policy import RoutingPolicy
-from hachi.core.routing.registry import ModelRegistry
-from hachi.core.routing.router import ModelRouter, NoRouteError, RouteConstraints
+from hellaco.core.cost import CostSnapshot, CostTracker, ModelCostSnapshot
+from hellaco.core.llm import BaseLLMClient, LLMResponse, Message, TokenUsage
+from hellaco.core.providers.base import ProviderHealth
+from hellaco.core.resilience import HealthRecorder, ResilientClient, RetryPolicy
+from hellaco.core.routing.budget import budget_constraints
+from hellaco.core.routing.capability import Capability
+from hellaco.core.routing.descriptor import ModelDescriptor, Pricing
+from hellaco.core.routing.policy import RoutingPolicy
+from hellaco.core.routing.registry import ModelRegistry
+from hellaco.core.routing.router import ModelRouter, NoRouteError, RouteConstraints
 
 # ---------------------------------------------------------------------------
 # Test doubles
@@ -247,7 +247,7 @@ class TestFailoverUnderLoad:
             for idx, (c, rec) in enumerate(chain):
                 if idx > 0:
                     failover_signals.append(f"provider.failover:idx={idx},model={c.model}")
-                import hachi.core.resilience as _res
+                import hellaco.core.resilience as _res
 
                 fn = fn_builder(c)
                 try:
@@ -313,7 +313,7 @@ class TestFailoverUnderLoad:
             fallbacks=[(fallback, fallback_rec)],
         )
 
-        with caplog.at_level(logging.WARNING, logger="hachi.core.resilience"):
+        with caplog.at_level(logging.WARNING, logger="hellaco.core.resilience"):
             client.generate([Message(role="user", content="hi")])
 
         assert any("failing over" in rec.message.lower() for rec in caplog.records)

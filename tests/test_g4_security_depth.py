@@ -25,7 +25,7 @@ class TestMemoryRecallRedaction:
     def _make_runtime(self, vault_rows: list[dict]) -> object:
         """Return a minimal _InProcessGatewayRuntime-like object with a mocked vault."""
         # Import here so the module is available; we patch the vault only.
-        from hachi.cli.main import _InProcessGatewayRuntime  # type: ignore[attr-defined]
+        from hellaco.cli.main import _InProcessGatewayRuntime  # type: ignore[attr-defined]
 
         runtime = _InProcessGatewayRuntime.__new__(_InProcessGatewayRuntime)
         # Provide the lock and agents dict expected by get_memory_recall
@@ -99,7 +99,7 @@ class TestMemoryRecallRedaction:
         """When there is no active agent, recall returns an empty list."""
         import threading
 
-        from hachi.cli.main import _InProcessGatewayRuntime  # type: ignore[attr-defined]
+        from hellaco.cli.main import _InProcessGatewayRuntime  # type: ignore[attr-defined]
 
         runtime = _InProcessGatewayRuntime.__new__(_InProcessGatewayRuntime)
         runtime._agents_lock = threading.Lock()
@@ -118,7 +118,7 @@ class TestSandboxCwdConfinement:
 
     def test_subprocess_cwd_equals_execution_dir(self, tmp_path: Path) -> None:
         """subprocess.run must be called with cwd set to the per-execution directory."""
-        from hachi.core.sandbox import SandboxExecutor
+        from hellaco.core.sandbox import SandboxExecutor
 
         executor = SandboxExecutor(sandbox_root=str(tmp_path))
 
@@ -132,7 +132,7 @@ class TestSandboxCwdConfinement:
             result.returncode = 0
             return result
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             res = executor.execute("print('hello')")
 
         assert res.success is True
@@ -148,7 +148,7 @@ class TestSandboxCwdConfinement:
 
     def test_execution_dir_is_inside_sandbox_root(self, tmp_path: Path) -> None:
         """SandboxResult.execution_dir must be under sandbox_root."""
-        from hachi.core.sandbox import SandboxExecutor
+        from hellaco.core.sandbox import SandboxExecutor
 
         executor = SandboxExecutor(sandbox_root=str(tmp_path))
 
@@ -159,7 +159,7 @@ class TestSandboxCwdConfinement:
             result.returncode = 0
             return result
 
-        with patch("hachi.core.sandbox.subprocess.run", side_effect=fake_run):
+        with patch("hellaco.core.sandbox.subprocess.run", side_effect=fake_run):
             res = executor.execute("x = 1")
 
         exec_dir = Path(res.execution_dir)
@@ -168,10 +168,10 @@ class TestSandboxCwdConfinement:
         )
 
     def test_env_gate_prevents_registration_without_flag(self, monkeypatch: object) -> None:
-        """python_sandbox tool must NOT be registered without HACHI_SANDBOX_PRODUCTION=1."""
-        monkeypatch.delenv("HACHI_SANDBOX_PRODUCTION", raising=False)
+        """python_sandbox tool must NOT be registered without HELLACO_SANDBOX_PRODUCTION=1."""
+        monkeypatch.delenv("HELLACO_SANDBOX_PRODUCTION", raising=False)
 
-        from hachi.tools.sandbox_tools import register_sandbox_tools  # type: ignore[attr-defined]
+        from hellaco.tools.sandbox_tools import register_sandbox_tools  # type: ignore[attr-defined]
 
         registry = MagicMock()
         register_sandbox_tools(registry)
@@ -179,10 +179,10 @@ class TestSandboxCwdConfinement:
         registry.register.assert_not_called()
 
     def test_env_gate_allows_registration_with_flag(self, monkeypatch: object) -> None:
-        """python_sandbox tool must be registered when HACHI_SANDBOX_PRODUCTION=1."""
-        monkeypatch.setenv("HACHI_SANDBOX_PRODUCTION", "1")
+        """python_sandbox tool must be registered when HELLACO_SANDBOX_PRODUCTION=1."""
+        monkeypatch.setenv("HELLACO_SANDBOX_PRODUCTION", "1")
 
-        from hachi.tools.sandbox_tools import register_sandbox_tools  # type: ignore[attr-defined]
+        from hellaco.tools.sandbox_tools import register_sandbox_tools  # type: ignore[attr-defined]
 
         registry = MagicMock()
         # register_sandbox_tools may call registry.register; we just verify no exception.

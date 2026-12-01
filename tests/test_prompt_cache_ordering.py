@@ -7,10 +7,10 @@ cached prefix is reused (0.1x reads) instead of rewritten every turn.
 
 from __future__ import annotations
 
-from hachi.core.llm import LLMResponse, TokenUsage
-from hachi.core.loop import ExecutionLoop, ToolRegistry
-from hachi.core.sub_agent import SubAgentMemory
-from hachi.core.turn_context import TurnContext
+from hellaco.core.llm import LLMResponse, TokenUsage
+from hellaco.core.loop import ExecutionLoop, ToolRegistry
+from hellaco.core.sub_agent import SubAgentMemory
+from hellaco.core.turn_context import TurnContext
 
 _BASE = "STABLE_BRAIN_AND_OG_CONTENT"
 

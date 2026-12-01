@@ -1,4 +1,4 @@
-# Hachi role subagents
+# Hellaco role subagents
 
 These are committed **Claude Code subagents** (Guardrails Phase 4) — reusable roles that encode
 the disciplines a hook can't enforce on its own. The hooks in [`../hooks/`](../hooks/README.md)

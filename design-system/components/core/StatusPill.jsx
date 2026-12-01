@@ -1,14 +1,14 @@
 import React from "react";
 
 /**
- * StatusPill — the four Hachi status states. Tinted bg + dark same-family text + dot.
+ * StatusPill — the four Hellaco status states. Tinted bg + dark same-family text + dot.
  */
 export function StatusPill({ status = "working", label, style = {}, ...rest }) {
   const map = {
-    working: { bg: "var(--hachi-working-tint)", fg: "#A8651A", dot: "var(--hachi-working)", text: "working" },
-    "on-watch": { bg: "var(--hachi-trust-tint)", fg: "var(--hachi-trust)", dot: "var(--hachi-trust)", text: "on watch" },
-    done: { bg: "var(--hachi-success-tint)", fg: "#2C7A50", dot: "var(--hachi-success)", text: "done" },
-    blocked: { bg: "var(--hachi-danger-tint)", fg: "#9E2D21", dot: "var(--hachi-danger)", text: "blocked" },
+    working: { bg: "var(--hellaco-working-tint)", fg: "#A8651A", dot: "var(--hellaco-working)", text: "working" },
+    "on-watch": { bg: "var(--hellaco-trust-tint)", fg: "var(--hellaco-trust)", dot: "var(--hellaco-trust)", text: "on watch" },
+    done: { bg: "var(--hellaco-success-tint)", fg: "#2C7A50", dot: "var(--hellaco-success)", text: "done" },
+    blocked: { bg: "var(--hellaco-danger-tint)", fg: "#9E2D21", dot: "var(--hellaco-danger)", text: "blocked" },
   };
   const s = map[status] || map.working;
   return (

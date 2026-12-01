@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hachi.core import onboarding
-from hachi.core.llm import OpenAICompatibleClient, create_llm_client
+from hellaco.core import onboarding
+from hellaco.core.llm import OpenAICompatibleClient, create_llm_client
 
 
 @pytest.mark.parametrize(

@@ -42,13 +42,13 @@ describe('Markdown — recursion / inline parsing', () => {
 describe('Markdown — fenced code blocks', () => {
   it('renders a fenced code block as <pre><code>, not inline', () => {
     const html = renderToString(
-      <Markdown text={'Run this:\n```\nhachi setup --tier enhanced\n```\nDone.'} />
+      <Markdown text={'Run this:\n```\nhellaco setup --tier enhanced\n```\nDone.'} />
     )
     expect(html).toContain('<pre')
     expect(html).toContain('<code')
-    expect(html).toContain('hachi setup --tier enhanced')
+    expect(html).toContain('hellaco setup --tier enhanced')
     // Code content must be inside <pre>, not in a bare <p>
-    expect(html).toMatch(/<pre[^>]*>[\s\S]*hachi setup --tier enhanced[\s\S]*<\/pre>/)
+    expect(html).toMatch(/<pre[^>]*>[\s\S]*hellaco setup --tier enhanced[\s\S]*<\/pre>/)
   })
 
   it('captures the language tag and renders the display label', () => {
@@ -190,11 +190,11 @@ describe('Markdown — CodeBlock memo (F1)', () => {
   })
 })
 
-// Security regression tests — HACHI-001 (DOM XSS via unsanitized link hrefs).
+// Security regression tests — HELLACO-001 (DOM XSS via unsanitized link hrefs).
 // These guard against javascript:, data:, and other dangerous URL schemes being
 // rendered as live <a href> attributes. If any of these fail, the XSS fix has
 // regressed and users of this renderer are at risk.
-describe('Markdown — XSS / link sanitization (HACHI-001)', () => {
+describe('Markdown — XSS / link sanitization (HELLACO-001)', () => {
   it('strips javascript: href — produces no <a with javascript: href', () => {
     const html = renderToString(<Markdown text="[x](javascript:alert(1))" />)
     // Must not contain an anchor pointing to a javascript: URL

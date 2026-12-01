@@ -72,7 +72,7 @@ still resets its own fields" — you have moved the problem, not solved it. The 
 | 13 | `:271` | `_costCumAtTurnStart` | `costMeter` |
 | 14 | `:272` | `_spentAtTurnStart` | `costMeter` |
 | 15 | `:275` | `_lastKnownCumCost` | `costMeter` |
-| 16 | `:377` | `_hachiMsgId` | `streamBuffers` |
+| 16 | `:377` | `_hellacoMsgId` | `streamBuffers` |
 | 17 | `:1088` | `_eventsUnavailable` (`const … = new Set<string>()`) | `sessionRef` |
 
 The review said "~18"; the verified count is **17**. The remaining module-level `const`s
@@ -93,7 +93,7 @@ function calls. All four are byte-similar:
     _liveSessionId = null;
     persistSessionId(null);
     _cursor = 0;
-    _hachiMsgId = null;
+    _hellacoMsgId = null;
     _textLineActive = false;
     _lastKnownCumCost = 0;
     _costCumAtTurnStart = 0;
@@ -106,7 +106,7 @@ function calls. All four are byte-similar:
 ```ts
   abortSse();
   resetDeltaBuffer();
-  _hachiMsgId = null;
+  _hellacoMsgId = null;
   _textLineActive = false;
 
   // 2. Switch session id and reset cursor
@@ -130,7 +130,7 @@ extracted API needs both `reset()` and `resetTo(sessionId)`.
     _liveSessionId = null;
     persistSessionId(null); // FIX 2
     _cursor = 0;
-    _hachiMsgId = null;
+    _hellacoMsgId = null;
     _textLineActive = false;
     _lastKnownCumCost = 0;
     _costCumAtTurnStart = 0;
@@ -152,7 +152,7 @@ export function newSessionLive(): void {
   _liveSessionId = null;
   persistSessionId(null); // FIX 2: clear persisted id
   _cursor = 0;
-  _hachiMsgId = null;
+  _hellacoMsgId = null;
   _textLineActive = false;
   _lastKnownCumCost = 0;
   _costCumAtTurnStart = 0;
@@ -167,7 +167,7 @@ strongest possible argument for one function.
 ### 3.3 The mutables are written from many more places than the four resets
 
 `_textLineActive` alone is assigned at `:113`, `:450`, `:459`, `:468`, `:476`, `:484`,
-`:515`, `:536`, `:637`, `:770`, plus the four resets. `_hachiMsgId` at `:707`, `:763`,
+`:515`, `:536`, `:637`, `:770`, plus the four resets. `_hellacoMsgId` at `:707`, `:763`,
 `:846`, `:918`, `:974`, `:1007`, plus the resets. `_cursor` at `:358`, `:867`, `:943`,
 `:1355`, `:1426`, plus the resets.
 
@@ -203,11 +203,11 @@ wc -l src/lib/data/domains/chat.ts
 grep -c "^let " src/lib/data/domains/chat.ts
 grep -n "^const _" src/lib/data/domains/chat.ts        # the mutable Set at :1088
 
-# 2. The four reset sites — look for the _cursor/_hachiMsgId/_textLineActive run.
+# 2. The four reset sites — look for the _cursor/_hellacoMsgId/_textLineActive run.
 grep -n "_cursor = 0" src/lib/data/domains/chat.ts
 
 # 3. The full write surface you are about to move.
-grep -c "_textLineActive = \|_hachiMsgId = \|_cursor = " src/lib/data/domains/chat.ts
+grep -c "_textLineActive = \|_hellacoMsgId = \|_cursor = " src/lib/data/domains/chat.ts
 ```
 
 **You will see now:** (1) 1593 and 16 `let`s plus `_eventsUnavailable`; (2) **four**
@@ -239,7 +239,7 @@ one.
 
    // streamBuffers.ts — everything that accumulates during a stream
    export const streamBuffers = {
-     hachiMsgId: null as number | null,
+     hellacoMsgId: null as number | null,
      textLineActive: false,
      reset(): void { … },      // must cancel outstanding rAF handles
    };
@@ -321,7 +321,7 @@ import { describe, expect, it } from "vitest";
 describe("live-session reset", () => {
   it("every session-reset path leaves identical kernel state", async () => {
     // Regression: the ~10-line reset sequence (abortSse, resetDeltaBuffer,
-    // _liveSessionId, persistSessionId, _cursor, _hachiMsgId, _textLineActive,
+    // _liveSessionId, persistSessionId, _cursor, _hellacoMsgId, _textLineActive,
     // _lastKnownCumCost, _costCumAtTurnStart, _spentAtTurnStart) was duplicated
     // by hand in FOUR functions. A fifth caller — or an edit to three of the four
     // — would silently leave a stale cursor and replay a previous session's
@@ -339,7 +339,7 @@ describe("live-session reset", () => {
     expect(afterDelete).toEqual(afterNew);
     expect(afterNew.liveSessionId).toBeNull();
     expect(afterNew.cursor).toBe(0);
-    expect(afterNew.hachiMsgId).toBeNull();
+    expect(afterNew.hellacoMsgId).toBeNull();
     expect(afterNew.textLineActive).toBe(false);
   });
 });
@@ -422,7 +422,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ### BB-N — chat.ts's live-session reset was hand-duplicated in four functions
 
 - **Symptom:** No confirmed user-visible failure — this is the mechanism, caught before it fired. Any fifth "start a fresh session" path, or an edit applied to three of the four existing ones, would leave a stale `_cursor` and replay the previous session's SSE events into the new session (cross-session transcript bleed), with none of the responsible state visible in the store or devtools.
-- **Root cause:** `frontend/src/lib/data/domains/chat.ts` (1,593 lines) kept 17 module-level mutables (16 `let` + one mutable `Set`) as a runtime kernel. The ~10-line reset sequence — `abortSse()`, `resetDeltaBuffer()`, `_liveSessionId`, `persistSessionId`, `_cursor`, `_hachiMsgId`, `_textLineActive`, `_lastKnownCumCost`, `_costCumAtTurnStart`, `_spentAtTurnStart` — was copied verbatim into four functions (`loadConversationHistory`, `switchSessionLive`, `deleteSessionLive`, `newSessionLive`). Three copies were byte-identical; the fourth differed only in the session id.
+- **Root cause:** `frontend/src/lib/data/domains/chat.ts` (1,593 lines) kept 17 module-level mutables (16 `let` + one mutable `Set`) as a runtime kernel. The ~10-line reset sequence — `abortSse()`, `resetDeltaBuffer()`, `_liveSessionId`, `persistSessionId`, `_cursor`, `_hellacoMsgId`, `_textLineActive`, `_lastKnownCumCost`, `_costCumAtTurnStart`, `_spentAtTurnStart` — was copied verbatim into four functions (`loadConversationHistory`, `switchSessionLive`, `deleteSessionLive`, `newSessionLive`). Three copies were byte-identical; the fourth differed only in the session id.
 - **Fix:** Extracted `sessionRef` / `streamBuffers` / `costMeter` under `lib/data/domains/chat/`, with one `resetLiveSession(nextSessionId)` that all four sites call. rAF handles are cancelled on reset rather than nulled. A read-only `getKernelSnapshot()` makes the state inspectable.
 - **Avoid:** duplicated reset logic is a latent state bug with a scheduled arrival date. If more than two call sites reset the same set of variables, that set is an object and the reset is its method — do it before the third copy, not after the fourth.
 - **Locked by:** `frontend/src/lib/data/domains/chat.test.ts` — `every session-reset path leaves identical kernel state`
@@ -438,7 +438,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   `_runLineRafHandle` (`:97`). A pending `requestAnimationFrame` callback that fires
   after a reset will write buffered text into whatever message is current — i.e. the new
   session's. Read the existing `resetDeltaBuffer` implementation before rewriting it.
-- **`persistSessionId` writes `sessionStorage`** (`:27-29`, key `"hachi.liveSessionId"`),
+- **`persistSessionId` writes `sessionStorage`** (`:27-29`, key `"hellaco.liveSessionId"`),
   and `_liveSessionId` is *initialised from it* at `:51`
   (`readPersistedSessionId()`). Moving the session id without moving its persistence
   produces a kernel whose in-memory and persisted values disagree across a refresh.

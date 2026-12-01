@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | **~1 hour for step 1** (see §5 — it is pure config and roughly doubles coverage), then ongoing |
 | **Difficulty** | Low for step 1 · Medium thereafter (each file is its own puzzle) |
-| **Files you will touch** | `mypy-strict-gate.ini`, then individual `src/hachi/**` files, `.github/workflows/ci.yml` (comment only), `docs/bug-bank.md` |
+| **Files you will touch** | `mypy-strict-gate.ini`, then individual `src/hellaco/**` files, `.github/workflows/ci.yml` (comment only), `docs/bug-bank.md` |
 
 ---
 
@@ -35,7 +35,7 @@ crank**, so the gate's coverage has been frozen at 17% while the tree grew.
 
 That gap is where the repo's expensive bug classes live. Two of the review's confirmed P0s
 (a branch that cannot execute; an attribute that never existed) are exactly what strict mypy
-catches for free. Note also that `python -m mypy src/hachi` currently reports
+catches for free. Note also that `python -m mypy src/hellaco` currently reports
 `Unused "type: ignore" comment` at `core/runtime/job_handlers.py:400` and `:435` — dead
 suppressions accumulating in the un-gated zone, unnoticed.
 
@@ -60,7 +60,7 @@ ignore_missing_imports = true
 Nothing blocking runs against this config. CI's full-tree step
 (`.github/workflows/ci.yml:131-133`) uses it and is explicitly `continue-on-error: true`.
 
-### 3.2 Measured reality — `python -m mypy src/hachi`
+### 3.2 Measured reality — `python -m mypy src/hellaco`
 
 ```
 Found 471 errors in 66 files (checked 236 source files)
@@ -120,33 +120,33 @@ Every one of these is in `core/`/`og_engine/`/`gateway/`, i.e. in the gate's dec
 
 | errors | file |
 |---:|---|
-| 1 | `src/hachi/core/archive_safety.py` |
-| 1 | `src/hachi/core/credential_vault.py` |
-| 1 | `src/hachi/core/graph_recall.py` |
-| 1 | `src/hachi/core/memory_vault.py` |
-| 1 | `src/hachi/core/models.py` |
-| 1 | `src/hachi/core/providers/speech.py` |
-| 1 | `src/hachi/core/routing/descriptor.py` |
-| 1 | `src/hachi/core/sub_agent.py` |
-| 1 | `src/hachi/core/unofficial_providers.py` |
-| 1 | `src/hachi/gateway/shared_services.py` |
-| 2 | `src/hachi/core/bundled_packs.py` |
-| 2 | `src/hachi/core/community_packs.py` |
-| 2 | `src/hachi/core/pack_index.py` |
-| 2 | `src/hachi/core/runtime/job_handlers.py` |
-| 2 | `src/hachi/core/secret_store.py` |
-| 3 | `src/hachi/gateway/middleware/trace.py` |
-| 4 | `src/hachi/core/obs/logging_setup.py` |
-| 4 | `src/hachi/gateway/control_plane.py` |
-| 6 | `src/hachi/core/permissions.py` |
-| 7 | `src/hachi/core/integrations.py` |
-| 8 | `src/hachi/og_engine/engine.py` |
-| 9 | `src/hachi/core/loop.py` |
-| 11 | `src/hachi/core/memory.py` |
-| 11 | `src/hachi/core/rest_adapter.py` |
-| 15 | `src/hachi/gateway/workspace.py` |
-| 19 | `src/hachi/core/oauth.py` |
-| 35 | `src/hachi/gateway/orchestrator.py` |
+| 1 | `src/hellaco/core/archive_safety.py` |
+| 1 | `src/hellaco/core/credential_vault.py` |
+| 1 | `src/hellaco/core/graph_recall.py` |
+| 1 | `src/hellaco/core/memory_vault.py` |
+| 1 | `src/hellaco/core/models.py` |
+| 1 | `src/hellaco/core/providers/speech.py` |
+| 1 | `src/hellaco/core/routing/descriptor.py` |
+| 1 | `src/hellaco/core/sub_agent.py` |
+| 1 | `src/hellaco/core/unofficial_providers.py` |
+| 1 | `src/hellaco/gateway/shared_services.py` |
+| 2 | `src/hellaco/core/bundled_packs.py` |
+| 2 | `src/hellaco/core/community_packs.py` |
+| 2 | `src/hellaco/core/pack_index.py` |
+| 2 | `src/hellaco/core/runtime/job_handlers.py` |
+| 2 | `src/hellaco/core/secret_store.py` |
+| 3 | `src/hellaco/gateway/middleware/trace.py` |
+| 4 | `src/hellaco/core/obs/logging_setup.py` |
+| 4 | `src/hellaco/gateway/control_plane.py` |
+| 6 | `src/hellaco/core/permissions.py` |
+| 7 | `src/hellaco/core/integrations.py` |
+| 8 | `src/hellaco/og_engine/engine.py` |
+| 9 | `src/hellaco/core/loop.py` |
+| 11 | `src/hellaco/core/memory.py` |
+| 11 | `src/hellaco/core/rest_adapter.py` |
+| 15 | `src/hellaco/gateway/workspace.py` |
+| 19 | `src/hellaco/core/oauth.py` |
+| 35 | `src/hellaco/gateway/orchestrator.py` |
 
 **Ten files at exactly one error each.** That is a plausible single sitting.
 
@@ -160,7 +160,7 @@ use that, not this.
 
 ### 3.6 ⚠️ The most load-bearing seam carries a `type: ignore` — and it is NOT yours
 
-`core/runtime/resume.py` reaches into the CLI (`:124`, `import hachi.cli.main as _main_mod`)
+`core/runtime/resume.py` reaches into the CLI (`:124`, `import hellaco.cli.main as _main_mod`)
 and into the gateway (`:189`). That inversion is frozen at `pyproject.toml:209` / `:235`.
 
 Resolving it belongs to [T-42](T-42-retire-core-cli-seam.md) and
@@ -176,7 +176,7 @@ All of this is mechanically reproducible. Run from the repo root.
 python -m mypy --config-file mypy-strict-gate.ini
 
 # 2. The whole tree: the real error/file counts.
-python -m mypy src/hachi | tail -1
+python -m mypy src/hellaco | tail -1
 
 # 3. Coverage arithmetic.
 python -c "print(40/236)"
@@ -193,7 +193,7 @@ were already clean.
 
 ```bash
 # Rank every file by error count, cheapest first.
-python -m mypy src/hachi > /tmp/mypy_full.txt 2>&1
+python -m mypy src/hellaco > /tmp/mypy_full.txt 2>&1
 grep ": error: " /tmp/mypy_full.txt | sed 's/:[0-9].*//' | sort | uniq -c | sort -n
 ```
 
@@ -205,7 +205,7 @@ Narrow it to the gate's declared scope — these are the only files you should b
 
 ```bash
 grep ": error: " /tmp/mypy_full.txt | sed 's/:[0-9].*//' \
-  | tr '\\' '/' | grep -E "^src/hachi/(core|og_engine|gateway)/" \
+  | tr '\\' '/' | grep -E "^src/hellaco/(core|og_engine|gateway)/" \
   | sort | uniq -c | sort -n
 ```
 
@@ -215,10 +215,10 @@ grep ": error: " /tmp/mypy_full.txt | sed 's/:[0-9].*//' \
 python - <<'PY'
 import pathlib, re
 gate = pathlib.Path("mypy-strict-gate.ini").read_text(encoding="utf-8")
-listed = set(re.findall(r"src/hachi/\S+?\.py", gate))
+listed = set(re.findall(r"src/hellaco/\S+?\.py", gate))
 errs = pathlib.Path("/tmp/mypy_full.txt").read_text(encoding="utf-8", errors="replace")
 dirty = {l.split(":")[0].replace("\\", "/") for l in errs.splitlines() if ": error: " in l}
-allpy = {str(p).replace("\\", "/") for p in pathlib.Path(".").glob("src/hachi/**/*.py")}
+allpy = {str(p).replace("\\", "/") for p in pathlib.Path(".").glob("src/hellaco/**/*.py")}
 eng = {p for p in allpy if p.split("/")[2] in ("core", "og_engine", "gateway")}
 clean_ungated = sorted(eng - dirty - listed)
 print(f"engine-layer files: {len(eng)}   gated: {len(listed & eng)}   "
@@ -335,7 +335,7 @@ def test_strict_gate_covers_at_least_the_ratchet_floor() -> None:
     listed = [
         line.strip().rstrip(",")
         for line in ini.read_text(encoding="utf-8").splitlines()
-        if line.strip().startswith("src/hachi/")
+        if line.strip().startswith("src/hellaco/")
     ]
     assert len(listed) >= STRICT_GATE_FLOOR, (
         f"gate covers {len(listed)} files, floor is {STRICT_GATE_FLOOR} — "
@@ -418,7 +418,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
   default.
 - **Avoid:** a gate whose coverage is a hand-maintained list needs a mechanical floor, or it
   silently stops growing. Before assuming a burn-down is expensive, measure how much of it is
-  already done: `python -m mypy src/hachi`, rank per file, and diff against the allowlist.
+  already done: `python -m mypy src/hellaco`, rank per file, and diff against the allowlist.
 - **Locked by:** `tests/test_p1_14_mypy_gate.py` — `test_strict_gate_covers_at_least_the_ratchet_floor`
 ```
 

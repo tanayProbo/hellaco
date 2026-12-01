@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — file attachment domain (Phase 4, Initiative E)
+// Hellaco Web App — file attachment domain (Phase 4, Initiative E)
 // Wires: POST /files, GET /files, GET /files/{id}, GET /files/{id}/content
 // ============================================================
 

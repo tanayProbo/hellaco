@@ -13,11 +13,11 @@ import asyncio
 from textual.app import App, ComposeResult
 from textual.widgets import Static
 
-from hachi.tui.cockpit.data import CockpitData
-from hachi.tui.cockpit.views.dashboard import DashboardView
-from hachi.tui.cockpit.views.governance import GovernanceView
-from hachi.tui.cockpit.views.memory import MemoryView
-from hachi.tui.cockpit.views.skills import SkillsView
+from hellaco.tui.cockpit.data import CockpitData
+from hellaco.tui.cockpit.views.dashboard import DashboardView
+from hellaco.tui.cockpit.views.governance import GovernanceView
+from hellaco.tui.cockpit.views.memory import MemoryView
+from hellaco.tui.cockpit.views.skills import SkillsView
 
 # ---------------------------------------------------------------------------
 # Tiny host apps (one per view)
@@ -71,7 +71,7 @@ def test_dashboard_renders_section_labels() -> None:
 
             activity = pilot.app.query_one("#activity-panel", Static)
             text = _text(activity)
-            assert "Hachi is working" in text or "activity" in text.lower()
+            assert "Hellaco is working" in text or "activity" in text.lower()
 
     _run(_body())
 

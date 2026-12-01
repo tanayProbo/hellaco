@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from hachi.core.loop import ToolRegistry
-from hachi.core.memory import MemoryManager
-from hachi.gateway.orchestrator import AgentSession
-from hachi.jobs import InMemoryJobQueue, JobRegistry, JobWorker
-from hachi.tools.memory_tools import register_memory_tools
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.memory import MemoryManager
+from hellaco.gateway.orchestrator import AgentSession
+from hellaco.jobs import InMemoryJobQueue, JobRegistry, JobWorker
+from hellaco.tools.memory_tools import register_memory_tools
 
 
 class _FakeQueue:

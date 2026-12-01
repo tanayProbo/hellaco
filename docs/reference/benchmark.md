@@ -3,7 +3,7 @@
 **TL;DR:** Answering a query by routing through the 3-pass ObjectGraph model
 uses **98.0% fewer tokens** than naively concatenating all skill files into the
 prompt — measured against the 31-file / 60-node bundled skill pack shipped
-with Hachi (corpus S-real, regenerated 2026-07-05).
+with Hellaco (corpus S-real, regenerated 2026-07-05).
 
 > **Scope caveat:** below ~30 k tokens of total library content, a cached
 > dump-all approach is competitive on cost. ObjectGraph is built for libraries
@@ -13,10 +13,10 @@ with Hachi (corpus S-real, regenerated 2026-07-05).
 Reproducible at any time:
 
 ```bash
-uv run hachi skill benchmark               # human-readable panel (token savings only)
-uv run hachi skill benchmark --suite fast  # token + M1 retrieval quality
-uv run hachi skill benchmark --suite full  # all metrics (M1/M2/M4/M7)
-uv run hachi skill benchmark --json        # machine-readable JSON (CI / sharing)
+uv run hellaco skill benchmark               # human-readable panel (token savings only)
+uv run hellaco skill benchmark --suite fast  # token + M1 retrieval quality
+uv run hellaco skill benchmark --suite full  # all metrics (M1/M2/M4/M7)
+uv run hellaco skill benchmark --json        # machine-readable JSON (CI / sharing)
 uv run pytest tests/test_og_benchmark.py -s    # unit-test form with raw numbers
 ```
 
@@ -32,7 +32,7 @@ quality and inflates per-turn costs.
 
 The ObjectGraph format (arXiv [2604.27820](https://arxiv.org/abs/2604.27820),
 *"ObjectGraph: From Document Injection to Knowledge Traversal"*, Open Gigantic —
-**first-party**: Hachi is the reference implementation described in that paper)
+**first-party**: Hellaco is the reference implementation described in that paper)
 treats the context-loading problem as a **file-format problem**.  Rather than
 a flat document you load or skip, a `.og` file is a **queryable graph of typed
 nodes**, each carrying structured metadata that agents can index and traverse
@@ -46,7 +46,7 @@ Independent third-party research validates the same category of solution:
 | SkillReducer (arXiv 2603.29919) | ~60% of skill body is non-actionable; 39–48% compression with +2.8% quality |
 
 Neither paper used `.og` — they validate that **format-aware selective loading**
-is the right category of solution.  `.og` is Hachi's concrete implementation
+is the right category of solution.  `.og` is Hellaco's concrete implementation
 of that insight, with sub-file node granularity and dependency-aware traversal
 that file-level lazy loading cannot provide.
 
@@ -79,7 +79,7 @@ Compare this to **competitor approaches**:
 
 ## Current results (bundled default_skills)
 
-Measured against the 60 `.og` nodes (31 files) shipped with Hachi, corpus
+Measured against the 60 `.og` nodes (31 files) shipped with Hellaco, corpus
 S-real (36 probes: 16 keyword / 10 procedural / 5 instructional / 5 negative).
 
 ### Token efficiency (M0)
@@ -153,7 +153,7 @@ Engine overhead is negligible; end-to-end latency is dominated by LLM
 round-trip time.  The 800 ms/pass RTT is a conservative baseline; in practice
 Claude Haiku averages 400–600 ms TTFT on warm requests.
 
-_Numbers reproducible via `uv run hachi skill benchmark --suite full --json`._
+_Numbers reproducible via `uv run hellaco skill benchmark --suite full --json`._
 
 ---
 
@@ -209,22 +209,22 @@ build if savings drop below the gate or P@5 drops below 0.80.
 ## Running against your own skill pack
 
 ```bash
-uv run hachi skill benchmark --dir /path/to/your/skills
-uv run hachi skill benchmark --dir /path/to/your/skills --json
+uv run hellaco skill benchmark --dir /path/to/your/skills
+uv run hellaco skill benchmark --dir /path/to/your/skills --json
 ```
 
 The `--suite` flag selects which metrics to compute:
 
 ```bash
-uv run hachi skill benchmark --suite token   # token savings only (fast, default)
-uv run hachi skill benchmark --suite fast    # token + M1 retrieval quality
-uv run hachi skill benchmark --suite full    # all metrics (M1/M2/M4/M7)
+uv run hellaco skill benchmark --suite token   # token savings only (fast, default)
+uv run hellaco skill benchmark --suite fast    # token + M1 retrieval quality
+uv run hellaco skill benchmark --suite full    # all metrics (M1/M2/M4/M7)
 ```
 
 The `--threshold` flag lets you set a custom savings gate:
 
 ```bash
-uv run hachi skill benchmark --threshold 0.90  # fail unless savings ≥ 90%
+uv run hellaco skill benchmark --threshold 0.90  # fail unless savings ≥ 90%
 ```
 
 ---
@@ -232,7 +232,7 @@ uv run hachi skill benchmark --threshold 0.90  # fail unless savings ≥ 90%
 ## Sharing results
 
 Run `skill benchmark --suite full --json` and paste the output as a snippet in
-your README or submit it to the Hachi skill registry.  Example (truncated):
+your README or submit it to the Hellaco skill registry.  Example (truncated):
 
 ```json
 {

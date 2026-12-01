@@ -18,7 +18,7 @@ from numbers import Real
 from pathlib import Path
 from typing import Any
 
-from hachi.core.migrations import apply_migrations
+from hellaco.core.migrations import apply_migrations
 
 _STATUS_ALIASES = {
     "success": "passed",
@@ -148,8 +148,8 @@ CREATE TABLE IF NOT EXISTS qa_schema_meta (
 
 
 def _default_db_path() -> Path:
-    """Use repository-local storage; never write into Hachi user state."""
-    configured = os.environ.get("HACHI_QA_METRICS_DB")
+    """Use repository-local storage; never write into Hellaco user state."""
+    configured = os.environ.get("HELLACO_QA_METRICS_DB")
     if configured:
         return Path(configured).expanduser()
     return Path.cwd() / ".qa" / "qa_runs.db"

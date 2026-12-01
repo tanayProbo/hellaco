@@ -5,7 +5,7 @@ accidental deletion or silent removal during prompt composition.
 
 Design rationale:
 - Tests read the REAL shipped brain.og from its canonical path in the package
-  (``src/hachi/default_skills/brain.og``).  They do NOT use inline fixtures so
+  (``src/hellaco/default_skills/brain.og``).  They do NOT use inline fixtures so
   that removing a line from the source file causes the assertion to fail.
 - The composed-prompt tests go one step further: they verify the constraint
   survives through ``_render_brain_prompt`` / ``build_stable_base`` so that a
@@ -27,7 +27,7 @@ import pytest
 
 # Canonical path to the shipped brain.og — same relative anchor used by workspace.py
 _BRAIN_OG_PATH = (
-    pathlib.Path(__file__).parent.parent / "src" / "hachi" / "default_skills" / "brain.og"
+    pathlib.Path(__file__).parent.parent / "src" / "hellaco" / "default_skills" / "brain.og"
 )
 
 
@@ -50,9 +50,9 @@ def _composed_brain_prompt() -> str:
     (``parse_og_file`` → ``_render_brain_prompt`` → ``build_stable_base``),
     ensuring the full composition stack is exercised.
     """
-    from hachi.core.prompt_composer import build_stable_base
-    from hachi.gateway.workspace import _render_brain_prompt
-    from hachi.og_engine.parser import parse_og_file
+    from hellaco.core.prompt_composer import build_stable_base
+    from hellaco.gateway.workspace import _render_brain_prompt
+    from hellaco.og_engine.parser import parse_og_file
 
     og_file = parse_og_file(str(_BRAIN_OG_PATH))
     brain_text = _render_brain_prompt(og_file)

@@ -1,5 +1,5 @@
-// Lucide icons (ISC) — inline path data, stroke 1.75, currentColor. The documented Hachi icon set.
-const HACHI_ICON_PATHS = {
+// Lucide icons (ISC) — inline path data, stroke 1.75, currentColor. The documented Hellaco icon set.
+const HELLACO_ICON_PATHS = {
   "list-checks": '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
   layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   "shopping-bag": '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
@@ -24,7 +24,7 @@ function Icon({ name, size = 18, strokeWidth = 1.75, style = {}, ...rest }) {
     fill: "none", stroke: "currentColor",
     strokeWidth, strokeLinecap: "round", strokeLinejoin: "round",
     style: { flexShrink: 0, ...style },
-    dangerouslySetInnerHTML: { __html: HACHI_ICON_PATHS[name] || "" },
+    dangerouslySetInnerHTML: { __html: HELLACO_ICON_PATHS[name] || "" },
     ...rest,
   });
 }

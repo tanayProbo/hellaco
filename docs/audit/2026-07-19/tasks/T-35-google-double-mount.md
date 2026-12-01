@@ -9,7 +9,7 @@
 | **Blocks** | **[T-36-tool-registry-duplicate-guard.md](T-36-tool-registry-duplicate-guard.md) — T-36 must not land before this** |
 | **Effort** | ~half a day |
 | **Difficulty** | Medium |
-| **Files you will touch** | `src/hachi/gateway/orchestrator.py`, `tests/test_google_tools_wire.py`, `tests/test_google_double_mount.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/gateway/orchestrator.py`, `tests/test_google_tools_wire.py`, `tests/test_google_double_mount.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -47,7 +47,7 @@ code against `main` @ `bd24afe`.
 
 **CORRECTION 1 — "schemas duplicate (Anthropic rejects duplicate names)" is REFUTED.**
 
-`ToolRegistry.get_schemas` de-duplicates on read. `src/hachi/core/loop.py:320-321` (docstring)
+`ToolRegistry.get_schemas` de-duplicates on read. `src/hellaco/core/loop.py:320-321` (docstring)
 states the intent, and `:330-337` implements it:
 
 ```python
@@ -81,7 +81,7 @@ test asserting the Anthropic API rejects anything. It does not get the chance.**
 
 The handler replacement is real: `self._tools[tool_name] = func` (`core/loop.py:188`) is a plain
 dict assignment, so the second mount's handler wins. But "no approver" does not mean "no gate" —
-it means **deny**. `src/hachi/integrations/google/client.py:288-292`:
+it means **deny**. `src/hellaco/integrations/google/client.py:288-292`:
 
 ```python
         if self.approver is not None:
@@ -100,11 +100,11 @@ require_approval() = (False, 'No approver connected for this session; destructiv
 
 **So the actual impact is an availability/functional bug: every destructive Google action is
 permanently blocked whenever Google is fully configured.** It is not privilege escalation, not a
-security-gate bypass, and not an open door. The `src/hachi/tools/google_tools.py:97-100` docstring
+security-gate bypass, and not an open door. The `src/hellaco/tools/google_tools.py:97-100` docstring
 already says this is the designed behaviour:
 
 ```python
-        approver: Optional :class:`~hachi.core.approvals.ActionApprover` to gate...
+        approver: Optional :class:`~hellaco.core.approvals.ActionApprover` to gate...
                   ``None`` keeps backward compatibility — the client will fail-safe (deny) when
                   a destructive action is requested without an approver.
 ```
@@ -118,12 +118,12 @@ person to read `docs/bug-bank.md` will go hunting for a hole that does not exist
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 >
-> **The file is `src/hachi/gateway/orchestrator.py` (3,694 lines). There is no
-> `src/hachi/core/orchestrator.py` — the audit's path is wrong throughout.**
+> **The file is `src/hellaco/gateway/orchestrator.py` (3,694 lines). There is no
+> `src/hellaco/core/orchestrator.py` — the audit's path is wrong throughout.**
 
 ### 3.1 Path A — `TOOL_SPECS`, **with** approver
 
-`src/hachi/gateway/orchestrator.py:3243-3250`:
+`src/hellaco/gateway/orchestrator.py:3243-3250`:
 
 ```python
         ToolSpec(
@@ -136,16 +136,16 @@ person to read `docs/bug-bank.md` will go hunting for a hole that does not exist
         ),
 ```
 
-Executed at `src/hachi/gateway/orchestrator.py:3320`:
+Executed at `src/hellaco/gateway/orchestrator.py:3320`:
 
 ```python
     registration_results = registrar.install(TOOL_SPECS, deps)
 ```
 
-Which reaches `src/hachi/tools/google_tools.py:118-121`:
+Which reaches `src/hellaco/tools/google_tools.py:118-121`:
 
 ```python
-    from hachi.integrations.google import GoogleIntegrationHub
+    from hellaco.integrations.google import GoogleIntegrationHub
 
     hub = GoogleIntegrationHub(approver=approver)
     hub.register_tools(registry)
@@ -153,7 +153,7 @@ Which reaches `src/hachi/tools/google_tools.py:118-121`:
 
 ### 3.2 Path B — the capability loop, **without** approver
 
-The descriptor, `src/hachi/gateway/orchestrator.py:331-348` — note `factory` at `:345-347` takes
+The descriptor, `src/hellaco/gateway/orchestrator.py:331-348` — note `factory` at `:345-347` takes
 no `approver` argument:
 
 ```python
@@ -162,15 +162,15 @@ no `approver` argument:
                 kind="native_integration",
                 enabled=google_enabled,
                 configured=google_configured,
-                available=_is_module_available("hachi.integrations.google"),
+                available=_is_module_available("hellaco.integrations.google"),
                 ...
                 factory=lambda: __import__(
-                    "hachi.integrations.google", fromlist=["GoogleIntegrationHub"]
+                    "hellaco.integrations.google", fromlist=["GoogleIntegrationHub"]
                 ).GoogleIntegrationHub(),
             ),
 ```
 
-The loop, `src/hachi/gateway/orchestrator.py:3325-3352`:
+The loop, `src/hellaco/gateway/orchestrator.py:3325-3352`:
 
 ```python
     for descriptor in capability_registry.iter_enabled():
@@ -197,7 +197,7 @@ The loop, `src/hachi/gateway/orchestrator.py:3325-3352`:
             native_registration_count += 1
 ```
 
-And the approver becomes `None` at `src/hachi/integrations/google/__init__.py:37` / `:65-67`:
+And the approver becomes `None` at `src/hellaco/integrations/google/__init__.py:37` / `:65-67`:
 
 ```python
     def __init__(self, approver: ActionApprover | None = None):
@@ -212,10 +212,10 @@ And the approver becomes `None` at `src/hachi/integrations/google/__init__.py:37
 ### 3.3 The exact conditions under which both fire
 
 **Path A** fires when `_google_client_id()` is truthy —
-`src/hachi/tools/google_tools.py:105-107`:
+`src/hellaco/tools/google_tools.py:105-107`:
 
 ```python
-    from hachi.core.oauth import _google_client_id
+    from hellaco.core.oauth import _google_client_id
 
     if not _google_client_id():
 ```
@@ -233,7 +233,7 @@ existing OAuth token — `:316-322`:
 ```python
         if not enabled:
             try:
-                from hachi.integrations.oauth_flow import OAuthTokenStore
+                from hellaco.integrations.oauth_flow import OAuthTokenStore
 
                 enabled = OAuthTokenStore().is_connected(cap_id)
             except Exception:
@@ -256,7 +256,7 @@ the codebase can currently detect this.
 
 ### 3.5 The group re-tagging that only Path A performs
 
-`src/hachi/tools/google_tools.py:123-127` — reaching into registry privates because there is no
+`src/hellaco/tools/google_tools.py:123-127` — reaching into registry privates because there is no
 public re-tagging API:
 
 ```python
@@ -299,7 +299,7 @@ commands below were run against `main` @ `bd24afe` — these outputs are real.
 
 ```bash
 uv run python -c "
-from hachi.core.loop import ToolRegistry
+from hellaco.core.loop import ToolRegistry
 r = ToolRegistry()
 schema = {'name': 'demo', 'input_schema': {'type':'object','properties':{}}}
 r.register(schema, lambda: 'FIRST (gated)')
@@ -325,7 +325,7 @@ in three lines.
 
 ```bash
 uv run python -c "
-from hachi.integrations.google.client import GoogleHTTPClient
+from hellaco.integrations.google.client import GoogleHTTPClient
 c = GoogleHTTPClient(scopes=['openid'])
 print('approver default   =', c.approver)
 print('require_approval() =', c.require_approval('send_email','send a mail'))
@@ -460,8 +460,8 @@ won, so every destructive Google action was permanently denied."""
 
 from __future__ import annotations
 
-from hachi.core.loop import ToolRegistry
-from hachi.gateway.orchestrator import _build_capability_registry
+from hellaco.core.loop import ToolRegistry
+from hellaco.gateway.orchestrator import _build_capability_registry
 
 
 def test_google_capability_does_not_mount_tools() -> None:
@@ -579,7 +579,7 @@ have one), boot and count:
 
 ```bash
 uv run python -c "
-from hachi.gateway.orchestrator import boot_agent
+from hellaco.gateway.orchestrator import boot_agent
 s = boot_agent()
 names = [x.get('name','') for x in s.loop.tool_registry._schemas]
 g = [n for n in names if n.startswith('google_')]

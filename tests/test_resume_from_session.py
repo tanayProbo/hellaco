@@ -16,10 +16,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hachi.core.llm import Message
-from hachi.core.memory import MemoryManager
-from hachi.core.session_store import SessionStore
-from hachi.gateway.orchestrator import AgentSession
+from hellaco.core.llm import Message
+from hellaco.core.memory import MemoryManager
+from hellaco.core.session_store import SessionStore
+from hellaco.gateway.orchestrator import AgentSession
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -72,7 +72,7 @@ class TestResumeFromSessionHappyPath:
                 store,
                 sid,
                 [
-                    ("user", "Hello Hachi"),
+                    ("user", "Hello Hellaco"),
                     ("assistant", "Hi! How can I help?"),
                 ],
             )

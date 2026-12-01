@@ -1,10 +1,10 @@
-// Hachi web app — main Runs workspace. Interactive: start a run → leash prompt → allow → toast.
-const { RunCard, LeashPrompt, Button, Toast } = window.HachiDesignSystem_46e488;
+// Hellaco web app — main Runs workspace. Interactive: start a run → leash prompt → allow → toast.
+const { RunCard, LeashPrompt, Button, Toast } = window.HellacoDesignSystem_46e488;
 
 const SEED_RUNS = [
   { id: 1, title: "Refactor auth module", status: "working", progress: 0.42, spent: 0.02, budget: 1.0, meta: "Editing session.ts" },
-  { id: 2, title: "Migrate test suite to Vitest", status: "on-watch", progress: 0.15, spent: 0.01, budget: 0.5, meta: "Hachi is on watch" },
-  { id: 3, title: "Generate API docs", status: "done", progress: 1, spent: 0.18, budget: 1.0, meta: "Hachi is resting" },
+  { id: 2, title: "Migrate test suite to Vitest", status: "on-watch", progress: 0.15, spent: 0.01, budget: 0.5, meta: "Hellaco is on watch" },
+  { id: 3, title: "Generate API docs", status: "done", progress: 1, spent: 0.18, budget: 1.0, meta: "Hellaco is resting" },
   { id: 4, title: "Audit dependencies for CVEs", status: "blocked", progress: 0.6, spent: 0.09, budget: 1.0, meta: "Needs your approval" },
 ];
 
@@ -13,7 +13,7 @@ function TopBar({ onNewRun }) {
     <div style={{
       display: "flex", alignItems: "center", gap: 16,
       padding: "0 32px", height: 68, flexShrink: 0,
-      borderBottom: "0.5px solid var(--hachi-line)", background: "var(--surface-page)",
+      borderBottom: "0.5px solid var(--hellaco-line)", background: "var(--surface-page)",
     }}>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <h1 style={{ font: "var(--text-heading)", fontSize: 22, lineHeight: "26px" }}>Runs</h1>
@@ -21,7 +21,7 @@ function TopBar({ onNewRun }) {
       <div style={{ flex: 1 }} />
       <div style={{
         display: "flex", alignItems: "center", gap: 8, height: 38, padding: "0 12px",
-        background: "var(--surface-card)", border: "0.5px solid var(--hachi-line)",
+        background: "var(--surface-card)", border: "0.5px solid var(--hellaco-line)",
         borderRadius: "var(--radius-md)", color: "var(--text-muted)", width: 220,
       }}>
         <window.Icon name="search" size={16} />
@@ -44,7 +44,7 @@ function Workspace() {
 
   const newRun = () => {
     setPrompt({
-      request: "Hachi wants to run a command",
+      request: "Hellaco wants to run a command",
       action: "npm install && npm run build",
       why: "Set up the workspace for your new run",
     });
@@ -52,14 +52,14 @@ function Workspace() {
 
   const allow = () => {
     const id = Date.now();
-    setRuns((r) => [{ id, title: "Build and test workspace", status: "working", progress: 0.08, spent: 0.0, budget: 1.0, meta: "Hachi is working" }, ...r]);
+    setRuns((r) => [{ id, title: "Build and test workspace", status: "working", progress: 0.08, spent: 0.0, budget: 1.0, meta: "Hellaco is working" }, ...r]);
     setPrompt(null);
-    flashToast("On it — Hachi is working", "working");
+    flashToast("On it — Hellaco is working", "working");
   };
 
   const deny = () => {
     setPrompt(null);
-    flashToast("Stayed put — Hachi is resting", "success");
+    flashToast("Stayed put — Hellaco is resting", "success");
   };
 
   return (

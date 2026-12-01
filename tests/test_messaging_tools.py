@@ -12,25 +12,25 @@ import json
 
 import pytest
 
-from hachi.channels.base import OutboundMessage
-from hachi.channels.discord import (
+from hellaco.channels.base import OutboundMessage
+from hellaco.channels.discord import (
     MAX_CONTENT,
     DiscordAdapter,
     DiscordError,
     DiscordSender,
 )
-from hachi.channels.discord import (
+from hellaco.channels.discord import (
     build_bot_request as d_bot_request,
 )
-from hachi.channels.slack import (
+from hellaco.channels.slack import (
     SlackAdapter,
     SlackError,
     SlackSender,
 )
-from hachi.channels.slack import (
+from hellaco.channels.slack import (
     build_bot_request as s_bot_request,
 )
-from hachi.channels.whatsapp import (
+from hellaco.channels.whatsapp import (
     MAX_TEXT,
     WhatsAppAdapter,
     WhatsAppError,
@@ -38,9 +38,9 @@ from hachi.channels.whatsapp import (
     build_meta_request,
     build_twilio_request,
 )
-from hachi.core.idempotency import IdempotencyGuard
-from hachi.core.loop import ToolRegistry
-from hachi.tools.messaging_tools import register_messaging_tools
+from hellaco.core.idempotency import IdempotencyGuard
+from hellaco.core.loop import ToolRegistry
+from hellaco.tools.messaging_tools import register_messaging_tools
 
 
 class RecordingPoster:
@@ -347,7 +347,7 @@ def test_whatsapp_ssrf_blocked():
     import unittest.mock
 
     with unittest.mock.patch(
-        "hachi.channels.whatsapp.validate_outbound_url",
+        "hellaco.channels.whatsapp.validate_outbound_url",
         return_value=(False, "private address"),
     ):
         with pytest.raises(WhatsAppError, match="blocked"):

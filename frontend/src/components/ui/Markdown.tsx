@@ -73,12 +73,12 @@ type InlineToken =
 // `lastIndex`, making the outer loop re-match the same token forever — an
 // infinite loop that hangs the main thread on any text containing emphasis or a
 // link. Each parseInline call therefore builds its own RegExp instance below.
-// NOTE (HACHI-015 — LOW): The link href pattern `\(([^)]*)\)` stops at the
+// NOTE (HELLACO-015 — LOW): The link href pattern `\(([^)]*)\)` stops at the
 // first `)`, which truncates URLs that legally contain parentheses (e.g.
 // Wikipedia links like `/wiki/Foo_(bar)`). Fixing this requires a more
 // complex regex (e.g. balanced-paren counting) that cannot share the `g`-flag
 // instance safety constraints documented above without careful testing. Given
-// that the XSS fix (HACHI-001) and recursion safety take precedence, this
+// that the XSS fix (HELLACO-001) and recursion safety take precedence, this
 // limitation is left in place and documented here. URLs with parens should be
 // encoded as `%28`/`%29` to work correctly with this renderer.
 const INLINE_RE_SOURCE =
@@ -149,7 +149,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): ReactNode
             style={{
               fontFamily: 'var(--font-mono, monospace)',
               fontSize: '0.88em',
-              background: 'var(--hachi-cream, rgba(0,0,0,0.06))',
+              background: 'var(--hellaco-cream, rgba(0,0,0,0.06))',
               borderRadius: 4,
               padding: '1px 5px',
             }}
@@ -174,7 +174,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): ReactNode
             href={allowedHref}
             rel="noreferrer noopener"
             target="_blank"
-            style={{ color: 'var(--hachi-trust, #4c6ef5)', textDecoration: 'underline' }}
+            style={{ color: 'var(--hellaco-trust, #4c6ef5)', textDecoration: 'underline' }}
           >
             {renderInlineTokens(tok.children, key)}
           </a>
@@ -753,7 +753,7 @@ const CodeBlock = memo(function CodeBlock({ lang, code }: { lang: string; code: 
         overflow: 'hidden',
         margin: '0.65em 0',
         border: '1px solid rgba(255,255,255,0.09)',
-        background: 'var(--hachi-code-bg)',
+        background: 'var(--hellaco-code-bg)',
       }}
     >
       {/* Header */}
@@ -775,7 +775,7 @@ const CodeBlock = memo(function CodeBlock({ lang, code }: { lang: string; code: 
             style={{
               fontSize: '0.76em',
               fontFamily: 'var(--font-mono, monospace)',
-              color: 'var(--hachi-code-icon)',
+              color: 'var(--hellaco-code-icon)',
               letterSpacing: '0.01em',
             }}
           >
@@ -791,12 +791,12 @@ const CodeBlock = memo(function CodeBlock({ lang, code }: { lang: string; code: 
             title={copied ? 'Copied!' : 'Copy code'}
             aria-label={copied ? 'Copied to clipboard' : 'Copy code'}
             style={{
-              background: copied ? 'var(--hachi-code-copied-bg)' : 'none',
+              background: copied ? 'var(--hellaco-code-copied-bg)' : 'none',
               border: 'none',
               cursor: 'pointer',
               padding: '3px 8px',
               borderRadius: 4,
-              color: copied ? 'var(--hachi-code-copied)' : 'var(--hachi-code-icon)',
+              color: copied ? 'var(--hellaco-code-copied)' : 'var(--hellaco-code-icon)',
               display: 'flex',
               alignItems: 'center',
               gap: 5,
@@ -826,7 +826,7 @@ const CodeBlock = memo(function CodeBlock({ lang, code }: { lang: string; code: 
           fontFamily: 'var(--font-mono, monospace)',
           fontSize: '0.87em',
           lineHeight: '1.65',
-          color: 'var(--hachi-code-text)',
+          color: 'var(--hellaco-code-text)',
         }}
       >
         <code>{highlighted}</code>
@@ -914,7 +914,7 @@ function renderBlock(block: BlockNode, blockIdx: number): ReactNode {
       return (
         <hr
           key={key}
-          style={{ border: 'none', borderTop: '0.5px solid var(--hachi-line)', margin: '0.8em 0' }}
+          style={{ border: 'none', borderTop: '0.5px solid var(--hellaco-line)', margin: '0.8em 0' }}
         />
       )
 
@@ -932,8 +932,8 @@ function renderBlock(block: BlockNode, blockIdx: number): ReactNode {
           style={{
             margin: '0.4em 0',
             padding: '6px 12px',
-            borderLeft: '2px solid var(--hachi-line)',
-            color: 'var(--hachi-muted)',
+            borderLeft: '2px solid var(--hellaco-line)',
+            color: 'var(--hellaco-muted)',
           }}
         >
           {bqContent}
@@ -953,8 +953,8 @@ function renderBlock(block: BlockNode, blockIdx: number): ReactNode {
                     scope="col"
                     style={{
                       padding: '6px 10px', textAlign: 'left', fontWeight: 500,
-                      borderBottom: '1px solid var(--hachi-line)',
-                      color: 'var(--hachi-muted)', whiteSpace: 'nowrap',
+                      borderBottom: '1px solid var(--hellaco-line)',
+                      color: 'var(--hellaco-muted)', whiteSpace: 'nowrap',
                     }}
                   >
                     {renderInline(h, `${key}-th${hi}`)}
@@ -968,7 +968,7 @@ function renderBlock(block: BlockNode, blockIdx: number): ReactNode {
                   {row.map((cell, ci) => (
                     <td
                       key={ci}
-                      style={{ padding: '5px 10px', borderBottom: '0.5px solid var(--hachi-line)' }}
+                      style={{ padding: '5px 10px', borderBottom: '0.5px solid var(--hellaco-line)' }}
                     >
                       {renderInline(cell, `${key}-td${ri}-${ci}`)}
                     </td>

@@ -21,14 +21,14 @@ import time
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from hachi.core.approvals import (
+from hellaco.core.approvals import (
     HandlerApprover,
     PendingApprovalRegistry,
     PolicyApprover,
     RegistryApprover,
     get_approval_registry,
 )
-from hachi.core.permissions import (
+from hellaco.core.permissions import (
     InteractivePermissionGate,
     PermissionDecision,
     PermissionGate,
@@ -322,7 +322,7 @@ class TestGoogleServiceRequireApproval:
 
     def _make_service(self, client_mock: MagicMock):
         """Build a minimal concrete GoogleService with a fake client."""
-        from hachi.integrations.google.service import GoogleService
+        from hellaco.integrations.google.service import GoogleService
 
         class _ConcreteService(GoogleService):
             @property
@@ -359,7 +359,7 @@ class TestGoogleServiceRequireApproval:
 
     def test_no_approver_on_client_denies(self) -> None:
         """When no approver is wired to the client, destructive action is denied."""
-        from hachi.integrations.google.client import GoogleHTTPClient
+        from hellaco.integrations.google.client import GoogleHTTPClient
 
         # Build a minimal real client (no OAuth call needed for this path).
         client = GoogleHTTPClient.__new__(GoogleHTTPClient)

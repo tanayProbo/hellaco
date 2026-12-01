@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Cross-tool entrypoint for coding agents working in **Hachi**. The authoritative,
+Cross-tool entrypoint for coding agents working in **Hellaco**. The authoritative,
 detailed operating rules live in **[CLAUDE.md](CLAUDE.md)** — read it first. It is the
 single source of truth and **overrides anything here** on conflict; don't duplicate its
 rules into this file.
@@ -11,8 +11,8 @@ rules into this file.
 uv sync --extra dev                    # install dev deps
 uv run python scripts/preflight.py     # the gate (lint, types, tests, FE) — must be GREEN before a push
 uv run pytest -q                       # full test suite (the contract)
-uv run hachi run                       # launch the Textual TUI
-uv run hachi doctor                    # diagnostics / resolved paths
+uv run hellaco run                       # launch the Textual TUI
+uv run hellaco doctor                    # diagnostics / resolved paths
 ```
 
 Windows: if a `.exe` shim breaks `pytest`/`mypy` (OS error 4551), fall back to
@@ -29,7 +29,7 @@ fire-and-forget threads). They are not repeated here.
 ## Map & source docs (link, don't duplicate)
 
 - Architecture & enforced module layering: [ARCHITECTURE.md](ARCHITECTURE.md)
-- Entry point `src/hachi/cli/main.py` → orchestrator → `core/loop.py` → tools → LLM
+- Entry point `src/hellaco/cli/main.py` → orchestrator → `core/loop.py` → tools → LLM
 - Settled decisions / ADRs: [docs/DECISIONS.md](docs/DECISIONS.md)
 - ObjectGraph (`.og`) spec: [docs/reference/objectgraph-spec.md](docs/reference/objectgraph-spec.md)
 - Contribution process & standards: [CONTRIBUTING.md](CONTRIBUTING.md)

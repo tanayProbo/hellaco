@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hachi.core.eval.runner import (
+from hellaco.core.eval.runner import (
     EvalCase,
     MaxCostAssertion,
     NoErrorAssertion,
@@ -37,9 +37,9 @@ from hachi.core.eval.runner import (
     run_case,
     tool_called,
 )
-from hachi.core.llm import LLMResponse, ToolCall
-from hachi.core.loop import ExecutionLoop, ToolRegistry
-from hachi.core.sub_agent import SubAgentMemory
+from hellaco.core.llm import LLMResponse, ToolCall
+from hellaco.core.loop import ExecutionLoop, ToolRegistry
+from hellaco.core.sub_agent import SubAgentMemory
 
 # ---------------------------------------------------------------------------
 # Scripted LLM harness (copied from test_e2e_loop.py — no shared import to

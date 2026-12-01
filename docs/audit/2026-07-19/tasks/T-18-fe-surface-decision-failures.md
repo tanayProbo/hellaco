@@ -30,7 +30,7 @@ does not silently vanish.
 This is the failure mode with the worst shape in the whole approvals chain: the user
 performs a governance action, the UI confirms it, and nothing happened. The agent's tool
 call stays parked in `PendingApprovalRegistry` until the 180-second timeout
-(`src/hachi/core/approvals.py:396`) auto-denies it with rationale
+(`src/hellaco/core/approvals.py:396`) auto-denies it with rationale
 `"approval timed out"` — so the user's *approve* silently becomes a *deny*, three
 minutes later, with no explanation on screen. The inverse is just as bad: a failed
 *deny* leaves a destructive action free to be approved by the timeout path of some other
@@ -77,7 +77,7 @@ async function postDecision(
 - **Path 1 — `catch {}` at `:215-217`.** The comment claims failures are "surfaced
   centrally via client.ts reconnect callback". That callback only covers *network*
   failures (`isNetworkError`). A **404** (unknown `request_id` — see
-  `src/hachi/gateway/fastapi_app.py:1934-1935`) or a **422** (invalid action,
+  `src/hellaco/gateway/fastapi_app.py:1934-1935`) or a **422** (invalid action,
   `:1927-1931`) or a **500** is an `ApiError`, not a network error, and is swallowed
   entirely.
 - **Path 2 — `if (requestId)` at `:208`.** When the numeric→string id lookup misses,
@@ -117,8 +117,8 @@ Each store action removes the approval from `state.approvals` and shows a succes
 
 ```ts
         allowApproval: (id) => {
-          resolveApproval(id, "allowed once", "var(--hachi-success)");
-          toast("On it — Hachi is working", "working");
+          resolveApproval(id, "allowed once", "var(--hellaco-success)");
+          toast("On it — Hellaco is working", "working");
         },
 ```
 
@@ -154,7 +154,7 @@ Plus the in-context path, which reaches `approve`/`decline` indirectly through
                 });
                 // On success, let the live stream continue as "allow once" would
                 void allowLeashLive();
-                toast("Always allowed — Hachi won't ask again for this", "success");
+                toast("Always allowed — Hellaco won't ask again for this", "success");
               } catch {
                 // Endpoint returned an error — tell the user, don't silently proceed
                 toast("Could not save always-allow rule — please try again", "blocked");
@@ -205,7 +205,7 @@ rg -n -B 1 -A 3 "^export async function (approve|allowAlways|decline)\b" fronten
    *Block request URL* on `**/approvals/**` (or stop the gateway process).
 3. Click **Allow**.
 
-**You will see now:** the card disappears, the toast says *"On it — Hachi is working"*,
+**You will see now:** the card disappears, the toast says *"On it — Hellaco is working"*,
 and the network panel shows the POST failing (or never firing). Nothing on screen
 indicates a problem. The agent, meanwhile, is still blocked.
 
@@ -264,7 +264,7 @@ Target state:
        return;
      }
      useStore.getState().showToast(
-       "Couldn't send that decision — Hachi is still waiting. Try again.",
+       "Couldn't send that decision — Hellaco is still waiting. Try again.",
        "blocked",
      );
    }

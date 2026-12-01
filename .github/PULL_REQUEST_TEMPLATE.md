@@ -16,5 +16,5 @@
 
 - [ ] I've read `CONTRIBUTING.md`
 - [ ] This PR does not introduce a new runtime dependency without prior discussion
-- [ ] Any gateway route change regenerates `openapi/hachi-openapi.json` and the
+- [ ] Any gateway route change regenerates `openapi/hellaco-openapi.json` and the
       frontend's generated API types (`npm run --prefix frontend generate:api`)

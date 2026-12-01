@@ -10,9 +10,9 @@ listed screens stay on seeded fixtures behind a visible "preview" flag
 
 ## Conventions (match the existing gateway)
 
-- **Where to add:** route in `src/hachi/gateway/fastapi_app.py` → method on
-  `GatewayControlPlane` (`src/hachi/gateway/control_plane.py`) → handler on
-  `_InProcessGatewayRuntime` (`src/hachi/cli/main.py`), wired in
+- **Where to add:** route in `src/hellaco/gateway/fastapi_app.py` → method on
+  `GatewayControlPlane` (`src/hellaco/gateway/control_plane.py`) → handler on
+  `_InProcessGatewayRuntime` (`src/hellaco/cli/main.py`), wired in
   `_build_gateway_control_plane`.
 - **JSON style:** `snake_case` keys; lists either returned bare (`[...]`) or under
   a single key envelope (`{"schedules": [...]}`) — both patterns already exist.
@@ -20,7 +20,7 @@ listed screens stay on seeded fixtures behind a visible "preview" flag
   `ErrorResponse` `{code, message, details}` shape.
 - **After adding/changing any route:** regenerate the contract:
   ```bash
-  uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+  uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
   ```
 - **Frontend side:** each item below names the `frontend/src/lib/data/domains/<x>.ts`
   loader to add (same loader pattern as the wired domains — see
@@ -37,7 +37,7 @@ The Skills screen (`routes/skills.tsx`) currently uses fixtures + a "preview"
 badge because `/capabilities` returns native integrations, not `.og` skills. But
 the data already exists: `OrchestrationContext.snapshot_skills()` returns
 `SkillSnapshot(name, role, keyword_count, use_count, last_used)`
-(`src/hachi/gateway/orchestrator.py:549`, `src/hachi/core/runtime_read_models.py`).
+(`src/hellaco/gateway/orchestrator.py:549`, `src/hellaco/core/runtime_read_models.py`).
 Only a route is missing.
 
 **Proposed:**
@@ -69,7 +69,7 @@ preview badge once live. Update `DATA_GAPS` (drop `"skills-og"`).
 
 The Memory screen (`routes/memory.tsx`) shows grouped facts, blocked items, a
 proposed change, and recall hits. Backing store exists: `MemoryVault`
-(`src/hachi/core/memory_vault.py`, collections `core_memory` / `user_profile` /
+(`src/hellaco/core/memory_vault.py`, collections `core_memory` / `user_profile` /
 `agent_profile`) and `OrchestrationContext.query_memory_recall()` →
 `MemoryRecallSnapshot(fact_id, content, category, timestamp)`
 (`orchestrator.py:621`). Only read recall exists today; the rest is unmapped.
@@ -110,7 +110,7 @@ POST   /memory/proposed/{decision}  decision ∈ approve|reject                 
 
 The OG screen (`routes/og.tsx`) renders the `.og` skill graph with per-node token
 counts at the three pass levels. Data source: the `og_engine` parser/indexer
-(`src/hachi/og_engine/`). No endpoint exists.
+(`src/hellaco/og_engine/`). No endpoint exists.
 
 **Proposed:**
 ```
@@ -248,7 +248,7 @@ them so the adapters can drop their defensive fallbacks:
 - **`GET /sessions` item shape** — `domains/chat.ts` assumes
   `{ id, started_at, ended_at, model, total_turns, title, total_tokens,
   total_cost_usd }` from `SessionStore.get_recent_sessions`
-  (`src/hachi/core/session_store.py`). Confirm exact keys.
+  (`src/hellaco/core/session_store.py`). Confirm exact keys.
 - **`GET /config` permissions sub-shape** — the Settings screen wires `safety`
   from `permissions.tier` only. If `permissions` also exposes filesystem roots and
   an allowed-command list, document those keys so `allowedFolders` /

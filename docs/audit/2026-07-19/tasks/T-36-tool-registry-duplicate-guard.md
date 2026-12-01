@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~2 hours |
 | **Difficulty** | Medium — the change is 4 lines; the risk is entirely in what it surfaces |
-| **Files you will touch** | `src/hachi/core/loop.py`, `tests/test_tool_registry_duplicate_guard.py` (new), `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/loop.py`, `tests/test_tool_registry_duplicate_guard.py` (new), `docs/bug-bank.md` |
 
 ---
 
@@ -21,7 +21,7 @@
 > whenever Google is fully configured (see [T-35](T-35-google-double-mount.md)).
 >
 > **If you land this before T-35, every fully-configured Google user's boot raises `ValueError`
-> and Hachi does not start.** Confirm T-35 is merged before you begin.
+> and Hellaco does not start.** Confirm T-35 is merged before you begin.
 
 ---
 
@@ -54,7 +54,7 @@ documented.
 
 ### 3.1 The unguarded write
 
-`src/hachi/core/loop.py:174-190` — the entire method. Note that the only validation is the empty
+`src/hellaco/core/loop.py:174-190` — the entire method. Note that the only validation is the empty
 name check; nothing looks at whether `tool_name` is already present:
 
 ```python
@@ -83,7 +83,7 @@ name check; nothing looks at whether `tool_name` is already present:
 
 ### 3.2 The codebase already documents this hazard — and worked around it
 
-`src/hachi/core/loop.py:192-212` — `update_handler` exists **solely** because `register` has no
+`src/hellaco/core/loop.py:192-212` — `update_handler` exists **solely** because `register` has no
 guard. Its docstring names the exact failure mode (`:195-199`):
 
 ```python
@@ -97,19 +97,19 @@ guard. Its docstring names the exact failure mode (`:195-199`):
         tool definitions.
 ```
 
-Live call sites: `src/hachi/tools/delegation_tools.py:345` (role rebinding) and
-`src/hachi/gateway/orchestrator.py:437-438` (search tools).
+Live call sites: `src/hellaco/tools/delegation_tools.py:345` (role rebinding) and
+`src/hellaco/gateway/orchestrator.py:437-438` (search tools).
 
 ### 3.3 A second, independent workaround
 
-`src/hachi/gateway/orchestrator.py:395-399` — `_register_search_if_available`'s docstring, where
+`src/hellaco/gateway/orchestrator.py:395-399` — `_register_search_if_available`'s docstring, where
 a caller hand-rolled idempotency for the same reason:
 
 ```python
     """Register ``web_search`` and ``extract_url`` for *provider* onto *tool_registry*.
 
     Idempotent: if ``web_search`` is already registered the handlers are updated
-    in-place (via :meth:`~hachi.core.loop.ToolRegistry.update_handler`) so schemas
+    in-place (via :meth:`~hellaco.core.loop.ToolRegistry.update_handler`) so schemas
     are never duplicated.  This is safe to call on a live reload path.
     """
 ```
@@ -119,14 +119,14 @@ fixed the constructor of the problem.
 
 ### 3.4 The teardown API you will point callers at already exists
 
-`src/hachi/core/loop.py:214-238` — `unregister` removes handlers, schemas, and groups:
+`src/hellaco/core/loop.py:214-238` — `unregister` removes handlers, schemas, and groups:
 
 ```python
     def unregister(self, tool_names: Iterable[str]) -> int:
         """Remove the named tools from the registry (handlers, schemas, groups).
 ```
 
-Its only production users are the MCP lifecycle paths: `src/hachi/core/mcp_client.py:1788`,
+Its only production users are the MCP lifecycle paths: `src/hellaco/core/mcp_client.py:1788`,
 `:1799`, `:1821`. That is the pattern any legitimate re-mount should follow.
 
 ### 3.5 What the missing guard actually produces
@@ -163,7 +163,7 @@ Reproducible from a shell. This command was run against `main` @ `bd24afe`; the 
 
 ```bash
 uv run python -c "
-from hachi.core.loop import ToolRegistry
+from hellaco.core.loop import ToolRegistry
 r = ToolRegistry()
 schema = {'name': 'demo', 'input_schema': {'type':'object','properties':{}}}
 r.register(schema, lambda: 'FIRST (gated)', group='core')
@@ -246,7 +246,7 @@ re-mount, call unregister(['demo']) first.
 1. Confirm [T-35](T-35-google-double-mount.md) has landed. `git log --oneline` for it. If it has
    not, stop — you will break every configured Google user.
 2. Write the failing test first — §7. Run it. Watch it fail.
-3. Add the duplicate check to `ToolRegistry.register` (`src/hachi/core/loop.py`), immediately
+3. Add the duplicate check to `ToolRegistry.register` (`src/hellaco/core/loop.py`), immediately
    after the existing empty-name check, plus the `Raises:` docstring block from §5.
 4. Run the **full** suite. Expect fallout: any test that registers the same name twice now raises.
    For each failure, decide honestly — is it a test that was papering over a real double-mount
@@ -285,7 +285,7 @@ from __future__ import annotations
 
 import pytest
 
-from hachi.core.loop import ToolRegistry
+from hellaco.core.loop import ToolRegistry
 
 _SCHEMA = {"name": "demo", "input_schema": {"type": "object", "properties": {}}}
 
@@ -383,7 +383,7 @@ turns a latent one into a crash:
 
 ```bash
 uv run python -c "
-from hachi.gateway.orchestrator import boot_agent
+from hellaco.gateway.orchestrator import boot_agent
 s = boot_agent()
 print('boot OK — tools:', len(s.loop.tool_registry._tools))
 "

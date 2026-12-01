@@ -22,7 +22,7 @@ declared once as policy and everything it does is receipted. Approval-fatigue an
 problem attacked from the wrong end. That reframing is what diverges from the assumed shape of an agent
 (a chat loop that occasionally asks permission).
 
-Hachi is unusually well-positioned for this because its skills, permissions, and config are already
+Hellaco is unusually well-positioned for this because its skills, permissions, and config are already
 typed `.og` files and its gateway already emits typed events + cost + permission decisions. The
 substrate for (a)–(d) mostly exists; it is under-exploited and, in places, not wired up.
 
@@ -33,7 +33,7 @@ substrate for (a)–(d) mostly exists; it is under-exploited and, in places, not
 and Google's "LLM ≈ 10% of the system" are strong support. The boundary: the **model sets the ceiling**
 of what's achievable; the harness decides how much of that ceiling is realized and at what cost. For a
 frontier task the model still gates you; for *reliability, cost, safety, and trust* — which is where
-personal agents live — the harness dominates. So the thesis holds for Hachi's chosen battleground, but
+personal agents live — the harness dominates. So the thesis holds for Hellaco's chosen battleground, but
 "more than" should be "decides how much of the model you actually get, and owns everything the user
 feels" rather than a claim that the model doesn't matter.
 
@@ -76,7 +76,7 @@ Not a new thesis — a truer, deeper cut of the existing one:
 
 ## Positioning statement
 
-> **"Hachi is the personal AI agent you can actually trust to run itself — it remembers reliably, it
+> **"Hellaco is the personal AI agent you can actually trust to run itself — it remembers reliably, it
 > acts only inside limits you set once, and it hands you a receipt for everything it did."**
 
 Internal framing: *governed autonomy you can audit and own.* Drop the older

@@ -30,12 +30,12 @@ function NavButton({
   horizontal: boolean;
   onSelect: (k: string) => void;
 }) {
-  const color = active ? 'var(--hachi-brand)' : 'var(--hachi-ink)';
+  const color = active ? 'var(--hellaco-brand)' : 'var(--hellaco-ink)';
 
   return (
     <button
       type="button"
-      className="hachi-settings-navbtn"
+      className="hellaco-settings-navbtn"
       aria-current={active ? 'page' : undefined}
       onClick={() => onSelect(section.key)}
       style={{
@@ -46,7 +46,7 @@ function NavButton({
         flexShrink: 0,
         padding: horizontal ? '8px 14px' : '9px 11px',
         borderRadius: 10,
-        border: horizontal && active ? '0.5px solid var(--hachi-brand)' : '0.5px solid transparent',
+        border: horizontal && active ? '0.5px solid var(--hellaco-brand)' : '0.5px solid transparent',
         background: 'transparent',
         color,
         font: `${active ? 500 : 400} 13px var(--font-body)`,
@@ -56,7 +56,7 @@ function NavButton({
         transition: 'background var(--dur-fast) var(--ease)',
       }}
     >
-      <span style={{ display: 'inline-flex', color: active ? 'var(--hachi-brand)' : 'var(--hachi-muted)' }}>
+      <span style={{ display: 'inline-flex', color: active ? 'var(--hellaco-brand)' : 'var(--hellaco-muted)' }}>
         <Icon name={section.icon} size={16} />
       </span>
       {section.label}
@@ -77,7 +77,7 @@ export function SettingsNav({
   return (
     <nav
       aria-label="Settings sections"
-      className={horizontal ? 'hachi-scroll' : undefined}
+      className={horizontal ? 'hellaco-scroll' : undefined}
       style={
         horizontal
           ? {
@@ -85,8 +85,8 @@ export function SettingsNav({
               gap: 8,
               overflowX: 'auto',
               padding: '10px 16px',
-              borderBottom: '0.5px solid var(--hachi-line)',
-              background: 'var(--hachi-canvas)',
+              borderBottom: '0.5px solid var(--hellaco-line)',
+              background: 'var(--hellaco-canvas)',
             }
           : { display: 'flex', flexDirection: 'column', gap: 2 }
       }

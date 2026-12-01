@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import pytest
 
-from hachi.core.providers.base import ProviderHealth
-from hachi.core.resilience import RetryPolicy
-from hachi.core.routing.capability import Capability
-from hachi.core.routing.descriptor import ModelDescriptor, Pricing
-from hachi.core.routing.policy import RoutingPolicy
-from hachi.core.routing.registry import ModelRegistry
-from hachi.core.routing.router import ModelRouter, NoRouteError, RouteConstraints
+from hellaco.core.providers.base import ProviderHealth
+from hellaco.core.resilience import RetryPolicy
+from hellaco.core.routing.capability import Capability
+from hellaco.core.routing.descriptor import ModelDescriptor, Pricing
+from hellaco.core.routing.policy import RoutingPolicy
+from hellaco.core.routing.registry import ModelRegistry
+from hellaco.core.routing.router import ModelRouter, NoRouteError, RouteConstraints
 
 # ---------------------------------------------------------------------------
 # Test doubles
@@ -349,7 +349,7 @@ class TestDefaultClient:
         router, _ = _make_router(descs, default_model="claude-haiku-4-5")
         client = router.default_client()
         # ResilientClient wraps the inner FakeClient.
-        from hachi.core.resilience import ResilientClient
+        from hellaco.core.resilience import ResilientClient
 
         assert isinstance(client, ResilientClient)
 
@@ -418,7 +418,7 @@ class TestSyntheticDescriptorProviderInference:
         naming family, not always 'anthropic' — an undeclared 'gpt-4o' was
         previously built against the wrong client entirely.
         """
-        from hachi.core.routing.router import _synthetic_descriptor
+        from hellaco.core.routing.router import _synthetic_descriptor
 
         desc = _synthetic_descriptor(model_id)
         assert desc.provider == expected_provider

@@ -5,7 +5,7 @@
 
 ## 1. Overview & goals
 
-Hachi's observability goal: answer *why did this request fail / why was it slow / which agent,
+Hellaco's observability goal: answer *why did this request fail / why was it slow / which agent,
 tool, or prompt caused it / who's affected / how do I reproduce it?* — and generate a bug report
 automatically.
 
@@ -135,7 +135,7 @@ graph TD
 | DD | Decision |
 |----|----------|
 | DD0 | No second observability source of truth — update `21-observability.md` + ADR-0005, never fork |
-| DD1 | Separate `turn_id` (Hachi correlation) from exported OTel `trace_id` (W3C distributed trace) |
+| DD1 | Separate `turn_id` (Hellaco correlation) from exported OTel `trace_id` (W3C distributed trace) |
 | DD2 | Waterfall via `with span()` wrappers + sink demotion (sink becomes attribute stamper) |
 | DD3 | Additive `TelemetryEnvelope` with exporter adapters outside the core dataclass |
 | DD4 | OTLP-everywhere (vendor = collector config, not app code) — `[observability]` extra already declares the dep |
@@ -159,7 +159,7 @@ graph TD
 ```
 
 **Correlation identity:**
-- `turn_id` — Hachi's durable join key for diagnostics, bug reports, read-model correlation. Stable across restarts.
+- `turn_id` — Hellaco's durable join key for diagnostics, bug reports, read-model correlation. Stable across restarts.
 - `otel_trace_id` — the W3C distributed-trace id; transport-driven once `traceparent` is supported. May differ from `turn_id`.
 - Both are exposed in span attributes and the `TelemetryEnvelope`.
 
@@ -172,11 +172,11 @@ All attribute keys defined in `core/obs/spans.py`. Safe fields enumerated in `AL
 Standard attributes:
 | Attribute | Span | Description |
 |-----------|------|-------------|
-| `hachi.turn_id` | agent.turn | Hachi turn correlation id |
-| `hachi.session_id` | agent.turn, http.request | Session id |
-| `hachi.otel_trace_id` | agent.turn | Exported OTel trace id (when W3C parent present) |
-| `hachi.surface` | agent.turn | `cli`\|`tui`\|`web`\|`webhook`\|`schedule` |
-| `hachi.principal` | agent.turn | SHA-256 token hash (first 16 hex chars) |
+| `hellaco.turn_id` | agent.turn | Hellaco turn correlation id |
+| `hellaco.session_id` | agent.turn, http.request | Session id |
+| `hellaco.otel_trace_id` | agent.turn | Exported OTel trace id (when W3C parent present) |
+| `hellaco.surface` | agent.turn | `cli`\|`tui`\|`web`\|`webhook`\|`schedule` |
+| `hellaco.principal` | agent.turn | SHA-256 token hash (first 16 hex chars) |
 | `tool` / `tool_name` | tool.call | Tool name |
 | `model` | llm.generate | Model id |
 | `http.method`, `http.route`, `http.status_code` | http.request | Standard HTTP attributes |
@@ -187,19 +187,19 @@ All instruments defined in `core/obs/metrics.py`. Activated when `[observability
 
 | Instrument | Kind | Labels | Description |
 |-----------|------|--------|-------------|
-| `hachi.turns.total` | Counter | `surface` | Agent turns completed |
-| `hachi.tool_calls.total` | Counter | `tool`, `error` | Tool calls executed |
-| `hachi.provider_errors.total` | Counter | `model`, `kind` | Provider/LLM errors |
-| `hachi.route_selections.total` | Counter | `capability`, `model` | Model route selections |
-| `hachi.turn.latency_ms` | Histogram | `surface` | Turn wall-clock latency |
-| `hachi.tool.latency_ms` | Histogram | `tool`, `error` | Tool call latency |
-| `hachi.llm.latency_ms` | Histogram | `model` | LLM generation latency |
-| `hachi.memory.latency_ms` | Histogram | — | Memory recall latency |
-| `hachi.tokens.total` | Counter | `model`, `kind` | Tokens used (input/output/cache) |
-| `hachi.cost.usd.total` | Counter | `model`, `provider`, `feature` | Cumulative cost |
-| `hachi.cache.hits.total` | Counter | — | Cache hit count |
-| `hachi.cache.calls.total` | Counter | — | Cache call count |
-| `hachi.jobs.queue_depth` | Observable Gauge | — | Job queue depth (registered at boot) |
+| `hellaco.turns.total` | Counter | `surface` | Agent turns completed |
+| `hellaco.tool_calls.total` | Counter | `tool`, `error` | Tool calls executed |
+| `hellaco.provider_errors.total` | Counter | `model`, `kind` | Provider/LLM errors |
+| `hellaco.route_selections.total` | Counter | `capability`, `model` | Model route selections |
+| `hellaco.turn.latency_ms` | Histogram | `surface` | Turn wall-clock latency |
+| `hellaco.tool.latency_ms` | Histogram | `tool`, `error` | Tool call latency |
+| `hellaco.llm.latency_ms` | Histogram | `model` | LLM generation latency |
+| `hellaco.memory.latency_ms` | Histogram | — | Memory recall latency |
+| `hellaco.tokens.total` | Counter | `model`, `kind` | Tokens used (input/output/cache) |
+| `hellaco.cost.usd.total` | Counter | `model`, `provider`, `feature` | Cumulative cost |
+| `hellaco.cache.hits.total` | Counter | — | Cache hit count |
+| `hellaco.cache.calls.total` | Counter | — | Cache call count |
+| `hellaco.jobs.queue_depth` | Observable Gauge | — | Job queue depth (registered at boot) |
 
 **Cardinality budget:** labels use only `surface/tool/model/provider/capability/kind/error` — never free-text or ids.
 
@@ -208,7 +208,7 @@ All instruments defined in `core/obs/metrics.py`. Activated when `[observability
 - **Text mode** (default, `log_format="text"`): existing text format; `TraceContextFilter` injects `turn_id`/`session_id` as extra fields.
 - **JSON mode** (`log_format="json"`): stdlib JSON formatter → `{ts, level, logger, message, turn_id, session_id, otel_trace_id, otel_span_id, exc_info}`.  All existing `getLogger(__name__)` calls emit correlated JSON with zero call-site churn.
 - **OTel logs bridge** (optional follow-on in Phase 5 after JSON is stable): `LoggingHandler` → OTLP logs.
-- Bootstrap: `setup_logging()` is called by CLI (`cli/main.py`), gateway (`fastapi_app.py`), and TUI entrypoints.  The `HACHI_LOG_LEVEL` env var sets the root level (default `WARNING`).
+- Bootstrap: `setup_logging()` is called by CLI (`cli/main.py`), gateway (`fastapi_app.py`), and TUI entrypoints.  The `HELLACO_LOG_LEVEL` env var sets the root level (default `WARNING`).
 
 ## 11. Privacy model
 
@@ -252,14 +252,14 @@ log_format = "json"       # "text" | "json"
 ## 14. Folder structure
 
 ```
-src/hachi/core/obs/
+src/hellaco/core/obs/
   trace.py          — TraceContext, bind, copy/attach/detach OTel context
   metrics.py        — 10-instrument facade, setup_from_config, register_gauge_source
   sink.py           — ObservabilitySink (attribute stamper, not span emitter)
   logging_setup.py  — setup_logging, traced_logger, JSON formatter, TraceContextFilter
   envelope.py       — TelemetryEnvelope, from_runtime_event, to_dict
   spans.py          — span-name constants, attr-key constants, ALLOWED_SPAN_ATTRS, DENY_METADATA_KEYS
-src/hachi/gateway/
+src/hellaco/gateway/
   middleware/trace.py  — pure ASGI request-tracing middleware (Phase 4)
 docs/architecture/
   21-observability.md  — this document (refreshed 2026-07-06)

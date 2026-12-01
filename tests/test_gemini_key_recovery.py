@@ -7,16 +7,16 @@ from types import SimpleNamespace
 import httpx
 from rich.console import Console
 
-from hachi.cli import wizard
-from hachi.core.onboarding import ProviderProbeResult, probe_provider_connection
-from hachi.core.paths import HachiPaths
+from hellaco.cli import wizard
+from hellaco.core.onboarding import ProviderProbeResult, probe_provider_connection
+from hellaco.core.paths import HellacoPaths
 
 
 def test_non_ascii_saved_key_is_reported_without_network_or_secret(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     secret = "\u00e0synthetic-secret"
     monkeypatch.setattr(
-        "hachi.core.secret_store.create_default_secret_store",
+        "hellaco.core.secret_store.create_default_secret_store",
         lambda **_kwargs: SimpleNamespace(get=lambda _name: secret),
     )
     def no_request(_request):
@@ -29,12 +29,12 @@ def test_non_ascii_saved_key_is_reported_without_network_or_secret(monkeypatch):
 
 
 def test_retry_replaces_existing_key(tmp_path: Path, monkeypatch):
-    paths = HachiPaths(config_dir=tmp_path / "config", data_dir=tmp_path / "data",
+    paths = HellacoPaths(config_dir=tmp_path / "config", data_dir=tmp_path / "data",
                        cache_dir=tmp_path / "cache", state_dir=tmp_path / "state")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     saved = {"GEMINI_API_KEY": "\u00e0synthetic-secret"}
     monkeypatch.setattr(
-        "hachi.core.secret_store.create_default_secret_store",
+        "hellaco.core.secret_store.create_default_secret_store",
         lambda **_kwargs: SimpleNamespace(get=lambda name: saved.get(name),
                                         set=lambda name, value: saved.__setitem__(name, value)),
     )

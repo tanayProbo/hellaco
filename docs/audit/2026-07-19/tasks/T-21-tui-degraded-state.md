@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 day |
 | **Difficulty** | Medium (one design decision in §5; then ~25 mechanical edits) |
-| **Files you will touch** | `src/hachi/tui/cockpit/data.py`, a small number of `src/hachi/tui/cockpit/views/*.py`, `tests/test_cockpit_*.py`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/tui/cockpit/data.py`, a small number of `src/hellaco/tui/cockpit/views/*.py`, `tests/test_cockpit_*.py`, `docs/bug-bank.md` |
 
 ---
 
@@ -26,7 +26,7 @@ cockpit keeps behaving as it does today.
 ## 2. Why this matters
 
 Of everything in CF-4, this is the one that lies to the operator's face. A user runs
-`hachi run`, the gateway has died, and the cockpit shows: one pending approval to write
+`hellaco run`, the gateway has died, and the cockpit shows: one pending approval to write
 `~/Documents/report.md`, a spend figure, an audit log. None of it is real. The
 governance screens of a governance product are displaying invented governance data,
 confidently, with no error anywhere on screen.
@@ -43,24 +43,24 @@ that branch only.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 
-### 3.1 The contract, stated in the file's own docstring — `src/hachi/tui/cockpit/data.py:1-7`
+### 3.1 The contract, stated in the file's own docstring — `src/hellaco/tui/cockpit/data.py:1-7`
 
 ```python
 """CockpitData — the data facade for all 12 cockpit views.
 
 Constructed with an optional GatewayClient (None ⇒ pure-offline mode).
 Every method wraps the client call in try/except GatewayError and falls
-back to the matching placeholder_*() from hachi.client.gaps.
+back to the matching placeholder_*() from hellaco.client.gaps.
 Methods NEVER raise to the caller — they always return real or placeholder data.
 """
 ```
 
 Line 6 is the sentence this task changes.
 
-### 3.2 Twenty-four placeholder imports — `src/hachi/tui/cockpit/data.py:15-40`
+### 3.2 Twenty-four placeholder imports — `src/hellaco/tui/cockpit/data.py:15-40`
 
 ```python
-from hachi.client.gaps import (
+from hellaco.client.gaps import (
     placeholder_active_jobs,
     placeholder_activity,
     placeholder_agents,
@@ -89,7 +89,7 @@ from hachi.client.gaps import (
 ```
 
 Measured: **25 `return placeholder_*` sites** across a 604-line file
-(`rg -c "return placeholder_" src/hachi/tui/cockpit/data.py` → `25`; `placeholder_trust_bar`
+(`rg -c "return placeholder_" src/hellaco/tui/cockpit/data.py` → `25`; `placeholder_trust_bar`
 and `placeholder_dashboard` each appear twice).
 
 ### 3.3 The pattern, three times over
@@ -139,7 +139,7 @@ silent fallback. And `log.debug`: **at the default log level, a dead gateway lea
 visible trace at all.** (Compare **BB-71** in `docs/bug-bank.md`: a router fallback
 swallowed at DEBUG level is already on the bug-bank for exactly this.)
 
-### 3.4 What the fiction actually looks like — `src/hachi/client/gaps.py:202-219`
+### 3.4 What the fiction actually looks like — `src/hellaco/client/gaps.py:202-219`
 
 ```python
 def placeholder_approvals() -> list[Approval]:
@@ -197,17 +197,17 @@ never applied it to reads. Four other methods follow the honest form:
 `switch_model` (`:445-…`), `change_tier` (`:461-…`), `authoring_apply` (`:481-…`),
 `authoring_revert` (`:491-…`).
 
-### 3.6 The views already have an empty state — `src/hachi/tui/cockpit/views/approvals.py:40`
+### 3.6 The views already have an empty state — `src/hellaco/tui/cockpit/views/approvals.py:40`
 
 ```python
-_EMPTY_TEXT = "✓ no approvals waiting — Hachi is resting"
+_EMPTY_TEXT = "✓ no approvals waiting — Hellaco is resting"
 ```
 
 So a view already distinguishes "empty" from "populated". A DEGRADED state is a
 **third** case — "we do not know" — and must not be rendered as the reassuring empty
 one.
 
-### 3.7 The 12 views — `src/hachi/tui/cockpit/views/`
+### 3.7 The 12 views — `src/hellaco/tui/cockpit/views/`
 
 `agents.py`, `approvals.py`, `audit.py`, `chat.py`, `connections.py`, `dashboard.py`,
 `governance.py`, `memory.py`, `resources.py`, `settings.py`, `skills.py`, `tasks.py`
@@ -221,7 +221,7 @@ Fully reproducible from a shell with a stub client — no gateway needed.
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
 uv run python -c "
 from unittest.mock import MagicMock
-from hachi.tui.cockpit.data import CockpitData
+from hellaco.tui.cockpit.data import CockpitData
 
 client = MagicMock()
 client.list_approvals.side_effect = ConnectionError('gateway is down')
@@ -242,7 +242,7 @@ print('spend    :', data.spend())
 (or equivalent) reporting `approvals` and `spend` as unavailable, and a WARNING in the
 log.
 
-**Manual confirmation:** run `hachi run` with no gateway process and page through the
+**Manual confirmation:** run `hellaco run` with no gateway process and page through the
 Approvals / Resources / Audit views. Today they render as a healthy, populated cockpit.
 
 ## 5. What "fixed" looks like
@@ -301,7 +301,7 @@ Target state:
    `views/approvals.py`, alongside `_EMPTY_TEXT` (`:40`):
 
    ```python
-   _DEGRADED_TEXT = "⚠ can't reach Hachi — approvals unknown, not empty"
+   _DEGRADED_TEXT = "⚠ can't reach Hellaco — approvals unknown, not empty"
    ```
 
 5. The module docstring (`data.py:6`) is rewritten to state the new contract:
@@ -353,7 +353,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hachi.tui.cockpit.data import CockpitData
+from hellaco.tui.cockpit.data import CockpitData
 
 
 def _broken_client() -> MagicMock:
@@ -413,7 +413,7 @@ def test_recovered_call_clears_the_degraded_flag() -> None:
 
 - [ ] The regression tests from §7 exist, and `test_failed_live_call_returns_empty_not_placeholder` failed before the fix with the `req-001` placeholder present.
 - [ ] **All 25** `return placeholder_*` sites are unreachable when `self._client is not None` — verify by grep and by reading, not by memory.
-- [ ] `rg -n "log.debug" src/hachi/tui/cockpit/data.py` returns **nothing** (all fallback logs are WARNING).
+- [ ] `rg -n "log.debug" src/hellaco/tui/cockpit/data.py` returns **nothing** (all fallback logs are WARNING).
 - [ ] `CockpitData(None)` behaviour is byte-identical to today — `tests/test_cockpit_foundation.py::TestCockpitDataOffline` passes **unmodified**.
 - [ ] A recovered gateway clears the degraded flag.
 - [ ] At least the four governance views render an explicit unavailable state, distinct from their empty state.
@@ -423,7 +423,7 @@ def test_recovered_call_clears_the_degraded_flag() -> None:
 
 ## 9. Out of scope — do NOT
 
-- **Do not delete `hachi/client/gaps.py` or the `placeholder_*` functions.** They are
+- **Do not delete `hellaco/client/gaps.py` or the `placeholder_*` functions.** They are
   the offline mode and they are pinned by `tests/test_client_gaps.py` and
   `tests/test_cockpit_gaps.py`. This task narrows *where* they are used, not *whether*
   they exist.
@@ -457,8 +457,8 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ```markdown
 ### BB-N — A dead gateway rendered as a healthy TUI cockpit full of fabricated governance data
 
-- **Symptom:** With the gateway down or unreachable, `hachi run` showed a fully populated cockpit: a pending medium-risk approval to write `~/Documents/report.md` (with a working Allow button that would 404), a spend figure, and an audit log — none of it real. Nothing on screen indicated a problem, and the only trace was a `log.debug` line invisible at the default level.
-- **Root cause:** `CockpitData` (`src/hachi/tui/cockpit/data.py`) documented and implemented "methods NEVER raise — they always return real or placeholder data". All 25 read methods wrapped the client call in `except Exception: log.debug(...)` and fell through to `placeholder_*()` from `hachi.client.gaps`, so a *failed live call* was indistinguishable from *deliberate offline mode*. `decide_approval` was the lone honest method — it returned `{}` on error.
+- **Symptom:** With the gateway down or unreachable, `hellaco run` showed a fully populated cockpit: a pending medium-risk approval to write `~/Documents/report.md` (with a working Allow button that would 404), a spend figure, and an audit log — none of it real. Nothing on screen indicated a problem, and the only trace was a `log.debug` line invisible at the default level.
+- **Root cause:** `CockpitData` (`src/hellaco/tui/cockpit/data.py`) documented and implemented "methods NEVER raise — they always return real or placeholder data". All 25 read methods wrapped the client call in `except Exception: log.debug(...)` and fell through to `placeholder_*()` from `hellaco.client.gaps`, so a *failed live call* was indistinguishable from *deliberate offline mode*. `decide_approval` was the lone honest method — it returned `{}` on error.
 - **Fix:** Split the two cases. `client is None` (deliberate offline) still returns placeholders. `client is not None` and the call raised now records a reason via `_degrade(key, exc)`, logs at WARNING, and returns an honest empty; a later success clears the flag. Views check `data.degraded(key)` and render an explicit unavailable state distinct from their empty state.
 - **Avoid:** a fallback must distinguish "no data" from "could not fetch". Never let a caught exception return the same value as a successful empty result — and never log a swallowed failure at DEBUG (see BB-71).
 - **Locked by:** `tests/test_cockpit_degraded.py` — `test_failed_live_call_returns_empty_not_placeholder`
@@ -493,8 +493,8 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   `dashboard()` return model objects, not lists.** Their "honest empty" needs a
   deliberate choice per type — a default-constructed model is fine, but do **not**
   reuse the placeholder constructor with the values blanked; grep the model definition
-  in `src/hachi/client/models.py` and construct it explicitly.
+  in `src/hellaco/client/models.py` and construct it explicitly.
 - **`mypy` gate:** many of these methods carry `# type: ignore[no-any-return]`. Returning
   `[]` instead of the placeholder may make some of those ignores unnecessary, and
   `--warn-unused-ignores` (if on for this file) will then fail. Check whether
-  `src/hachi/tui/cockpit/data.py` is in the blocking mypy set before assuming.
+  `src/hellaco/tui/cockpit/data.py` is in the blocking mypy set before assuming.

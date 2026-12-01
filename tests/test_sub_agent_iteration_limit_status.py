@@ -13,9 +13,9 @@ normally.
 
 from __future__ import annotations
 
-from hachi.core.llm import LLMResponse, ToolCall
-from hachi.core.loop import ToolRegistry
-from hachi.core.sub_agent import SubAgentRuntime, SubAgentStatus
+from hellaco.core.llm import LLMResponse, ToolCall
+from hellaco.core.loop import ToolRegistry
+from hellaco.core.sub_agent import SubAgentRuntime, SubAgentStatus
 
 _EMPTY_SCHEMA = {"type": "object", "properties": {}}
 

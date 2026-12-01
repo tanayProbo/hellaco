@@ -51,9 +51,9 @@ honest** — either it runs and is visible, or it is gone.
 
 ```
 $ grep -rn "MemoryGardener" src/
-src/hachi/core/memory_gardener.py:190:class MemoryGardener:
-src/hachi/core/memory_gardener.py:248:            "MemoryGardener: auto_applied=%d pending=%d",
-src/hachi/core/memory_gardener.py:347:            logger.debug("MemoryGardener._apply_dedup failed", exc_info=True)
+src/hellaco/core/memory_gardener.py:190:class MemoryGardener:
+src/hellaco/core/memory_gardener.py:248:            "MemoryGardener: auto_applied=%d pending=%d",
+src/hellaco/core/memory_gardener.py:347:            logger.debug("MemoryGardener._apply_dedup failed", exc_info=True)
 ```
 
 Three hits: the class statement and two of its own log strings. **Every construction site
@@ -62,7 +62,7 @@ in the repo is in `tests/test_p3_02_memory_gardener.py`** (`:138`, `:158`, `:177
 
 ### 3.2 The writer has no production caller
 
-`src/hachi/core/memory_gardener.py:218-252` — `run()`:
+`src/hellaco/core/memory_gardener.py:218-252` — `run()`:
 
 ```python
     def run(self, *, auto_apply: bool = True) -> GardeningResult:
@@ -83,7 +83,7 @@ in the repo is in `tests/test_p3_02_memory_gardener.py`** (`:138`, `:158`, `:177
 
 ### 3.3 The reader has no callers — and is broken anyway
 
-`src/hachi/gateway/orchestrator.py:745-760` — `AgentSession.snapshot_gardener_diffs`:
+`src/hellaco/gateway/orchestrator.py:745-760` — `AgentSession.snapshot_gardener_diffs`:
 
 ```python
     def snapshot_gardener_diffs(self) -> list[dict]:
@@ -92,7 +92,7 @@ in the repo is in `tests/test_p3_02_memory_gardener.py`** (`:138`, `:158`, `:177
         Reads the pending_diffs.json file written by MemoryGardener.run().
         Returns an empty list if the file is missing or unreadable.
         """
-        from hachi.core.memory_gardener import GardeningResult
+        from hellaco.core.memory_gardener import GardeningResult
 
         memory_dir = getattr(self.memory, "memory_dir", None)
         if memory_dir is None:
@@ -112,18 +112,18 @@ Two independent defects:
    ([CORRECTIONS.md](CORRECTIONS.md) §10).
 2. **`self.memory` has no `memory_dir`.** `self.memory` is a `MemoryManager`
    (`orchestrator.py:535` assigns it; `AgentSession.__init__` takes it as `memory`), and
-   `grep -c "memory_dir" src/hachi/core/memory.py` returns **0**. So the `getattr`
+   `grep -c "memory_dir" src/hellaco/core/memory.py` returns **0**. So the `getattr`
    default fires on every call and the method returns `[]` before touching the file. This
    is exactly the `getattr`-masks-absent-wiring pattern that
    [T-14](T-14-ban-getattr-own-types.md) bans.
 
-The real path is `get_hachi_paths().memory_dir` (`src/hachi/core/paths.py:76-78`,
+The real path is `get_hellaco_paths().memory_dir` (`src/hellaco/core/paths.py:76-78`,
 `data_dir / "memory"`), which is what `MemoryIndex`/`MemoryWriter` already use
 (`shared_services.py:317-325`).
 
 ### 3.4 The promised UI does not exist
 
-`src/hachi/core/memory_gardener.py:7-10`:
+`src/hellaco/core/memory_gardener.py:7-10`:
 
 ```python
 Controversial proposals (near-duplicate content, contradiction detection, expiry) are
@@ -133,11 +133,11 @@ screen.
 
 ```
 $ grep -rin "memory-diff\|memory_diff\|memorydiff" src/ frontend/src/
-src/hachi/core/memory_gardener.py:9:   ...TUI Memory-Diff
-src/hachi/gateway/orchestrator.py:746: ...memory-diff proposals
+src/hellaco/core/memory_gardener.py:9:   ...TUI Memory-Diff
+src/hellaco/gateway/orchestrator.py:746: ...memory-diff proposals
 ```
 
-Only the two docstrings. `src/hachi/tui/cockpit/views/` contains `memory.py` but no diff
+Only the two docstrings. `src/hellaco/tui/cockpit/views/` contains `memory.py` but no diff
 view; the web frontend has no memory-diff route.
 
 ### 3.5 What DOES work (the tested, correct part)
@@ -159,7 +159,7 @@ grep -rn "MemoryGardener" src/
 grep -rn "snapshot_gardener_diffs" src/ frontend/src/
 
 # 3. MemoryManager has no memory_dir, so the reader's getattr always defaults to None:
-grep -c "memory_dir" src/hachi/core/memory.py      # -> 0
+grep -c "memory_dir" src/hellaco/core/memory.py      # -> 0
 
 # 4. No Memory-Diff surface in either UI:
 grep -rin "memory-diff\|memory_diff" src/ frontend/src/
@@ -185,19 +185,19 @@ The review implies one missing call site. It is three, and they are independent:
 
 | Piece | What it needs | Effort |
 |---|---|---|
-| **A1 — schedule** | A resident daemon that calls `MemoryGardener(get_hachi_paths().memory_dir).run()` on an interval, gated by a new opt-in `[memory_gardener]` settings section. | ~0.5 day |
+| **A1 — schedule** | A resident daemon that calls `MemoryGardener(get_hellaco_paths().memory_dir).run()` on an interval, gated by a new opt-in `[memory_gardener]` settings section. | ~0.5 day |
 | **A2 — route** | A gateway route (e.g. `GET /memory/diffs`) + control-plane handler + `_InProcessGatewayRuntime` method, so `snapshot_gardener_diffs` is reachable. | ~0.5 day |
 | **A3 — surface** | A frontend screen (or TUI view) that lists `pending_review` proposals and lets the user approve/reject — **plus the approve/reject write-back path, which does not exist at all today** (`GardeningProposal` has no accept/reject action; `run()` only auto-applies `DEDUP_SAME_NAME`). | ~1–2 days |
 
 **A1** has an exact precedent to copy verbatim: `_start_eval_report_scheduler`
-(`src/hachi/gateway/orchestrator.py:2272-2324`) — daemon thread, sleep loop,
+(`src/hellaco/gateway/orchestrator.py:2272-2324`) — daemon thread, sleep loop,
 `min(interval, 3600)` wake cap, try/except that logs, started from `boot_agent` behind an
 opt-in settings flag. Mirror it, including the `[eval_reports]`-style
 `EvalReportSettings` model — and register the new section on `ResolvedConfig`, or you
 reproduce **[T-07](T-07-eval-reports-config-section.md)** exactly.
 
 **A2** must fix the broken reader while it is there: replace
-`getattr(self.memory, "memory_dir", None)` with `get_hachi_paths().memory_dir`. **BB-4
+`getattr(self.memory, "memory_dir", None)` with `get_hellaco_paths().memory_dir`. **BB-4
 applies** — a new route means regenerating the OpenAPI spec and the frontend API types.
 
 **A3 is where the cost is**, and it is the piece the review does not account for. Approval
@@ -211,7 +211,7 @@ gate-blocking wave.
 
 1. Delete `AgentSession.snapshot_gardener_diffs` (`orchestrator.py:745-760`) — it has no
    callers and cannot work.
-2. Delete `src/hachi/core/memory_gardener.py` and `tests/test_p3_02_memory_gardener.py`.
+2. Delete `src/hellaco/core/memory_gardener.py` and `tests/test_p3_02_memory_gardener.py`.
 3. Remove the "TUI Memory-Diff screen" claim wherever it survives.
 4. Record in `docs/DECISIONS.md`: *M3 memory gardening is deferred; the implementation was
    removed rather than left dark. Recoverable from git at `bd24afe`.*
@@ -223,7 +223,7 @@ if you take Option B deliberately, not by drift.
 
 ### Recommendation — **Option B**, with one amendment
 
-Take Option B for the *wiring and the surface*, but **keep `src/hachi/core/memory_gardener.py`
+Take Option B for the *wiring and the surface*, but **keep `src/hellaco/core/memory_gardener.py`
 and its tests**, and add one honest line to its module docstring:
 
 ```python
@@ -258,7 +258,7 @@ Option B.
 2. Delete `AgentSession.snapshot_gardener_diffs` (`orchestrator.py:745-760`). Confirm
    with `grep -rn "snapshot_gardener_diffs" src/ tests/ frontend/src/` that nothing
    referenced it.
-3. Replace the misleading paragraph in `src/hachi/core/memory_gardener.py:7-10` with the
+3. Replace the misleading paragraph in `src/hellaco/core/memory_gardener.py:7-10` with the
    STATUS block from §5.
 4. Add a `docs/DECISIONS.md` entry recording the choice and its rationale.
 5. Run the test. Watch it pass.
@@ -281,7 +281,7 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 - **File:** `tests/test_memory_gardener_wiring.py` (new)
 - **Test name (Option B):** `test_memory_gardener_has_no_half_wired_surface`
 - **It must assert:** the *real, observed* import graph and attribute set — that no
-  module under `src/hachi/` outside `core/memory_gardener.py` imports the module, and
+  module under `src/hellaco/` outside `core/memory_gardener.py` imports the module, and
   that `AgentSession` no longer exposes a `snapshot_gardener_diffs` attribute.
 - **It must FAIL before your fix** with:
   `AssertionError: AgentSession still exposes snapshot_gardener_diffs, which has no callers and cannot work`
@@ -290,7 +290,7 @@ Write the test, watch it FAIL, then write the fix, then watch it PASS.
 # sketch — adapt to the repo's existing fixtures
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parent.parent / "src" / "hachi"
+SRC = Path(__file__).resolve().parent.parent / "src" / "hellaco"
 
 
 def test_memory_gardener_has_no_half_wired_surface() -> None:
@@ -299,7 +299,7 @@ def test_memory_gardener_has_no_half_wired_surface() -> None:
     If you wire the gardener up, this test SHOULD fail — replace it with a test that
     asserts the schedule runs and the route returns proposals (see T-08 Option A).
     """
-    from hachi.gateway.orchestrator import AgentSession
+    from hellaco.gateway.orchestrator import AgentSession
 
     assert not hasattr(AgentSession, "snapshot_gardener_diffs"), (
         "AgentSession still exposes snapshot_gardener_diffs, which has no callers "
@@ -320,7 +320,7 @@ def test_memory_gardener_has_no_half_wired_surface() -> None:
 
 **Option A's test instead:** boot a session with `[memory_gardener] enabled = true`,
 assert the daemon thread exists by name (mirror how you would check
-`"hachi-eval-report"` from `orchestrator.py:2318`), write two duplicate-named nodes into
+`"hellaco-eval-report"` from `orchestrator.py:2318`), write two duplicate-named nodes into
 a `tmp_path` memory dir, force a tick, and assert `pending_diffs.json` exists and the
 route returns its `pending_review` contents. Assert on the **file and the HTTP response**,
 never on a mock.
@@ -334,7 +334,7 @@ never on a mock.
 - [ ] **Option A:** a gardener run is observable — `pending_diffs.json` is written on a
       tick, the route returns its contents, and the schedule start is logged at INFO
       (mirroring `orchestrator.py:2320-2324`).
-- [ ] No `getattr(x, "field", None)` against a Hachi-owned type survives in whatever code
+- [ ] No `getattr(x, "field", None)` against a Hellaco-owned type survives in whatever code
       you keep (see [T-14](T-14-ban-getattr-own-types.md)).
 - [ ] **The failure is loud next time.** Option B: `docs/DECISIONS.md` records the deferral
       and the module's docstring carries the `STATUS: not wired` block, so a future reader
@@ -355,7 +355,7 @@ never on a mock.
   user's memory files; the gardener's append-only governance rule
   (`memory_gardener.py:3-4`) constrains how, and that design is not in this spec.
 - **Do not "fix" `snapshot_gardener_diffs` by changing the `getattr` to
-  `get_hachi_paths().memory_dir` and leaving it callerless.** A working method nobody
+  `get_hellaco_paths().memory_dir` and leaving it callerless.** A working method nobody
   calls is still a dead feature; you would just have made it harder to notice.
 - **Do not touch `MemoryIndex` / `MemoryWriter` / `graph_recall`.** They are live
   (`shared_services.py:309-331`) and unrelated to the gardener.
@@ -394,7 +394,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
   gateway route, no TUI screen, no CLI command. (3) Even when called, that reader did
   `getattr(self.memory, "memory_dir", None)` against a `MemoryManager`, which has no
   `memory_dir` attribute — so it returned `[]` before touching the file. The correct
-  path is `get_hachi_paths().memory_dir`.
+  path is `get_hellaco_paths().memory_dir`.
 - **Fix:** <record what you actually did — Option A (schedule + route + surface) or
   Option B (removed the dead surface, kept the algorithm with a STATUS docstring)>, plus
   a `docs/DECISIONS.md` entry.
@@ -413,13 +413,13 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) at the next free `BB-N`.
 - **BB-4:** Option A adds a gateway route ⇒ regenerate the OpenAPI spec **and** the
   frontend API types, or CI fails.
 - **BB-5:** `paths.workspace_dir` does not exist — the gardener's directory is
-  `get_hachi_paths().memory_dir` (`core/paths.py:76-78`).
+  `get_hellaco_paths().memory_dir` (`core/paths.py:76-78`).
 - `vulture` (advisory step in `scripts/preflight.py`) will start flagging `MemoryGardener`
   under Option B. That is a true positive by design — call it out in the PR rather than
   suppressing it.
 - `MemoryGardener.run()` **writes to the filesystem** and appends `::changelog` entries to
   real `.og` files (`memory_gardener.py:175-182`, `:237`). Any test that calls it must use
-  a `tmp_path` memory dir. `get_hachi_paths()` (`core/paths.py:117-124`) has **no env
+  a `tmp_path` memory dir. `get_hellaco_paths()` (`core/paths.py:117-124`) has **no env
   override**, so patch it.
 - `GardeningResult.load` swallows every exception into an empty result
   (`memory_gardener.py:85-87`) — under Option A that swallow must become a

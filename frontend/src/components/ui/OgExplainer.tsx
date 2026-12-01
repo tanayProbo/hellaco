@@ -5,7 +5,7 @@ import { useState, useRef, useCallback, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../icons/Icon'
 
-const KEY = 'hachi.og.explainer.dismissed'
+const KEY = 'hellaco.og.explainer.dismissed'
 
 function readDismissed(): boolean {
   try { return localStorage.getItem(KEY) === '1' } catch { return false }
@@ -37,7 +37,7 @@ function WhyTooltip({ text }: WhyTooltipProps) {
         tabIndex={0}
         role="button"
         aria-describedby="og-why-tooltip"
-        style={{ color: 'var(--hachi-brand)', cursor: 'help', borderBottom: '1px dashed var(--hachi-brand)', outline: 'none' }}
+        style={{ color: 'var(--hellaco-brand)', cursor: 'help', borderBottom: '1px dashed var(--hellaco-brand)', outline: 'none' }}
         onFocus={show}
         onBlur={hide}
         onMouseEnter={show}
@@ -55,12 +55,12 @@ function WhyTooltip({ text }: WhyTooltipProps) {
             top: coords.top,
             left: coords.left,
             zIndex: 9999,
-            background: 'var(--hachi-surface)',
-            border: '0.5px solid var(--hachi-line)',
+            background: 'var(--hellaco-surface)',
+            border: '0.5px solid var(--hellaco-line)',
             borderRadius: 10,
             padding: '10px 13px',
             fontSize: 12,
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             lineHeight: '18px',
             width: TOOLTIP_W,
             boxShadow: '0 4px 16px rgba(0,0,0,0.18)',
@@ -100,14 +100,14 @@ export function OgExplainer({ headline, body, whyTooltip }: OgExplainerProps) {
         gap: 12,
         padding: '12px 16px',
         borderRadius: 12,
-        background: 'var(--hachi-brand-tint)',
-        border: '0.5px solid var(--hachi-brand)',
+        background: 'var(--hellaco-brand-tint)',
+        border: '0.5px solid var(--hellaco-brand)',
         fontSize: 13,
-        color: 'var(--hachi-ink)',
+        color: 'var(--hellaco-ink)',
         lineHeight: '20px',
       }}
     >
-      <span style={{ color: 'var(--hachi-brand)', display: 'inline-flex', flexShrink: 0, marginTop: 2 }}>
+      <span style={{ color: 'var(--hellaco-brand)', display: 'inline-flex', flexShrink: 0, marginTop: 2 }}>
         <Icon name="file-code" size={15} />
       </span>
       <span style={{ flex: 1 }}>
@@ -119,7 +119,7 @@ export function OgExplainer({ headline, body, whyTooltip }: OgExplainerProps) {
       </span>
       <button
         type="button"
-        className="hachi-ghost-icon-btn-bg"
+        className="hellaco-ghost-icon-btn-bg"
         aria-label="Dismiss explainer"
         onClick={dismiss}
         style={{
@@ -130,7 +130,7 @@ export function OgExplainer({ headline, body, whyTooltip }: OgExplainerProps) {
           height: 26,
           borderRadius: 6,
           border: 'none',
-          color: 'var(--hachi-muted)',
+          color: 'var(--hellaco-muted)',
           cursor: 'pointer',
           flexShrink: 0,
         }}

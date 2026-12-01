@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week |
 | **Difficulty** | Medium |
-| **Files you will touch** | `src/hachi/gateway/session_read_models.py` (new), `src/hachi/gateway/orchestrator.py`, `tests/test_session_read_models.py` (new) |
+| **Files you will touch** | `src/hellaco/gateway/session_read_models.py` (new), `src/hellaco/gateway/orchestrator.py`, `tests/test_session_read_models.py` (new) |
 
 ---
 
@@ -43,7 +43,7 @@ engine. After the facade, a UI change touches a file the loop does not import.
 
 ### 3.1 The class
 
-`src/hachi/gateway/orchestrator.py:507-1954` — `class AgentSession`, **1,448 lines**,
+`src/hellaco/gateway/orchestrator.py:507-1954` — `class AgentSession`, **1,448 lines**,
 **51 methods** (verified: `awk 'NR>=507 && NR<=1954' … | grep -cE "^    (async )?def "` → 51).
 
 ### 3.2 The 20 read models — the complete list
@@ -85,7 +85,7 @@ Regenerate the classification:
 ```bash
 python -c "
 import re
-lines=open('src/hachi/gateway/orchestrator.py',encoding='utf-8').read().split('\n')
+lines=open('src/hellaco/gateway/orchestrator.py',encoding='utf-8').read().split('\n')
 seg=lines[506:1954]
 alldef=[i for i,l in enumerate(seg) if re.match(r'^    def ',l)]
 for i,l in enumerate(seg):
@@ -99,7 +99,7 @@ for i,l in enumerate(seg):
 
 ### 3.3 ⚠️ CRITICAL SIZING INSIGHT — the store cannot absorb these
 
-`RuntimeReadModelStore` already exists: **`src/hachi/core/runtime_read_models.py:220-450`**,
+`RuntimeReadModelStore` already exists: **`src/hellaco/core/runtime_read_models.py:220-450`**,
 an event-sourced projection store with 11 methods, fed exclusively by `append_event`
 (`:240`), carrying a monotonic sequence counter (`:236-238`) and **14 frozen snapshot
 dataclasses** (all `@dataclass(frozen=True, slots=True)`, `:29-145`).
@@ -146,7 +146,7 @@ facade constructor argument or a facade-held back-reference.
 
 ```bash
 # For each read model, list the self.<attr> it reads.
-awk 'NR>=690 && NR<=1160' src/hachi/gateway/orchestrator.py \
+awk 'NR>=690 && NR<=1160' src/hellaco/gateway/orchestrator.py \
   | grep -oE "self\.[_a-z][_a-z0-9]*" | sort | uniq -c | sort -rn
 ```
 
@@ -156,10 +156,10 @@ awk 'NR>=690 && NR<=1160' src/hachi/gateway/orchestrator.py \
 
 ```bash
 grep -rn "gardener_diffs" --include="*.py" --include="*.ts" --include="*.tsx" src/ tests/ frontend/src
-# → src/hachi/gateway/orchestrator.py:745    (the definition, and nothing else)
+# → src/hellaco/gateway/orchestrator.py:745    (the definition, and nothing else)
 ```
 
-(Stale `.pyc` files match it, including one for `src/hachi/tui/app.py` — a module that no
+(Stale `.pyc` files match it, including one for `src/hellaco/tui/app.py` — a module that no
 longer exists. Ignore `__pycache__`.)
 
 It reads a file that is never written, and there is no gateway route, TUI screen, or CLI
@@ -184,18 +184,18 @@ Do not invent a repro. Here is how to see the problem:
 
 ```bash
 # 1. The class size and method count.
-awk 'NR>=507 && NR<=1954' src/hachi/gateway/orchestrator.py | wc -l          # 1448
-awk 'NR>=507 && NR<=1954' src/hachi/gateway/orchestrator.py | grep -cE "^    (async )?def "   # 51
+awk 'NR>=507 && NR<=1954' src/hellaco/gateway/orchestrator.py | wc -l          # 1448
+awk 'NR>=507 && NR<=1954' src/hellaco/gateway/orchestrator.py | grep -cE "^    (async )?def "   # 51
 
 # 2. 20 of those 51 are UI read models — 39% of the god class.
-awk 'NR>=507 && NR<=1954' src/hachi/gateway/orchestrator.py | grep -cE "^    def (snapshot_|query_)"
+awk 'NR>=507 && NR<=1954' src/hellaco/gateway/orchestrator.py | grep -cE "^    def (snapshot_|query_)"
 
 # 3. A store already exists — and only ~6 read models use it.
-sed -n '220,250p' src/hachi/core/runtime_read_models.py
-grep -c "self._read_models\." src/hachi/gateway/orchestrator.py
+sed -n '220,250p' src/hellaco/core/runtime_read_models.py
+grep -c "self._read_models\." src/hellaco/gateway/orchestrator.py
 
 # 4. The god-class coupling: read models reach into the turn engine's privates.
-awk 'NR>=690 && NR<=1160' src/hachi/gateway/orchestrator.py \
+awk 'NR>=690 && NR<=1160' src/hellaco/gateway/orchestrator.py \
   | grep -oE "self\.[_a-z][_a-z0-9]*" | sort -u
 ```
 
@@ -203,14 +203,14 @@ awk 'NR>=690 && NR<=1160' src/hachi/gateway/orchestrator.py \
 same class.
 **You should see after the fix:** `grep -cE "^    def (snapshot_|query_)" ` on the
 `AgentSession` range → 0 (or 20 thin forwarders, if you keep back-compat per §5 decision 4);
-`src/hachi/gateway/session_read_models.py` holds them; `AgentSession` is ~51−20 = 31 methods.
+`src/hellaco/gateway/session_read_models.py` holds them; `AgentSession` is ~51−20 = 31 methods.
 
 ## 5. What "fixed" looks like
 
 A facade that wraps **both** the event-sourced store and the live subsystems.
 
 ```python
-# src/hachi/gateway/session_read_models.py (new)
+# src/hellaco/gateway/session_read_models.py (new)
 """UI read models for a live session.
 
 Wraps BOTH the event-sourced RuntimeReadModelStore and the live subsystems
@@ -224,7 +224,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hachi.core.runtime_read_models import (
+from hellaco.core.runtime_read_models import (
     JobSnapshot,
     PermissionAuditSnapshot,
     RuntimeReadModelStore,
@@ -264,7 +264,7 @@ class SessionReadModels:
    invariant and the sequence contract SSE paging depends on.
 2. **`RuntimeReadModelStore` is not modified at all** in this task. Zero diff on
    `core/runtime_read_models.py`.
-3. **Facade lives in `hachi.gateway`**, not `hachi.core`. It reads live gateway-layer
+3. **Facade lives in `hellaco.gateway`**, not `hellaco.core`. It reads live gateway-layer
    subsystems; putting it in `core` would create a layering violation the import-linter
    will (correctly) reject.
 4. **`AgentSession` keeps all 20 methods as one-line forwarders** to the facade, at least
@@ -295,7 +295,7 @@ class SessionReadModels:
 
 ### Commit 2 — the facade, wired but empty
 
-3. Create `src/hachi/gateway/session_read_models.py` with `SessionReadModels.__init__` and
+3. Create `src/hellaco/gateway/session_read_models.py` with `SessionReadModels.__init__` and
    no read methods.
 4. Construct it in `AgentSession.__init__` and hold it as `self._read_model_facade`. Nothing
    uses it yet. Full suite green.
@@ -380,7 +380,7 @@ def test_store_derived_read_models_reflect_appended_events(booted_session) -> No
     Guards the most likely wiring mistake: the facade constructing its own
     RuntimeReadModelStore instead of receiving the session's.
     """
-    from hachi.core.runtime_read_models import RuntimeEvent
+    from hellaco.core.runtime_read_models import RuntimeEvent
 
     before = len(booted_session.snapshot_runtime_events(limit=1000))
     booted_session._read_models.append_event(
@@ -405,15 +405,15 @@ def test_live_read_models_reflect_subsystem_state(booted_session) -> None:
 ## 8. Acceptance criteria
 
 - [ ] The characterization tests from §7 exist and passed before the move.
-- [ ] `src/hachi/gateway/session_read_models.py` exists and holds all 20 read-model bodies
+- [ ] `src/hellaco/gateway/session_read_models.py` exists and holds all 20 read-model bodies
       (19 if [T-08](T-08-memory-gardener.md) deleted `snapshot_gardener_diffs` first).
-- [ ] `git diff --stat src/hachi/core/runtime_read_models.py` → **no change** (§5 decision 2).
+- [ ] `git diff --stat src/hellaco/core/runtime_read_models.py` → **no change** (§5 decision 2).
 - [ ] `AgentSession` retains 20 one-line forwarders; the ~1,100 lines of read-model *body* are
       gone from `orchestrator.py`. **Report the line delta, not a method-count delta**
       (§5 decision 4).
 - [ ] The facade receives the session's `RuntimeReadModelStore` instance — it does not
       construct one. Verified by `test_store_derived_read_models_reflect_appended_events`.
-- [ ] `uv run lint-imports` green — the facade is in `hachi.gateway`, not `hachi.core`.
+- [ ] `uv run lint-imports` green — the facade is in `hellaco.gateway`, not `hellaco.core`.
 - [ ] Five commits, each green on its own.
 - [ ] Full-suite counts identical to the commit-1 baseline. Report both.
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
@@ -484,7 +484,7 @@ Append to [docs/bug-bank.md](../../../bug-bank.md) (next free `BB-N`):
   skip that test.
 - **The dead-method trap (§3.5).** `snapshot_gardener_diffs` has zero callers. Moving it is
   fine; "fixing" it is [T-08](T-08-memory-gardener.md)'s job.
-- **Layering.** The facade must live in `hachi.gateway`. Putting it in `hachi.core` trips the
+- **Layering.** The facade must live in `hellaco.gateway`. Putting it in `hellaco.core` trips the
   frozen-seam contract at `pyproject.toml:213+`.
 - **Same-file concurrency.** `gateway/orchestrator.py` is touched by eleven tasks.
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use

@@ -1,4 +1,4 @@
-# Bug Bank — Hachi's regression memory
+# Bug Bank — Hellaco's regression memory
 
 This file is the **memory layer that survives across sessions**. It is the direct
 cure for _"a bug I already fixed came back"_ and _"I fixed the same bug three times."_
@@ -52,7 +52,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   reverted.
 - **Avoid:** keep `.env` loading at the **CLI entry edge only** —
   `cli/main.py::_load_dotenv_into_environ()` runs at CLI import but is gated by
-  `HACHI_DISABLE_DOTENV_AUTOLOAD=1` (conftest sets it). Core code (`core/oauth.py`,
+  `HELLACO_DISABLE_DOTENV_AUTOLOAD=1` (conftest sets it). Core code (`core/oauth.py`,
   `core/llm.py`, `tools/google_tools.py`) resolves credentials **lazily at call time** — never
   add a library/core import-time autoload.
 - **Locked by:** `tests/test_dotenv_hermeticity.py` (the guard works + conftest defaults the
@@ -74,10 +74,10 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 - **Symptom:** the `frontend-contract` CI job fails on a `schema.d.ts` diff after a
   gateway route change.
 - **Root cause:** the generated TypeScript transport contract
-  (`frontend/src/lib/data/schema.d.ts`) is derived from `openapi/hachi-openapi.json`;
+  (`frontend/src/lib/data/schema.d.ts`) is derived from `openapi/hellaco-openapi.json`;
   changing a route without regenerating both leaves them out of sync.
 - **Avoid:** after **any** gateway route change run
-  `uv run hachi gateway-openapi --output openapi/hachi-openapi.json` **and**
+  `uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json` **and**
   `npm run --prefix frontend generate:api`. `scripts/preflight.py` checks this.
 - **Locked by:** CI `frontend-contract` job; `npm run --prefix frontend check:api`.
 
@@ -85,9 +85,9 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** `AttributeError` reaching for `paths.workspace_dir`.
 - **Root cause:** the path accessor was never named that.
-- **Avoid:** use `paths.skills_dir` (and the other `get_hachi_paths()` accessors:
+- **Avoid:** use `paths.skills_dir` (and the other `get_hellaco_paths()` accessors:
   `config_dir`, `data_dir`, `state_dir`, `cache_dir`).
-- **Locked by:** `src/hachi/core/paths.py` (covered by the strict mypy gate).
+- **Locked by:** `src/hellaco/core/paths.py` (covered by the strict mypy gate).
 
 ### BB-6 — `ProcessSharedServices` is `None` before a session boots
 
@@ -99,11 +99,11 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   `None` or boot a session first.
 - **Locked by:** None yet — add a regression test when next touched.
 
-### BB-7 — `hachi` ↔ `tokoboros` directory junction (double collection)
+### BB-7 — `hellaco` ↔ `tokoboros` directory junction (double collection)
 
 - **Symptom:** the suite appears to collect twice / a sibling `tokoboros` path shows
   the same files; `git core.hooksPath` may point into the junction.
-- **Root cause:** `D:\OpenGigantic\hachi` and a sibling `tokoboros` path are the same
+- **Root cause:** `D:\OpenGigantic\hellaco` and a sibling `tokoboros` path are the same
   files via a Windows directory junction.
 - **Avoid:** rely on pytest `norecursedirs` (skips `tokoboros`) so the suite isn't
   collected twice. Don't "fix" paths by chasing the junction.
@@ -135,12 +135,12 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** agent always treats the user as unauthenticated with Google even after they
   authenticated through the web UI; every Google tool call raises "Google needs a one-time
-  browser sign-in… Run `hachi auth google` once" — but `hachi auth google` does not exist.
+  browser sign-in… Run `hellaco auth google` once" — but `hellaco auth google` does not exist.
 - **Root cause:** two separate code paths share the same `SecretStore` but use different key
   prefixes: the web UI (`integrations/oauth_flow.py`) writes under `"oauth2.<provider>"`;
   `OAuthManager.get_token()` only checked `"oauth.<provider>"` (via `_key()`), so it always
-  returned `None`. The error message then named the non-existent `hachi auth google` command
-  instead of the real `hachi google-auth` command.
+  returned `None`. The error message then named the non-existent `hellaco auth google` command
+  instead of the real `hellaco google-auth` command.
 - **Avoid:** when two writers share a `SecretStore`, always read both key prefixes or unify
   the write path; always verify CLI command names exist in `cli/main.py` before embedding
   them in user-facing error strings.
@@ -176,7 +176,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   module load via `crypto.randomUUID()`) in every turn's idempotency key. Never use a
   predictable counter alone as the idempotency key when the session may outlive the page.
 - **Locked by:** `frontend/src/lib/data/domains/chat.test.ts` — _buildTurnKey produces
-  different keys for the same hachiMsgId with different page-load nonces_.
+  different keys for the same hellacoMsgId with different page-load nonces_.
 
 ### BB-9 — Secret keys blocked with no escape hatch; `secret:` refs not resolved at MCP connect time
 
@@ -228,7 +228,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   `agent is None: return []` shape exists in `get_skills`/`get_memory`/etc.
 - **Avoid:** gateway read-only history endpoints must fall back to the durable store when no
   agent is live — don't gate persisted data behind an in-memory agent. Open a `SessionStore`
-  on `get_hachi_paths().sessions_db` and `shutdown()` it after the read.
+  on `get_hellaco_paths().sessions_db` and `shutdown()` it after the read.
 - **Locked by:** `tests/test_web_gui_diag.py::TestRecentSessionsNoAgent`.
 
 ### BB-14 — Tavily key saved via UI invisible to provider + Test Connection (key-name mismatch)
@@ -512,7 +512,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   endpoint synthesises events via `_get_session_messages`, so cold-boot = empty events = empty UI.
 - **Avoid:** whenever you touch `_InProcessGatewayRuntime`, mirror the BB-13 pattern in
   every method that reads from `_agents`/`_session_store` — fall back to a direct
-  `SessionStore(db_path=get_hachi_paths().sessions_db)` read when `_agents` is empty.
+  `SessionStore(db_path=get_hellaco_paths().sessions_db)` read when `_agents` is empty.
 - **Locked by:** `tests/test_session_messages_cold_boot.py::TestSessionMessagesColdBoot` (2 tests).
 
 ### BB-36 — Scheduled task executions invisible in the work section
@@ -538,22 +538,22 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 - **Root cause:** `_InProcessGatewayRuntime.list_schedules()` routed through
   `next(iter(self._agents.values()), None)` — the same `agent is None → return []` pattern
   as BB-13. `_agents` is empty until the user sends a chat message. The schedules exist in
-  `~/.hachi/state/schedules.json` but were unreachable without a live agent.
+  `~/.hellaco/state/schedules.json` but were unreachable without a live agent.
 - **Avoid:** `list_schedules()` must never gate on `_agents` being non-empty. Fall back to
-  `ScheduleStore(get_hachi_paths().schedules_file).load()` when no agent is active.
+  `ScheduleStore(get_hellaco_paths().schedules_file).load()` when no agent is active.
 - **Locked by:** `tests/test_schedule_job_events.py::TestListSchedulesColdBoot` (3 tests).
 
 ### BB-39 — Home approval card title wrapped one word per line on mobile
 
 - **Symptom:** on narrow viewports (~375px) the Home "What needs you" approval card's
-  title wrapped one word per line ("Hachi / wants / to / send…"), unlike the `/approvals`
+  title wrapped one word per line ("Hellaco / wants / to / send…"), unlike the `/approvals`
   screen's equivalent card.
 - **Root cause:** `ApprovalCard` (Home, `routes/index.tsx`) put the Decline/Allow-once
   buttons as a `flexShrink:0` sibling of the title in the SAME horizontal flex row as the
   icon badge. The title's `flex:1; minWidth:0` column absorbed all the squeeze, shrinking
   to near-zero width once the fixed-size icon + action buttons claimed their space.
   `/approvals`' `ApprovalCard` never had this bug because its actions already live in a
-  separate full-width row below the header (`.hachi-approval-actions`, with a
+  separate full-width row below the header (`.hellaco-approval-actions`, with a
   `flex-wrap`/`min-height:44px` mobile rule in `responsive.css`).
 - **Avoid:** any card with fixed-size trailing controls (buttons, badges) next to a
   variable-width title must NOT put those controls in the same flex row as a
@@ -586,7 +586,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   the execution loop swallowed it as a generic "Tool Execution Error". The whole file
   attachment tool group was silently non-functional.
 - **Root cause:** `register_file_tools`'s internal `_gated` wrapper
-  (`src/hachi/tools/file_tools.py`) constructed
+  (`src/hellaco/tools/file_tools.py`) constructed
   `PermissionRequest(tool_name=..., action=..., resource=...)` — kwargs that don't exist
   on the real dataclass (`request_id`/`operation`/`tool`/`target`/`reason`/
   `policy_summary`) — and called `gate.check(req)`, a method `PermissionGate` doesn't
@@ -597,7 +597,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 - **Avoid:** any new permission-gated tool wrapper must call `gate.check_path(path,
   operation)` or `gate.check_command(command)` and branch on `.allowed`/`.reason` — never
   invent a `.check()` method or a `PermissionRequest` convenience constructor. Verify
-  against `src/hachi/core/permissions.py`'s actual public surface (or copy the pattern
+  against `src/hellaco/core/permissions.py`'s actual public surface (or copy the pattern
   from `os_tools.py`) before wiring a new tool group to the gate.
 - **Locked by:** `tests/test_file_platform.py::TestRegisteredFileToolsPermissionGate` (4
   tests) — registers the file tools with a REAL `PermissionGate` (not a mock) and invokes
@@ -611,24 +611,24 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   `SessionStore()` — running full schema init/migrations — and never closed it. On
   Windows this holds `sessions.db-wal`/`-shm` file handles open indefinitely,
   compounding over the life of a long-running gateway process.
-- **Root cause:** both functions in `src/hachi/core/cost.py` tried
-  `from hachi.gateway.orchestrator import _get_session_store` inside a
+- **Root cause:** both functions in `src/hellaco/core/cost.py` tried
+  `from hellaco.gateway.orchestrator import _get_session_store` inside a
   `try/except Exception` — but `_get_session_store` has never existed in
-  `hachi.gateway.orchestrator` (the real process-wide accessor pattern lives in
-  `hachi.gateway.fastapi_app._resolve_session_store`, which goes through
+  `hellaco.gateway.orchestrator` (the real process-wide accessor pattern lives in
+  `hellaco.gateway.fastapi_app._resolve_session_store`, which goes through
   `ProcessSharedServices.instance()`). The import always raised `ImportError`,
   which the broad `except` swallowed, so the code silently fell through to the
   fallback branch on *every single call* and the fallback `SessionStore()` was
   never shut down.
 - **Fix:** added `_get_shared_session_store()` in `cost.py` — mirrors
-  `hachi.core.runtime.resume._get_process_bus()`'s established pattern of lazily
-  importing `ProcessSharedServices` from `hachi.gateway.shared_services` (not
+  `hellaco.core.runtime.resume._get_process_bus()`'s established pattern of lazily
+  importing `ProcessSharedServices` from `hellaco.gateway.shared_services` (not
   `orchestrator`) and reading `.session_store` off the singleton via `getattr`.
   Both call sites now wrap the fallback `SessionStore()` in `try/finally:
   fallback_store.shutdown()` so the connection is always closed when no shared
   store exists. Updated the frozen import-linter seam in `pyproject.toml` from
-  `"hachi.core.cost -> hachi.gateway.orchestrator"` to
-  `"hachi.core.cost -> hachi.gateway.shared_services"` to match.
+  `"hellaco.core.cost -> hellaco.gateway.orchestrator"` to
+  `"hellaco.core.cost -> hellaco.gateway.shared_services"` to match.
 - **Avoid:** any core-adjacent code that opens a short-lived, non-shared
   `SessionStore()` (or any other object owning a raw `sqlite3` connection) as a
   fallback MUST wrap the call in `try/finally: store.shutdown()`. Never
@@ -643,14 +643,14 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-40 — Automatic background fact-extraction ("auto-memory") was a complete, silent no-op
 
-- **Symptom:** Hachi's advertised feature — background fact extraction after every
+- **Symptom:** Hellaco's advertised feature — background fact extraction after every
   turn so the user never has to say "remember this" — never wrote a single fact to
   the vault, for any user, in production. No error surfaced anywhere; the job queue
   reported every `extract_fact` job as COMPLETED.
 - **Root cause:** two independent, compounding bugs.
   1. `build_job_context()`'s no-factory branch (the path every real production job
      takes — `orchestrator.boot_agent` registers `handle_extract_fact` with NO
-     `_vault_factory` injected) did `from hachi.core.memory_vault import
+     `_vault_factory` injected) did `from hellaco.core.memory_vault import
      get_memory_vault` — a function that **did not exist** in `memory_vault.py`
      (only the `MemoryVault` class + module helpers were defined). The resulting
      `ImportError` was swallowed by a bare `except Exception: logger.debug(...)`,
@@ -667,14 +667,14 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   3. The pre-existing test suite (`tests/test_durable_fact_extraction.py`) always
      injected `_vault_factory=lambda: vault`, so it never exercised the real,
      no-factory production code path — which is exactly why this shipped silently.
-- **Fix:** added `get_memory_vault()` to `src/hachi/core/memory_vault.py` — a
-  pure, paths-only constructor (`MemoryVault(brain_dir=str(get_hachi_paths().data_dir))`)
-  with NO import of `hachi.gateway` (the import-linter "engine must not import the
+- **Fix:** added `get_memory_vault()` to `src/hellaco/core/memory_vault.py` — a
+  pure, paths-only constructor (`MemoryVault(brain_dir=str(get_hellaco_paths().data_dir))`)
+  with NO import of `hellaco.gateway` (the import-linter "engine must not import the
   gateway service" contract has no ignore entry for this module). Moved the
   process-shared-vault *preference* (reuse the live session's ChromaDB client
   instead of opening a second `PersistentClient`) into
   `build_job_context()`/`job_handlers.py` itself, which already has a frozen,
-  allowed seam to `hachi.gateway.orchestrator` — it now tries
+  allowed seam to `hellaco.gateway.orchestrator` — it now tries
   `orchestrator._shared.vault` first and falls back to `get_memory_vault()`.
   Upgraded the swallowed-import log line from `logger.debug` to
   `logger.warning(..., exc_info=True)` so a future regression here is visible.
@@ -713,7 +713,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
      matches and returns the sentinel string `"Error: Skill 'identity' not found in
      the loaded skills."` — 13 characters, estimated as 13 tokens. The benchmark
      then reported "97.6% savings" for measuring the length of an error message.
-  2. `_prefix_matched_qids()` in `src/hachi/og_engine/engine.py` let indexed tokens
+  2. `_prefix_matched_qids()` in `src/hellaco/og_engine/engine.py` let indexed tokens
      as short as 2 characters act as *prefix sources* (its own docstring claimed a
      "3-char rule" while the actual constant, `_MIN_TOKEN_LEN`, was 2). The keyword
      "market cap" tokenizes to `["market", "cap"]`; the 3-char token `"cap"` then
@@ -724,7 +724,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
      files / 60 total nodes (53 non-`brain.og` "skill" nodes). Nobody caught the
      drift because (a) the pytest threshold only asserts `savings >= 0.80`, not the
      specific headline number, and (b) a developer's own machine already had an
-     older, 53-node copy bootstrapped into `~/.hachi/skills`, so `skill benchmark`
+     older, 53-node copy bootstrapped into `~/.hellaco/skills`, so `skill benchmark`
      (no `--dir`) silently passed there — `get_skills_dir()` only bootstraps fresh
      from the bundled `default_skills` package when no local copy exists yet (i.e.
      on a genuinely clean checkout, which is what CI actually runs).
@@ -745,7 +745,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
     "skill development" keyword via an **exact** token match (not a prefix issue,
     so unaffected by the matcher fix); this is a probe-content fix, not an engine fix.
   - Regenerated `s_real_results_v1.json` from a live run against
-    `src/hachi/default_skills` (`git d293c82`, 2026-07-04): 60 nodes, 97.8% savings
+    `src/hellaco/default_skills` (`git d293c82`, 2026-07-04): 60 nodes, 97.8% savings
     (248 vs 11,183 tokens), P@5 = 1.00, FPR = 0.00 — all gates green. Updated
     `README.md` and `docs/reference/benchmark.md` to match (including the
     "53 default skills" wording, which conflated a node count with the actual
@@ -793,7 +793,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   so a caller (e.g. `core/loop.py` building `gen_kwargs["messages"]` before a
   streaming LLM call) could be handed a reference that a background thread later
   reassigns or whose retained Message objects a background thread mutates in place.
-- **Fix:** `src/hachi/core/memory.py`:
+- **Fix:** `src/hellaco/core/memory.py`:
   - `add_message()` (~L734) now appends under `with self._history_lock:`.
   - `apply_pending_compaction()` (~L785) now performs the boundary lookup, the
     old-messages read, and the final reassignment as one atomic critical section
@@ -845,7 +845,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   its "always include primary" assumption no longer holds, (4) a one-line hardcoded
   default that was never revisited once real non-Anthropic bundled models existed.
 - **Fix:**
-  1. `HealthRecorder.record_failure()` (`src/hachi/core/resilience.py:192-218`) now
+  1. `HealthRecorder.record_failure()` (`src/hellaco/core/resilience.py:192-218`) now
      checks `self._breaker == "half_open"` first and reopens immediately on any failed
      probe (bypassing the consecutive-failure threshold, since one failed probe during
      recovery testing is decisive), falling through to the original `closed` → `open`
@@ -854,7 +854,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
      `on_update: Callable[[ProviderHealth], None] | None` sink, invoked via a new
      `_notify()` helper (`resilience.py:221-230`, called outside the lock) at the end of
      both `record_success` and `record_failure`. `ModelRouter._get_recorder`
-     (`src/hachi/core/routing/router.py:304-322`) now resolves the owning provider via
+     (`src/hellaco/core/routing/router.py:304-322`) now resolves the owning provider via
      `self._providers.get_by_name(provider_name)` and wires its `update_health` method
      (if present) as that sink — real outcomes now flow
      `resilient_call` → `HealthRecorder` → `provider.update_health()` → next
@@ -889,16 +889,16 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 ### BB-47 — "Delete session" didn't cascade-delete the transcript; no periodic retention sweep exists
 
 - **Symptom:** audit finding H8. Calling `SessionStore.delete_session(sid)` (and the
-  bulk `delete_sessions_before(cutoff)` used by `hachi session clean`) removed the
+  bulk `delete_sessions_before(cutoff)` used by `hellaco session clean`) removed the
   `sessions` row and `messages` rows, but left that session's `interaction_log` rows
   (full user_input/agent_output transcript, AUDIT P0-2) and `idempotency_keys` rows
   (cached full turn responses, AUDIT P0-3) behind in `sessions.db` — a "deleted"
   session's content was still fully recoverable via `get_interactions(session_id=...)`
   or a replayed idempotency key. Separately, `JobQueue.cleanup_completed()` (defined
-  3x: abstract/`InMemoryJobQueue`/`SQLiteJobQueue` in `src/hachi/jobs/queue.py`) prunes
+  3x: abstract/`InMemoryJobQueue`/`SQLiteJobQueue` in `src/hellaco/jobs/queue.py`) prunes
   only the `jobs` table and has **zero callers** anywhere in `src/` — no periodic sweep
   wires it in, and no equivalent retention logic exists at all for `daily_spend` or
-  `CheckpointManager`'s edit-undo snapshots (`src/hachi/core/checkpoints.py` has no
+  `CheckpointManager`'s edit-undo snapshots (`src/hellaco/core/checkpoints.py` has no
   age/expiry concept whatsoever).
 - **Root cause:** `delete_session`/`delete_sessions_before` were written when
   `messages` was the only child table of `sessions`; `interaction_log` and
@@ -907,14 +907,14 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   table (SQLite requires `PRAGMA foreign_keys=ON` *and* an explicit `ON DELETE CASCADE`
   clause — neither table declares one), so nothing enforces this at the schema level;
   it's a manual multi-DELETE responsibility that silently drifted out of sync.
-- **Fix:** `SessionStore.delete_session` (`src/hachi/core/session_store.py:814`) and
-  `SessionStore.delete_sessions_before` (`src/hachi/core/session_store.py:842`) now
+- **Fix:** `SessionStore.delete_session` (`src/hellaco/core/session_store.py:814`) and
+  `SessionStore.delete_sessions_before` (`src/hellaco/core/session_store.py:842`) now
   also `DELETE FROM interaction_log WHERE session_id = ...` and
   `DELETE FROM idempotency_keys WHERE session_id = ...` inside the same transaction,
   before the `sessions` row(s) are removed.
   Retention-sweep follow-up: investigated wiring `cleanup_completed()` into the
   worker idle loop (`_start_timeout_sweep`/`_start_eval_report_scheduler` in
-  `src/hachi/gateway/orchestrator.py`, both daemon-thread sweep patterns already
+  `src/hellaco/gateway/orchestrator.py`, both daemon-thread sweep patterns already
   called from `boot_agent`) but did **not** wire it in this pass — `orchestrator.py`
   had substantial unrelated uncommitted WIP (a concurrent BB-45 scheduler-sharing fix)
   in the exact function body the new call would land in, and forcing an edit into
@@ -944,9 +944,9 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** audit finding H3 (`docs/audit/2026-07-03/PRODUCTION_READINESS.md` §4
   H3). `orchestrator.boot_agent` built a brand-new `Scheduler(ScheduleStore(...))` on
-  **every** call (`src/hachi/gateway/orchestrator.py:2871`, old code) and a brand-new
+  **every** call (`src/hellaco/gateway/orchestrator.py:2871`, old code) and a brand-new
   `ScheduleRunner` (`~L3487`) to tick it — one of each per gateway session — but all of
-  them pointed at the exact same on-disk `get_hachi_paths().schedules_file`. Two
+  them pointed at the exact same on-disk `get_hellaco_paths().schedules_file`. Two
   sessions open at once (companion web UI + TUI, or two browser tabs) each held a
   private in-memory snapshot of the one shared file: a due cron/interval entry fired
   once per session's own `ScheduleRunner` (double-fire, double-billed/duplicated
@@ -964,7 +964,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   `Scheduler`/`ScheduleRunner` pair — the exact same anti-pattern H2/BB-42 found for
   `SessionStore`, but for the schedule file instead of the session DB.
 - **Fix:** added `_get_or_create_shared_scheduler(shared, schedules_file)` in
-  `src/hachi/gateway/orchestrator.py` (~L2428) — mirrors the existing
+  `src/hellaco/gateway/orchestrator.py` (~L2428) — mirrors the existing
   `ProcessSharedServices` pattern already used for `routing_store`/`event_bus`
   (`getattr(shared, "X", None) is None` → lazily attach once, `shared.X` thereafter).
   `boot_agent`'s scheduler construction (`~L2903`) now calls this helper against the
@@ -1029,7 +1029,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   pattern over, even though `RunState.session_id` makes it trivial to do so.
 - **Fix:**
   - `GatewayControlPlane.get_or_create_session()`/`complete_chat()`
-    (`src/hachi/gateway/control_plane.py`) gained an `owner_token_hash: str | None
+    (`src/hellaco/gateway/control_plane.py`) gained an `owner_token_hash: str | None
     = None` kwarg; when a NEW facade session is created, `set_session_owner()` is
     called on it immediately, mirroring the `POST /sessions` route.
   - `fastapi_app.py`'s `openai_chat_completions` (`/v1/chat/completions`, both the
@@ -1071,8 +1071,8 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   that flow produces a stored OAuth token that **nothing ever reads** — every
   Notion/Slack tool call still errors asking the user to paste a raw API token.
 - **Root cause (confirmed by reading the actual call chain, not assumed):**
-  `src/hachi/integrations/notion/service.py` (`NotionService.__init__`/
-  `_ensure_api_key`) and `src/hachi/integrations/slack/service.py`
+  `src/hellaco/integrations/notion/service.py` (`NotionService.__init__`/
+  `_ensure_api_key`) and `src/hellaco/integrations/slack/service.py`
   (`SlackService.__init__`/`_ensure_token`/`_ensure_user_token`) authenticate
   every HTTP call using `CredentialVault.get_token("notion_api_key")` /
   `"slack_bot_token"` / `"slack_user_token"` — a completely separate credential
@@ -1103,7 +1103,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   explicitly out of scope for this fix.
 - **Fix:** `README.md`'s "Native Integrations" bullet now reads "Google
   Workspace (Gmail, Drive, Calendar) via OAuth; Notion and Slack via pasted API
-  tokens (`hachi secrets --set notion_api_key` / `slack_bot_token`/
+  tokens (`hellaco secrets --set notion_api_key` / `slack_bot_token`/
   `slack_user_token`)" instead of "all via OAuth". No code change was needed in
   `orchestrator.py`/`is_connected` (verified not misleading — see root cause) or
   the frontend integrations page (`integrations.tsx`'s "Connect with OAuth"
@@ -1158,7 +1158,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 - **Fix — per-command implement/delete decision** (implement only clear 1:1
   wins backed by an existing endpoint; delete the rest rather than
   half-implement, per CLAUDE.md):
-  - **Implemented** (`src/hachi/gateway/fastapi_app.py`'s `_handle_slash_command`,
+  - **Implemented** (`src/hellaco/gateway/fastapi_app.py`'s `_handle_slash_command`,
     ~L869-928): `/memory <query>` now calls the same `control_plane.memory_recall()`
     backing `GET /memory/recall` and renders the hits as text; `/remember <fact>`
     now calls the same `control_plane.add_memory_fact(group="user_profile", ...)`
@@ -1211,11 +1211,11 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 - **Symptom:** audit finding M3 (`docs/audit/2026-07-03/PRODUCTION_READINESS.md`
   §4 M3, with a correction in `DETAILED_FINDINGS.md` downgrading it from the
   original agent's HIGH). The `mv`/`move` and `cp`/`copy` builtins inside
-  `_raw_run_terminal_command` (`src/hachi/tools/os_tools.py`) resolved their
+  `_raw_run_terminal_command` (`src/hellaco/tools/os_tools.py`) resolved their
   own `src`/`dst` paths and called `shutil.move`/`shutil.copy2` directly,
   without ever calling `gate.check_path(dst, "write")` or
   `gate.check_path(src, "delete")`. `PermissionGate.check_command`'s
-  `_EXFIL_STEMS` scan (`src/hachi/core/permissions.py`) only enforces
+  `_EXFIL_STEMS` scan (`src/hellaco/core/permissions.py`) only enforces
   `blocked_paths` for these stems — it does **not** consult the full
   read/write/delete permission tier (`allow_write`, `allow_delete`,
   `allowed_paths`). Concretely: a source path outside `allowed_paths` but not
@@ -1234,7 +1234,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   `move`/`copy` were simply never given the same treatment when that pattern
   was introduced, and `ren`/`rename` were never added to `_EXFIL_STEMS` at
   all despite being listed in `_SAFE_COMMANDS`.
-- **Fix:** `src/hachi/tools/os_tools.py`'s `_make_guarded_run_terminal`
+- **Fix:** `src/hellaco/tools/os_tools.py`'s `_make_guarded_run_terminal`
   (~L477-556) now mirrors the existing `_CAT_STEMS` pattern for
   `mv`/`move`/`cp`/`copy`: after `check_command` passes, it resolves the last
   two non-flag argv tokens as `src`/`dst` (matching how
@@ -1243,7 +1243,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   or `gate.check_path(src, "read")` (copy) before falling through to the raw
   executor — denying with `"Permission Denied: ..."` if either check fails.
   New `_COPY_STEMS`/`_MOVE_STEMS` frozensets (~L474-481) name the executables.
-  `src/hachi/core/permissions.py`'s `_EXFIL_STEMS` (~L156-171) now also
+  `src/hellaco/core/permissions.py`'s `_EXFIL_STEMS` (~L156-171) now also
   includes `"ren"` and `"rename"`.
 - **Avoid:** any terminal builtin in `_raw_run_terminal_command` that resolves
   its own filesystem paths and performs a write/delete side effect (not just a
@@ -1271,17 +1271,17 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 ### BB-53 — REST tool allowlist failed OPEN by default; resident scheduler's webhook delivery had no SSRF guard at all
 
 - **Symptom:** audit finding M4 (`docs/audit/2026-07-03/PRODUCTION_READINESS.md`
-  §4 M4). (1) With `HACHI_REST_ALLOWLIST` unset — the out-of-the-box state on
+  §4 M4). (1) With `HELLACO_REST_ALLOWLIST` unset — the out-of-the-box state on
   every fresh install — `UniversalRestAdapter` let an `.og` skill's
   `::api`-defined REST tool call **any** public host; an unset allowlist was
   silently treated as "no restriction" rather than "nothing permitted". (2)
-  `hachi.jobs.scheduler.deliver_result` (the resident/gateway path a recurring
+  `hellaco.jobs.scheduler.deliver_result` (the resident/gateway path a recurring
   schedule's `deliver_to="webhook"` actually runs through) POSTed straight to
   `schedule.webhook_url` with zero SSRF checking — a `webhook_url` pointing at
   `169.254.169.254` (cloud metadata) or `127.0.0.1` (loopback) was requested
   without complaint, even though the separate CLI-only path
   (`cli/commands/schedule.py::_deliver_schedule_result`, used only by
-  `hachi schedule run-due`) already called
+  `hellaco schedule run-due`) already called
   `net_guard.validate_outbound_url` first.
 - **Root cause:** (1) `UniversalRestAdapter._validate_outbound_url` guarded the
   allowlist with `if self.allowed_hosts and not self._host_in_allowlist(...)`
@@ -1289,17 +1289,17 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   check was skipped entirely instead of denying. (2) `deliver_result` is the
   shared delivery function the resident scheduler/orchestrator was documented
   to call (see its own module docstring), but it was never wired to
-  `hachi.core.net_guard.validate_outbound_url` — only the separate, CLI-only
+  `hellaco.core.net_guard.validate_outbound_url` — only the separate, CLI-only
   `_deliver_schedule_result` had that guard, so any deployment relying on the
   resident scheduler (not the CLI) had no SSRF protection on webhook delivery
   at all.
-- **Fix:** `src/hachi/core/rest_adapter.py` (`_validate_outbound_url`,
+- **Fix:** `src/hellaco/core/rest_adapter.py` (`_validate_outbound_url`,
   ~L131-142) — an empty/unset `allowed_hosts` now unconditionally denies with
-  a "HACHI_REST_ALLOWLIST is not configured (fails closed …)" message before
+  a "HELLACO_REST_ALLOWLIST is not configured (fails closed …)" message before
   any host-specific or net_guard check runs; the allowlist membership check
-  only executes once an allowlist actually exists. `src/hachi/jobs/scheduler.py`
+  only executes once an allowlist actually exists. `src/hellaco/jobs/scheduler.py`
   (`deliver_result`, webhook branch ~L448-469) now calls
-  `hachi.core.net_guard.validate_outbound_url(url)` before POSTing and returns
+  `hellaco.core.net_guard.validate_outbound_url(url)` before POSTing and returns
   early (with a `logger.warning`) if it's not `.ok` — mirroring the CLI path's
   existing guard so both delivery routes share the same SSRF posture.
 - **Avoid:** an allowlist gate must fail CLOSED on empty/unset config — never
@@ -1312,7 +1312,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   guard and reuse it — don't assume "the CLI already checks this" also covers
   the gateway/resident path.
 - **Locked by:** `tests/test_ssrf_security.py::TestRestAdapterSsrfDelegation::test_unset_allowlist_env_fails_closed`
-  (confirmed pre-fix that an unset `HACHI_REST_ALLOWLIST` let a request to an
+  (confirmed pre-fix that an unset `HELLACO_REST_ALLOWLIST` let a request to an
   arbitrary public host proceed to net_guard instead of being denied);
   `tests/test_scheduler_hardening.py::TestDeliverResult::test_ssrf_unsafe_webhook_url_is_not_posted`,
   `::test_loopback_webhook_url_is_not_posted`, `::test_ssrf_unsafe_webhook_url_logs_warning`
@@ -1347,7 +1347,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   recency accessor and the two persona/profile snapshot builders) with no
   awareness that `memory_guard.scan()` exists as a read-time safety net
   elsewhere in the file — the guard was treated as a write-time-only concern.
-- **Fix:** `src/hachi/core/memory_vault.py` — added `_guard_filter_docs()`
+- **Fix:** `src/hellaco/core/memory_vault.py` — added `_guard_filter_docs()`
   (~L220), a small helper that runs `guard_scan()` over a list of raw
   documents and drops any that fail, logging a `WARNING` per drop (mirrors
   the existing `_guarded_write` log format). Wired into all three read paths:
@@ -1357,7 +1357,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   the `category` zip loop so doc/category pairing stays aligned, returns `""`
   if every doc was filtered), and `get_agent_snapshot` (~L1488-1500, same
   inline pattern inside its `zip(documents, metadatas, ids)` loop). Also
-  toned down `src/hachi/core/memory_guard.py`'s module docstring, which
+  toned down `src/hellaco/core/memory_guard.py`'s module docstring, which
   previously read as if the scanner were a comprehensive/obfuscation-resistant
   classifier — now explicitly states it is a small English-language regex
   heuristic, not resistant to non-English phrasing/homoglyphs beyond NFKC/
@@ -1401,30 +1401,30 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   file" logic with a plain `write_text`, and its own "read the file" logic
   with a bare `except Exception: return {}` — there was no shared atomic-write
   helper anywhere these JSON state files are written, unlike
-  `hachi.jobs.scheduler.ScheduleStore.save` and
-  `hachi.core.checkpoints.CheckpointManager._save_index`, which already did
+  `hellaco.jobs.scheduler.ScheduleStore.save` and
+  `hellaco.core.checkpoints.CheckpointManager._save_index`, which already did
   this correctly (temp file in the same directory + `os.replace`, atomic on
   both POSIX and Windows). The corrupt-read handlers never flagged/quarantined
   the bad file before returning the default, so there was nothing to prevent
   the following write from clobbering it.
-- **Fix:** new shared helper module `src/hachi/core/atomic_io.py` —
+- **Fix:** new shared helper module `src/hellaco/core/atomic_io.py` —
   `atomic_write_json(path, payload)` (temp file via `tempfile.mkstemp` in the
   same parent directory + `os.replace`, copying the exact pattern already used
   by `ScheduleStore.save`/`CheckpointManager._save_index`) and
   `quarantine_corrupt_file(path)` (renames an unparseable file to
   `<path>.corrupt-<unix-ts>` and logs a `WARNING`, returning the quarantine
   path). Wired into every JSON-state write/read site found by grep:
-  `src/hachi/core/secret_store.py` — `_MetadataStore._load`/`_save` (~L44-57),
+  `src/hellaco/core/secret_store.py` — `_MetadataStore._load`/`_save` (~L44-57),
   `EncryptedFileSecretStore._read_blob` (~L302-311) and `_encrypt_all`'s write
-  (~L342-353, the exact lines flagged by the audit); `src/hachi/core/onboarding.py`
+  (~L342-353, the exact lines flagged by the audit); `src/hellaco/core/onboarding.py`
   — `OnboardingService.resume_state`/`save_state` (~L172-187); and
-  `src/hachi/og_engine/engine.py` — `SkillEngine._load_usage`/`_save_usage`
+  `src/hellaco/og_engine/engine.py` — `SkillEngine._load_usage`/`_save_usage`
   (~L1681-1699, the `skill_usage.json` writer). Every corrupt-read branch now
   calls `quarantine_corrupt_file()` **before** returning the empty/default
   value, so the bad file is preserved on disk (inspectable, recoverable) and
   can never be silently overwritten by whatever write happens next.
 - **Avoid:** any JSON-backed state file must be written via
-  `hachi.core.atomic_io.atomic_write_json` — never a bare `Path.write_text`ing
+  `hellaco.core.atomic_io.atomic_write_json` — never a bare `Path.write_text`ing
   of a live path — and any read path that swallows a parse error must call
   `quarantine_corrupt_file()` on that path *before* returning a default/empty
   value, so a corrupt read can never cascade into a write that permanently
@@ -1459,7 +1459,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   stayed `""` whenever the provider never sent a non-empty id fragment. Two
   tool calls in the same response sharing that `""`/constant id would then
   collide when `ExecutionLoop.run` pairs them up via `_futures: dict[str, ...]`
-  keyed on `tool_call.id` (`src/hachi/core/loop.py` ~L1167-1223) — the second
+  keyed on `tool_call.id` (`src/hellaco/core/loop.py` ~L1167-1223) — the second
   call's future/result silently overwrites the first's. There was also no way
   for a caller to distinguish a clean completion from a `max_tokens` cutoff
   mid-tool-call, since neither client surfaced the provider's stop/finish
@@ -1470,7 +1470,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   finished arriving." The id-fallback used `dict.get(key, default)`, which
   does not substitute the default for an empty-but-present string. Neither
   client read/forwarded the provider's `stop_reason`/`finish_reason`.
-- **Fix:** `src/hachi/core/llm.py` — `ToolCall` gained a `parse_error: str |
+- **Fix:** `src/hellaco/core/llm.py` — `ToolCall` gained a `parse_error: str |
   None` field (~L93-101) and `LLMResponse` gained `stop_reason: str | None`
   (~L104-111). `OpenAICompatibleClient._parse_tool_calls` (~L579-613) now logs
   a `logger.warning` with the tool name and raw argument string on a JSON
@@ -1486,13 +1486,13 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   (non-streaming, ~L657-666) and `AnthropicClient._parse_message` (~L349-372,
   reading the SDK message's `stop_reason`, guarded to only accept a real `str`
   so an unconfigured test double doesn't fail Pydantic validation) both now
-  populate `stop_reason` too. `src/hachi/core/loop.py`'s
+  populate `stop_reason` too. `src/hellaco/core/loop.py`'s
   `ToolRegistry.execute` (~L330-355) gained a guard clause: a `ToolCall` with
   `parse_error` set raises a `ValueError` *before* the tool function is ever
   invoked, which routes through the existing `except Exception` →
   `is_error=True` tool_result path in `_execute_single_tool`/`run()` — no
   other change to the loop's control flow was needed. (Note: the task's
-  originally-cited `src/hachi/core/routing/registry.py` — `ModelRegistry`, the
+  originally-cited `src/hellaco/core/routing/registry.py` — `ModelRegistry`, the
   bundled/provider/config model-descriptor registry — has no tool-call
   parsing or pairing logic at all; the actual pairing-by-id code lives in
   `core/loop.py`, confirmed by reading both files before making any change.)
@@ -1552,8 +1552,8 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** audit finding M14 (`docs/audit/2026-07-03/PRODUCTION_READINESS.md`
   §4 M14). Three independent, compounding correctness gaps in
-  `src/hachi/core/cost.py` (and its one call site in
-  `src/hachi/gateway/orchestrator.py`):
+  `src/hellaco/core/cost.py` (and its one call site in
+  `src/hellaco/gateway/orchestrator.py`):
   1. Any model id with no entry in `MODEL_PRICING` and no matching registry
      descriptor — most notably an Ollama-served local model
      (`OpenAICompatProvider.models()` returns `[]` for `kind="ollama"`, so no
@@ -1604,14 +1604,14 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   line for the "this shouldn't happen" branch, so the previous behaviour was
   indistinguishable from "everything is fine."
 - **Fix:**
-  - `src/hachi/core/cost.py`: `_DEFAULT_PRICING` (~L47) changed from
+  - `src/hellaco/core/cost.py`: `_DEFAULT_PRICING` (~L47) changed from
     `(1.0, 5.0)` to `(0.0, 0.0)` — an unrecognised model id now prices at $0,
     consistent with the existing "pricing unknown → 0 known cost" convention
     elsewhere in this module.
   - Added `today_utc_str()` (~L112) — `datetime.datetime.now(datetime.UTC).date().isoformat()`
     — and rewired `record_voice_usage`/`record_background_usage` (~L222, ~L300)
     to call it instead of local `datetime.date.today().isoformat()`.
-    `src/hachi/gateway/orchestrator.py`'s `_daily_cap_exceeded` (~L1535) and the
+    `src/hellaco/gateway/orchestrator.py`'s `_daily_cap_exceeded` (~L1535) and the
     per-turn recording block (~L1707) now import and call the same
     `today_utc_str()` helper, so every reader and writer of the daily-spend
     ledger resolves the same UTC day boundary — removed the now-unused
@@ -1678,7 +1678,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   used the hardcoded literal `"openai"` as its rate-limit key for every caller, so one
   caller exhausting the sliding-window limit locked out every other caller sharing the
   same gateway instance.
-- **Root cause:** (a) `model_name = payload.model or "hachi"` was computed only for
+- **Root cause:** (a) `model_name = payload.model or "hellaco"` was computed only for
   display, never checked against anything. (b) the rate limiter key was a constant
   instead of a per-caller identity.
 - **Avoid:** (a) when a request carries a caller-selectable `model`, validate it against
@@ -1699,7 +1699,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   (search sources / read top 5 articles / …), a fake `skill research-protocol` line, and
   "⚠ 1 approval waiting / browse_web (researcher)" — even in live mode with a real gateway
   session that had zero pending approvals or a completely different tool pending.
-- **Root cause:** `ChatView._render_rail()` in `src/hachi/tui/cockpit/views/chat.py` built the
+- **Root cause:** `ChatView._render_rail()` in `src/hellaco/tui/cockpit/views/chat.py` built the
   rail purely from module-level literals (`_PLAN_STEPS`, the skill string, the approval card
   text) and never called `CockpitData.approvals()` — even though that method already existed
   and was already used correctly by `ApprovalsView` (`views/approvals.py`). No gateway data
@@ -1741,7 +1741,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   the gateway; a scheduled task force-triggered from the UI never actually ran.
 - **Root cause:** no gateway route existed to force-fire one schedule outside its own
   `next_run` tick — `Scheduler` only had `tick()` (due-schedules only) and the CLI's
-  `hachi schedule run-now` booted a brand-new, throwaway agent session rather than reusing
+  `hellaco schedule run-now` booted a brand-new, throwaway agent session rather than reusing
   the resident session already running the proactive `ScheduleRunner`.
 - **Fix:** added `Scheduler.run_now(schedule_id, fire, now=None)` (mirrors `tick()`'s
   fire+`mark_fired` sequencing but bypasses the `due()` gate — an explicit user action always
@@ -1886,9 +1886,9 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 - **Locked by:** `tests/test_sub_agent_budget_caps.py` (2 tests: cap propagation stops the
   loop early; `SubAgentRuntime` accepts all 4 cap kwargs). Threaded end-to-end via
   `register_delegation_tools()`/`_make_delegate_task()`/`_make_delegate_parallel_tasks()` in
-  `src/hachi/tools/delegation_tools.py`, wired from `boot_agent()`'s existing
+  `src/hellaco/tools/delegation_tools.py`, wired from `boot_agent()`'s existing
   `max_session_cost_usd`/`max_session_tokens`/`max_turn_cost_usd`/`max_turn_tokens` in
-  `src/hachi/gateway/orchestrator.py`.
+  `src/hellaco/gateway/orchestrator.py`.
 
 ### BB-70 — Sub-agent iteration-limit exhaustion reported as SUCCESS, not TIMEOUT
 
@@ -1969,7 +1969,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 ### BB-73 — `[observability]` config was dead; `setup_from_config`/`setup_metrics` never called at boot
 
 - **Symptom:** Setting `[observability] enabled=true` in `settings.toml` had no effect —
-  tracing and metrics stayed dormant regardless of config. `HACHI_TRACING=true` (env-var path)
+  tracing and metrics stayed dormant regardless of config. `HELLACO_TRACING=true` (env-var path)
   was the only way to activate tracing. `ObservabilitySettings.metrics_enabled=true` was also
   inert. The degraded mode (`enabled=true` + `bus_funnel=false`) had no warning.
 - **Root cause:** `boot_agent` called `configure_from_env()` (env-var path only) at line ~2544
@@ -2002,18 +2002,18 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-75 — Cookbook/security-guide documented CLI commands & flags that never existed
 
-- **Symptom:** Copy-pasting from the user-facing docs errored. `hachi run --once "…"` and
-  `echo … | hachi run --once` (cookbook §3, the entire "one-shot task from the CLI" recipe)
-  → `No such option: --once`; `hachi run --resume <session-id>` → `Got unexpected extra
-  argument(s)`; `hachi doctor --check google|voice` → `No such option: --check`;
-  `hachi schedule delete <id>` → `No such command 'delete'`; `hachi secret set <name>`
+- **Symptom:** Copy-pasting from the user-facing docs errored. `hellaco run --once "…"` and
+  `echo … | hellaco run --once` (cookbook §3, the entire "one-shot task from the CLI" recipe)
+  → `No such option: --once`; `hellaco run --resume <session-id>` → `Got unexpected extra
+  argument(s)`; `hellaco doctor --check google|voice` → `No such option: --check`;
+  `hellaco schedule delete <id>` → `No such command 'delete'`; `hellaco secret set <name>`
   (og-security.md) → `No such command 'secret'`.
 - **Root cause:** Doc drift. One-shot mode was documented but never implemented (no
   `--once`/one-shot path existed anywhere in `cli/`); `--resume` is a no-argument interactive
   picker, not an id-taking flag; `doctor` never had `--check`; the schedule subcommand is
-  `remove`, not `delete`; the credential command is `hachi set` / `hachi secrets --set`,
+  `remove`, not `delete`; the credential command is `hellaco set` / `hellaco secrets --set`,
   not `secret set`.
-- **Fix:** Implemented `hachi run --once` (+ bare positional `hachi run "<task>"`, + piped
+- **Fix:** Implemented `hellaco run --once` (+ bare positional `hellaco run "<task>"`, + piped
   stdin) via `_run_once()` in `cli/main.py` — boots an agent, runs one `chat` turn, raw-echoes
   ONLY the reply to stdout (so it pipes byte-clean), then exits. `--resume`/`--continue` now
   reject a stray positional with a guided error. Corrected the four stale doc references in
@@ -2022,33 +2022,33 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   one without grepping the reference docs. `--once` reads stdin only when piped
   (`not sys.stdin.isatty()`) so it never blocks on a TTY.
 - **Locked by:** `tests/test_cli_run_once.py` (7 tests — one-shot behavior) and
-  `tests/test_docs_cli_reference.py` (introspects the Typer app; asserts every `hachi <cmd>`
+  `tests/test_docs_cli_reference.py` (introspects the Typer app; asserts every `hellaco <cmd>`
   in the reference docs resolves to a real command/subcommand).
 
 ### BB-76 — `<button>` with no base `background` rule renders the UA ButtonFace grey
 
 - **Symptom:** The conversation-header session picker and the composer mic button rendered
-  as cold `#F0F0F0` grey chips on Hachi's warm bone canvas (`#FBF7EF`) — visibly unthemed,
+  as cold `#F0F0F0` grey chips on Hellaco's warm bone canvas (`#FBF7EF`) — visibly unthemed,
   as if they belonged to a different app. Reported by the user as "not blending to the theme".
-- **Root cause:** Both used the codebase idiom `background: open ? 'var(--hachi-cream)' : undefined`
+- **Root cause:** Both used the codebase idiom `background: open ? 'var(--hellaco-cream)' : undefined`
   in an inline `style`. React **omits** a property whose value is `undefined`, so the rest
   state declared no background at all and fell through to the User-Agent stylesheet, which
   paints `<button>` with `ButtonFace` (`#F0F0F0` on Windows/Chrome). The idiom itself is
   correct and deliberate — an inline background would out-specify the `.class:hover` rule and
   silently kill hover — but it *requires* the class to supply the rest-state background.
-  `.hachi-session-title-btn` and `.hachi-composer-voice-btn` defined only `:hover`.
-  `.hachi-rating-btn` is the correct precedent: it pairs `:hover` with `background: var(--hachi-canvas)`.
+  `.hellaco-session-title-btn` and `.hellaco-composer-voice-btn` defined only `:hover`.
+  `.hellaco-rating-btn` is the correct precedent: it pairs `:hover` with `background: var(--hellaco-canvas)`.
 - **Fix:** Added the missing base `background` rules in `frontend/src/styles/interactive.css`.
   While there, gave the session-picker trigger a real state model — bare at rest (it reads as
-  the page heading), `--hachi-cream` on hover, and on open it takes the dropdown panel's own
-  skin (`--hachi-surface` + `--hachi-line` hairline) so trigger and panel read as one object.
+  the page heading), `--hellaco-cream` on hover, and on open it takes the dropdown panel's own
+  skin (`--hellaco-surface` + `--hellaco-line` hairline) so trigger and panel read as one object.
   The open state is keyed off `[aria-expanded='true']` so the visual and a11y states cannot
   drift; it is ordered **after** `:hover` because the two have equal specificity (0,2,0).
 - **Avoid:** never let an interactive `<button>` end up with zero `background` declarations.
   If the `.tsx` hands the rest state to CSS via `: undefined`, the class MUST declare a base
   `background` (use `transparent` for ghost buttons). Corollary: do **not** "fix" this by
   putting a literal background in the inline style — inline beats `:hover` and kills it.
-- **Third instance:** `.hachi-leash-always-btn` (`routes/approvals.tsx`,
+- **Third instance:** `.hellaco-leash-always-btn` (`routes/approvals.tsx`,
   `components/brand/LeashPrompt.tsx`) had the same defect — reproduced live by injecting a
   pending approval into the store, which rendered a raw grey "Always allow …" button beside
   the outlined Decline and solid-red Allow once. Fixed with the same base rule.
@@ -2072,9 +2072,9 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-77 — Live approvals auto-declined in ~1 second after appearing
 
-- **Symptom:** Any pending approval visible on Home or The leash vanished within one second and was logged as "timed out — Hachi stayed put", even when the gateway sent no expiry.
+- **Symptom:** Any pending approval visible on Home or The leash vanished within one second and was logged as "timed out — Hellaco stayed put", even when the gateway sent no expiry.
 - **Root cause:** `adaptApproval()` (approvals.ts) correctly sets `expiresAt: 0` as a sentinel for "no server expiry." But `tickApprovals()` (store.ts) tested `a.expiresAt <= now`, and `0 <= Date.now()` is always true — so every live approval expired immediately. The shared 1-second interval in `useCountdown.ts` called `tickApprovals()` whenever any approval card was mounted.
-- **Fix:** (1) `tickApprovals` returns early when `dataMode === 'live'` (belt-and-braces). (2) The expiry filter now guards `a.expiresAt > 0 && a.expiresAt <= now`; the keep-filter mirrors it. (3) The `ApprovalCard` in `routes/index.tsx` renders "no auto-decline — Hachi waits until you decide" when `expiresAt <= 0`, matching the existing copy in `routes/approvals.tsx`.
+- **Fix:** (1) `tickApprovals` returns early when `dataMode === 'live'` (belt-and-braces). (2) The expiry filter now guards `a.expiresAt > 0 && a.expiresAt <= now`; the keep-filter mirrors it. (3) The `ApprovalCard` in `routes/index.tsx` renders "no auto-decline — Hellaco waits until you decide" when `expiresAt <= 0`, matching the existing copy in `routes/approvals.tsx`.
 - **Avoid:** never use `expiresAt <= now` without first guarding `expiresAt > 0`; zero is the "no expiry" sentinel throughout the approval domain.
 - **Locked by:** `frontend/src/lib/store/store.test.ts` — "tickApprovals — live sentinel and mock expiry (BB-77)".
 
@@ -2082,7 +2082,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** Removing an allowed folder/command in Settings → Permissions, or toggling an operator tool, took effect in the UI but reverted to the previous state on the next hard reload. The Safety section header promised "Narrow it any time."
 - **Root cause:** `removeFolder`, `removeCommand`, and `toggleOpTool` in `store.ts` only mutated local Zustand state — no gateway call was made. In contrast, the add paths (`addFolderLive`, `addCommandLive`) already called POST routes. The DELETE routes `DELETE /config/permissions/folders` and `DELETE /config/permissions/commands` did not exist in the backend.
-- **Fix:** Added `remove_allowed_folder` / `remove_allowed_command` methods to `HachiSupportService` (cli/main.py), wired them through `GatewayControlPlane` (control_plane.py), and exposed them as `DELETE /config/permissions/folders` and `/commands` in fastapi_app.py. Added `removeFolderLive`, `removeCommandLive`, `toggleOpToolLive` to config.ts (store only mutates on 2xx; shows blocked toast on failure). Rewired PermissionsSection.tsx to use the Live functions. Regenerated OpenAPI schema (BB-4).
+- **Fix:** Added `remove_allowed_folder` / `remove_allowed_command` methods to `HellacoSupportService` (cli/main.py), wired them through `GatewayControlPlane` (control_plane.py), and exposed them as `DELETE /config/permissions/folders` and `/commands` in fastapi_app.py. Added `removeFolderLive`, `removeCommandLive`, `toggleOpToolLive` to config.ts (store only mutates on 2xx; shows blocked toast on failure). Rewired PermissionsSection.tsx to use the Live functions. Regenerated OpenAPI schema (BB-4).
 - **Avoid:** never wire a destructive UI action to a bare store mutation; always mirror the add-path pattern (Live function → gateway → store-on-2xx).
 - **Locked by:** `frontend/src/lib/data/domains/config.test.ts` — "removeFolderLive/removeCommandLive/toggleOpToolLive — persist to gateway (BB-78)"; `tests/test_g1_wave1.py` — "test_delete_allowed_folder/command_*".
 
@@ -2096,15 +2096,15 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-80 — Run terminal scroll-follow was inert; caret had no class (reduced-motion rule never fired)
 
-- **Symptom:** The run output terminal did not auto-scroll to new lines during a live run. Additionally, the `[class*="hachi-caret"]` reduced-motion CSS rule never applied because the caret span had no class.
-- **Root cause:** Two layered problems: (1) `run.tsx` wrapped `<Terminal>` in a div with `overflow: auto` and also passed `style={{ display: 'block', minHeight: '100%' }}` — this collapsed Terminal's internal flex layout so the output region never overflowed and the rAF pin was a no-op. (2) The blinking caret span was anonymous (`aria-hidden="true"` only), so `[class*="hachi-caret"]` in the `<style>` block never matched.
-- **Fix:** Removed `overflow: auto` from the run wrapper div (it now passes `display: flex` to let Terminal own scrolling). Terminal's style changed to `height: 100%`. Added `className="hachi-caret"` to the caret span. Added `streaming?: boolean` prop (default true): when false, hides the caret and shows "run ended" copy. Added state-based following flag + "↓ Latest" pill. Added `role="log" aria-live="polite"` to the output region.
+- **Symptom:** The run output terminal did not auto-scroll to new lines during a live run. Additionally, the `[class*="hellaco-caret"]` reduced-motion CSS rule never applied because the caret span had no class.
+- **Root cause:** Two layered problems: (1) `run.tsx` wrapped `<Terminal>` in a div with `overflow: auto` and also passed `style={{ display: 'block', minHeight: '100%' }}` — this collapsed Terminal's internal flex layout so the output region never overflowed and the rAF pin was a no-op. (2) The blinking caret span was anonymous (`aria-hidden="true"` only), so `[class*="hellaco-caret"]` in the `<style>` block never matched.
+- **Fix:** Removed `overflow: auto` from the run wrapper div (it now passes `display: flex` to let Terminal own scrolling). Terminal's style changed to `height: 100%`. Added `className="hellaco-caret"` to the caret span. Added `streaming?: boolean` prop (default true): when false, hides the caret and shows "run ended" copy. Added state-based following flag + "↓ Latest" pill. Added `role="log" aria-live="polite"` to the output region.
 - **Avoid:** the outer scroll container must never be a wrapper that also sizes its child; Terminal must own its own overflow. And any CSS rule targeting `[class*="x"]` is dead without the class.
 - **Locked by:** `frontend/src/components/ui/Terminal.test.tsx` — "Terminal — streaming prop controls caret (BB-80)".
 
 ### BB-81 — Authoring "Written to …" badge shown for the wrong target after switching
 
-- **Symptom:** Apply a patch to `brain.og`, then click `settings.toml` — the "Written to ~/.hachi/skills/settings.toml · skill re-indexed" line and the Revert button appeared, claiming a patch was applied to a file that was never touched.
+- **Symptom:** Apply a patch to `brain.og`, then click `settings.toml` — the "Written to ~/.hellaco/skills/settings.toml · skill re-indexed" line and the Revert button appeared, claiming a patch was applied to a file that was never touched.
 - **Root cause:** `authApplied` in the store was a global `boolean`. Switching `authSel` did not reset it, so any previously-applied target would show the badge on every subsequent target.
 - **Fix:** Replaced `authApplied: boolean` with `authAppliedTarget: string | null`. `applyPatch()` sets it to the current `authSel`; `revertPatch()` clears it to `null`. In `authoring.tsx`, `const authApplied = authAppliedTarget === authSel` — a different selected target simply doesn't match, no reset needed.
 - **Avoid:** never use a global boolean flag for "this action was performed" when the action is scoped to a selected item; track the item identity instead.
@@ -2129,17 +2129,17 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-84 — Tool-protocol injection text rendered verbatim in chat history and Review
 
-- **Symptom:** Conversation history re-loaded from the gateway showed raw injection text beneath the user's message (`[Attached image: hachi logo.png]\n(Use the view_image tool with path: …)`). Review screen rendered `##` headings and `**bold**` as literal characters.
-- **Root cause:** `reconstructMessagesFromEvents` (chat.ts) and `loadSessionMessages` set the user message `text` directly from `payload.user_text` / `m.content`, which the gateway stores with the full prompt-injection block. `review.tsx` rendered the Hachi `agentOutput` field with `{ix.agentOutput}` (plain text node) and the user input with `whiteSpace: pre-wrap`.
-- **Fix:** New exported pure function `extractInjectedAttachments(text)` strips `\n?[Attached (image|file): name]\n(Use the \w+ tool with path: …)` blocks (multiline, global), returns `{ text, attachments: { name }[] }`. Applied to `role === 'you'` in both adapter paths. Extracted attachments merged into the message's `attachments` array (displayed as chips by `MessageItem`). In `review.tsx`: user cell applies `extractInjectedAttachments`, Hachi cell renders via `<Markdown>` (imported from `../components/ui/Markdown`).
+- **Symptom:** Conversation history re-loaded from the gateway showed raw injection text beneath the user's message (`[Attached image: hellaco logo.png]\n(Use the view_image tool with path: …)`). Review screen rendered `##` headings and `**bold**` as literal characters.
+- **Root cause:** `reconstructMessagesFromEvents` (chat.ts) and `loadSessionMessages` set the user message `text` directly from `payload.user_text` / `m.content`, which the gateway stores with the full prompt-injection block. `review.tsx` rendered the Hellaco `agentOutput` field with `{ix.agentOutput}` (plain text node) and the user input with `whiteSpace: pre-wrap`.
+- **Fix:** New exported pure function `extractInjectedAttachments(text)` strips `\n?[Attached (image|file): name]\n(Use the \w+ tool with path: …)` blocks (multiline, global), returns `{ text, attachments: { name }[] }`. Applied to `role === 'you'` in both adapter paths. Extracted attachments merged into the message's `attachments` array (displayed as chips by `MessageItem`). In `review.tsx`: user cell applies `extractInjectedAttachments`, Hellaco cell renders via `<Markdown>` (imported from `../components/ui/Markdown`).
 - **Avoid:** never pipe raw `user_text` from the gateway directly to a display layer — the gateway concatenates the prompt-injection preamble into the same field.
 - **Locked by:** `frontend/src/lib/data/domains/chat.test.ts` — "extractInjectedAttachments — strip tool-protocol injection (BB-84)".
 
 ### BB-85 — Two approval card implementations disagreed: low/medium risk showed filled "Allow once" on approvals screen
 
 - **Symptom:** `routes/index.tsx:ApprovalCard` and `routes/approvals.tsx:ApprovalCard` were independent implementations. The approvals screen made "Allow once" a solid filled brand-red button for low AND medium risk — the visually dominant choice was the one that bypasses the leash, violating Nielsen error-prevention. `LeashPrompt` (the design-correct card) was used in conversation/run but not on the dedicated approval screens.
-- **Root cause:** Two separate `ApprovalCard` implementations instead of one shared component. `routes/approvals.tsx` rendered `background: var(--hachi-brand)` on Allow once for non-high-risk approvals.
-- **Fix:** Extended `LeashPrompt` props (`riskPill`, `touches`, `countdown: string|null`, `countdownBar`, `headerTestId`, `actionsTestId`). Button weighting now in ONE place: low/medium both outlined, high = Decline solid trust. Deleted `fmtCountdown` from `LeashPrompt` (uses `useCountdown().label` from caller). Both `ApprovalCard` functions replaced with `<LeashPrompt />` composition. `hachi-leash-decline-high-btn` class added to `interactive.css` (resting background in class per BB-76).
+- **Root cause:** Two separate `ApprovalCard` implementations instead of one shared component. `routes/approvals.tsx` rendered `background: var(--hellaco-brand)` on Allow once for non-high-risk approvals.
+- **Fix:** Extended `LeashPrompt` props (`riskPill`, `touches`, `countdown: string|null`, `countdownBar`, `headerTestId`, `actionsTestId`). Button weighting now in ONE place: low/medium both outlined, high = Decline solid trust. Deleted `fmtCountdown` from `LeashPrompt` (uses `useCountdown().label` from caller). Both `ApprovalCard` functions replaced with `<LeashPrompt />` composition. `hellaco-leash-decline-high-btn` class added to `interactive.css` (resting background in class per BB-76).
 - **Avoid:** never duplicate approval-card markup; the design contract for equal-weight decisions lives ONCE in `LeashPrompt`.
 - **Locked by:** `frontend/src/components/brand/LeashPrompt.test.tsx` — "LeashPrompt — button weighting (T10 / BB-85)"; `frontend/src/routes/-index.ApprovalCard.test.tsx` — "Home ApprovalCard — action row layout" (structural invariant still holds via LeashPrompt's layout).
 
@@ -2147,7 +2147,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** When more than 3 approvals were pending, `routes/index.tsx` showed a `<div>` reading "scroll down in the Leash tab to see all" — `cursor: default`, no keyboard access, terminology "Leash tab" instead of the correct route `/approvals`. Impossible to navigate from keyboard.
 - **Root cause:** The overflow count was rendered as a plain div with `cursor: default` instead of a navigable element. The copy referenced a "tab" that doesn't exist in the current navigation model.
-- **Fix:** Replaced with a `<button className="hachi-more-approvals-link">` that calls `navigate({ to: '/approvals' })` on click. Label updated to `+ N more waiting on the leash →`. Resting `background: transparent` placed in the CSS class (not inline) per BB-76 so `:hover { text-decoration: underline }` can override it.
+- **Fix:** Replaced with a `<button className="hellaco-more-approvals-link">` that calls `navigate({ to: '/approvals' })` on click. Label updated to `+ N more waiting on the leash →`. Resting `background: transparent` placed in the CSS class (not inline) per BB-76 so `:hover { text-decoration: underline }` can override it.
 - **Avoid:** never render navigation-intent content as a `<div>` with `cursor: default`; never reference navigation locations by informal names.
 - **Locked by:** `frontend/tests/interactive-css.test.ts` — "overflow link hover treatment (BB-86)" verifies the `:hover` underline rule exists in `interactive.css`.
 
@@ -2177,8 +2177,8 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 ### BB-89 — The PR security gate was red for every pull request, for ~6 weeks
 
 - **Symptom:** `security-audit --fail-on-high --fail-on-medium`, run on every `pull_request` in CI, exits **2** on any fresh checkout. `main` pushes were green (the strict step was gated on `github.event_name == 'pull_request'`), so the failure was invisible to maintainers and total for contributors. The strict step landed 2026-06-05; **19 merges** went through a gate that had never once passed.
-- **Root cause:** `security_audit` mixes two categories of check. **Source/config** checks depend on the resolved config the process can see (`permissions.tier == unrestricted`, terminal `allow_all`, capability `secret_ref`, and a `GOOGLE_CLIENT_SECRET` **exported into the environment**). **Posture** checks depend on how *the runner* is configured (`GOOGLE_CLIENT_ID` set?, `HACHI_REST_ALLOWLIST` populated?, `HACHI_SANDBOX_BACKEND` containerised?). A fresh GitHub runner satisfies none of the posture checks, so it always emitted 2 high + 1 medium. Gating a PR on posture checks means gating it on something the contributor cannot change — every PR is red regardless of its diff.
-- **Fix:** Added `--ignore-checks <ids>` to `security-audit` (excluded from both the report and the exit-code gate, echoed back as `ignored_checks`). CI now pins `GOOGLE_CLIENT_ID` / `HACHI_REST_ALLOWLIST` in the job `env:` block and adds `--ignore-checks sandbox.process_backend`. The sandbox check is *ignored* rather than satisfied via `HACHI_SANDBOX_BACKEND=container`, because that would make the gate depend on Docker being present — trading a permanently-red gate for an intermittently-red one. Verified negative case: an unset `HACHI_REST_ALLOWLIST` still exits 2.
+- **Root cause:** `security_audit` mixes two categories of check. **Source/config** checks depend on the resolved config the process can see (`permissions.tier == unrestricted`, terminal `allow_all`, capability `secret_ref`, and a `GOOGLE_CLIENT_SECRET` **exported into the environment**). **Posture** checks depend on how *the runner* is configured (`GOOGLE_CLIENT_ID` set?, `HELLACO_REST_ALLOWLIST` populated?, `HELLACO_SANDBOX_BACKEND` containerised?). A fresh GitHub runner satisfies none of the posture checks, so it always emitted 2 high + 1 medium. Gating a PR on posture checks means gating it on something the contributor cannot change — every PR is red regardless of its diff.
+- **Fix:** Added `--ignore-checks <ids>` to `security-audit` (excluded from both the report and the exit-code gate, echoed back as `ignored_checks`). CI now pins `GOOGLE_CLIENT_ID` / `HELLACO_REST_ALLOWLIST` in the job `env:` block and adds `--ignore-checks sandbox.process_backend`. The sandbox check is *ignored* rather than satisfied via `HELLACO_SANDBOX_BACKEND=container`, because that would make the gate depend on Docker being present — trading a permanently-red gate for an intermittently-red one. Verified negative case: an unset `HELLACO_REST_ALLOWLIST` still exits 2.
 - **Fix (part 2, from adversarial review):** the first pass **overclaimed what the gate protects and left the escape hatch unvalidated**. (a) The commit message, the `ci.yml` comment and `docs/reference/og-security.md` all asserted that the gate catches a credential *committed to the tree*. It does not — `security_audit` inspects the process environment and resolved config and never opens a file, so `oauth.google_client_secret_embedded` fires on an **exported env var**. There is no tree secret-scan step in CI at all, and a PR that commits a key passes. All three claims corrected; the gap is tracked as PRODUCT-AUDIT P-30. (b) A requested ignore id that matched nothing was indistinguishable from a successful one — a typo or a renamed check echoed the requested string while the finding survived and the gate still failed. Unmatched ids are now reported separately. (c) `status` was derived from `high_count` alone, so a medium-only run printed `status: pass` with `exit_code: 2`; it is now derived from the exit code. (d) The strict step was still PR-only, leaving `main` unchecked — the very asymmetry that hid the bug; it now runs on both events.
 - **Avoid:** never gate a pull request on a check whose input is runner/deployment state rather than the committed tree — pin the environment and `--ignore-checks` the posture-only ids; the gate must be deterministic or contributors learn to ignore it. And before describing what a security gate protects, run it against the attack you are claiming it stops.
 - **Locked by:** `tests/test_cli_gateway_command.py` — `test_security_audit_ignore_checks_excludes_findings` (now also asserts the echoed contract and `exit_code == 2`), `test_security_audit_ignore_checks_can_clear_the_gate`, `test_security_audit_ignore_checks_tolerates_whitespace`, `test_security_audit_reports_ignore_ids_that_matched_nothing`.
@@ -2195,13 +2195,13 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 - **Symptom:** `validate_outbound_url("http://100.64.0.1/")` returned `ok=True`. On any machine running Tailscale, the agent could reach every device on the tailnet — provider endpoints, webhook receivers, voice base URLs.
 - **Root cause:** the guard was a pure *negative* list — `not (is_private or is_loopback or is_link_local or is_reserved or is_multicast or is_unspecified)`. CPython's `is_private` is a closed literal table (RFC1918, 127/8, 169.254/16, TEST-NETs, 240/4, …) and RFC 6598 shared address space `100.64.0.0/10` is **not in it**. Those addresses also report `is_global=False`, so every disjunct was False and they were treated as public. Present since origin commit `bd9256c` — never a refactor regression. `gateway/_net_guard.py` calls itself a "thin wrapper" but imports nothing from core and duplicates the same negative list, so it carried the identical hole.
 - **Fix:** require `is_global` positively *in addition to* keeping the negative list. The list stays because `is_global` alone would regress NAT64 (`64:ff9b::/96`, `is_global=True` but `is_reserved=True`, blocked today). A range denylist of `100.64.0.0/10` was rejected as the fix because `ip_network` membership is False for the IPv4-mapped form `::ffff:100.64.0.1`, which also passed. Both modules patched; the loopback short-circuit stays first so `allow_loopback=True` (local Ollama) still works.
-- **Fix (part 2, from adversarial review):** three problems with part 1. (a) **No escape hatch on the gateway path.** `gateway/_net_guard.py` accepted only `allow_loopback`, so tailnet Ollama (`provider_admin.py:381`, the default self-hoster route), voice `base_url` (`voice_endpoints.py:410`) and provider test-connection became unreachable with no override — a security fix that silently breaks a documented deployment mode. It now takes `allow_private`, defaulting to `HACHI_REST_ALLOW_PRIVATE`, matching what the channel senders already honour. (b) **The docstring was a lie that caused the drift.** `_net_guard.py` called itself a "thin wrapper around hachi.core.net_guard" while importing nothing and duplicating the predicate — which is why the duplicate kept the pre-fix behaviour. It now delegates to a shared `ip_is_public`, and only loopback policy stays local. (c) **The rule rested on a private CPython constant.** `is_global` is False for CGNAT only because of `_IPv4Constants._public_network`; an explicit `100.64.0.0/10` membership check (via `ipv4_mapped`, so the mapped form is covered) no longer depends on that, and a test pins the premise.
+- **Fix (part 2, from adversarial review):** three problems with part 1. (a) **No escape hatch on the gateway path.** `gateway/_net_guard.py` accepted only `allow_loopback`, so tailnet Ollama (`provider_admin.py:381`, the default self-hoster route), voice `base_url` (`voice_endpoints.py:410`) and provider test-connection became unreachable with no override — a security fix that silently breaks a documented deployment mode. It now takes `allow_private`, defaulting to `HELLACO_REST_ALLOW_PRIVATE`, matching what the channel senders already honour. (b) **The docstring was a lie that caused the drift.** `_net_guard.py` called itself a "thin wrapper around hellaco.core.net_guard" while importing nothing and duplicating the predicate — which is why the duplicate kept the pre-fix behaviour. It now delegates to a shared `ip_is_public`, and only loopback policy stays local. (c) **The rule rested on a private CPython constant.** `is_global` is False for CGNAT only because of `_IPv4Constants._public_network`; an explicit `100.64.0.0/10` membership check (via `ipv4_mapped`, so the mapped form is covered) no longer depends on that, and a test pins the premise.
 - **Known remaining lockout (not fixed here):** `jobs/scheduler.py:462` and `cli/commands/schedule.py:230` still call the guard without `allow_private`, so a **tailnet-hosted webhook receiver** stops getting results with only a `logger.warning`. Same for `pack_index.py:174`, `community_packs.py:141`, `search_tools.py:173`. These need the same opt-in threaded through, or an explicit decision to keep them public-only.
 - **Avoid:** never define "public" as "matches none of the bad ranges" — the special-purpose registry grows and `ipaddress.is_private` is a closed table, so require `is_global`, pin any range whose `is_global` value you depend on, and keep the negative checks only to catch is_global-but-reserved cases like NAT64. And when a security fix locks out a documented deployment mode, ship the escape hatch *with* it, not as a follow-up.
 - **Locked by:** `tests/test_net_guard.py` — `test_cgnat_and_overlay_addresses_are_rejected` (incl. the `::ffff:` form), `test_public_neighbours_of_cgnat_are_allowed` (100.63.255.255 / 100.128.0.0 — a naive `100.` prefix rule breaks these), `test_existing_rejections_survive_the_is_global_change` (incl. NAT64), `test_allow_private_hatch_still_covers_cgnat`, and `test_gateway_guard_agrees_on_cgnat` for the duplicated gateway path.
 ### BB-92 — A guard placed outside the try/except left the error branch unreachable
 
-- **Symptom:** `hachi models` — a README-documented command — exited 1 with a Rich source-code traceback (`ValueError: ANTHROPIC_API_KEY must be provided…`) whenever no provider key was configured, i.e. on every fresh install.
+- **Symptom:** `hellaco models` — a README-documented command — exited 1 with a Rich source-code traceback (`ValueError: ANTHROPIC_API_KEY must be provided…`) whenever no provider key was configured, i.e. on every fresh install.
 - **Root cause:** `cli/main.py` built the LLM client *outside* the `try` and only `client.list_models()` inside it. `create_llm_client` → `AnthropicClient.__init__` raises when the credential is absent, so the exception escaped before the `try` was entered. The command already contained the correct degraded path — `elif not discovered: "live discovery unavailable (offline or no API key)"` — but **that branch was unreachable**, because reaching it requires `client` to exist. The same call is wrapped correctly in the TUI/memory list path ~3,000 lines earlier.
 - **Fix:** move client construction inside the `try`, default `discovered` to `[]` and `client` to `None`, and swallow the exception with a comment naming the expected cases. Guard the `finally` close with `getattr(client, "close", None)` so it is a no-op when construction failed.
 - **Fix (part 2, from adversarial review):** two problems with part 1. (a) **`except Exception: pass` erased the diagnosis.** A typo'd `provider.kind`, a bad `base_url` or a bad `api_key_ref` produced byte-identical output to "no API key yet" — hiding exactly the failures the user must act on. The reason is now captured, shown in the human output, and exposed as an additive `discovery_error` field in `--json` so CI can tell the two apart. (b) **The close was outside the handler.** It sat in a sibling `finally`, so a `close()` failure on a dead HTTP session re-raised the very traceback this change removes; the precedent it claimed to mirror nests the close *inside* the outer `try`. Now nested, matching reality.
@@ -2212,29 +2212,29 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** Piping `install.sh` into bash could hang indefinitely with no output, and *every line after the clone never executed* — no dependency install, no launcher, no completion message. On Windows, `install.ps1` aborted at `uv sync` with "uv not recognised".
 - **Root cause (two independent defects).**
-  1. **stdin theft.** `git clone` inherits the script's stdin. Under `curl … | bash` that stdin *is the pipe carrying the remaining script text*, so git consumed the rest of the file. If the clone then needed credentials (private repo, typo'd `HACHI_REPO`) it blocked on a username prompt with no TTY — forever. Reproduced: `printf 'echo START\ngit clone …\necho LINE3\n' | bash` printed `START`, then hung; `LINE3` never appeared.
+  1. **stdin theft.** `git clone` inherits the script's stdin. Under `curl … | bash` that stdin *is the pipe carrying the remaining script text*, so git consumed the rest of the file. If the clone then needed credentials (private repo, typo'd `HELLACO_REPO`) it blocked on a username prompt with no TTY — forever. Reproduced: `printf 'echo START\ngit clone …\necho LINE3\n' | bash` printed `START`, then hung; `LINE3` never appeared.
   2. **PowerShell PATH.** Upstream's uv installer edits the *registry* PATH only, never the current process. `$ErrorActionPreference = "Stop"` then killed `uv sync` even though the install had succeeded. macOS was fine only because `install.sh` had an `export PATH`; the PowerShell equivalent was missing.
-- **Fix:** `export GIT_TERMINAL_PROMPT=0` (fail fast instead of prompting), `</dev/null` on every git invocation, explicit exit-code checks with actionable messages, git preconditions moved *before* the uv bootstrap, an explicit `command -v uv` re-check after the PATH export, PowerShell re-reads Machine+User PATH into `$env:Path`, guided setup only runs when a TTY/console is actually present, `HACHI_REF` added for reproducible installs, and the POSIX `hachi` shim now resolves both `.venv/bin` and `.venv/Scripts` and ships executable.
-- **Fix (part 2, from adversarial review):** the first pass introduced two regressions of its own. (a) **The guided setup then never ran on the documented path.** Gating on `[ -t 0 ]` is always false under `curl … | bash` because fd0 *is* the pipe — so setup was skipped even for a human at a terminal. It now tests stdout and reattaches the real terminal with `</dev/tty`, falling back to skipping only when there genuinely is no terminal. (b) **`install.ps1` never checked `uv sync`.** A native non-zero exit is not a terminating error under `$ErrorActionPreference = "Stop"`, so a failed dependency install fell through and printed "Hachi is installed" — the same masked-failure class this change removed from the POSIX script. Both scripts now check and report. Also: `$env:Path` is prepended and expanded rather than replaced (replacing discarded conda/scoop session dirs), and `GIT_ASKPASS` is blanked because `GIT_TERMINAL_PROMPT=0` does not stop Git Credential Manager's GUI prompt.
-- **Known gap:** the one-liner URLs still fetch the *installer* from `main` (`HACHI_REF` pins only the clone), and an existing checkout ignores `HACHI_REF` on `pull --ff-only`. Both need the script served from a tag.
+- **Fix:** `export GIT_TERMINAL_PROMPT=0` (fail fast instead of prompting), `</dev/null` on every git invocation, explicit exit-code checks with actionable messages, git preconditions moved *before* the uv bootstrap, an explicit `command -v uv` re-check after the PATH export, PowerShell re-reads Machine+User PATH into `$env:Path`, guided setup only runs when a TTY/console is actually present, `HELLACO_REF` added for reproducible installs, and the POSIX `hellaco` shim now resolves both `.venv/bin` and `.venv/Scripts` and ships executable.
+- **Fix (part 2, from adversarial review):** the first pass introduced two regressions of its own. (a) **The guided setup then never ran on the documented path.** Gating on `[ -t 0 ]` is always false under `curl … | bash` because fd0 *is* the pipe — so setup was skipped even for a human at a terminal. It now tests stdout and reattaches the real terminal with `</dev/tty`, falling back to skipping only when there genuinely is no terminal. (b) **`install.ps1` never checked `uv sync`.** A native non-zero exit is not a terminating error under `$ErrorActionPreference = "Stop"`, so a failed dependency install fell through and printed "Hellaco is installed" — the same masked-failure class this change removed from the POSIX script. Both scripts now check and report. Also: `$env:Path` is prepended and expanded rather than replaced (replacing discarded conda/scoop session dirs), and `GIT_ASKPASS` is blanked because `GIT_TERMINAL_PROMPT=0` does not stop Git Credential Manager's GUI prompt.
+- **Known gap:** the one-liner URLs still fetch the *installer* from `main` (`HELLACO_REF` pins only the clone), and an existing checkout ignores `HELLACO_REF` on `pull --ff-only`. Both need the script served from a tag.
 - **Avoid:** any command in a `curl | bash` script that can read stdin — git, ssh, package managers — must be given `</dev/null` plus a non-interactive flag; and when deciding whether a human is present under a pipe, test **stdout** and reattach `/dev/tty`, never test stdin.
 - **Locked by:** `tests/test_install_scripts.py` — structural guards for the stdin redirect, `GIT_TERMINAL_PROMPT`, ordering, POSIX/PowerShell PATH re-checks, TTY-guarded setup, ASCII-only `install.ps1`, and the shim's executable bit and dual venv layout.
 ### BB-94 — `uv build` silently produced an EMPTY wheel and still reported success
 
-- **Symptom:** `uv build` printed "Successfully built" for both artifacts, but the wheel was **15 KB** (normally ~1.0 MB) and contained only `dist-info` — no `hachi/` package, no `.og` skills, no packs. The sdist was missing `src/` entirely (0 of 279 files). Nothing failed and nothing warned. Installing that wheel would give a `hachi` console script pointing at an import that does not exist.
+- **Symptom:** `uv build` printed "Successfully built" for both artifacts, but the wheel was **15 KB** (normally ~1.0 MB) and contained only `dist-info` — no `hellaco/` package, no `.og` skills, no packs. The sdist was missing `src/` entirely (0 of 279 files). Nothing failed and nothing warned. Installing that wheel would give a `hellaco` console script pointing at an import that does not exist.
 - **Root cause:** the working tree contained `.anvaya/` — the agent-tooling scratch directory, **95 MB**, holding full copies of this repository plus symlinks to absolute paths. Hatchling builds the wheel *from the sdist*, so once the sdist lost `src/` the wheel was empty by construction. Listing it in `.gitignore` is not sufficient.
 - **What did NOT fix it** (each tested, each left the wheel at 15 KB): `[tool.hatch.build] exclude = ["/.anvaya", …]`; removing each nested `pyproject.toml` copy individually; removing both together. Moving the whole `.anvaya/` aside from the *same* tree produced the correct 1.0 MB wheel with 279 source files and 32 skills, every time.
 - **Workaround:** build release artifacts from a **clean checkout** (CI, or a separate `git worktree`). Verified: a detached worktree of the same commit builds correctly regardless.
 - **Avoid:** never treat "Successfully built" as proof a package is complete — assert on artifact *contents* (wheel size, presence of the package dir and bundled data files), not just the exit code. A 15 KB wheel and a 1 MB wheel both exit 0.
 - **Still open:** the precise mechanism inside hatchling's file walk is unidentified. The `[tool.hatch.build] exclude` for `.anvaya` is kept because agent scratch should never ship, but it is documented as *not* a fix for this.
-### BB-95 — `hachi serve` served JSON at `/` and 404'd every SPA route
+### BB-95 — `hellaco serve` served JSON at `/` and 404'd every SPA route
 
-- **Symptom:** `hachi serve` printed `Web UI: http://127.0.0.1:8787`, but a browser at that URL got `{"service":"Hachi Gateway",…}`. Navigating to or refreshing any app route (`/conversation`, `/settings`) returned `404`. The web UI was reachable only by typing `/index.html` explicitly and never using deep links.
+- **Symptom:** `hellaco serve` printed `Web UI: http://127.0.0.1:8787`, but a browser at that URL got `{"service":"Hellaco Gateway",…}`. Navigating to or refreshing any app route (`/conversation`, `/settings`) returned `404`. The web UI was reachable only by typing `/index.html` explicitly and never using deep links.
 - **Root cause (two independent defects).**
   1. **Route shadowing.** `system.get("/")` — the service descriptor — is registered *before* the static mount at `/`. Starlette matches in registration order, so the descriptor won the match for `/` while the mount handled everything else.
   2. **`html=True` gives no history fallback.** The mount's comment claimed "the catch-all `html=True` makes `/anything/deep` return `index.html`". It does not: `html=True` resolves *directory-like* paths to `index.html`. A deep path with no matching file raises 404, so every client-side route broke on refresh or direct link.
 - **Fix:** `/` now returns `index.html` when a frontend is mounted (the descriptor moved to a new `/status`, which is stable in both modes), and the mount uses `_SPAStaticFiles`, which falls back to `index.html` for unknown non-API paths while still 404ing genuinely missing API routes.
-- **Why no test caught it:** the covering test asserted `assert "Hachi" in resp.text`. The service descriptor *is* `{"service": "Hachi Gateway"}` — so the test passed against the broken behaviour and had never once verified the mount. Replaced with a marker string that cannot appear in an API response.
+- **Why no test caught it:** the covering test asserted `assert "Hellaco" in resp.text`. The service descriptor *is* `{"service": "Hellaco Gateway"}` — so the test passed against the broken behaviour and had never once verified the mount. Replaced with a marker string that cannot appear in an API response.
 - **Avoid:** an assertion that a substring is present will happily pass on the wrong response whenever the substring is generic. Assert on something only the *intended* response can contain, and prefer asserting the absence of the wrong one too.
 - **Found but not fixed (P-35):** four frontend routes collide with REST paths — `/memory`, `/skills`, `/approvals`, `/integrations`. API routes correctly win, so those pages still break on refresh. The fix is a frontend-side prefix (`/app/*`) or moving REST under `/api/*`. Locked as an explicit assertion in `tests/test_serve_frontend_routing.py::test_known_spa_route_collisions` so it cannot be mistaken for a fallback regression.
 
@@ -2242,7 +2242,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** `POST /sessions` returned `500` with `ValueError: ANTHROPIC_API_KEY must be provided or set in the environment`. Everything that needs a live session — memory CRUD, config actions, the whole cockpit UI — was unusable with no provider key configured, even though none of those endpoints call the model. In CI (no key, ever) this failed 4 tests: `test_cockpit_gaps::TestMemoryCRUD` ×3 and `test_routing_router::test_default_client_unknown_model_synthesises_descriptor`.
 - **Root cause:** `boot_agent` constructed the provider client **eagerly**, and `AnthropicClient.__init__` raises when no key resolves. Credential resolution therefore happened at session *creation* rather than at the first generation. This also contradicted two written rules: CONTRIBUTING.md's "No API key is needed to develop or to run the test suite", and CLAUDE.md's "resolve credentials lazily at call time". `tests/conftest.py` deliberately disables dotenv autoload for hermeticity, so the keyless path was the *normal* path — it had simply never been exercised because the 4 tests were already red for this reason and treated as "pre-existing".
-- **Fix:** `_make_boot_client()` (orchestrator) catches the resolution failure and installs `UnconfiguredLLMClient`, which boots fine and raises `LLMNotConfiguredError` on the first `generate()` — with actionable text (`hachi quickstart`, the env var, then restart) instead of a bare variable name. A resolvable credential is unchanged: the real client is built exactly as before. Mirrors the degradation `boot_agent` already applied to an unusable routed default model.
+- **Fix:** `_make_boot_client()` (orchestrator) catches the resolution failure and installs `UnconfiguredLLMClient`, which boots fine and raises `LLMNotConfiguredError` on the first `generate()` — with actionable text (`hellaco quickstart`, the env var, then restart) instead of a bare variable name. A resolvable credential is unchanged: the real client is built exactly as before. Mirrors the degradation `boot_agent` already applied to an unusable routed default model.
 - **Avoid:** never resolve a credential as a side effect of constructing a long-lived object at boot — resolve at call time, and make the *boot* path survive a machine with nothing configured.
 - **Locked by:** `tests/test_boot_without_credentials.py` (keyless ⇒ placeholder client + actionable error; keyed ⇒ real client; `POST /sessions` succeeds keyless).
 
@@ -2257,7 +2257,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 ### BB-98 — The daemon installed `python3.12 gateway …`, which is not a command
 
 - **Symptom:** `test_daemon::test_build_argv_python_module_fallback` → `assert 'gateway' == '-m'`. The daemon's service definition named the interpreter followed directly by `gateway`.
-- **Root cause:** `_build_argv` decided "invoke as a module" with an exact membership test, `exe.name in ("python", "python3", "python.exe", "python3.exe")`. The fallback path returns `sys.executable`, which is version-stamped — `.venv/bin/python3.12`, `python3.13t`, … — so the test missed and the `-m hachi` prefix was dropped. Any install whose `hachi` entry point was not on PATH (the whole point of the fallback) installed a service that could never start.
+- **Root cause:** `_build_argv` decided "invoke as a module" with an exact membership test, `exe.name in ("python", "python3", "python.exe", "python3.exe")`. The fallback path returns `sys.executable`, which is version-stamped — `.venv/bin/python3.12`, `python3.13t`, … — so the test missed and the `-m hellaco` prefix was dropped. Any install whose `hellaco` entry point was not on PATH (the whole point of the fallback) installed a service that could never start.
 - **Fix:** match the prefix (`exe.name.lower().startswith("python")`).
 - **Avoid:** never match an interpreter by exact filename — `sys.executable` is version-stamped and patched (`.venv`, `python3.12`, `python3.13t`); match the family prefix.
 - **Locked by:** `tests/test_daemon.py::test_build_argv_python_module_fallback`.
@@ -2265,7 +2265,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 ### BB-99 — `preflight.py` was not a superset of CI, so "green locally" meant nothing
 
 - **Symptom:** a contributor ran the documented local gate, saw every check pass, pushed, and CI came back red with no local evidence and no local reproduction. `main` has been red on the same 5 checks since the first CI run the repo ever recorded.
-- **Root cause:** `.github/workflows/ci.yml` has a blocking `benchmark` job (`hachi skill benchmark --suite fast --threshold 0.80`) that `scripts/preflight.py` did not run at all. The local gate was therefore strictly weaker than CI, and the one check that fails deterministically was invisible to the person who could have caught it.
+- **Root cause:** `.github/workflows/ci.yml` has a blocking `benchmark` job (`hellaco skill benchmark --suite fast --threshold 0.80`) that `scripts/preflight.py` did not run at all. The local gate was therefore strictly weaker than CI, and the one check that fails deterministically was invisible to the person who could have caught it.
 - **Fix:** the benchmark step is now in `preflight.py` (full mode only — see the inline comment: it is currently red on the bundled corpus, and a permanently-red inner loop trains people to ignore the loop).
 - **Root cause of the *benchmark's* redness (a second, independent bug):** `skill benchmark` defaults its subject to `get_skills_dir()` — the **mutable user workspace** — while its own `--help` says "Defaults to the bundled default_skills". The workspace is seeded with a starter pack (`brain.og`, `core_integrations.og`, `general/`, `roles/`, `technical/`) that does **not** contain the `google/`, `slack/` or `notion/` skills the M1 probes are written against (`inbox_sentinel`, `morning_briefing`, `daily_standup`, …). Measured, same commit, same command:
 
@@ -2273,20 +2273,20 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
   |---|---|---|---|
   | Fresh runner (`HOME` empty) → seeded workspace | 49 | 0.677 | **FAIL** |
   | Developer machine (extra skills installed) | 54 | 0.806 | pass |
-  | Shipped corpus (`--dir src/hachi/default_skills`) | 60 | **1.0** | pass |
+  | Shipped corpus (`--dir src/hellaco/default_skills`) | 60 | **1.0** | pass |
 
   So the shipped corpus satisfies the probes perfectly; the gate was grading the wrong corpus and its verdict changed with local install state. `test_cli_skill_benchmark`'s CI-only "found 0 nodes" failures are the same defect (an empty workspace on the runner).
-- **Fix (both halves):** `preflight.py` now runs the benchmark (parity), and **both** CI and preflight pin `--dir src/hachi/default_skills` so the gate measures a repo-derived corpus instead of developer state.
+- **Fix (both halves):** `preflight.py` now runs the benchmark (parity), and **both** CI and preflight pin `--dir src/hellaco/default_skills` so the gate measures a repo-derived corpus instead of developer state.
 - **Avoid:** when you add a blocking CI job, add it to `scripts/preflight.py` in the same change — a gate weaker than CI manufactures false confidence. And never let a gate default its *subject* to mutable user state; pin the corpus explicitly.
-- **Locked by:** the `--dir src/hachi/default_skills` flag in `.github/workflows/ci.yml` and `scripts/preflight.py` (mechanical guard).
+- **Locked by:** the `--dir src/hellaco/default_skills` flag in `.github/workflows/ci.yml` and `scripts/preflight.py` (mechanical guard).
 
 ### BB-100 — The artifact-drift gate regenerates its own input, then blames the wrong file
 
-- **Symptom:** `frontend-contract` failed on `git diff --exit-code -- src/lib/data/schema.d.ts`, i.e. a *frontend TypeScript* complaint. The actual stale file was `openapi/hachi-openapi.json` — the `/status` route added in #154 was missing from it entirely.
-- **Root cause:** the job's steps are "Export OpenAPI schema" (`hachi gateway-openapi --output openapi/hachi-openapi.json`, which **overwrites** the committed file) followed by `check:api`, which regenerates `schema.d.ts` *from that fresh JSON* and diffs **only** the TS file. So the committed JSON was never compared against anything: its drift was destroyed before it could be observed, and it resurfaced one step later as a mismatch in a file it had just caused. Worse, a JSON-only change that does not alter any generated type (a description, an example, a summary) would pass while the committed artifact stays stale.
+- **Symptom:** `frontend-contract` failed on `git diff --exit-code -- src/lib/data/schema.d.ts`, i.e. a *frontend TypeScript* complaint. The actual stale file was `openapi/hellaco-openapi.json` — the `/status` route added in #154 was missing from it entirely.
+- **Root cause:** the job's steps are "Export OpenAPI schema" (`hellaco gateway-openapi --output openapi/hellaco-openapi.json`, which **overwrites** the committed file) followed by `check:api`, which regenerates `schema.d.ts` *from that fresh JSON* and diffs **only** the TS file. So the committed JSON was never compared against anything: its drift was destroyed before it could be observed, and it resurfaced one step later as a mismatch in a file it had just caused. Worse, a JSON-only change that does not alter any generated type (a description, an example, a summary) would pass while the committed artifact stays stale.
 - **Fix:** both artifacts were regenerated (verified by re-exporting and getting a byte-identical file, then re-running `check:api` green).
 - **Avoid:** a drift gate must diff **every** generated artifact against git, and must never regenerate an artifact before checking it — otherwise the check can only see second-order damage.
-- **Recommended (not yet done):** add `git diff --exit-code -- openapi/hachi-openapi.json` to the `frontend-contract` job *before* `check:api` runs, so the JSON is verified on its own terms and the failure names the file that is actually stale.
+- **Recommended (not yet done):** add `git diff --exit-code -- openapi/hellaco-openapi.json` to the `frontend-contract` job *before* `check:api` runs, so the JSON is verified on its own terms and the failure names the file that is actually stale.
 - **Locked by:** none yet — the recommendation above is the mechanical guard.
 
 ### BB-101 — The tree secret scan failed open, and its allowlist suppressed by kind
@@ -2298,7 +2298,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-102 — `gemini` quickstart crashed `load_effective_config` and setup left `device-permissions.og` absent
 
-- **Symptom:** Choosing `gemini` during setup wrote `kind = "gemini"` to `settings.toml`, which then crashed `load_effective_config()` with a Pydantic validation error because `ProviderKind` omitted `"gemini"`. Separately, finishing `hachi quickstart` persisted `permissions.tier` in `settings.toml` but never wrote `device-permissions.og`, so the user's first `hachi run` popped up a second redundant permissions wizard.
+- **Symptom:** Choosing `gemini` during setup wrote `kind = "gemini"` to `settings.toml`, which then crashed `load_effective_config()` with a Pydantic validation error because `ProviderKind` omitted `"gemini"`. Separately, finishing `hellaco quickstart` persisted `permissions.tier` in `settings.toml` but never wrote `device-permissions.og`, so the user's first `hellaco run` popped up a second redundant permissions wizard.
 - **Root cause:** `_PROVIDER_KINDS` in `core/onboarding.py` drifted from `ProviderKind` in `core/settings.py`, and `apply_setup()` updated `settings.toml` without syncing `device-permissions.og`.
 - **Avoid:** keep `ProviderKind` in `core/settings.py` in sync with `OnboardingService` providers, and always write `device-permissions.og` during `apply_setup()` whenever it is missing or the tier/paths changed.
 - **Locked by:** `tests/test_setup_engine.py::test_quick_setup_persists_and_reloads_gemini`, `tests/test_setup_engine.py::test_quick_setup_writes_device_permissions_og`.
@@ -2319,16 +2319,16 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-105 — The setup TUI dropped keystrokes because raw mode was toggled per keypress
 
-- **Symptom:** arrow keys in `hachi quickstart` intermittently did nothing, and holding an arrow key (or mashing it) filled the scrollback with literal `^[[B`. Measured in a pty: N prompt `↓` presses produced N−1 moves plus one `^[[` leak; a single burst of three keys was swallowed whole. Deliberate one-at-a-time presses appeared to work, which is why it survived review.
+- **Symptom:** arrow keys in `hellaco quickstart` intermittently did nothing, and holding an arrow key (or mashing it) filled the scrollback with literal `^[[B`. Measured in a pty: N prompt `↓` presses produced N−1 moves plus one `^[[` leak; a single burst of three keys was swallowed whole. Deliberate one-at-a-time presses appeared to work, which is why it survived review.
 - **Root cause:** `_read_key()` called `tty.setraw(fd)` around *each individual keypress*, and `tty.setraw` defaults to `TCSAFLUSH` — every call **discards queued input**, so anything typed while the menu was redrawing was thrown away. In the cooked window between keys the tty also echoed those bytes back, producing the `^[[B` noise. Separately, reading exactly two bytes after ESC blocked forever on a bare Escape press.
 - **Avoid:** enter the terminal mode **once for the whole menu**, not per keypress, and use `TCSANOW`. `TCSAFLUSH` silently eats input; `TCSADRAIN` (the conventional choice) **blocks** until the output queue drains, which never happens against a pty or a terminal paused with Ctrl+S. Read the fd with `os.read` (not buffered `sys.stdin`) so a half-arrived escape sequence can be timed out instead of blocking — and consume whole CSI/SS3 sequences, not a fixed two bytes.
 - **Locked by:** `tests/test_cli_wizard.py::test_arrow_menu_changes_terminal_mode_once_for_the_whole_menu` (queues three keys before the read and asserts exactly one mode change), `tests/test_cli_wizard.py::test_read_key_returns_esc_for_a_lone_escape`, `tests/test_cli_wizard.py::test_read_key_decodes_single_keypresses`.
 
 ### BB-106 — Permission guidance pointed at a file that does not exist
 
-- **Symptom:** every permission error told the user to edit `~/.hachi/device-permissions.og`, and the `hachi permissions` panel was titled with the same path. The gate actually reads `~/Library/Application Support/hachi/…` on macOS and `~/.config/hachi/…` on Linux, so the instruction sent people to a nonexistent file.
-- **Root cause:** `_PERMISSIONS_HINT` was a module constant built from a hard-coded `"~/.hachi"` string instead of the resolved `HachiPaths.permissions_file`, and the same literal was copy-pasted into `approvals.py`, `gateway/workspace.py` (×3) and the cockpit governance view.
-- **Avoid:** derive user-facing file paths from `get_hachi_paths()` — never hard-code a config directory in a message. Shorten with `~` for display, but resolve first.
+- **Symptom:** every permission error told the user to edit `~/.hellaco/device-permissions.og`, and the `hellaco permissions` panel was titled with the same path. The gate actually reads `~/Library/Application Support/hellaco/…` on macOS and `~/.config/hellaco/…` on Linux, so the instruction sent people to a nonexistent file.
+- **Root cause:** `_PERMISSIONS_HINT` was a module constant built from a hard-coded `"~/.hellaco"` string instead of the resolved `HellacoPaths.permissions_file`, and the same literal was copy-pasted into `approvals.py`, `gateway/workspace.py` (×3) and the cockpit governance view.
+- **Avoid:** derive user-facing file paths from `get_hellaco_paths()` — never hard-code a config directory in a message. Shorten with `~` for display, but resolve first.
 - **Locked by:** `tests/test_permissions_path.py::test_permissions_hint_names_the_file_the_gate_actually_reads` (asserts the hint expands to exactly the path the gate reads).
 
 ### BB-107 — `cron_next` skipped the repeated 1 AM when daylight saving ended (#183)
@@ -2340,7 +2340,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-108 — Re-running quickstart forgot the provider already in settings.toml and asked for its endpoint again
 
-- **Symptom:** after a working custom provider was written to `settings.toml` (`kind = "openai-compatible"`, `base_url = "https://opencode.ai/zen/v1"`, `api_key_env = "OPENCODE_API_KEY"`, model `deepseek-v4.1-flash`), running `hachi quickstart` still started at the provider menu. Choosing **OpenAI / Compatible** then validated `OPENAI_API_KEY` (the kind's conventional env var), not the configured `OPENCODE_API_KEY`, so the key check failed and the wizard asked for a **Custom base URL** that was already saved. Completing that flow also rewrote the provider payload without the existing `api_key_ref`, silently losing the secret-store wiring.
+- **Symptom:** after a working custom provider was written to `settings.toml` (`kind = "openai-compatible"`, `base_url = "https://opencode.ai/zen/v1"`, `api_key_env = "OPENCODE_API_KEY"`, model `deepseek-v4.1-flash`), running `hellaco quickstart` still started at the provider menu. Choosing **OpenAI / Compatible** then validated `OPENAI_API_KEY` (the kind's conventional env var), not the configured `OPENCODE_API_KEY`, so the key check failed and the wizard asked for a **Custom base URL** that was already saved. Completing that flow also rewrote the provider payload without the existing `api_key_ref`, silently losing the secret-store wiring.
 - **Root cause:** `run_guided_setup()` never loaded the effective config; `_build_provider_options()` only looked at environment variables, and `provider_payload` always used `default_api_key_env_for(chosen_kind)`. A configured custom endpoint was invisible to the reconfigure flow.
 - **Fix:** when `settings.toml` exists and its provider is complete (key resolvable via env/keyring/`api_key_ref`), the wizard now offers **Keep current: …** as the first, preselected option. Keeping it skips the credential/endpoint step and saves the existing `base_url`, `api_key_env`, and `api_key_ref` unchanged. Explicit `--provider` / `--model` / `--base-url` flags and `--yes` still bypass the keep option.
 - **Avoid:** a reconfigure wizard must read the config it is about to rewrite. Never derive credential wiring from the provider *kind* alone when the config supports a custom `api_key_env` / `api_key_ref`.
@@ -2348,7 +2348,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 ### BB-109 — Quickstart's "Start Web UI server" crashed on `OptionInfo.strip()` (#184)
 
-- **Symptom:** finishing `hachi quickstart` and choosing **Start Web UI server** died with a Python traceback ending in `AttributeError: 'OptionInfo' object has no attribute 'strip'` instead of opening the web UI. Reported on Windows 11 / Python 3.13 via Ollama + the unrestricted tier.
+- **Symptom:** finishing `hellaco quickstart` and choosing **Start Web UI server** died with a Python traceback ending in `AttributeError: 'OptionInfo' object has no attribute 'strip'` instead of opening the web UI. Reported on Windows 11 / Python 3.13 via Ollama + the unrestricted tier.
 - **Root cause:** `_run_quickstart_wizard` called the Typer command `serve()` as a plain function with no arguments (`cli/main.py`, `elif result.next_action == "serve": serve()`). For a Typer command the Python-level parameter defaults *are* `OptionInfo` sentinels — `typer.Option(...)` only supplies defaults to the CLI parser. So `host` was an `OptionInfo`, and `_is_loopback_host(host)` blew up on `host.strip()`. The exception is an `AttributeError`, not the `OSError` that `serve()` catches, so it escaped as a traceback. It was masked for keyed providers because `_pre_flight_check` exits first; keyless Ollama walked straight into it.
 - **Avoid:** never call a Typer command function directly with no arguments — pass every parameter explicitly, or factor the body into a plain function the command delegates to. Keep the defaults in shared constants used by both the `typer.Option(...)` declarations and any in-process caller so the two cannot drift. When an in-process call site can raise a non-`OSError`, don't assume the command's own `except OSError` covers it.
 - **Locked by:** `tests/test_cli_wizard.py::test_quickstart_serve_action_passes_real_values_not_typer_sentinels` (binds the real `serve` signature and asserts the hand-off carries `host="127.0.0.1"`, `port=8787`, `no_frontend=False`, which fails if the bare call returns).

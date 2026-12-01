@@ -1,1 +1,1 @@
-"""Repository-local quality assurance tooling; not part of the Hachi runtime package."""
+"""Repository-local quality assurance tooling; not part of the Hellaco runtime package."""

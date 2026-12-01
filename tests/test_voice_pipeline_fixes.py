@@ -20,7 +20,7 @@ def test_shared_http_client_created_once() -> None:
     """The module-level shared httpx client must be constructed only once across
     multiple calls (TCP connection reuse).  We verify by resetting the singleton
     and counting how many distinct object identities are returned."""
-    import hachi.core.voice as voice_mod
+    import hellaco.core.voice as voice_mod
 
     # Reset the module-level singleton so we start from a clean state.
     original = voice_mod._shared_http_client  # type: ignore[attr-defined]
@@ -53,7 +53,7 @@ def test_shared_http_client_created_once() -> None:
 
 def test_elevenlabs_shared_http_client_reused() -> None:
     """ElevenLabs provider reuses the module-level client across calls."""
-    import hachi.core.providers.speech as speech_mod
+    import hellaco.core.providers.speech as speech_mod
 
     original = speech_mod._el_shared_client  # type: ignore[attr-defined]
     speech_mod._el_shared_client = None  # type: ignore[attr-defined]
@@ -80,7 +80,7 @@ def test_elevenlabs_shared_http_client_reused() -> None:
 
 def test_elevenlabs_model_from_config() -> None:
     """ElevenLabs provider reads model_id from config (contract C-VOICECFG)."""
-    from hachi.core.providers.speech import ElevenLabsSpeechProvider
+    from hellaco.core.providers.speech import ElevenLabsSpeechProvider
 
     provider = ElevenLabsSpeechProvider(api_key="fake-key", model_id="eleven_turbo_v2_5")
     assert provider._model_id == "eleven_turbo_v2_5"
@@ -88,7 +88,7 @@ def test_elevenlabs_model_from_config() -> None:
 
 def test_elevenlabs_model_default() -> None:
     """When model_id is omitted, the default is eleven_turbo_v2_5."""
-    from hachi.core.providers.speech import _ELEVENLABS_DEFAULT_MODEL, ElevenLabsSpeechProvider
+    from hellaco.core.providers.speech import _ELEVENLABS_DEFAULT_MODEL, ElevenLabsSpeechProvider
 
     provider = ElevenLabsSpeechProvider(api_key="fake-key")
     assert provider._model_id == _ELEVENLABS_DEFAULT_MODEL
@@ -97,17 +97,17 @@ def test_elevenlabs_model_default() -> None:
 
 def test_elevenlabs_model_sent_in_payload() -> None:
     """synthesize() must include the configured model_id in the ElevenLabs payload."""
-    import hachi.core.providers.speech as speech_mod
+    import hellaco.core.providers.speech as speech_mod
 
     speech_mod._el_shared_client = None  # type: ignore[attr-defined]
 
-    from hachi.core.providers.speech import ElevenLabsSpeechProvider
+    from hellaco.core.providers.speech import ElevenLabsSpeechProvider
 
     provider = ElevenLabsSpeechProvider(api_key="fake-key", model_id="eleven_turbo_v2_5")
 
     captured_payloads: list[dict[str, Any]] = []
 
-    with patch("hachi.core.providers.speech._get_el_http_client") as mock_get_client:
+    with patch("hellaco.core.providers.speech._get_el_http_client") as mock_get_client:
         fake_resp = MagicMock()
         fake_resp.status_code = 200
         fake_resp.content = b"AUDIO"
@@ -139,7 +139,7 @@ def test_transcribe_records_voice_cost() -> None:
     """transcribe() must invoke record_voice_usage with 'stt' + minutes."""
     from unittest.mock import patch as _patch
 
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     fake_provider = MagicMock()
     fake_provider.transcribe.return_value = "hello"
@@ -153,8 +153,8 @@ def test_transcribe_records_voice_cost() -> None:
     with (
         _patch.object(voice_endpoints, "_load_voice_cfg", return_value=None),
         _patch.object(voice_endpoints, "_is_voice_configured", return_value=True),
-        _patch("hachi.gateway.voice_endpoints.build_stt_provider", return_value=fake_provider),
-        _patch("hachi.core.cost.record_voice_usage", _fake_record),
+        _patch("hellaco.gateway.voice_endpoints.build_stt_provider", return_value=fake_provider),
+        _patch("hellaco.core.cost.record_voice_usage", _fake_record),
     ):
         # Provide ~1 second of fake webm audio at 32kbps → ~4000 bytes.
         voice_endpoints.transcribe(
@@ -178,7 +178,7 @@ def test_speak_records_voice_cost() -> None:
     """speak() must invoke record_voice_usage with 'tts' + char count."""
     from unittest.mock import patch as _patch
 
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     fake_provider = MagicMock()
     fake_provider.synthesize.return_value = b"AUDIODATA"
@@ -194,8 +194,8 @@ def test_speak_records_voice_cost() -> None:
     with (
         _patch.object(voice_endpoints, "_load_voice_cfg", return_value=None),
         _patch.object(voice_endpoints, "_is_voice_configured", return_value=True),
-        _patch("hachi.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider),
-        _patch("hachi.core.cost.record_voice_usage", _fake_record),
+        _patch("hellaco.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider),
+        _patch("hellaco.core.cost.record_voice_usage", _fake_record),
     ):
         voice_endpoints.speak(test_text)
 
@@ -214,7 +214,7 @@ def test_speak_cost_tracking_failure_is_non_fatal() -> None:
     """If record_voice_usage raises, speak() must still return normally."""
     from unittest.mock import patch as _patch
 
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     fake_provider = MagicMock()
     fake_provider.synthesize.return_value = b"AUDIODATA"
@@ -225,8 +225,8 @@ def test_speak_cost_tracking_failure_is_non_fatal() -> None:
     with (
         _patch.object(voice_endpoints, "_load_voice_cfg", return_value=None),
         _patch.object(voice_endpoints, "_is_voice_configured", return_value=True),
-        _patch("hachi.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider),
-        _patch("hachi.core.cost.record_voice_usage", _exploding_record),
+        _patch("hellaco.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider),
+        _patch("hellaco.core.cost.record_voice_usage", _exploding_record),
     ):
         audio, media_type = voice_endpoints.speak("Hello")
 
@@ -244,7 +244,7 @@ def test_speak_stream_falls_back_to_buffered() -> None:
     synthesize_stream method (i.e. the buffered fallback path)."""
     from unittest.mock import patch as _patch
 
-    from hachi.gateway import voice_endpoints
+    from hellaco.gateway import voice_endpoints
 
     fake_provider = MagicMock(spec=["synthesize", "health"])
     fake_provider.synthesize.return_value = b"A" * 20_000
@@ -252,8 +252,8 @@ def test_speak_stream_falls_back_to_buffered() -> None:
     with (
         _patch.object(voice_endpoints, "_load_voice_cfg", return_value=None),
         _patch.object(voice_endpoints, "_is_voice_configured", return_value=True),
-        _patch("hachi.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider),
-        _patch("hachi.core.cost.record_voice_usage", lambda *a, **k: 0.0),
+        _patch("hellaco.gateway.voice_endpoints.build_tts_provider", return_value=fake_provider),
+        _patch("hellaco.core.cost.record_voice_usage", lambda *a, **k: 0.0),
     ):
         chunk_iter, media_type = voice_endpoints.speak_stream("Hello", chunk_size=4096)
         chunks = list(chunk_iter)

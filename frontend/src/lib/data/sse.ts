@@ -1,5 +1,5 @@
 // ============================================================
-// Hachi Web App — Server-Sent Events reader (foundation)
+// Hellaco Web App — Server-Sent Events reader (foundation)
 //
 // We use fetch + ReadableStream rather than the native EventSource because
 // EventSource cannot set an Authorization header. The gateway streams runtime

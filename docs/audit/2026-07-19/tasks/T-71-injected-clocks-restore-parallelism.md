@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week |
 | **Difficulty** | High (needs design judgement — read §5 and §9) |
-| **Files you will touch** | 7 files under `tests/`, `scripts/preflight.py`, `pyproject.toml`, possibly `src/hachi/core/notifier.py` + `src/hachi/core/memory.py` (injection points), `docs/bug-bank.md` |
+| **Files you will touch** | 7 files under `tests/`, `scripts/preflight.py`, `pyproject.toml`, possibly `src/hellaco/core/notifier.py` + `src/hellaco/core/memory.py` (injection points), `docs/bug-bank.md` |
 
 ---
 
@@ -91,7 +91,7 @@ preflight docstring forbids. **Add a hard guard; do not merely convert the clock
 ```
 $ uv run python -m pytest tests/test_obs_sink.py -q -p no:xdist --collect-only
 python.exe -m pytest: error: unrecognized arguments: --dist=loadfile
-  inifile: D:\OpenGigantic\hachi\pyproject.toml
+  inifile: D:\OpenGigantic\hellaco\pyproject.toml
 ```
 
 `-n 0` **works** and leaves `addopts` alone:

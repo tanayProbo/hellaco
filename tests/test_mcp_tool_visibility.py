@@ -14,7 +14,7 @@ Fix:
 
 from __future__ import annotations
 
-from hachi.core.loop import ToolRegistry
+from hellaco.core.loop import ToolRegistry
 
 
 class TestMcpToolVisibility:

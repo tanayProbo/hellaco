@@ -8,11 +8,11 @@ afterEach(cleanup);
 describe('Terminal — streaming prop controls caret (BB-80)', () => {
   it('caret is present when streaming=true (default)', () => {
     const { container } = render(<Terminal lines={[]} />);
-    expect(container.querySelector('.hachi-caret')).not.toBeNull();
+    expect(container.querySelector('.hellaco-caret')).not.toBeNull();
   });
 
   it('caret is absent when streaming=false', () => {
     const { container } = render(<Terminal lines={[]} streaming={false} />);
-    expect(container.querySelector('.hachi-caret')).toBeNull();
+    expect(container.querySelector('.hellaco-caret')).toBeNull();
   });
 });

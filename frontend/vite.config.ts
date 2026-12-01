@@ -4,10 +4,10 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // Load HACHI_* (non-VITE) vars too so the dev proxy can read the token.
-  const env = loadEnv(mode, process.cwd(), ['VITE_', 'HACHI_'])
-  const gatewayTarget = env.HACHI_GATEWAY_PROXY_TARGET || 'http://127.0.0.1:8787'
-  const gatewayToken = env.HACHI_GATEWAY_TOKEN || ''
+  // Load HELLACO_* (non-VITE) vars too so the dev proxy can read the token.
+  const env = loadEnv(mode, process.cwd(), ['VITE_', 'HELLACO_'])
+  const gatewayTarget = env.HELLACO_GATEWAY_PROXY_TARGET || 'http://127.0.0.1:8787'
+  const gatewayToken = env.HELLACO_GATEWAY_TOKEN || ''
 
   return {
     plugins: [

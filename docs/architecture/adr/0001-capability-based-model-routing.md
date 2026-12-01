@@ -7,7 +7,7 @@
 
 ## Context
 
-Hachi binds one statically-chosen model to a session and threads it everywhere
+Hellaco binds one statically-chosen model to a session and threads it everywhere
 (`orchestrator.py:1552`). Model ids are hardcoded in business logic in 6+ sites
 (`sub_agent.py:52`, `llm.py:208,649`, `settings.py:34`, …). There is no capability metadata,
 no failover, no cost/context awareness, and the one multi-model path forces Anthropic

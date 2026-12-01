@@ -18,11 +18,11 @@ from pathlib import Path
 
 import pytest
 
-from hachi.core.routing.descriptor import ModelDescriptor
-from hachi.core.routing.registry import ModelRegistry
-from hachi.core.routing.registry_data import load_model_registry_json
+from hellaco.core.routing.descriptor import ModelDescriptor
+from hellaco.core.routing.registry import ModelRegistry
+from hellaco.core.routing.registry_data import load_model_registry_json
 
-_BUNDLED_JSON = Path(__file__).parent.parent / "src" / "hachi" / "data" / "model-registry.json"
+_BUNDLED_JSON = Path(__file__).parent.parent / "src" / "hellaco" / "data" / "model-registry.json"
 
 # ---------------------------------------------------------------------------
 # JSON structure
@@ -306,7 +306,7 @@ class TestPhase2NewProviders:
 
     def test_new_providers_in_model_pricing(self) -> None:
         """Gemini and Grok entries must appear in MODEL_PRICING shim."""
-        from hachi.core.cost import MODEL_PRICING
+        from hellaco.core.cost import MODEL_PRICING
 
         for mid in self.GEMINI_MODELS + self.GROK_MODELS:
             assert mid in MODEL_PRICING, (

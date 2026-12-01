@@ -9,7 +9,7 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 day |
 | **Difficulty** | Medium (mechanical, but wide — 10+ registration modules and 4 test files) |
-| **Files you will touch** | `src/hachi/gateway/orchestrator.py`, ~8 `src/hachi/tools/*.py` registration functions, `tests/test_tool_groups_at_registration.py` (new), `tests/test_tool_lazy_loading.py`, `tests/test_notification_tools.py`, `tests/test_search_tool_visibility.py`, `tests/test_google_tools_wire.py`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/gateway/orchestrator.py`, ~8 `src/hellaco/tools/*.py` registration functions, `tests/test_tool_groups_at_registration.py` (new), `tests/test_tool_lazy_loading.py`, `tests/test_notification_tools.py`, `tests/test_search_tool_visibility.py`, `tests/test_google_tools_wire.py`, `docs/bug-bank.md` |
 
 ---
 
@@ -44,12 +44,12 @@ next table does not get written.
 > **Line numbers drift — re-confirm each one with Read/Grep before you edit.**
 > If an anchor is wrong, the *symbol names* below are still correct: grep for those.
 >
-> **The file is `src/hachi/gateway/orchestrator.py` (3,694 lines). There is no
-> `src/hachi/core/orchestrator.py`.**
+> **The file is `src/hellaco/gateway/orchestrator.py` (3,694 lines). There is no
+> `src/hellaco/core/orchestrator.py`.**
 
 ### 3.1 The three tables and the single call that consumes them
 
-`src/hachi/gateway/orchestrator.py:3357-3363` — everything below feeds this one call:
+`src/hellaco/gateway/orchestrator.py:3357-3363` — everything below feeds this one call:
 
 ```python
     tool_registry.classify(
@@ -61,13 +61,13 @@ next table does not get written.
     )
 ```
 
-**Table 1 — `_CORE_TOOL_NAMES: frozenset[str]`**, `src/hachi/gateway/orchestrator.py:206-242`.
+**Table 1 — `_CORE_TOOL_NAMES: frozenset[str]`**, `src/hellaco/gateway/orchestrator.py:206-242`.
 **21 names** (verified by `len(_CORE_TOOL_NAMES)`, not by counting lines). This is a deliberate,
 centrally-owned per-turn token-budget decision — `tests/test_tool_lazy_loading.py:156-161`
 (`test_core_tool_set_size_guard`) asserts `18 <= len(_CORE_TOOL_NAMES) <= 24` so it cannot creep.
 **§5 keeps this table.**
 
-**Table 2 — `_GROUP_BY_TOOL_NAME: dict[str, str]`**, `src/hachi/gateway/orchestrator.py:246-278`.
+**Table 2 — `_GROUP_BY_TOOL_NAME: dict[str, str]`**, `src/hellaco/gateway/orchestrator.py:246-278`.
 **71 entries: 27 written by hand, plus 44 spliced in from Google** at `:277`:
 
 ```python
@@ -82,11 +82,11 @@ centrally-owned per-turn token-budget decision — `tests/test_tool_lazy_loading
 **§5 deletes this table.**
 
 **Table 3 — `prefix_groups={"google_": "google"}`**, an inline dict literal at
-`src/hachi/gateway/orchestrator.py:3361`. **§5 keeps this one** — see the scope note there.
+`src/hellaco/gateway/orchestrator.py:3361`. **§5 keeps this one** — see the scope note there.
 
 ### 3.2 Drift 1 — a table entry for a tool that does not exist
 
-`src/hachi/gateway/orchestrator.py:257-261`:
+`src/hellaco/gateway/orchestrator.py:257-261`:
 
 ```python
     "create_schedule": "schedule",
@@ -97,7 +97,7 @@ centrally-owned per-turn token-budget decision — `tests/test_tool_lazy_loading
 ```
 
 `schedule_task` is not a registered tool. It is the *Python handler function's* identifier
-(`src/hachi/tools/schedule_tools.py:19`, inside `_make_schedule_task`); the registered name is
+(`src/hellaco/tools/schedule_tools.py:19`, inside `_make_schedule_task`); the registered name is
 `create_schedule` (`schedule_tools.py:86-87`), which is on the line above. Harmless here — the
 line above already covers it — but it is the identical trap that produced a **security hole** in
 [T-34](T-34-subagent-schedule-tool-blocklist.md), where the same wrong name was used in the
@@ -105,7 +105,7 @@ sub-agent blocklist and the two real mutators went unblocked.
 
 ### 3.3 Drift 2 — a registered tool missing from the table
 
-`src/hachi/tools/delegation_tools.py:795-796` defines it and `:1014-1015` registers it:
+`src/hellaco/tools/delegation_tools.py:795-796` defines it and `:1014-1015` registers it:
 
 ```python
 DELEGATE_PARALLEL_TASKS_SCHEMA: dict[str, Any] = {
@@ -117,7 +117,7 @@ DELEGATE_PARALLEL_TASKS_SCHEMA: dict[str, Any] = {
         DELEGATE_PARALLEL_TASKS_SCHEMA,
 ```
 
-But `_GROUP_BY_TOOL_NAME` has only its two siblings — `src/hachi/gateway/orchestrator.py:250-251`:
+But `_GROUP_BY_TOOL_NAME` has only its two siblings — `src/hellaco/gateway/orchestrator.py:250-251`:
 
 ```python
     "delegate_task": "delegation",
@@ -134,7 +134,7 @@ told the group exists, asks for it, and gets an incomplete set with no error.
 ### 3.4 The good news — the drift is bounded, and this is the whole of it
 
 An exhaustive cross-check of all **27** explicit `_GROUP_BY_TOOL_NAME` entries against every
-tool-schema `name` literal in `src/hachi/` (120 names, AST scan) found **exactly one dead entry:
+tool-schema `name` literal in `src/hellaco/` (120 names, AST scan) found **exactly one dead entry:
 `schedule_task`.** The other 26 all resolve. There is no long tail, no archaeology, and no
 open-ended discovery phase — this task is finite. Verified against `main` @ `bd24afe`:
 
@@ -146,7 +146,7 @@ missing from table: delegate_parallel_tasks
 
 ### 3.5 ⚠️ Audit correction — the `"integrations"` group is NOT unreachable
 
-`src/hachi/gateway/orchestrator.py:3365-3367` claims otherwise, and
+`src/hellaco/gateway/orchestrator.py:3365-3367` claims otherwise, and
 `core/loop.py:288-289` repeats it:
 
 ```python
@@ -155,7 +155,7 @@ missing from table: delegate_parallel_tasks
     # activating that group exposes them to the LLM.
 ```
 
-**"never activated" is false.** `src/hachi/gateway/orchestrator.py:3377`:
+**"never activated" is false.** `src/hellaco/gateway/orchestrator.py:3377`:
 
 ```python
     domain_groups = sorted(tool_registry.available_groups() - {"core"} - skill_group_names)
@@ -164,7 +164,7 @@ missing from table: delegate_parallel_tasks
 `available_groups()` is `set(self._groups.values())` (`core/loop.py:309-311`), which contains
 `"integrations"` the moment any tool lands there. `domain_groups` is passed to the prompt composer
 at `:3386` (`tool_groups=list(domain_groups)`), so the model is *told about* the group; and
-`use_tools` accepts any member of the same set — `src/hachi/tools/og_tools.py:465-469`:
+`use_tools` accepts any member of the same set — `src/hellaco/tools/og_tools.py:465-469`:
 
 ```python
     def use_tools(group: str) -> str:
@@ -181,7 +181,7 @@ delegation. Do not describe it as hidden or dead.
 
 ### 3.6 Related — the registry-privates poke
 
-`src/hachi/tools/google_tools.py:123-127`, because there is no public re-tagging API:
+`src/hellaco/tools/google_tools.py:123-127`, because there is no public re-tagging API:
 
 ```python
     # Re-tag every registered google_* tool with the lazy group so the
@@ -196,7 +196,7 @@ scope note before you delete anything here.
 
 ### 3.7 `classify` already supports the fix
 
-`src/hachi/core/loop.py:249-254` and `:267-268` — rule 4 is the hinge:
+`src/hellaco/core/loop.py:249-254` and `:267-268` — rule 4 is the hinge:
 
 ```python
         Resolution order (first match wins):
@@ -233,11 +233,11 @@ Reproducible from a shell. This was run against `main` @ `bd24afe`; the output i
 
 ```bash
 uv run python - <<'PY'
-from hachi.core.loop import ToolRegistry
-from hachi.gateway.orchestrator import _CORE_TOOL_NAMES, _GROUP_BY_TOOL_NAME
-from hachi.tools.delegation_tools import (
+from hellaco.core.loop import ToolRegistry
+from hellaco.gateway.orchestrator import _CORE_TOOL_NAMES, _GROUP_BY_TOOL_NAME
+from hellaco.tools.delegation_tools import (
     DELEGATE_TASK_SCHEMA, DELEGATE_PARALLEL_TASKS_SCHEMA, LIST_ROLES_SCHEMA)
-from hachi.tools.og_tools import USE_TOOLS_SCHEMA, _make_use_tools
+from hellaco.tools.og_tools import USE_TOOLS_SCHEMA, _make_use_tools
 
 r = ToolRegistry()
 for s in (DELEGATE_TASK_SCHEMA, DELEGATE_PARALLEL_TASKS_SCHEMA, LIST_ROLES_SCHEMA):
@@ -271,7 +271,7 @@ inventory scan in §7:
 
 ```bash
 uv run python -c "
-from hachi.gateway.orchestrator import _GROUP_BY_TOOL_NAME
+from hellaco.gateway.orchestrator import _GROUP_BY_TOOL_NAME
 print('schedule_task in table:', 'schedule_task' in _GROUP_BY_TOOL_NAME)
 print('delegate_parallel_tasks in table:', 'delegate_parallel_tasks' in _GROUP_BY_TOOL_NAME)
 "
@@ -285,7 +285,7 @@ or, after the fix, the table is gone and the question no longer exists.
 Every non-core tool declares its group where it is registered:
 
 ```python
-# src/hachi/tools/schedule_tools.py
+# src/hellaco/tools/schedule_tools.py
 def register_schedule_tools(registry: ToolRegistry, scheduler: Scheduler) -> None:
     """Mount the scheduling tools onto the provided ToolRegistry."""
     registry.register(SCHEDULE_TASK_SCHEMA, _make_schedule_task(scheduler), group="schedule")
@@ -337,7 +337,7 @@ def register_schedule_tools(registry: ToolRegistry, scheduler: Scheduler) -> Non
 1. Write the failing tests first — §7. Run them. Watch them fail.
 2. Working group by group (not module by module — it keeps the diff reviewable), add `group="…"`
    to each `registry.register(...)` call for the 26 live names in `_GROUP_BY_TOOL_NAME`. The
-   registration functions are in `src/hachi/tools/`: `delegation_tools.py`, `og_tools.py`,
+   registration functions are in `src/hellaco/tools/`: `delegation_tools.py`, `og_tools.py`,
    `browser_tools.py`, `sandbox_tools.py`, `schedule_tools.py`, `workflow_tools.py`,
    `messaging_tools.py`, `notification_tools.py`, `vision_tools.py`, `voice_tools.py`.
 3. Add `group="delegation"` to the `delegate_parallel_tasks` registration
@@ -374,9 +374,9 @@ unlocked two of three delegation tools."""
 
 from __future__ import annotations
 
-from hachi.core.loop import ToolRegistry
-from hachi.gateway.orchestrator import _CORE_TOOL_NAMES
-from hachi.tools.delegation_tools import (
+from hellaco.core.loop import ToolRegistry
+from hellaco.gateway.orchestrator import _CORE_TOOL_NAMES
+from hellaco.tools.delegation_tools import (
     DELEGATE_PARALLEL_TASKS_SCHEMA,
     DELEGATE_TASK_SCHEMA,
     LIST_ROLES_SCHEMA,
@@ -437,7 +437,7 @@ rather than writing a second, subtly different scanner.
 
 - [ ] Both regression tests from §7 exist, and test 1 failed before the fix with
       `delegate_parallel_tasks is in group 'integrations'`.
-- [ ] `_GROUP_BY_TOOL_NAME` no longer exists in `src/hachi/gateway/orchestrator.py`.
+- [ ] `_GROUP_BY_TOOL_NAME` no longer exists in `src/hellaco/gateway/orchestrator.py`.
 - [ ] Every one of the 26 live names it used to carry is now declared via `group=` at its
       `register(...)` call, in the same group as before.
 - [ ] `delegate_parallel_tasks` is in group `"delegation"`.
@@ -472,7 +472,7 @@ rather than writing a second, subtly different scanner.
   `reclassify_by_prefix` mechanism it describes is correct and load-bearing. Do not remove it.
 - **Do not build the `ToolDef` pydantic model or add jsonschema validation.** Same CF-11 finding,
   separate task, much larger blast radius.
-- **Do not fix `src/hachi/packs/research-agent/research_agent.og:74`**, which tells the model to
+- **Do not fix `src/hellaco/packs/research-agent/research_agent.og:74`**, which tells the model to
   *"Use schedule_task"* — a third instance of this drift, in a bundled pack. Real, not yours.
 - Do not weaken, skip, or delete an existing test to go green — fix the code
   ([CLAUDE.md](../../../../CLAUDE.md) Rule 2). The §6 step 6 rewrite is a sanctioned contract
@@ -498,7 +498,7 @@ silently move a tool while retyping 26 entries:
 
 ```bash
 uv run python -c "
-from hachi.gateway.orchestrator import boot_agent
+from hellaco.gateway.orchestrator import boot_agent
 import collections, json
 s = boot_agent()
 g = s.loop.tool_registry._groups

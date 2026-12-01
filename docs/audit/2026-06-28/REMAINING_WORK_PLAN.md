@@ -1,4 +1,4 @@
-# Hachi Cost & Token Governance — Remaining Work Plan (execution-ready)
+# Hellaco Cost & Token Governance — Remaining Work Plan (execution-ready)
 
 > **For the executing session:** this is a cold-start handoff. You will NOT have the
 > conversation that produced it. Everything you need is in this file. Read it top to bottom
@@ -53,21 +53,21 @@ mis-verified two facts. Both are fixed here:
 
 1. **The draft's premise was RIGHT (critic was wrong):** a Web-UI routing change *does* trigger
    a heavy reboot today. The flow is `PUT /config/routing` → `control_plane.set_routing`
-   ([control_plane.py:1166](../../../src/hachi/gateway/control_plane.py)) → injected handler
-   `support.set_routing` (wired at [cli/main.py:2814](../../../src/hachi/cli/main.py)) → the
-   method at [cli/main.py:2336](../../../src/hachi/cli/main.py) which calls
+   ([control_plane.py:1166](../../../src/hellaco/gateway/control_plane.py)) → injected handler
+   `support.set_routing` (wired at [cli/main.py:2814](../../../src/hellaco/cli/main.py)) → the
+   method at [cli/main.py:2336](../../../src/hellaco/cli/main.py) which calls
    `provider_admin.set_routing()` (writes config) **and then `self._reload_agents()`**
-   ([cli/main.py:2353](../../../src/hachi/cli/main.py)). `_reload_agents()`
-   ([cli/main.py:372](../../../src/hachi/cli/main.py)) reboots live sessions → can disrupt
+   ([cli/main.py:2353](../../../src/hellaco/cli/main.py)). `_reload_agents()`
+   ([cli/main.py:372](../../../src/hellaco/cli/main.py)) reboots live sessions → can disrupt
    in-flight turns. *(The critic only checked the module-level `provider_admin.set_routing`
-   ([provider_admin.py:275](../../../src/hachi/gateway/provider_admin.py)), which is config-only,
+   ([provider_admin.py:275](../../../src/hellaco/gateway/provider_admin.py)), which is config-only,
    and wrongly concluded no reload happens. There are two `set_routing`s; the wrapper reboots.)*
 
 2. **The draft's mechanism was UNSAFE (critic was right):** the draft proposed making one
    `ModelRouter` **process-global and shared across all sessions**, swapped via an "atomic
    pointer swap" of an immutable snapshot. But the router carries **mutable per-instance caches
    with no locks** — `self._sticky` and `self._recorders`
-   ([router.py:115-159](../../../src/hachi/core/routing/router.py)) — and `select()` reads then
+   ([router.py:115-159](../../../src/hellaco/core/routing/router.py)) — and `select()` reads then
    writes `_sticky` while `new_turn()` does `_sticky.clear()`. Turns serialize only *within* a
    session (per-session `_chat_lock`), and parallel sub-agents exist, so a single shared router
    would be raced across threads. A snapshot of immutable *config* does nothing for those mutable
@@ -89,73 +89,73 @@ Verified 2026-06-28. `[seen]` = read directly this session; `[critic]` = reporte
 plan-critic's source check (trust but spot-verify).
 
 **Cost / pricing**
-- `MODEL_PRICING` dict at [cost.py:33](../../../src/hachi/core/cost.py) `[critic]`;
-  `pricing_for()` at [cost.py:239](../../../src/hachi/core/cost.py) `[critic]`.
+- `MODEL_PRICING` dict at [cost.py:33](../../../src/hellaco/core/cost.py) `[critic]`;
+  `pricing_for()` at [cost.py:239](../../../src/hellaco/core/cost.py) `[critic]`.
 - `CostTracker._resolve_pricing` prefers the registry, falls back to `pricing_for()` —
-  [cost.py:364-377](../../../src/hachi/core/cost.py) `[critic]`.
+  [cost.py:364-377](../../../src/hellaco/core/cost.py) `[critic]`.
 - `record_background_usage(model, usage, *, store=None)` at
-  [cost.py:181](../../../src/hachi/core/cost.py) `[seen]` — used for fact extraction, durable
+  [cost.py:181](../../../src/hellaco/core/cost.py) `[seen]` — used for fact extraction, durable
   titling, recall summarisation (spend that bypasses the per-session `CostTracker`).
-- Opus repriced to $5/$25 (BB-27): [cost.py:37,44](../../../src/hachi/core/cost.py),
-  [descriptor.py:90,108](../../../src/hachi/core/routing/descriptor.py) `[critic]`.
+- Opus repriced to $5/$25 (BB-27): [cost.py:37,44](../../../src/hellaco/core/cost.py),
+  [descriptor.py:90,108](../../../src/hellaco/core/routing/descriptor.py) `[critic]`.
 
 **Routing**
 - `BUNDLED_MODEL_DEFAULTS` at
-  [descriptor.py:73](../../../src/hachi/core/routing/descriptor.py) `[critic]`;
+  [descriptor.py:73](../../../src/hellaco/core/routing/descriptor.py) `[critic]`;
   `ModelRegistry.build()` seeds from it at
-  [registry.py:114](../../../src/hachi/core/routing/registry.py) `[critic]`.
+  [registry.py:114](../../../src/hellaco/core/routing/registry.py) `[critic]`.
 - `ModelRouter` is **per-session**, built inside `boot_agent` (~
-  [orchestrator.py:2754](../../../src/hachi/gateway/orchestrator.py), `boot_agent` starts ~2404)
+  [orchestrator.py:2754](../../../src/hellaco/gateway/orchestrator.py), `boot_agent` starts ~2404)
   `[critic]`. It is **not** on `ProcessSharedServices` (`model_router` absent from
-  [shared_services.py](../../../src/hachi/gateway/shared_services.py)) `[seen]`.
+  [shared_services.py](../../../src/hellaco/gateway/shared_services.py)) `[seen]`.
 - Router internals `[seen]`: `__init__` sets `self._sticky` and `self._recorders` dicts
-  ([router.py:115,117](../../../src/hachi/core/routing/router.py)); `new_turn()` clears `_sticky`
-  ([router.py:123-125](../../../src/hachi/core/routing/router.py)); `select()` reads-then-writes
-  `_sticky` with **no lock** ([router.py:154-159](../../../src/hachi/core/routing/router.py));
+  ([router.py:115,117](../../../src/hellaco/core/routing/router.py)); `new_turn()` clears `_sticky`
+  ([router.py:123-125](../../../src/hellaco/core/routing/router.py)); `select()` reads-then-writes
+  `_sticky` with **no lock** ([router.py:154-159](../../../src/hellaco/core/routing/router.py));
   docstring says "Pure" but it mutates instance state.
 - `RoutingPolicy.costly_capability_warnings()` (BB-30 boot guard, read-only) at
-  [policy.py:56](../../../src/hachi/core/routing/policy.py) `[critic]`.
+  [policy.py:56](../../../src/hellaco/core/routing/policy.py) `[critic]`.
 - `set_routing` exists in **three** places `[seen]`: module fn
-  [provider_admin.py:275-304](../../../src/hachi/gateway/provider_admin.py) (config write only,
+  [provider_admin.py:275-304](../../../src/hellaco/gateway/provider_admin.py) (config write only,
   guarded by `_CONFIG_LOCK` at line 285); the control-plane delegator
-  [control_plane.py:1166](../../../src/hachi/gateway/control_plane.py); and the **handler**
-  [cli/main.py:2336-2354](../../../src/hachi/cli/main.py) which writes config **and** calls
+  [control_plane.py:1166](../../../src/hellaco/gateway/control_plane.py); and the **handler**
+  [cli/main.py:2336-2354](../../../src/hellaco/cli/main.py) which writes config **and** calls
   `_reload_agents()`. The gateway wires the handler at
-  [cli/main.py:2814](../../../src/hachi/cli/main.py) (`set_routing=support.set_routing`).
+  [cli/main.py:2814](../../../src/hellaco/cli/main.py) (`set_routing=support.set_routing`).
 
 **Loop / turn lifecycle**
 - Per-turn client captured in `_resolve_turn_client` (~
-  [loop.py:480-517](../../../src/hachi/core/loop.py)), set as `self._turn_client`; `new_turn()`
+  [loop.py:480-517](../../../src/hellaco/core/loop.py)), set as `self._turn_client`; `new_turn()`
   called at the top of `run()` (~loop.py:740-741); model read in `_stream_generate` (~loop.py:558,
   885, 948) `[critic]`. **In-flight turns keep their captured client for the whole ReAct loop**
   — this is what makes a turn-boundary swap safe.
 
 **Off-turn LLM work (must be handled in Phase 3 — does NOT pass through `new_turn()`):**
-- Durable session titling: [session_titler.py:112-121](../../../src/hachi/core/session_titler.py)
+- Durable session titling: [session_titler.py:112-121](../../../src/hellaco/core/session_titler.py)
   `[seen]` calls `llm_client.generate(...)` on a passed-in client and records via
   `cost_tracker.record(model_id, usage)`. Invoked from the worker path (~
-  [orchestrator.py:1288](../../../src/hachi/gateway/orchestrator.py)) `[critic]`.
+  [orchestrator.py:1288](../../../src/hellaco/gateway/orchestrator.py)) `[critic]`.
 - Fact extraction: `MemoryManager.extract_facts` (~
-  [memory.py:180](../../../src/hachi/core/memory.py)) uses `self._llm_client` (set ~memory.py:548)
+  [memory.py:180](../../../src/hellaco/core/memory.py)) uses `self._llm_client` (set ~memory.py:548)
   and records via `record_background_usage` (called ~memory.py:175) `[critic]`.
 
 **Infra / rails**
-- `EventBus` at [event_bus.py:61](../../../src/hachi/core/event_bus.py) (has its own lock)
+- `EventBus` at [event_bus.py:61](../../../src/hellaco/core/event_bus.py) (has its own lock)
   `[critic]`.
 - `cache_observability.py` exists (the CACHE_OBSERVABILITY deliverable — already shipped)
   `[critic]`.
-- `cache_control` placement (≤4 breakpoints) [llm.py:285-308](../../../src/hachi/core/llm.py);
-  OpenAI `cached_tokens` parsing [llm.py:571-577](../../../src/hachi/core/llm.py) `[critic]`.
-- `HachiPaths` accessors at [paths.py:13](../../../src/hachi/core/paths.py) (`state_dir` :17,
-  `config_dir`, `data_dir`, …) — use `get_hachi_paths()` (BB-5) `[critic]`.
-- `write_global_config(config)` at [config_loader.py:302](../../../src/hachi/core/config_loader.py)
+- `cache_control` placement (≤4 breakpoints) [llm.py:285-308](../../../src/hellaco/core/llm.py);
+  OpenAI `cached_tokens` parsing [llm.py:571-577](../../../src/hellaco/core/llm.py) `[critic]`.
+- `HellacoPaths` accessors at [paths.py:13](../../../src/hellaco/core/paths.py) (`state_dir` :17,
+  `config_dir`, `data_dir`, …) — use `get_hellaco_paths()` (BB-5) `[critic]`.
+- `write_global_config(config)` at [config_loader.py:302](../../../src/hellaco/core/config_loader.py)
   `[critic]`.
 - `tests/test_routing_registry.py::TestPricingParity` at lines 20-64 asserts the two pricing
   views agree — but covers only ~5 model families of ~14 `[critic]`.
-- `scripts/preflight.py` runs ruff, mypy-gate, skill-lint, import-linter, `hachi eval run`,
+- `scripts/preflight.py` runs ruff, mypy-gate, skill-lint, import-linter, `hellaco eval run`,
   FULL pytest, frontend build, `check:api`; `--quick` skips full pytest + FE `[critic]`.
 - import-linter contracts in [pyproject.toml:189-233](../../../pyproject.toml) forbid
-  `hachi.core`/`og_engine`/`tools`/`jobs`/`integrations` → `hachi.gateway`/`cli`/`tui`. **There
+  `hellaco.core`/`og_engine`/`tools`/`jobs`/`integrations` → `hellaco.gateway`/`cli`/`tui`. **There
   is already a `cost.py → gateway.orchestrator` exemption in `ignore_imports`
   ([pyproject.toml:243](../../../pyproject.toml)) from BB-31 — do NOT add more such holes.**
 
@@ -172,13 +172,13 @@ plan-critic's source check (trust but spot-verify).
   **deterministic/heuristic, NOT LLMLingua** (torch/transformers is heavy); R8 response cache is
   **stdlib LRU+TTL, no Redis**. If ML-grade compression is later wanted, that is a separate
   dependency decision — flag it, don't build it.
-- **Layering (import-linter):** `hachi.core` must not import `hachi.gateway`/`hachi.cli`/`hachi.tui`.
+- **Layering (import-linter):** `hellaco.core` must not import `hellaco.gateway`/`hellaco.cli`/`hellaco.tui`.
   The routing swap primitive + snapshot + validate live in `core/routing/` (pure). The
   load→validate→build→apply→audit *orchestration* and any enumeration of live sessions live in
   the **gateway** layer. `og_engine` stays pure. **Treat any new `core→gateway` import as a
   design failure, not an `ignore_imports` entry.**
 - **OpenAPI ↔ frontend contract (BB-4):** any new/changed gateway route →
-  `uv run hachi gateway-openapi --output openapi/hachi-openapi.json` then
+  `uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json` then
   `npm run --prefix frontend generate:api`. Import generated TS types; don't hand-type.
 - **Stay in scope:** no drive-by refactors, no repo-wide `ruff format` (the auto-format hook
   handles touched files). Don't weaken tests — when a phase changes a test's premise, *repoint*
@@ -224,9 +224,9 @@ noise; R1 cache-hit confirmed and recorded in `COST_BASELINE.json`.
 pricing, and feature flags live. `descriptor.py:BUNDLED_MODEL_DEFAULTS` and `cost.py:MODEL_PRICING`
 both derive from it. Adding a model becomes a config edit, not a code change.
 
-**File + override:** ship `src/hachi/data/model-registry.json` as package data (**verify it is in
+**File + override:** ship `src/hellaco/data/model-registry.json` as package data (**verify it is in
 the `pyproject.toml` package-data / wheel includes — add a `data` include if missing, or it won't
-ship**). User override merged from `config_dir/model-registry.json` via `get_hachi_paths()`
+ship**). User override merged from `config_dir/model-registry.json` via `get_hellaco_paths()`
 (BB-5). Bundled < user override (last-write-wins by `id`).
 
 **Schema** (each entry — superset of today's `ModelDescriptor` + brief-requested fields):
@@ -239,7 +239,7 @@ derivable but also allow explicit `cached_input_per_mtok`/`cache_write_per_mtok`
 computes whichever is missing.**
 
 **Files:**
-- New `src/hachi/core/routing/registry_data.py` — `load_model_registry_json()` parsing bundled +
+- New `src/hellaco/core/routing/registry_data.py` — `load_model_registry_json()` parsing bundled +
   override JSON → `list[ModelDescriptor]`. Pure (reads only the two JSON files). Filters
   `status="disabled"` out of routing candidates; keeps `deprecated` resolvable-but-deprioritized.
 - `descriptor.py`: `BUNDLED_MODEL_DEFAULTS` becomes `load_model_registry_json()` output (the
@@ -326,7 +326,7 @@ cross-session/sub-agent race.
 
 **Loop (turn-boundary adoption — pull model):**
 - `ExecutionLoop` gains `_applied_routing_version: int`. In `new_turn()`/`_resolve_turn_client`
-  (~[loop.py:480-517,740](../../../src/hachi/core/loop.py)), **before** capturing `self._turn_client`,
+  (~[loop.py:480-517,740](../../../src/hellaco/core/loop.py)), **before** capturing `self._turn_client`,
   read the process-global current routing version; if it is newer than `_applied_routing_version`,
   call `self._router.apply_snapshot(store.current_snapshot)` and update the version. An in-flight
   turn already captured its client → it finishes on the old snapshot; the **next** turn uses the
@@ -338,7 +338,7 @@ cross-session/sub-agent race.
   guarded `apply` / `rollback` / `reload_from_disk`. Reads are a cheap int + reference read (lock-
   free); only writes take the lock.
 - Store the `RoutingConfigStore` where every session can reach it (e.g. a new optional field on
-  `ProcessSharedServices` — [shared_services.py](../../../src/hachi/gateway/shared_services.py);
+  `ProcessSharedServices` — [shared_services.py](../../../src/hellaco/gateway/shared_services.py);
   guard for `None`, BB-6). Each `ExecutionLoop` gets a reference at boot.
 - `provider_admin.set_routing()` and the `cli/main.py:2336` handler: **replace the
   `_reload_agents()` call on the routing path** with `routing_store.apply(new_snapshot)` after the
@@ -347,8 +347,8 @@ cross-session/sub-agent race.
   changes.**
 
 **Off-turn work (must be handled — do NOT leave silently stale):** durable titling
-([session_titler.py:112](../../../src/hachi/core/session_titler.py)) and fact extraction
-([memory.py:180](../../../src/hachi/core/memory.py)) use a boot-captured client, not the router, so
+([session_titler.py:112](../../../src/hellaco/core/session_titler.py)) and fact extraction
+([memory.py:180](../../../src/hellaco/core/memory.py)) use a boot-captured client, not the router, so
 they'd keep billing the pre-swap model after a routing change. **Preferred:** have them resolve
 their client from the session's router (which now adopts snapshots at turn boundaries) at call
 time. **Acceptable fallback (only if scoped out explicitly):** document that background work picks
@@ -366,12 +366,12 @@ up new routing on the next session boot — but make that a *stated* decision, n
 
 **Rollback (dual):** in-memory previous snapshot (instant, exact — `apply` returns it); disk
 `settings.toml.bak` via a new `backup: bool = False` flag on `write_global_config`
-([config_loader.py:302](../../../src/hachi/core/config_loader.py)) (default off preserves all
+([config_loader.py:302](../../../src/hellaco/core/config_loader.py)) (default off preserves all
 callers).
 
 **Audit:** new `runtime_events.py` constants `config.routing.{changed,rejected,rolled_back}`,
-emitted on the existing `EventBus` ([event_bus.py:61](../../../src/hachi/core/event_bus.py)) +
-appended to a durable `state_dir/routing_audit.jsonl` (new `HachiPaths.routing_audit_log`). Flush/
+emitted on the existing `EventBus` ([event_bus.py:61](../../../src/hellaco/core/event_bus.py)) +
+appended to a durable `state_dir/routing_audit.jsonl` (new `HellacoPaths.routing_audit_log`). Flush/
 fsync the append so a crash mid-swap doesn't lose the record. Reuse the existing event facility —
 don't invent one.
 
@@ -409,7 +409,7 @@ work's model behavior is defined (not silently stale); full suite + gate green.
 - **R10 — per-feature cost attribution.** Add a `feature: str` param to
   `CostTracker.record()` (+ a `_by_feature` accumulator + `per_feature_snapshot()`). Thread the
   label through call sites: `feature="chat"` in `loop.py`; `"titling"` in
-  [session_titler.py:121](../../../src/hachi/core/session_titler.py); `"extraction"`/`"compaction"`
+  [session_titler.py:121](../../../src/hellaco/core/session_titler.py); `"extraction"`/`"compaction"`
   in `memory.py` (and `record_background_usage` gains the same param). Surface in the `usage` event
   + `/spend`. Tests in `tests/test_cost_tracking.py`.
 - **R3 — CI cost-regression guard.** New `tests/test_core_tool_cost_guard.py` importing Phase 0's
@@ -441,11 +441,11 @@ record in OPTIMIZATIONS_IMPLEMENTED.md. Land low-risk first.
   cache hit records zero new spend; TTL expiry works; the dynamic block is excluded from the key.
   If this can't be made clearly safe, ship nothing and flag it.
 - **R5 — tool-output compression (medium).** Wrap large tool results before they re-enter history
-  (~[loop.py:1014-1090](../../../src/hachi/core/loop.py) / `memory.add_message`). Deterministic
+  (~[loop.py:1014-1090](../../../src/hellaco/core/loop.py) / `memory.add_message`). Deterministic
   structured-extract / truncate-with-pointer (**NOT LLMLingua**). Complements the existing lossless
   `clear_stale_tool_results()`. Measure multi-iteration turns.
 - **R9 — mid-turn budget trim (behavior change).** Before `_stream_generate()`
-  (~[loop.py:887](../../../src/hachi/core/loop.py)), if projected context exceeds the per-turn
+  (~[loop.py:887](../../../src/hellaco/core/loop.py)), if projected context exceeds the per-turn
   budget, call `clear_stale_tool_results()` / trigger compaction to trim-to-fit rather than
   hard-stopping the turn. Reuses the existing caps at `_turn_budget_exceeded`.
 - **R6 — LLM-summary condenser (medium; mind the circularity).** Upgrade dropped-turn handling in
@@ -455,7 +455,7 @@ record in OPTIMIZATIONS_IMPLEMENTED.md. Land low-risk first.
   can change condenser behavior mid-turn. Keep it async/off the hot path (it already is). **Sequence
   this AFTER Phase 3 lands.**
 - **R4 — prompt compression (highest risk → A/B first).** Tighten `brain.og` (dense blocks on
-  routine turns) + terser tool descriptions. **Gate on `hachi eval run`: measure token delta AND
+  routine turns) + terser tool descriptions. **Gate on `hellaco eval run`: measure token delta AND
   task-success delta on a fixed eval set before shipping.** No ML compressor / no new dep. If
   results are marginal, ship only the safe trims and flag deeper compression for a dependency
   decision.

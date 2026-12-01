@@ -9,13 +9,13 @@
 | **Blocks** | nothing |
 | **Effort** | ~1 week (the §3.7 bug fix alone: ~half a day) |
 | **Difficulty** | High (needs design judgement — read §5 and §9) |
-| **Files you will touch** | `src/hachi/core/oauth.py`, `src/hachi/integrations/oauth_flow.py`, `tests/test_oauth.py`, `docs/bug-bank.md` |
+| **Files you will touch** | `src/hellaco/core/oauth.py`, `src/hellaco/integrations/oauth_flow.py`, `tests/test_oauth.py`, `docs/bug-bank.md` |
 
 ---
 
 ## 1. Brief
 
-Hachi has two complete OAuth implementations: `core/oauth.py` (362 lines, loopback
+Hellaco has two complete OAuth implementations: `core/oauth.py` (362 lines, loopback
 browser flow, used by the agent's Google client) and `integrations/oauth_flow.py`
 (870 lines, gateway-redirect connector flow, used by the web UI). Token exchange,
 refresh, load, save, authorize-URL construction and callback handling are each
@@ -93,7 +93,7 @@ def _token_key(connector_id: str) -> str:    # :174-175
         # tools are registered without requiring a manual config edit or re-auth.
         if not enabled:
             try:
-                from hachi.integrations.oauth_flow import OAuthTokenStore
+                from hellaco.integrations.oauth_flow import OAuthTokenStore
 
                 enabled = OAuthTokenStore().is_connected(cap_id)
             except Exception:
@@ -106,7 +106,7 @@ Both. This is not a dead-code cleanup.
 
 - `core/oauth.py` is the **agent's** path: `OAuthManager` is constructed at
   `integrations/google/client.py:40` and `get_google_credentials` is called at
-  `client.py:55` and `:244`, plus `cli/main.py:4390`/`:4411` for `hachi google-auth`.
+  `client.py:55` and `:244`, plus `cli/main.py:4390`/`:4411` for `hellaco google-auth`.
 - `integrations/oauth_flow.py` is the **web UI's** path: `oauth_start` `:609`,
   `oauth_callback` `:642`, `oauth_disconnect` `:672`, `connector_status` `:698`.
 
@@ -206,16 +206,16 @@ Say so rather than inventing a command.
 
 ```bash
 # 1. The read has a fallback. Expect: one hit, the BB-10 comment block.
-grep -n "oauth2\." src/hachi/core/oauth.py
+grep -n "oauth2\." src/hellaco/core/oauth.py
 
 # 2. The write has none. Expect: every store.set target is self._key(...).
-grep -n "_store.set\|def save_token\|def _key" src/hachi/core/oauth.py
+grep -n "_store.set\|def save_token\|def _key" src/hellaco/core/oauth.py
 
 # 3. Only one refresh path is live. Expect: exactly ONE hit — the definition.
 grep -rn "_refresh_token" src/ --include=*.py
 
 # 4. Both stacks are otherwise live.
-grep -rn "OAuthManager\|OAuthTokenStore" src/ --include=*.py | grep -v "^src/hachi/core/oauth.py\|^src/hachi/integrations/oauth_flow.py"
+grep -rn "OAuthManager\|OAuthTokenStore" src/ --include=*.py | grep -v "^src/hellaco/core/oauth.py\|^src/hellaco/integrations/oauth_flow.py"
 ```
 
 **You will see now:** (1) the fallback read at `:214`; (2) a single `self._store.set`
@@ -364,8 +364,8 @@ def test_refresh_writes_back_to_the_key_it_read_from(monkeypatch) -> None:
     }
     store.set("oauth2.google", json.dumps(stale))
 
-    monkeypatch.setattr("hachi.core.oauth._google_client_id", lambda: "cid")
-    monkeypatch.setattr("hachi.core.oauth._google_client_secret", lambda: None)
+    monkeypatch.setattr("hellaco.core.oauth._google_client_id", lambda: "cid")
+    monkeypatch.setattr("hellaco.core.oauth._google_client_secret", lambda: None)
     monkeypatch.setattr(
         OAuthManager,
         "_exchange_token",
@@ -399,9 +399,9 @@ def test_refresh_writes_back_to_the_key_it_read_from(monkeypatch) -> None:
 - [ ] The regression test from §7 exists, and it failed before the fix.
 - [ ] `tests/test_oauth.py::test_get_token_finds_web_ui_oauth2_prefix` still passes, **unmodified**.
 - [ ] After a refresh, exactly one vault key holds the grant — verified by asserting the other key is absent, not by inspection.
-- [ ] `grep -n "_store.set" src/hachi/core/oauth.py` shows the key coming from the resolver, not from `_key(provider)` directly.
+- [ ] `grep -n "_store.set" src/hellaco/core/oauth.py` shows the key coming from the resolver, not from `_key(provider)` directly.
 - [ ] (Half B only) `grep -rn "_refresh_token" src/` no longer shows a definition with zero callers.
-- [ ] (Half B only) `grep -rn '"oauth\.' src/hachi/` shows no remaining token-key construction (the two `cli/main.py:4703`/`:4712` hits are *event names*, not vault keys — leave them).
+- [ ] (Half B only) `grep -rn '"oauth\.' src/hellaco/` shows no remaining token-key construction (the two `cli/main.py:4703`/`:4712` hits are *event names*, not vault keys — leave them).
 - [ ] `uv run python scripts/preflight.py` is GREEN (report the real pytest counts).
 - [ ] A `docs/bug-bank.md` entry was added (§11).
 
@@ -418,7 +418,7 @@ def test_refresh_writes_back_to_the_key_it_read_from(monkeypatch) -> None:
   is deliberately separate from `oauth2.*` and its docstring says why. It is not part
   of this finding.
 - **Do not delete `OAuthCallbackHandler` or `_run_google_browser_flow`.** The loopback
-  flow is the only way `hachi google-auth` works headless-CLI; `oauth_flow` cannot
+  flow is the only way `hellaco google-auth` works headless-CLI; `oauth_flow` cannot
   replace it (it needs a running gateway to receive the redirect).
 - **Do not drop `_exchange_token`'s error hints** (`core/oauth.py:171-189`) when
   collapsing onto `_exchange_code`. Those messages turn an opaque 400 into an
@@ -474,9 +474,9 @@ highest today, and sibling tasks in this pack also append — re-check before yo
   an isolated store must construct `OAuthTokenStore(secret_store=...)` explicitly rather
   than relying on patching the singleton — and anything you move onto that singleton
   inherits the same test-isolation problem.
-- **Import layering:** `pyproject.toml` `[tool.importlinter]` forbids `hachi.core` and
-  `hachi.integrations` from importing `hachi.gateway`. `core/oauth.py` importing
-  `hachi.integrations.oauth_flow` is a **core → integrations** edge — check the
+- **Import layering:** `pyproject.toml` `[tool.importlinter]` forbids `hellaco.core` and
+  `hellaco.integrations` from importing `hellaco.gateway`. `core/oauth.py` importing
+  `hellaco.integrations.oauth_flow` is a **core → integrations** edge — check the
   contracts before you add it; the existing bridge at `gateway/orchestrator.py:318`
   deliberately sits in the gateway layer, pointing downward, for exactly this reason.
 - **The expiry check has a 60 s skew buffer** (`core/oauth.py:247`:

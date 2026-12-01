@@ -1,5 +1,5 @@
 // ActionCardRow — the collapsible tool-call/status card rendered under a
-// Hachi message.
+// Hellaco message.
 
 import React, { useEffect, useState } from 'react'
 import { useStore } from '../../lib/store/store'
@@ -36,9 +36,9 @@ export const ActionCardRow = React.memo(function ActionCardRow({ card, msgId, op
   return (
     <div
       style={{
-        border: '0.5px solid var(--hachi-line)',
+        border: '0.5px solid var(--hellaco-line)',
         borderRadius: 12,
-        background: 'var(--hachi-surface)',
+        background: 'var(--hellaco-surface)',
         overflow: 'hidden',
       }}
     >
@@ -59,13 +59,13 @@ export const ActionCardRow = React.memo(function ActionCardRow({ card, msgId, op
         }}
       >
         {/* icon */}
-        <span style={{ color: 'var(--hachi-muted)', display: 'inline-flex' }}>
+        <span style={{ color: 'var(--hellaco-muted)', display: 'inline-flex' }}>
           <Icon name={card.icon} size={16} />
         </span>
 
         {/* title + operator tool sig */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 500, fontSize: 14, color: 'var(--hachi-ink)' }}>
+          <div style={{ fontWeight: 500, fontSize: 14, color: 'var(--hellaco-ink)' }}>
             {card.title}
           </div>
           {operator && card.tool && (
@@ -73,7 +73,7 @@ export const ActionCardRow = React.memo(function ActionCardRow({ card, msgId, op
               style={{
                 fontFamily: 'var(--font-mono)',
                 fontSize: 11,
-                color: 'var(--hachi-muted)',
+                color: 'var(--hellaco-muted)',
                 marginTop: 2,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -117,7 +117,7 @@ export const ActionCardRow = React.memo(function ActionCardRow({ card, msgId, op
           <span
             style={{
               fontSize: 12,
-              color: 'var(--hachi-muted)',
+              color: 'var(--hellaco-muted)',
               fontVariantNumeric: 'tabular-nums',
               flexShrink: 0,
             }}
@@ -129,7 +129,7 @@ export const ActionCardRow = React.memo(function ActionCardRow({ card, msgId, op
         {/* chevron */}
         <span
           style={{
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             display: 'inline-flex',
             transform: `rotate(${rot}deg)`,
             transition: 'transform var(--dur) var(--ease)',
@@ -147,7 +147,7 @@ export const ActionCardRow = React.memo(function ActionCardRow({ card, msgId, op
             padding: '0 14px 14px 41px',
             fontSize: 13,
             lineHeight: '21px',
-            color: 'var(--hachi-muted)',
+            color: 'var(--hellaco-muted)',
             fontFamily: 'var(--font-mono)',
             whiteSpace: 'pre-wrap',
           }}

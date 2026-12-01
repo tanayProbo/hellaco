@@ -1,4 +1,4 @@
-# Hachi Web App — Implementation Contract (BINDING)
+# Hellaco Web App — Implementation Contract (BINDING)
 
 This is the single source of truth for the `frontend/` build. Every agent MUST follow it
 exactly so independently-built files compose without conflict. The design we are porting is a
@@ -7,11 +7,11 @@ TanStack + React + TypeScript app. Match the visual output pixel-for-pixel; do n
 prototype's template-engine internals.
 
 ## 0. Source of truth files (read these; do not modify them)
-- Prototype (all screens + logic): `.design-bundle/project/Hachi Web App.dc.html` (2546 lines).
+- Prototype (all screens + logic): `.design-bundle/project/Hellaco Web App.dc.html` (2546 lines).
   - Template/markup: lines 30–1469. Logic class (state + methods + computed `renderVals`): 1471–2544.
-- Mascot sprite component: `.design-bundle/project/HachiMascot.dc.html`
-- Mascot states reference: `.design-bundle/project/Hachi Mascot States.dc.html`
-- Icon path data: `.design-bundle/project/hachi-icons.js`
+- Mascot sprite component: `.design-bundle/project/HellacoMascot.dc.html`
+- Mascot states reference: `.design-bundle/project/Hellaco Mascot States.dc.html`
+- Icon path data: `.design-bundle/project/hellaco-icons.js`
 - Design tokens (real CSS, copy these): `design-system/tokens/*.css`
 - Design-system component sources (for exact look/props): `design-system/components/`
 - Design-system guide: `design-system/readme.md`
@@ -40,16 +40,16 @@ frontend/
     styles/
       tokens/{colors,typography,spacing,motion,fonts,base}.css   # copied verbatim from DS
       index.css       # @imports the 6 token files + global.css
-      global.css      # keyframes + .hachi-scroll + resets from the prototype <style> (lines 14–29)
+      global.css      # keyframes + .hellaco-scroll + resets from the prototype <style> (lines 14–29)
     routes/
       __root.tsx      # app shell: <Sidebar/> + <Outlet/> + <GlobalOverlays/>
       index.tsx       # Home ("Today")            path "/"
       conversation.tsx  work.tsx  approvals.tsx  memory.tsx  skills.tsx
       og.tsx  authoring.tsx  integrations.tsx  settings.tsx  run.tsx
     components/
-      icons/Icon.tsx              # <Icon name size/> ; registry ported from hachi-icons.js
+      icons/Icon.tsx              # <Icon name size/> ; registry ported from hellaco-icons.js
       ui/{Button,StatusPill,Input,Switch,Badge,Card,Toast,LoyalLoop,RunCard,Terminal}.tsx
-      brand/{HachiMark,HachiMascot,LeashPrompt}.tsx
+      brand/{HellacoMark,HellacoMascot,LeashPrompt}.tsx
       shell/{Sidebar,NavItem,BudgetWidget}.tsx
       overlays/{index,CommandPalette,SetupWizard,KennelConsent,ReconnectingBanner,ToastHost}.tsx
     lib/
@@ -63,10 +63,10 @@ Routes map: `/`→Home, `/conversation`, `/work`, `/approvals`, `/memory`, `/ski
 ## 2. Visual rules (from the DS guide — non-negotiable)
 - Use the **token CSS variables** for every color/font/space/radius/duration. Never hardcode hex
   except where the prototype uses a one-off (e.g. scrollbar `#d3c8b4`, mascot pixels).
-- Tokens available: colors `--hachi-brand|brand-hover|brand-tint|ink|muted|line|canvas|surface|cream|trust|working|success|danger` and their `-tint` variants; semantic aliases `--text-default|muted|link|on-brand`, `--surface-page|card|cream`, `--border-hairline`, `--accent`, `--focus-ring`. Fonts `--font-display|body|mono`. Type `--text-display|heading|body|small|mono`, `--weight-regular|medium`. Space `--space-1..8`. Radius `--radius-sm(6)|md(10)|lg(16)|pill(999)` (define lg/pill in spacing.css if missing). Motion `--dur-fast|dur|dur-slow|ease|transition`.
-- Cards: `--hachi-surface` on `--hachi-canvas`, **0.5px hairline** `--hachi-line` border, radius 16, **no shadow**. Friendly rounded radii everywhere.
-- **Torii red is rare** — mark + the single primary action per view only. Navy `--hachi-trust` is the workhorse secondary. Status families: working=amber, done=green, blocked/danger=their own reds.
-- **Voice:** sentence case everywhere (never ALL CAPS), **no emoji**, address user as "you", Hachi speaks of itself in third person ("Hachi is resting"). Always show exact cost ("spent $0.02 of $1.00"). Status words lowercase: working · on watch · done · blocked.
+- Tokens available: colors `--hellaco-brand|brand-hover|brand-tint|ink|muted|line|canvas|surface|cream|trust|working|success|danger` and their `-tint` variants; semantic aliases `--text-default|muted|link|on-brand`, `--surface-page|card|cream`, `--border-hairline`, `--accent`, `--focus-ring`. Fonts `--font-display|body|mono`. Type `--text-display|heading|body|small|mono`, `--weight-regular|medium`. Space `--space-1..8`. Radius `--radius-sm(6)|md(10)|lg(16)|pill(999)` (define lg/pill in spacing.css if missing). Motion `--dur-fast|dur|dur-slow|ease|transition`.
+- Cards: `--hellaco-surface` on `--hellaco-canvas`, **0.5px hairline** `--hellaco-line` border, radius 16, **no shadow**. Friendly rounded radii everywhere.
+- **Torii red is rare** — mark + the single primary action per view only. Navy `--hellaco-trust` is the workhorse secondary. Status families: working=amber, done=green, blocked/danger=their own reds.
+- **Voice:** sentence case everywhere (never ALL CAPS), **no emoji**, address user as "you", Hellaco speaks of itself in third person ("Hellaco is resting"). Always show exact cost ("spent $0.02 of $1.00"). Status words lowercase: working · on watch · done · blocked.
 - Motion: durations 120/200/320ms, ease `cubic-bezier(.2,.7,.3,1)`. Calm fades/short slides; no bounce. Hover darkens fill (brand→brand-hover) or tints bg. **Avoid CSS entrance animations on list items / frequently re-rendered nodes** (the prototype hit opacity-stuck bugs there — render them at full opacity).
 
 ## 3. Faithful porting technique
@@ -75,13 +75,13 @@ Routes map: `/`→Home, `/conversation`, `/work`, `/approvals`, `/memory`, `/ski
   screen self-contained (good for parallel work). Convert the prototype's `{{ x }}` holes to React
   expressions, `sc-if`→conditional render, `sc-for`→`.map()`, `onClick={{ f }}`→`onClick={f}`,
   `style-hover="..."`→a hover handler or a CSS class (small `.hover-*` utilities in global.css are OK).
-- Replace `<hachi-icon name="x" size="n">` → `<Icon name="x" size={n}/>`.
-- Replace DS `<x-import ...HachiDesignSystem_46e488.Button ...>` / `<dc-import name="HachiMascot">`
+- Replace `<hellaco-icon name="x" size="n">` → `<Icon name="x" size={n}/>`.
+- Replace DS `<x-import ...HellacoDesignSystem_46e488.Button ...>` / `<dc-import name="HellacoMascot">`
   → the corresponding React component from `components/ui` or `components/brand`.
 - Keep the exact copy text, spacing, and structure of the prototype.
 
 ## 4. Icon component (`components/icons/Icon.tsx`)
-- Port the FULL registry from `.design-bundle/project/hachi-icons.js` (a map of name→inner SVG path
+- Port the FULL registry from `.design-bundle/project/hellaco-icons.js` (a map of name→inner SVG path
   string). Render `<svg viewBox="0 0 24 24" width=size height=size fill="none" stroke="currentColor"
   stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" dangerouslySetInnerHTML>`.
 - Props: `{ name: string; size?: number (default 18); style?; className? }`. Icons inherit
@@ -103,13 +103,13 @@ e.g. `export function Button(...)`). Props are TypeScript interfaces.
 - `ui/Switch({ checked, onChange:(v)=>void, label?, disabled? })` on-state fills Torii red; 40×24.
 - `ui/Badge({ tone?: 'default'|'brand'|'muted', children })` small inline chip.
 - `ui/Card({ children, padding?, style?, onClick? })` the base surface container (surface, hairline, radius 16, no shadow).
-- `ui/Toast({ message, tone?: 'success'|'blocked'|'info' = 'success' })` transient pill in Hachi voice.
+- `ui/Toast({ message, tone?: 'success'|'blocked'|'info' = 'success' })` transient pill in Hellaco voice.
 - `ui/LoyalLoop({ size?: number = 48 })` the figure-8/infinity spinner tracing in Torii red (animate stroke-dashoffset; respect prefers-reduced-motion).
 - `ui/RunCard({ title, status, progress: 0..1, spent: number, budget: number, meta?, onClick? })` status pill + thin Torii-red progress bar + always-visible "spent $x of $y".
-- `ui/Terminal({ lines?: string[], prompt?: string, children?, style? })` dark mono surface (#16151A), JetBrains Mono, red `hachi ▸` prompt with blinking caret. Used by Live run output + CLI blocks.
-- `brand/HachiMark({ size?: number = 24, variant?: 'default'|'knockout', style? })` the two-tone dog mark as inline SVG (port from DS `components/hachi/HachiMark` source or `docs/brand/hachi.svg`). knockout = single-color currentColor.
-- `brand/HachiMascot({ state: 'on-watch'|'working'|'done'|'blocked'|'resting', scale?: number = 3, decor?: boolean = false, reduceMotion?: boolean = false, style? })` the pixel-grid morphing sprite. Port the sprite rows + per-state morph + the loyal-loop overlay (working) + "z" float (resting) + breathe/blink from `HachiMascot.dc.html`. Body uses `var(--hachi-brand)`, face `var(--hachi-cream)`/cream, eyes `var(--hachi-ink)`.
-- `brand/LeashPrompt({ request, why, action?, risk?, onAllowOnce, onAlwaysAllow, onDecline, countdown? })` the signature calm permission card (port from DS `components/hachi/LeashPrompt`). Never looks like an error.
+- `ui/Terminal({ lines?: string[], prompt?: string, children?, style? })` dark mono surface (#16151A), JetBrains Mono, red `hellaco ▸` prompt with blinking caret. Used by Live run output + CLI blocks.
+- `brand/HellacoMark({ size?: number = 24, variant?: 'default'|'knockout', style? })` the two-tone dog mark as inline SVG (port from DS `components/hellaco/HellacoMark` source or `docs/brand/hellaco.svg`). knockout = single-color currentColor.
+- `brand/HellacoMascot({ state: 'on-watch'|'working'|'done'|'blocked'|'resting', scale?: number = 3, decor?: boolean = false, reduceMotion?: boolean = false, style? })` the pixel-grid morphing sprite. Port the sprite rows + per-state morph + the loyal-loop overlay (working) + "z" float (resting) + breathe/blink from `HellacoMascot.dc.html`. Body uses `var(--hellaco-brand)`, face `var(--hellaco-cream)`/cream, eyes `var(--hellaco-ink)`.
+- `brand/LeashPrompt({ request, why, action?, risk?, onAllowOnce, onAlwaysAllow, onDecline, countdown? })` the signature calm permission card (port from DS `components/hellaco/LeashPrompt`). Never looks like an error.
 
 ## 6. Data layer + store (Phase: Data agent owns these; screens CONSUME, never edit)
 ### `lib/data/types.ts`
@@ -163,7 +163,7 @@ addSkill(kennelId) (-> opens kennelConsent)/confirmKennel()/cancelKennel()/remov
 setOgSel(id)/setOgView(v), selectAuthTarget(name)/setAuthMode(m)/applyPatch()/revertPatch(),
 connectIntegration(id)/disconnectIntegration(id),
 setSafety(level)/toggleAskRule(id)/removeFolder(f)/removeCommand(c)/toggleOpTool(id)/setProvider(p),
-startTask(text) (Home/Conversation: pushes a user msg, streams a Hachi reply with action cards,
+startTask(text) (Home/Conversation: pushes a user msg, streams a Hellaco reply with action cards,
 raises an in-context leash), sendMessage(text), stopStreaming(),
 openRun(runId)/watchLive(runId)/closeRun(), simulateReconnect()`.
 Keep screen-LOCAL view state (expanded card, active sub-tab, hover) in component `useState`; only
@@ -172,13 +172,13 @@ shared domain mutations go through store actions. If you truly need a new shared
 ### `lib/hooks/useCountdown.ts`
 `useCountdown(expiresAt: number): { ms, label }` — ticks every 1s, formats `1m 19s` / `45s`,
 clamps at 0. Used by approval cards. (A single `setInterval` in the store or this hook drives the
-"auto-declines in …" countdown; expired approvals auto-decline → "Hachi stayed put".)
+"auto-declines in …" countdown; expired approvals auto-decline → "Hellaco stayed put".)
 
 ## 7. Routing & shell conventions
 - `routes/__root.tsx` renders `<div data-theme={theme} style="display:flex;height:100vh">` with
   `<Sidebar/>` + `<main style="flex:1;min-width:0">` `<Outlet/>` + `<GlobalOverlays/>`. Apply
   `data-theme` from the store to `document.documentElement` in an effect.
-- `Sidebar` (port lines 34–81): centered `<HachiMascot state=… scale=3/>` at top, the ⌘K search
+- `Sidebar` (port lines 34–81): centered `<HellacoMascot state=… scale=3/>` at top, the ⌘K search
   button (opens palette), the nav list (the 10 nav items below + correct active highlight from the
   current route), the **operator view** `<Switch/>`, and the clickable **today's budget** widget
   (→ navigates to `/work` Spend, or `/work`). Active nav item: brand-tinted bg + medium weight.

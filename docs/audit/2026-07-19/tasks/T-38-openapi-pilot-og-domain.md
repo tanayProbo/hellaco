@@ -9,7 +9,7 @@
 | **Blocks** | nothing — but this pilot is the input to the *decision* about migrating the other 15 domains (§9) |
 | **Effort** | ~1 day |
 | **Difficulty** | Medium — the TypeScript is easy; §3.3 is a real obstacle the audit did not anticipate |
-| **Files you will touch** | `src/hachi/gateway/fastapi_app.py`, `openapi/hachi-openapi.json`, `frontend/src/lib/data/schema.d.ts`, `frontend/src/lib/data/domains/og.ts`, one frontend test |
+| **Files you will touch** | `src/hellaco/gateway/fastapi_app.py`, `openapi/hellaco-openapi.json`, `frontend/src/lib/data/schema.d.ts`, `frontend/src/lib/data/domains/og.ts`, one frontend test |
 
 ---
 
@@ -47,7 +47,7 @@ only four mentions exist, and **none of them is an import**:
 
 | Where | What it says |
 |---|---|
-| `frontend/package.json:13` | `"generate:api": "openapi-typescript ../openapi/hachi-openapi.json -o src/lib/data/schema.d.ts"` |
+| `frontend/package.json:13` | `"generate:api": "openapi-typescript ../openapi/hellaco-openapi.json -o src/lib/data/schema.d.ts"` |
 | `frontend/package.json:14` | `"check:api": "openapi-typescript ... && git diff --exit-code -- src/lib/data/schema.d.ts"` |
 | `frontend/src/lib/data/domains/integrations.ts:127` | `* These are inline types (not touching schema.d.ts).` |
 | `frontend/src/lib/data/domains/interactions.ts:13` | `// ---- Gateway shapes (mirrors InteractionRecord in schema.d.ts) ----` |
@@ -61,7 +61,7 @@ The CI gate, `scripts/preflight.py:124-131`:
     Step(
         "openapi <-> frontend contract",
         [
-            ["uv", "run", "hachi", "gateway-openapi", "--output", "openapi/hachi-openapi.json"],
+            ["uv", "run", "hellaco", "gateway-openapi", "--output", "openapi/hellaco-openapi.json"],
             ["npm", "run", "--prefix", "frontend", "check:api"],
         ],
         needs_frontend=True,
@@ -107,7 +107,7 @@ The nine that are typed: `GET /health`, `GET /readiness`, `POST /sessions`,
 `POST /sessions/{session_id}/interrupt`, `GET /sessions/{session_id}/events`, `GET /interactions`,
 `PUT /interactions/{interaction_id}/rating`.
 
-**`GET /og/graph` is not among them.** The route, `src/hachi/gateway/fastapi_app.py:2002-2005`:
+**`GET /og/graph` is not among them.** The route, `src/hellaco/gateway/fastapi_app.py:2002-2005`:
 
 ```python
     @og_router.get("/graph")
@@ -135,7 +135,7 @@ which generates, in `frontend/src/lib/data/schema.d.ts:5159-5168`:
 `response_model` to the route, regenerate, *then* import. This is not scope creep — it is the actual
 work of making the schema load-bearing, and discovering it is a large part of this pilot's value.
 
-### 3.4 The real payload shape — `og_graph_from_engine`, `src/hachi/gateway/orchestrator.py:2483-2495`
+### 3.4 The real payload shape — `og_graph_from_engine`, `src/hellaco/gateway/orchestrator.py:2483-2495`
 
 ```python
         result_nodes.append(
@@ -229,7 +229,7 @@ generated ones, done. See §5 for when to prefer it.
 Fully reproducible from a shell; nothing to run, only to count.
 
 ```bash
-cd /d/OpenGigantic/hachi
+cd /d/OpenGigantic/hellaco
 
 # 1. 6,001 generated lines...
 wc -l frontend/src/lib/data/schema.d.ts
@@ -243,7 +243,7 @@ grep -rcE "^\s*(export )?interface Gateway" frontend/src/lib/data/domains/*.ts |
 # 4. And the obstacle — how many operations actually have a typed 200 response:
 python - <<'PY'
 import json
-d = json.load(open('openapi/hachi-openapi.json'))
+d = json.load(open('openapi/hellaco-openapi.json'))
 typed = untyped = 0
 for p, ops in d['paths'].items():
     for m, op in ops.items():
@@ -284,7 +284,7 @@ backs it is typed on the Python side so there is something real to derive from.
 
 ### Step-through of the target state
 
-**Backend** (`src/hachi/gateway/fastapi_app.py`) — declare the shape the code already returns, following
+**Backend** (`src/hellaco/gateway/fastapi_app.py`) — declare the shape the code already returns, following
 the file's existing response-model convention (`SessionEventsResponse` at `:132`,
 `InteractionListResponse`):
 
@@ -317,7 +317,7 @@ class OgGraphResponse(BaseModel):
 
 > Derive the field set from `og_graph_from_engine` (§3.4), **not** from the frontend's hand-written
 > interface — the frontend's is already missing `count`. And note `control_plane.og_graph()` returns
-> `{"nodes": []}` when no handler is wired (`src/hachi/gateway/control_plane.py:886-890`), so `count`
+> `{"nodes": []}` when no handler is wired (`src/hellaco/gateway/control_plane.py:886-890`), so `count`
 > must tolerate absence or the fallback must be updated to include it. Check this before you declare
 > `count` required.
 
@@ -355,7 +355,7 @@ hand-written types.
 
 1. Re-verify §3.3 — regenerate the spec and confirm `/og/graph` still produces
    `"application/json": unknown`. If someone has since added a `response_model`, skip to step 5.
-2. Add `OgNodeModel` and `OgGraphResponse` to `src/hachi/gateway/fastapi_app.py`, beside the existing
+2. Add `OgNodeModel` and `OgGraphResponse` to `src/hellaco/gateway/fastapi_app.py`, beside the existing
    response models near `:132`.
 3. Attach `response_model=OgGraphResponse` to the route at `:2002`.
 4. Confirm the no-handler fallback (`control_plane.og_graph()`, `control_plane.py:886-890`) still
@@ -456,7 +456,7 @@ describe("og domain", () => {
 - [ ] `grep -rn "from \"../schema\"" frontend/src` returns at least one hit — the file is no longer
       inert.
 - [ ] `npm run --prefix frontend typecheck` passes with **no** `as any` / `@ts-expect-error` added.
-- [ ] `openapi/hachi-openapi.json` and `frontend/src/lib/data/schema.d.ts` were regenerated (BB-4, §12);
+- [ ] `openapi/hellaco-openapi.json` and `frontend/src/lib/data/schema.d.ts` were regenerated (BB-4, §12);
       `npm run --prefix frontend check:api` exits clean.
 - [ ] The adapter layer (`adaptOgNode` → `types.ts`) is **unchanged** except for being exported.
 - [ ] **The report states the per-file sizing for the remaining 15 domains** (§9's table) and a
@@ -482,15 +482,15 @@ describe("og domain", () => {
   the backend half is refused.
 - **Do not delete or replace the adapter layer.** `adaptOgNode` and `types.ts` stay (§5).
 - **Do not touch `types.ts`.** It is the display contract, not the gateway contract.
-- **Do not migrate the Python client.** `src/hachi/client/models.py:1-8` states it mirrors
+- **Do not migrate the Python client.** `src/hellaco/client/models.py:1-8` states it mirrors
   `frontend/src/lib/data/types.ts` — the *display* models, not the gateway — and
-  `src/hachi/client/gateway.py` uses **37 distinct hardcoded path literals** with no schema check. So
+  `src/hellaco/client/gateway.py` uses **37 distinct hardcoded path literals** with no schema check. So
   the real chain is **four** hand-maintained layers (Python route → OpenAPI → hand-written TS → display
   models) with the Python client mirroring the fourth. Whether the client joins the contract is a
   separate decision; name it in your report and stop.
 - **Do not add a preflight check that walks `GatewayClient` paths against the spec.** Same CF-5 finding,
   separate task.
-- **Do not hand-edit `schema.d.ts` or `openapi/hachi-openapi.json`.** Both are generated.
+- **Do not hand-edit `schema.d.ts` or `openapi/hellaco-openapi.json`.** Both are generated.
 - **Do not fix the error envelope's absence from the spec** — that is
   [T-37](T-37-error-envelope-in-openapi.md).
 - Do not weaken, skip, or delete an existing test to go green — fix the code
@@ -507,7 +507,7 @@ describe("og domain", () => {
 uv run pytest -q tests/test_gateway_openapi_contract.py
 
 # BB-4 — MANDATORY, a route's response shape is now declared
-uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
 npm run --prefix frontend generate:api
 
 npm run --prefix frontend typecheck
@@ -554,7 +554,7 @@ re-check the file, the highest entry was `BB-88`, and coordinate with any siblin
 
 - **BB-4 — THIS TASK CHANGES A GATEWAY RESPONSE DECLARATION.** Run both:
   ```bash
-  uv run hachi gateway-openapi --output openapi/hachi-openapi.json
+  uv run hellaco gateway-openapi --output openapi/hellaco-openapi.json
   npm run --prefix frontend generate:api
   ```
   or `scripts/preflight.py`'s "openapi <-> frontend contract" step (`scripts/preflight.py:124-131`)
@@ -565,7 +565,7 @@ re-check the file, the highest entry was `BB-88`, and coordinate with any siblin
   **dropped from the response**. Confirm §3.4 is the complete shape before declaring the model, and
   confirm the OG Explorer screen still renders.
 - **The no-handler fallback returns a different shape.** `control_plane.og_graph()`
-  (`src/hachi/gateway/control_plane.py:886-890`) returns `{"nodes": []}` — **no `count`** — when
+  (`src/hellaco/gateway/control_plane.py:886-890`) returns `{"nodes": []}` — **no `count`** — when
   `_get_og_graph` is unwired. With a strict `count: int` this raises a validation error at runtime.
   Handle it deliberately (default the field, or fix the fallback); do not discover it in production.
 - **Do not silence a type mismatch with `as any` or `@ts-expect-error`.** If the generated type

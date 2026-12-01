@@ -17,10 +17,10 @@ from typing import Any
 
 import pytest
 
-from hachi.core.event_bus import EventBus
-from hachi.core.runtime_events import RuntimeEvent, adapt_event, now_iso
-from hachi.jobs import Job, JobRegistry, JobStatus, JobWorker, SQLiteJobQueue
-from hachi.jobs.queue import InMemoryJobQueue
+from hellaco.core.event_bus import EventBus
+from hellaco.core.runtime_events import RuntimeEvent, adapt_event, now_iso
+from hellaco.jobs import Job, JobRegistry, JobStatus, JobWorker, SQLiteJobQueue
+from hellaco.jobs.queue import InMemoryJobQueue
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -258,9 +258,9 @@ class TestA4Sweep:
     """Scheduler timeout sweep wakes timed-out WAITING runs."""
 
     def test_sweep_enqueues_resume_job_for_timed_out_run(self, tmp_path: Path) -> None:
-        from hachi.core.runtime.state import RunState, RunStatus, WaitCondition, WaitKind
-        from hachi.core.runtime.store import RunStateStore
-        from hachi.gateway.orchestrator import _sweep_once
+        from hellaco.core.runtime.state import RunState, RunStatus, WaitCondition, WaitKind
+        from hellaco.core.runtime.store import RunStateStore
+        from hellaco.gateway.orchestrator import _sweep_once
 
         db = tmp_path / "runs.db"
         store = RunStateStore(db_path=db)
@@ -300,9 +300,9 @@ class TestA4Sweep:
         assert job.payload["result"]["reason"] == "timeout"
 
     def test_sweep_skips_run_without_timeout(self, tmp_path: Path) -> None:
-        from hachi.core.runtime.state import RunState, RunStatus, WaitCondition, WaitKind
-        from hachi.core.runtime.store import RunStateStore
-        from hachi.gateway.orchestrator import _sweep_once
+        from hellaco.core.runtime.state import RunState, RunStatus, WaitCondition, WaitKind
+        from hellaco.core.runtime.store import RunStateStore
+        from hellaco.gateway.orchestrator import _sweep_once
 
         db = tmp_path / "runs2.db"
         store = RunStateStore(db_path=db)
@@ -331,9 +331,9 @@ class TestA4Sweep:
         assert queue.get_pending(limit=10) == []
 
     def test_sweep_skips_run_not_yet_timed_out(self, tmp_path: Path) -> None:
-        from hachi.core.runtime.state import RunState, RunStatus, WaitCondition, WaitKind
-        from hachi.core.runtime.store import RunStateStore
-        from hachi.gateway.orchestrator import _sweep_once
+        from hellaco.core.runtime.state import RunState, RunStatus, WaitCondition, WaitKind
+        from hellaco.core.runtime.store import RunStateStore
+        from hellaco.gateway.orchestrator import _sweep_once
 
         db = tmp_path / "runs3.db"
         store = RunStateStore(db_path=db)
@@ -372,11 +372,11 @@ class TestHandlerCorrections:
 
     def test_generate_title_uses_fallback_title_not_llm(self) -> None:
         """handle_generate_title uses fallback_title (no LLM) in durable path."""
-        from hachi.core.runtime.job_handlers import handle_generate_title
-        from hachi.core.session_titler import fallback_title
+        from hellaco.core.runtime.job_handlers import handle_generate_title
+        from hellaco.core.session_titler import fallback_title
 
         # Patch SessionStore at the source module level (it's imported lazily inside
-        # handle_generate_title, so we patch hachi.core.session_store.SessionStore).
+        # handle_generate_title, so we patch hellaco.core.session_store.SessionStore).
         with pytest.MonkeyPatch().context() as mp:
             stored: list[tuple[str, str]] = []
 
@@ -384,7 +384,7 @@ class TestHandlerCorrections:
                 def set_session_title(self, sid: str, title: str) -> None:
                     stored.append((sid, title))
 
-            mp.setattr("hachi.core.session_store.SessionStore", _FakeStore, raising=True)
+            mp.setattr("hellaco.core.session_store.SessionStore", _FakeStore, raising=True)
             result = handle_generate_title(
                 session_id="s1",
                 user_message="Fix the login bug",
@@ -399,7 +399,7 @@ class TestHandlerCorrections:
         # P1-5 made handle_extract_fact a real durable handler; with no vault/LLM
         # resolvable in the test env it must degrade gracefully (status string,
         # never crash, never the old "seam:" placeholder).
-        from hachi.core.runtime.job_handlers import handle_extract_fact
+        from hellaco.core.runtime.job_handlers import handle_extract_fact
 
         result = handle_extract_fact(session_id="s2", text="The user prefers dark mode")
         assert isinstance(result, str)
@@ -408,7 +408,7 @@ class TestHandlerCorrections:
         assert result.startswith(("skipped:", "error:"))
 
     def test_extract_fact_skips_empty_text(self) -> None:
-        from hachi.core.runtime.job_handlers import handle_extract_fact
+        from hellaco.core.runtime.job_handlers import handle_extract_fact
 
         result = handle_extract_fact(session_id="s3", text="")
         assert result == "skipped:empty_text"
@@ -417,7 +417,7 @@ class TestHandlerCorrections:
         # Slice 2.4 (Files) made handle_auto_extract a real extractor; with no
         # extractor for an empty media_type it must degrade gracefully (status
         # string, never crash, never the old "seam:" placeholder).
-        from hachi.core.runtime.job_handlers import handle_auto_extract
+        from hellaco.core.runtime.job_handlers import handle_auto_extract
 
         result = handle_auto_extract(
             event_name="file.uploaded",
