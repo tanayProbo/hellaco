@@ -15,9 +15,9 @@
 
 ## 1. Brief
 
-`jobs.db` resolves under `PlatformDirs("hellaco", "opengigantic")` while every other
+`jobs.db` resolves under `PlatformDirs("hellaco", "tanay")` while every other
 Hellaco path resolves under `PlatformDirs(appname="hellaco", appauthor=False)`. On Windows
-those are **two different directories**, and the `opengigantic` one contains exactly
+those are **two different directories**, and the `tanay` one contains exactly
 one file: `jobs.db`. Nothing built on `get_hellaco_paths()` — backup, restore, doctor, any
 future export — can see it, because `HellacoPaths` has no `jobs_db` property at all.
 
@@ -71,7 +71,7 @@ def get_hellaco_paths() -> HellacoPaths:
 def _default_db_path() -> Path:
     from platformdirs import PlatformDirs
 
-    dirs = PlatformDirs("hellaco", "opengigantic")
+    dirs = PlatformDirs("hellaco", "tanay")
     state_dir = Path(dirs.user_state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
     return state_dir / "jobs.db"
@@ -92,7 +92,7 @@ def _open_queue():  # type: ignore[return]
     from hellaco.jobs.queue import SQLiteJobQueue
 
     # The queue DB lives under the user state dir (not the config dir).
-    dirs = PlatformDirs("hellaco", "opengigantic")
+    dirs = PlatformDirs("hellaco", "tanay")
     db_path = Path(dirs.user_state_dir) / "jobs.db"
     return SQLiteJobQueue(db_path=db_path)
 ```
@@ -112,7 +112,7 @@ Verified on a real Windows machine:
     runs.db              schedules.json     secrets_metadata.json
     sessions.db          settings.toml      skill_usage.json    skills\
 
-%LOCALAPPDATA%\opengigantic\hellaco\          ← the orphan root
+%LOCALAPPDATA%\tanay\hellaco\          ← the orphan root
     jobs.db                                 ← the ONLY file here
 ```
 
@@ -191,7 +191,7 @@ convention** — its `_mock_paths(tmp_path)` helper (`:18-24`) and
 ### 3.7 Docs that assert the current (wrong) path
 
 - `docs/DECISIONS.md:1422` — *"Opens the production `SQLiteJobQueue` via
-  `PlatformDirs("hellaco", "opengigantic")` / `jobs.db`."*
+  `PlatformDirs("hellaco", "tanay")` / `jobs.db`."*
 - `docs/architecture/03-tech-debt.md:147` — already flags it as a
   *"Possible `jobs.db` path inconsistency"*. It has been known and unfixed.
 
@@ -203,14 +203,14 @@ Fully reproducible, read-only, decisive.
 
 ```bash
 # 1. The three PlatformDirs sites. Expect: paths.py:118 (canonical), queue.py:579
-#    and cli/commands/jobs.py:25 (both "opengigantic").
+#    and cli/commands/jobs.py:25 (both "tanay").
 rg -n "PlatformDirs" src/
 
 # 2. The two roots resolve differently.
 python -c "
 from platformdirs import PlatformDirs
 canonical = PlatformDirs(appname='hellaco', appauthor=False, ensure_exists=False)
-jobs = PlatformDirs('hellaco', 'opengigantic')
+jobs = PlatformDirs('hellaco', 'tanay')
 print('canonical state_dir:', canonical.user_state_path)
 print('jobs.db  state_dir:', jobs.user_state_dir)
 print('same root?         :', str(canonical.user_state_path) == str(jobs.user_state_dir))
@@ -224,7 +224,7 @@ rg -n "jobs_db" src/hellaco/core/paths.py
 
 ```
 canonical state_dir: C:\Users\<you>\AppData\Local\hellaco
-jobs.db  state_dir: C:\Users\<you>\AppData\Local\opengigantic\hellaco
+jobs.db  state_dir: C:\Users\<you>\AppData\Local\tanay\hellaco
 same root?         : False
 ```
 
@@ -240,7 +240,7 @@ property.
 python -c "
 import pathlib
 from platformdirs import PlatformDirs
-d = pathlib.Path(PlatformDirs('hellaco', 'opengigantic').user_state_dir)
+d = pathlib.Path(PlatformDirs('hellaco', 'tanay').user_state_dir)
 print(d, '->', 'EXISTS' if d.exists() else 'absent')
 print('contents:', [p.name for p in d.iterdir()] if d.exists() else [])
 "
@@ -298,9 +298,9 @@ present under the canonical `state_dir`.
 
    ```python
    def _default_db_path() -> Path:
-       """Canonical jobs.db path, migrating from the legacy opengigantic root once.
+       """Canonical jobs.db path, migrating from the legacy tanay root once.
 
-       Before T-53 this resolved under PlatformDirs("hellaco", "opengigantic") — a
+       Before T-53 this resolved under PlatformDirs("hellaco", "tanay") — a
        second on-disk root invisible to get_hellaco_paths()-based tooling (backup,
        doctor, export). Existing users' queued jobs are moved on first access.
        """
@@ -353,7 +353,7 @@ present under the canonical `state_dir`.
 1. Write the regression tests from §7 and watch them **fail**.
 2. Add the `jobs_db` property to `HellacoPaths` (`core/paths.py`), beside `files_db`.
 3. Write `_migrate_legacy_jobs_db(target)` in `jobs/queue.py` per §5 item 4, with the
-   legacy root resolved by `PlatformDirs("hellaco", "opengigantic")` — **that call stays**,
+   legacy root resolved by `PlatformDirs("hellaco", "tanay")` — **that call stays**,
    inside the migration helper only, as the definition of "where the old file was".
 4. Rewrite `_default_db_path()` (`jobs/queue.py:576-582`) per §5 item 2.
 5. Rewrite `_open_queue()` (`cli/commands/jobs.py:16-27`) per §5 item 3. **Same commit
@@ -386,7 +386,7 @@ Two files: the path invariant belongs with its siblings, the migration needs its
   bare `SQLiteJobQueue()` produce the **same** `_db_path`.
 - **It must FAIL before your fix** with:
   - test 1: `AttributeError: 'HellacoPaths' object has no attribute 'jobs_db'`
-  - the CLI/gateway agreement test: `AssertionError: ...\opengigantic\hellaco\jobs.db != ...\hellaco\jobs.db`
+  - the CLI/gateway agreement test: `AssertionError: ...\tanay\hellaco\jobs.db != ...\hellaco\jobs.db`
     — and note this one **also fails on a partial fix**, which is exactly its job.
 
 ```python
@@ -436,7 +436,7 @@ def _seed_legacy_db(path: Path) -> None:
 def test_legacy_jobs_db_is_moved_to_the_canonical_path(tmp_path, monkeypatch):
     """An existing user's queued jobs move to the new path — they are not orphaned.
 
-    Regression (T-53): jobs.db resolved under PlatformDirs("hellaco", "opengigantic"),
+    Regression (T-53): jobs.db resolved under PlatformDirs("hellaco", "tanay"),
     a second on-disk root invisible to every get_hellaco_paths()-based tool. Pointing
     it at state_dir without a migration would strand every user's dead-letter queue.
     """
@@ -486,7 +486,7 @@ Notes:
 
 - Factor the legacy location into a tiny `_legacy_jobs_db_path()` helper so the test can
   monkeypatch it. Do **not** let the migration test write to the developer's real
-  `%LOCALAPPDATA%\opengigantic\hellaco\` — that is their actual job queue.
+  `%LOCALAPPDATA%\tanay\hellaco\` — that is their actual job queue.
 - `test_cli_and_gateway_resolve_the_same_jobs_db` is the one that catches Trap #1. Keep
   it even if you restructure the others.
 - Add a WAL-sidecar case: seed `jobs.db-wal` alongside and assert it moved too.
@@ -557,13 +557,13 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 ```markdown
 ### BB-N — `jobs.db` lived on a second platformdirs root, invisible to every path-based tool
 
-- **Symptom:** `jobs.db` resolved under `%LOCALAPPDATA%\opengigantic\hellaco\` while every
+- **Symptom:** `jobs.db` resolved under `%LOCALAPPDATA%\tanay\hellaco\` while every
   other Hellaco file lived under `%LOCALAPPDATA%\hellaco\`. The orphan directory existed on
   every machine and contained exactly one file. Nothing built on `get_hellaco_paths()` —
   `hellaco backup`, `hellaco restore`, `hellaco doctor` — could see the durable job queue,
   including its dead-letter contents.
 - **Root cause:** `jobs/queue.py::_default_db_path()` called
-  `PlatformDirs("hellaco", "opengigantic")` (and created the directory as a side effect)
+  `PlatformDirs("hellaco", "tanay")` (and created the directory as a side effect)
   while `core/paths.py::get_hellaco_paths()` used
   `PlatformDirs(appname="hellaco", appauthor=False)`. `HellacoPaths` had no `jobs_db`
   property at all, so the file could not even be named by the canonical API. The

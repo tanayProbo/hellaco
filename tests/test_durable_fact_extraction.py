@@ -151,8 +151,8 @@ def test_sync_turn_payload_is_json_serializable() -> None:
     memory.set_vault(_FakeVault())
 
     memory.sync_turn(
-        user_content="I work at OpenGigantic and I use uv for packaging.",
-        assistant_content="Noted! uv for packaging at OpenGigantic.",
+        user_content="I work at Tanay and I use uv for packaging.",
+        assistant_content="Noted! uv for packaging at Tanay.",
     )
 
     pending = queue.get_pending(limit=10)

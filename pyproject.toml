@@ -133,9 +133,9 @@ security = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/OpenGigantic/hellaco"
-Repository = "https://github.com/OpenGigantic/hellaco"
-Issues = "https://github.com/OpenGigantic/hellaco/issues"
+Homepage = "https://github.com/Tanay/hellaco"
+Repository = "https://github.com/Tanay/hellaco"
+Issues = "https://github.com/Tanay/hellaco/issues"
 
 [project.scripts]
 hellaco = "hellaco.cli.main:app"

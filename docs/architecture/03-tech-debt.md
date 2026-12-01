@@ -144,7 +144,7 @@ severity.
   risking stale reuse. **(inferred runtime implication)**
 - **Schema wider than write-path:** `ProviderKind` lists 7 kinds (`settings.py:8`) but
   `update_provider`/`validate_provider` accept only 3 (`cli/main.py:471,545`).
-- **Possible `jobs.db` path inconsistency:** `queue.py` uses `appauthor="opengigantic"`
+- **Possible `jobs.db` path inconsistency:** `queue.py` uses `appauthor="tanay"`
   vs `paths.py` `appauthor=False` — may resolve to a different Windows folder unless the
   orchestrator passes an explicit path. **(inferred — worth a one-line check)**
 - **Dead `paths.tui_state_db`** (`paths.py:48`) — defined, zero consumers.

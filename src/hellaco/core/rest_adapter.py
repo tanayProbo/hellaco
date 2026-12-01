@@ -240,7 +240,7 @@ class UniversalRestAdapter:
                 header_keys = {k.lower() for k in headers.keys()}
                 if "user-agent" not in header_keys:
                     headers["User-Agent"] = (
-                        "Hellaco-Omni-Orchestrator/1.0 (https://github.com/OpenGigantic/hellaco)"
+                        "Hellaco-Omni-Orchestrator/1.0 (https://github.com/Tanay/hellaco)"
                     )
                 if "accept" not in header_keys:
                     headers["Accept"] = "application/json, text/plain, */*"

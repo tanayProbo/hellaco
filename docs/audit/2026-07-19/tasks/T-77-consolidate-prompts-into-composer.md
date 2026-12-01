@@ -311,7 +311,7 @@ Do not manufacture a repro. The evidence is a documented invariant measured agai
 
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
-cd D:/OpenGigantic/hellaco
+cd D:/Tanay/hellaco
 
 # The invariant, in the composer's own words:
 sed -n '1,5p' src/hellaco/core/prompt_composer.py

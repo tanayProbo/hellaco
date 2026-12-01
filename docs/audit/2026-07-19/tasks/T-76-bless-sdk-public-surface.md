@@ -338,7 +338,7 @@ unbacked. Run it; the output is your ADR's Context section.
 
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
-cd D:/OpenGigantic/hellaco
+cd D:/Tanay/hellaco
 
 # Promise: "pack authors can pin hellaco-og[sdk]"  (sdk/__init__.py:8)
 grep -n "^\[project.optional-dependencies\]" -A 60 pyproject.toml | grep -E "^\s*[0-9]+[-:][a-z-]+ = \["

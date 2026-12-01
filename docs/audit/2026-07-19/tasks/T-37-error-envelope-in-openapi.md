@@ -168,7 +168,7 @@ The frontend already hand-mirrors the envelope. Its `ApiError` class is at `clie
 Fully reproducible, no server needed — the spec is a checked-in file.
 
 ```bash
-cd /d/OpenGigantic/hellaco
+cd /d/Tanay/hellaco
 
 # 1. The envelope is absent from the spec
 python -c "import json;d=json.load(open('openapi/hellaco-openapi.json'));print('ErrorResponse in schemas:', 'ErrorResponse' in d['components']['schemas']);print('schema count:', len(d['components']['schemas']))"

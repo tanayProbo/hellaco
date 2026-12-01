@@ -14,7 +14,7 @@ contributions land fast and the maintainers are motivated to review them quickly
 No API key is needed to develop or to run the test suite. Everything below works offline.
 
 ```bash
-git clone https://github.com/OpenGigantic/hellaco && cd hellaco
+git clone https://github.com/Tanay/hellaco && cd hellaco
 uv sync --extra dev                      # Python 3.11+; uv provisions it for you
 uv run pytest -q                         # ~4,300 tests, a couple of minutes
 uv run python scripts/preflight.py --quick   # the fast gate: ruff, mypy, skill lint, eval
@@ -34,7 +34,7 @@ See [README.md](README.md) for what the project actually is.
 
 Hellaco is growing, and the more contributors we have, the easier it is for two people to
 quietly build the same thing. A few minutes in the
-[issues tab](https://github.com/OpenGigantic/hellaco/issues) up front prevents that.
+[issues tab](https://github.com/Tanay/hellaco/issues) up front prevents that.
 
 **Before you write any code, docs or skills:**
 
@@ -57,7 +57,7 @@ This keeps work visible, avoids duplicated effort, and makes collaboration the d
 - **Questions / ideas** → GitHub Discussions (once enabled) or an issue with the `question` label
 - **Bugs** → [bug report template](.github/ISSUE_TEMPLATE/bug_report.md)
 - **Security vulnerabilities** → **do not open an issue**; use [SECURITY.md](SECURITY.md)
-- **Conduct concerns** → <conduct@opengigantic.com>
+- **Conduct concerns** → <conduct@tanay.com>
 
 ---
 
@@ -79,7 +79,7 @@ Follow these steps to contribute a change to Hellaco and submit it for review.
 
 ### 1. Fork the repository
 
-Open the [Hellaco repository](https://github.com/OpenGigantic/hellaco) on GitHub and click **Fork**. This creates your own copy of the repository under your GitHub account.
+Open the [Hellaco repository](https://github.com/Tanay/hellaco) on GitHub and click **Fork**. This creates your own copy of the repository under your GitHub account.
 
 ### 2. Clone your fork
 
@@ -95,7 +95,7 @@ cd hellaco
 Add the original Hellaco repository as a remote named `upstream`.
 
 ```bash
-git remote add upstream https://github.com/OpenGigantic/hellaco.git
+git remote add upstream https://github.com/Tanay/hellaco.git
 git remote -v
 ```
 
@@ -157,7 +157,7 @@ Replace the example file path and branch name with your actual values.
 Visit your fork on GitHub. Click **Compare & pull request** for the branch you just pushed.
 
 Before submitting, check that:
-- The base repository is `OpenGigantic/hellaco`.
+- The base repository is `Tanay/hellaco`.
 - The base branch is `main`.
 - The compare branch is your contribution branch.
 

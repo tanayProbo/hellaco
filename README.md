@@ -51,13 +51,13 @@ interactive inline setup guide (`hellaco quickstart`):
 **macOS / Linux:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OpenGigantic/hellaco/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Tanay/hellaco/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/OpenGigantic/hellaco/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Tanay/hellaco/main/install.ps1 | iex
 ```
 
 **Or install directly with `uv` / `pipx` (once published to PyPI):**
@@ -74,7 +74,7 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/). No API key is needed
 run the test suite. See [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup.
 
 ```bash
-git clone https://github.com/OpenGigantic/hellaco && cd hellaco
+git clone https://github.com/Tanay/hellaco && cd hellaco
 uv sync
 uv run hellaco quickstart      # interactive guide: provider, live key check, permissions & budget
 uv run hellaco                 # start chatting

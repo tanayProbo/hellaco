@@ -168,7 +168,7 @@ Genuinely reproducible from a shell. Lower the cap so it takes seconds instead o
 
 ```bash
 # Terminal 1 — small cap makes the leak obvious fast
-cd /d/OpenGigantic/hellaco
+cd /d/Tanay/hellaco
 HELLACO_GATEWAY_NO_AUTH=1 HELLACO_GATEWAY_MAX_SESSIONS=5 uv run hellaco serve --port 8787
 
 # Terminal 2 — baseline

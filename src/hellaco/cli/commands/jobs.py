@@ -22,7 +22,7 @@ def _open_queue():  # type: ignore[return]
     from hellaco.jobs.queue import SQLiteJobQueue
 
     # The queue DB lives under the user state dir (not the config dir).
-    dirs = PlatformDirs("hellaco", "opengigantic")
+    dirs = PlatformDirs("hellaco", "tanay")
     db_path = Path(dirs.user_state_dir) / "jobs.db"
     return SQLiteJobQueue(db_path=db_path)
 

@@ -37,7 +37,7 @@ Contributing code does not grant you any rights in the marks.
 
 ## Questions
 
-Trademark questions: <legal@opengigantic.com>
+Trademark questions: <legal@tanay.com>
 
 > This document is a plain-language policy, not legal advice, and it does not modify the
 > Apache License, Version 2.0.

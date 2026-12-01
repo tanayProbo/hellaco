@@ -562,4 +562,4 @@ hellaco doctor --json
 
 - Run `hellaco --help` or `hellaco <command> --help` for CLI docs.
 - In the TUI, type `/help` for a list of slash commands.
-- Open an issue: https://github.com/OpenGigantic/hellaco/issues
+- Open an issue: https://github.com/Tanay/hellaco/issues

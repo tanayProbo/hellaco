@@ -51,7 +51,7 @@ def test_redacted_inside_surrounding_text() -> None:
     "benign",
     [
         "Run npm install to add the dependency.",
-        "The GitHub repo is at github.com/OpenGigantic/hellaco.",
+        "The GitHub repo is at github.com/Tanay/hellaco.",
         "Decode the base64 string before parsing.",
         "Use sk_test mode only after configuring the webhook.",  # 'sk_test' w/o full key
     ],

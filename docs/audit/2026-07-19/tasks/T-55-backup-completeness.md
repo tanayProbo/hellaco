@@ -147,7 +147,7 @@ as *"you had none"* rather than *"your memory is somewhere else and I did not lo
 ```
 
 Four directory existence checks (`:4631-4634`). **No database is opened, no store size
-is reported, and the `opengigantic` root that holds `jobs.db` is never looked at.**
+is reported, and the `tanay` root that holds `jobs.db` is never looked at.**
 `doctor` will report a healthy install on a machine whose entire job queue is in a
 directory the tool does not know exists.
 
@@ -208,7 +208,7 @@ for label, d in (('state_dir', p.state_dir), ('data_dir', p.data_dir), ('config_
 python -c "
 import pathlib
 from platformdirs import PlatformDirs
-d = pathlib.Path(PlatformDirs('hellaco', 'opengigantic').user_state_dir)
+d = pathlib.Path(PlatformDirs('hellaco', 'tanay').user_state_dir)
 print(d, '->', [x.name for x in d.iterdir()] if d.exists() else 'absent')
 "
 ```
@@ -610,7 +610,7 @@ highest today, and sibling tasks in this pack also append — re-check before yo
 - **⚠️ `jobs.db` is invisible to the test fixture until [T-53](T-53-jobs-db-path-unification.md).**
   `tests/test_backup_restore.py` redirects everything by patching
   `hellaco.cli.main.get_hellaco_paths` (`:86`, `:115`, `:137`, …). `jobs.db` does **not**
-  come from `get_hellaco_paths()` — it comes from `PlatformDirs("hellaco", "opengigantic")`
+  come from `get_hellaco_paths()` — it comes from `PlatformDirs("hellaco", "tanay")`
   inside `jobs/queue.py:576-582`. A test written before T-53 lands would therefore
   operate on the **developer's real job queue**. This is the hard dependency; do not
   work around it by special-casing `jobs.db` in the backup.

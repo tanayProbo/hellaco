@@ -141,22 +141,22 @@ Hellaco should evolve from a strong local single-session agent runtime into a lo
 
 **Relevant files**
 
-- `d:/OpenGigantic/hellaco/src/hellaco/gateway/orchestrator.py` — Main refactor anchor. `AgentSession.chat()` currently mutates prompt state, owns persistence hooks, and should become the session-supervisor seam.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/loop.py` — Preserve ReAct orchestration, but replace stringly tool errors with typed results and policy-aware execution.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/memory.py` — Split active memory, compaction, and fact extraction into distinct services.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/memory_vault.py` — Keep the dual-collection concept, add provenance/redaction/TTL/provider abstraction.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/session_store.py` — Upgrade from message log to transactional turn/event store plus transcript search.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/oauth.py` — Remove embedded secret, add safer OAuth configuration/state/PKCE handling.
-- `d:/OpenGigantic/hellaco/src/hellaco/tools/os_tools.py` — Replace shell execution and add auditable command policy.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/mcp_client.py` — Remove shell-mode startup, isolate env, and add lifecycle health/circuit breaking.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/rest_adapter.py` — Add URL allowlists, secret interpolation policy, and SSRF controls.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/sandbox.py` — Recast as development backend beneath a new sandbox interface; container backend becomes the real security path.
-- `d:/OpenGigantic/hellaco/src/hellaco/core/memory_guard.py` — Replace regex-only persistence scanner with layered untrusted-content policy.
-- `d:/OpenGigantic/hellaco/src/hellaco/og_engine/engine.py` — Replace print-based diagnostics with structured validation/linting and compiled skill registry reporting.
-- `d:/OpenGigantic/hellaco/src/hellaco/cli/main.py` — Convert to client/ops entrypoint; `doctor()` should evolve into environment + security + runtime diagnostics.
-- `d:/OpenGigantic/hellaco/src/hellaco/tui/app.py` — Preserve event-driven UI/read-model design, but source data from gateway streams instead of in-process callbacks.
-- `d:/OpenGigantic/hellaco/.github/workflows/ci.yml` — Expand into lint/type/test/security matrix and build pipeline.
-- `d:/OpenGigantic/hellaco/README.md` — Align claims with delivered phases and add honest deployment/security guidance.
+- `d:/Tanay/hellaco/src/hellaco/gateway/orchestrator.py` — Main refactor anchor. `AgentSession.chat()` currently mutates prompt state, owns persistence hooks, and should become the session-supervisor seam.
+- `d:/Tanay/hellaco/src/hellaco/core/loop.py` — Preserve ReAct orchestration, but replace stringly tool errors with typed results and policy-aware execution.
+- `d:/Tanay/hellaco/src/hellaco/core/memory.py` — Split active memory, compaction, and fact extraction into distinct services.
+- `d:/Tanay/hellaco/src/hellaco/core/memory_vault.py` — Keep the dual-collection concept, add provenance/redaction/TTL/provider abstraction.
+- `d:/Tanay/hellaco/src/hellaco/core/session_store.py` — Upgrade from message log to transactional turn/event store plus transcript search.
+- `d:/Tanay/hellaco/src/hellaco/core/oauth.py` — Remove embedded secret, add safer OAuth configuration/state/PKCE handling.
+- `d:/Tanay/hellaco/src/hellaco/tools/os_tools.py` — Replace shell execution and add auditable command policy.
+- `d:/Tanay/hellaco/src/hellaco/core/mcp_client.py` — Remove shell-mode startup, isolate env, and add lifecycle health/circuit breaking.
+- `d:/Tanay/hellaco/src/hellaco/core/rest_adapter.py` — Add URL allowlists, secret interpolation policy, and SSRF controls.
+- `d:/Tanay/hellaco/src/hellaco/core/sandbox.py` — Recast as development backend beneath a new sandbox interface; container backend becomes the real security path.
+- `d:/Tanay/hellaco/src/hellaco/core/memory_guard.py` — Replace regex-only persistence scanner with layered untrusted-content policy.
+- `d:/Tanay/hellaco/src/hellaco/og_engine/engine.py` — Replace print-based diagnostics with structured validation/linting and compiled skill registry reporting.
+- `d:/Tanay/hellaco/src/hellaco/cli/main.py` — Convert to client/ops entrypoint; `doctor()` should evolve into environment + security + runtime diagnostics.
+- `d:/Tanay/hellaco/src/hellaco/tui/app.py` — Preserve event-driven UI/read-model design, but source data from gateway streams instead of in-process callbacks.
+- `d:/Tanay/hellaco/.github/workflows/ci.yml` — Expand into lint/type/test/security matrix and build pipeline.
+- `d:/Tanay/hellaco/README.md` — Align claims with delivered phases and add honest deployment/security guidance.
 
 **Verification**
 

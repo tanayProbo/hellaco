@@ -248,7 +248,7 @@ measurable. Run it and paste the numbers into your ADR.
 
 ```bash
 # on Windows use `python -m pytest` if the .exe shim fails — see BB-1
-cd D:/OpenGigantic/hellaco
+cd D:/Tanay/hellaco
 
 # 1. No events table exists.
 grep -rniE "CREATE TABLE.*events" --include=*.py src/hellaco/ ; echo "exit=$?  (1 = no matches = confirmed)"

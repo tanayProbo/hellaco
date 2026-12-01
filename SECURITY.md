@@ -17,7 +17,7 @@ to the `main` branch only; no backport branches exist yet.
 
 **Do not report security issues in public GitHub issues.**
 
-Email: **security@opengigantic.com**
+Email: **security@tanay.com**
 
 Please include:
 - A clear description of the vulnerability

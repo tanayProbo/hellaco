@@ -2,14 +2,14 @@
 #
 # Hellaco one-liner installer (macOS / Linux)
 #
-#   curl -fsSL https://raw.githubusercontent.com/OpenGigantic/hellaco/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Tanay/hellaco/main/install.sh | bash
 #
 # Bootstraps uv (which manages Python 3.11+), installs Hellaco (via PyPI when
 # published or from source as an automatic fallback), puts `hellaco` on PATH, and
 # launches the interactive inline guided setup (`hellaco quickstart`).
 #
 # Environment overrides:
-#   HELLACO_REPO        Source git repo URL (default: https://github.com/OpenGigantic/hellaco)
+#   HELLACO_REPO        Source git repo URL (default: https://github.com/Tanay/hellaco)
 #   HELLACO_REF         Git branch/tag to pin for source installs (e.g. v0.1.0)
 #   HELLACO_VERSION     PyPI version to pin (e.g. 0.1.0)
 #   HELLACO_HOME        Source checkout directory (default: ~/.hellaco-src)
@@ -17,7 +17,7 @@
 #   HELLACO_NO_SETUP    Set to 1 to skip launching the interactive setup wizard
 set -euo pipefail
 
-REPO_URL="${HELLACO_REPO:-https://github.com/OpenGigantic/hellaco}"
+REPO_URL="${HELLACO_REPO:-https://github.com/Tanay/hellaco}"
 # Pin what you install. Empty means "the default branch", so re-running this
 # installer later silently upgrades to whatever main is at that moment. Set
 # HELLACO_REF=v0.1.0 for a reproducible install.

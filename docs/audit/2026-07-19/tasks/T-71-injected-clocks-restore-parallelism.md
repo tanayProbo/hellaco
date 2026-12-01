@@ -91,7 +91,7 @@ preflight docstring forbids. **Add a hard guard; do not merely convert the clock
 ```
 $ uv run python -m pytest tests/test_obs_sink.py -q -p no:xdist --collect-only
 python.exe -m pytest: error: unrecognized arguments: --dist=loadfile
-  inifile: D:\OpenGigantic\hellaco\pyproject.toml
+  inifile: D:\Tanay\hellaco\pyproject.toml
 ```
 
 `-n 0` **works** and leaves `addopts` alone:

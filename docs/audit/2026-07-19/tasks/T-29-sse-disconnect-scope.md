@@ -153,7 +153,7 @@ requirement so `curl` is enough.
 
 ```bash
 # Terminal 1 — start the gateway (no auth, so curl needs no token)
-cd /d/OpenGigantic/hellaco
+cd /d/Tanay/hellaco
 HELLACO_GATEWAY_NO_AUTH=1 uv run hellaco serve --port 8787
 
 # Terminal 2 — create a session and keep its id

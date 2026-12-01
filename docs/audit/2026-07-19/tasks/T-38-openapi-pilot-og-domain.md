@@ -229,7 +229,7 @@ generated ones, done. See §5 for when to prefer it.
 Fully reproducible from a shell; nothing to run, only to count.
 
 ```bash
-cd /d/OpenGigantic/hellaco
+cd /d/Tanay/hellaco
 
 # 1. 6,001 generated lines...
 wc -l frontend/src/lib/data/schema.d.ts

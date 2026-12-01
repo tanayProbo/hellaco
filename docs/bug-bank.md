@@ -103,7 +103,7 @@ Keep **Avoid:** to a single imperative line: it is what gets injected at session
 
 - **Symptom:** the suite appears to collect twice / a sibling `tokoboros` path shows
   the same files; `git core.hooksPath` may point into the junction.
-- **Root cause:** `D:\OpenGigantic\hellaco` and a sibling `tokoboros` path are the same
+- **Root cause:** `D:\Tanay\hellaco` and a sibling `tokoboros` path are the same
   files via a Windows directory junction.
 - **Avoid:** rely on pytest `norecursedirs` (skips `tokoboros`) so the suite isn't
   collected twice. Don't "fix" paths by chasing the junction.

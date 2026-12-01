@@ -84,7 +84,7 @@ rg -n "user_version" src/          # expect: no output
 | `memory_index.db` | `core/paths.py:83` | `state_dir` | **no** | none — `CREATE ... IF NOT EXISTS` + full rebuild (§3.5) |
 | `files.db` | `core/paths.py:93` | `state_dir` | **yes** | `core/files/store.py:407` |
 | `runs.db` | `core/runtime/store.py:53` | **`data_dir`** | **yes** | `core/runtime/store.py:94` |
-| `jobs.db` | `jobs/queue.py:582` | **`opengigantic` root** ([T-53](T-53-jobs-db-path-unification.md)) | **no** | ad-hoc — `jobs/queue.py:675-677` |
+| `jobs.db` | `jobs/queue.py:582` | **`tanay` root** ([T-53](T-53-jobs-db-path-unification.md)) | **no** | ad-hoc — `jobs/queue.py:675-677` |
 
 Two use the shared helper. Two hand-roll it. One has none. One does not exist.
 

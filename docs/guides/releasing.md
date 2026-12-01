@@ -15,7 +15,7 @@ On the PyPI project page:
 1. Navigate to **Settings** → **Publishing**.
 2. Click **"Add a new pending publisher"**.
 3. Fill in:
-   - **GitHub repository name**: `OpenGigantic/hellaco`
+   - **GitHub repository name**: `Tanay/hellaco`
    - **GitHub workflow name**: `release.yml`
    - **GitHub environment name**: `pypi`
 
@@ -23,7 +23,7 @@ On the PyPI project page:
 
 ### 3. Create the GitHub Environment
 
-In the [OpenGigantic/hellaco](https://github.com/OpenGigantic/hellaco) repository:
+In the [Tanay/hellaco](https://github.com/Tanay/hellaco) repository:
 
 1. Go to **Settings** → **Environments** (under Code and automation).
 2. Click **New environment**.
@@ -44,9 +44,9 @@ In the [OpenGigantic/hellaco](https://github.com/OpenGigantic/hellaco) repositor
    git push origin main --tags
    ```
 
-   The workflow triggers automatically on the tag. Alternatively, go to GitHub, create a [Release](https://github.com/OpenGigantic/hellaco/releases) for the tag, and the workflow runs there too.
+   The workflow triggers automatically on the tag. Alternatively, go to GitHub, create a [Release](https://github.com/Tanay/hellaco/releases) for the tag, and the workflow runs there too.
 
-3. **Monitor the workflow** at [Actions](https://github.com/OpenGigantic/hellaco/actions) → **Release**.
+3. **Monitor the workflow** at [Actions](https://github.com/Tanay/hellaco/actions) → **Release**.
 
 4. **Verify on PyPI** — within seconds, the new version appears at [pypi.org/project/hellaco-og](https://pypi.org/project/hellaco-og).
 
@@ -59,7 +59,7 @@ uv tool install hellaco-og
 ## Troubleshooting
 
 - **Trusted Publisher not recognized**: Go back to PyPI project Settings → Publishing and confirm the pending entry is there. If it shows "active", GitHub is already wired.
-- **Workflow fails with auth error**: Double-check the `pypi` environment exists and the GitHub repo in the PyPI Trusted Publisher matches exactly (`OpenGigantic/hellaco`).
+- **Workflow fails with auth error**: Double-check the `pypi` environment exists and the GitHub repo in the PyPI Trusted Publisher matches exactly (`Tanay/hellaco`).
 - **Version mismatch**: The workflow checks that the git tag (`v0.2.0`) matches `pyproject.toml` (`0.2.0`). Tag must be `v<version>`.
 
 ---

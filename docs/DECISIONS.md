@@ -13,7 +13,7 @@ fixes were delegated to Sonnet 4.6 subagents; orchestration, decisions, and veri
 
 ## ⚠️ Operational findings (require human action — NOT code-fixable)
 
-1. **Live secrets in `.env`.** `D:\OpenGigantic\hellaco\.env` holds real, plaintext production
+1. **Live secrets in `.env`.** `D:\Tanay\hellaco\.env` holds real, plaintext production
    credentials (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `TELEGRAM_BOT_TOKEN`,
    `GOOGLE_CLIENT_SECRET`, `NOTION_API_KEY`, Discord/Slack tokens, STT/TTS keys). The file is
    gitignored (verified) so it is not in git history, but these keys should be **rotated** because
@@ -1419,7 +1419,7 @@ forever in "attempt 1 < max_retries" without ever reaching the exhausted branch.
 *`src/hellaco/cli/commands/jobs.py`* (new file)
 - `hellaco jobs dead-letter`: lists current dead-letter jobs (table or JSON).
 - `hellaco jobs redrive`: calls `queue.redrive_dead_letter()`, prints count.
-- Opens the production `SQLiteJobQueue` via `PlatformDirs("hellaco", "opengigantic")` / `jobs.db`.
+- Opens the production `SQLiteJobQueue` via `PlatformDirs("hellaco", "tanay")` / `jobs.db`.
 
 *`src/hellaco/cli/main.py`*
 - Imports and registers `jobs_app` under `"jobs"`.
@@ -1598,7 +1598,7 @@ connection-refused during startup, so the exit code semantics are identical to
 
 **Verify.**
 ```
-cd /d/OpenGigantic/hellaco
+cd /d/Tanay/hellaco
 PYTHONPATH=src uv run --with pytest --no-project pytest \
     tests/test_readiness_probe.py tests/test_gateway_control_plane.py \
     tests/test_cli_gateway_command.py -q
@@ -1671,7 +1671,7 @@ and `test_double_wake_is_noop_for_running`.
 
 **Verify.**
 ```
-cd /d/OpenGigantic/hellaco
+cd /d/Tanay/hellaco
 PYTHONPATH=src uv run --with pytest --no-project pytest \
     tests/test_cold_start_resume.py tests/test_durable_store.py \
     tests/test_durable_waits.py tests/test_suspend_workflow.py \

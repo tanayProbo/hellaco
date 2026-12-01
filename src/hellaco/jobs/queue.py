@@ -576,7 +576,7 @@ CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs (status);
 def _default_db_path() -> Path:
     from platformdirs import PlatformDirs
 
-    dirs = PlatformDirs("hellaco", "opengigantic")
+    dirs = PlatformDirs("hellaco", "tanay")
     state_dir = Path(dirs.user_state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
     return state_dir / "jobs.db"

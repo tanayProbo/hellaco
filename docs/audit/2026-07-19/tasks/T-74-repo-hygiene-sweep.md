@@ -661,7 +661,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
   telling the truth: the directory is not ignored, its contents are. Always check a real file
   inside (§4 command 3), or you will conclude the trees are untracked and go looking for a
   bug that is not there.
-- **BB-7 — the directory junction.** `D:\OpenGigantic\hellaco` and a sibling `tokoboros` path
+- **BB-7 — the directory junction.** `D:\Tanay\hellaco` and a sibling `tokoboros` path
   are the same files. A `du`/`find` sweep can double-count or follow the junction into
   itself. Do not add `-L` to any `find` in this task.
 - **`du -sb .claude/worktrees` takes minutes** (15 full repo copies, each with a `.venv`). It

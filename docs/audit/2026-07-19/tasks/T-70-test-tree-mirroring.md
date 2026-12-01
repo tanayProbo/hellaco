@@ -463,7 +463,7 @@ today, and sibling tasks in this pack also append — re-check before you write)
 
 - **BB-1 (Windows):** if `pytest`/`mypy` `.exe` shims fail with OS error 4551, use
   `python -m pytest` / `python -m mypy`.
-- **BB-7 — the directory junction.** `D:\OpenGigantic\hellaco` and a sibling `tokoboros` path
+- **BB-7 — the directory junction.** `D:\Tanay\hellaco` and a sibling `tokoboros` path
   are the same files. During a 300-file move this is genuinely dangerous: a `git mv` executed
   through the junction can look like a delete on one side. Work from the canonical path only,
   and keep `norecursedirs` intact.

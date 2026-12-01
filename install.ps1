@@ -1,13 +1,13 @@
 # Hellaco one-liner installer (Windows / PowerShell)
 #
-#   irm https://raw.githubusercontent.com/OpenGigantic/hellaco/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Tanay/hellaco/main/install.ps1 | iex
 #
 # Bootstraps uv (which manages Python 3.11+), installs Hellaco (via PyPI when
 # published or from source as an automatic fallback), puts `hellaco` on User PATH,
 # and launches the interactive inline guided setup (`hellaco quickstart`).
 #
 # Environment overrides:
-#   HELLACO_REPO        Source git repo URL (default: https://github.com/OpenGigantic/hellaco)
+#   HELLACO_REPO        Source git repo URL (default: https://github.com/Tanay/hellaco)
 #   HELLACO_REF         Git branch/tag to pin for source installs (e.g. v0.1.0)
 #   HELLACO_VERSION     PyPI version to pin (e.g. 0.1.0)
 #   HELLACO_HOME        Source checkout directory (default: %USERPROFILE%\.hellaco-src)
@@ -16,7 +16,7 @@
 #Requires -Version 5
 $ErrorActionPreference = "Stop"
 
-$RepoUrl = if ($env:HELLACO_REPO) { $env:HELLACO_REPO } else { "https://github.com/OpenGigantic/hellaco" }
+$RepoUrl = if ($env:HELLACO_REPO) { $env:HELLACO_REPO } else { "https://github.com/Tanay/hellaco" }
 # Pin what you install. Empty means the default branch, so re-running later
 # silently upgrades. Set HELLACO_REF=v0.1.0 for a reproducible install.
 $HellacoRef = $env:HELLACO_REF
