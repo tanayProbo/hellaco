@@ -1,18 +1,5 @@
-<p align="center">
-  <img src="docs/assets/hellaco-banner-readme.svg" alt="CODE_OF_CONDUCT.md - Hellaco the last agent" width="780">
-</p>
 
-<div align="center">
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange.svg)](#project-status)
-[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-purple.svg)](https://docs.astral.sh/ruff/)
-[![.og token savings: 97.6%](https://img.shields.io/badge/.og%20token%20savings-97.6%25-brightgreen)](docs/reference/benchmark.md)
-
-</div>
-
----
 
 ## What is Hellaco?
 
